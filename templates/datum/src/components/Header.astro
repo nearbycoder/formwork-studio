@@ -1,0 +1,268 @@
+---
+/**
+ * Site header: studio mark + name, primary navigation with live counts, the
+ * day/night switch and the call to action. On small screens the navigation
+ * moves into a full-screen menu built on the Popover API (no JavaScript).
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import { pad2 } from '../lib/format';
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const projectCount = (await getCollection('projects')).length;
+const postCount = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).length;
+const counts: Record<string, number> = { '/projects/': projectCount, '/journal/': postCount };
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={url('/')} aria-label={`${site.name} — home`}>
+      <Mark size={26} />
+      <span class="brand-name">{site.name}</span>
+    </a>
+    <p class="brand-meta mono" aria-hidden="true">Architecture + Interiors</p>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+                {counts[item.href] != null && (
+                  <span class="count mono" aria-hidden="true">
+                    {pad2(counts[item.href])}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <ThemeToggle />
+      <a class="button button-signal header-cta" href={url(site.cta.href)}>{site.cta.label}</a>
+      <button class="button menu-button" type="button" popovertarget="site-menu">
+        <Icon name="menu" size="18" />
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="site-menu" class="site-menu" popover>
+    <div class="menu-head container">
+      <span class="eyebrow">Index</span>
+      <button class="button menu-close" type="button" popovertarget="site-menu" popovertargetaction="hide">
+        <Icon name="close" size="18" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <nav class="container" aria-label="Menu">
+      <ol>
+        <li>
+          <a href={url('/')} aria-current={path === url('/') ? 'page' : undefined}>
+            <span class="num mono" aria-hidden="true">00</span>Home
+          </a>
+        </li>
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                <span class="num mono" aria-hidden="true">
+                  {pad2(i + 1)}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="menu-foot container">
+      <a class="button button-signal" href={url(site.cta.href)}>{site.cta.label}</a>
+      <a class="mono" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+      <a class="mono" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: var(--hairline) solid var(--color-rule);
+    background: var(--color-bg);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    min-height: var(--header-h);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .brand:hover {
+    color: var(--color-text);
+  }
+  .brand-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .brand-meta {
+    color: var(--color-text-muted);
+    padding-left: var(--space-s);
+    border-left: var(--hairline) solid var(--color-rule-soft);
+    white-space: nowrap;
+  }
+  .primary-nav {
+    margin-left: auto;
+  }
+  .primary-nav ul {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2.4rem);
+    list-style: none;
+    padding: 0;
+  }
+  .primary-nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding-block: 0.6rem;
+    font-size: var(--step-0);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .primary-nav .count {
+    font-size: 0.66rem;
+    line-height: 1;
+    color: var(--color-text-muted);
+    letter-spacing: 0.02em;
+  }
+  .primary-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-signal);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .menu-button {
+    display: none;
+  }
+  .site-menu {
+    display: none;
+  }
+
+  @media (max-width: 75rem) {
+    .brand-meta {
+      display: none;
+    }
+  }
+  @media (max-width: 60rem) {
+    .primary-nav,
+    .header-cta {
+      display: none;
+    }
+    .menu-button {
+      display: inline-flex;
+    }
+    .header-actions {
+      margin-left: auto;
+    }
+    .site-menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-l);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0 0 var(--space-l);
+      border: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+    }
+    .menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--header-h);
+      border-bottom: var(--hairline) solid var(--color-rule);
+    }
+    .menu-close {
+      min-width: 2.875rem;
+      padding: 0.5rem;
+    }
+    .site-menu ol {
+      list-style: none;
+      padding: 0;
+    }
+    .site-menu li {
+      border-bottom: var(--hairline) solid var(--color-rule-soft);
+    }
+    .site-menu ol a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-s);
+      padding-block: var(--space-xs);
+      font-size: var(--step-4);
+      font-weight: 500;
+      letter-spacing: var(--tracking-display);
+      line-height: 1;
+      text-decoration: none;
+    }
+    .site-menu ol a[aria-current='page'] {
+      color: var(--color-accent);
+    }
+    .site-menu .num {
+      color: var(--color-text-muted);
+      min-width: 2.2em;
+    }
+    .menu-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+    .menu-foot a.mono {
+      color: var(--color-text-soft);
+    }
+  }
+  @media (max-width: 26rem) {
+    .menu-button span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .brand-name {
+      font-size: 1.15rem;
+    }
+  }
+</style>

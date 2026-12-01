@@ -1,0 +1,36 @@
+# The studio team, shown on the studio page and as journal authors.
+# Add `portrait: ../assets/team/name.jpg` (and `portraitAlt`) to use a photograph
+# instead of the drawn monogram.
+- id: signe-holm
+  name: Signe Holm
+  role: Founding director, architect
+  credentials: AIA
+  order: 1
+  bio: Signe trained in Copenhagen and Portland and spent eight years on cultural buildings before founding the studio. She leads our civic and residential work and teaches a design studio at the university each spring.
+- id: mateo-ibarra
+  name: Mateo Ibarra
+  role: Founding director, interior architect
+  credentials: IIDA
+  order: 2
+  bio: Mateo came to architecture through furniture making. He leads our interiors, hospitality and workplace projects, and still draws every piece of joinery we build at one-to-five before it goes to a workshop.
+- id: ada-lindqvist
+  name: Ada Lindqvist
+  role: Associate, architect
+  credentials: AIA, LEED AP
+  order: 3
+  bio: Ada runs our larger projects from planning through construction. She is the studio's specialist in mass timber and in getting difficult buildings through design review.
+- id: kofi-mensah
+  name: Kofi Mensah
+  role: Project architect
+  order: 4
+  bio: Kofi joined from a practice in Accra and London. He works across our residential and hospitality projects and looks after the studio's model shop.
+- id: june-takahara
+  name: June Takahara
+  role: Senior interior designer
+  order: 5
+  bio: June specialises in lighting, materials and the small decisions that make a room feel finished. She built the studio's material library and keeps it honest.
+- id: ines-valcourt
+  name: Ines Valcourt
+  role: Studio manager
+  order: 6
+  bio: Ines keeps the studio running — fees, programmes, contracts and the calendar. She is usually the first person new clients speak to.

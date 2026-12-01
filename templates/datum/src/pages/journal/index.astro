@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/url';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+---
+
+<BaseLayout
+  title="Journal"
+  description="Essays, guides and project notes from the studio — on drawing, daylight, timber, feasibility studies and how architecture is priced."
+  sheet="A-300"
+  sheetTitle="Journal"
+>
+  <PageHeader sheet="A-300" kicker="Journal" title="Notes from the <em>drawing board.</em>" lede="Essays, guides and project notes, written by the people who drew the buildings.">
+    <p class="feed"><a class="link-arrow" href={url('/rss.xml')}><Icon name="rss" /> Subscribe via RSS</a></p>
+  </PageHeader>
+
+  <section class="container" aria-labelledby="journal-list-title">
+    <h2 id="journal-list-title" class="visually-hidden">All entries</h2>
+    {
+      lead && (
+        <div class="lead">
+          <JournalCard post={lead} variant="lead" headingLevel="h3" />
+        </div>
+      )
+    }
+    <div class="archive">
+      {rest.map((p) => <JournalCard post={p} variant="row" headingLevel="h3" />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .feed {
+    margin-top: var(--space-m);
+  }
+  .feed :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .lead {
+    padding-bottom: var(--space-xl);
+  }
+  .archive {
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+</style>

@@ -1,0 +1,256 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Artwork from '../../components/Artwork.astro';
+import Monogram from '../../components/Monogram.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const author = await getEntry(d.author);
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const authorIndex = author ? team.findIndex((t) => t.id === author.id) : 0;
+const project = d.project ? await getEntry(d.project) : undefined;
+const related = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: d.date,
+    dateModified: d.updated,
+    authorName: author?.data.name ?? 'Studio',
+    authorUrl: absoluteUrl('/studio/', Astro.site),
+    siteUrl: absoluteUrl('/', Astro.site),
+    section: d.category,
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedTime={d.date} jsonLd={jsonLd} sheet="A-310" sheetTitle="Journal">
+  <article class="post">
+    <header class="container post-head">
+      <div class="ph-meta">
+        <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label: d.category }]} />
+        <p class="eyebrow">
+          <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time> — {readingTime(post.body)} min read
+        </p>
+      </div>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.description}</p>
+    </header>
+
+    {
+      d.cover && (
+        <figure class="container post-cover">
+          <div class="sheet">
+            <Artwork src={d.cover} alt={d.coverAlt ?? ''} loading="eager" fetchpriority="high" sizes="(max-width: 64rem) 100vw, 90rem" />
+          </div>
+        </figure>
+      )
+    }
+
+    <div class="container post-body">
+      <aside class="post-side" aria-label="About this entry">
+        {
+          author && (
+            <div class="byline">
+              <div class="byline-mark">
+                <Monogram name={author.data.name} index={authorIndex} />
+              </div>
+              <div>
+                <p class="by-name">{author.data.name}</p>
+                <p class="by-role mono">{author.data.role}</p>
+              </div>
+            </div>
+          )
+        }
+        <dl class="post-facts">
+          <div>
+            <dt>Category</dt>
+            <dd>{d.category}</dd>
+          </div>
+          {project && (
+            <div>
+              <dt>Project</dt>
+              <dd>
+                <a href={url(`/projects/${project.id}/`)}>{project.data.title}</a>
+              </dd>
+            </div>
+          )}
+          {d.tags.length > 0 && (
+            <div>
+              <dt>Topics</dt>
+              <dd>{d.tags.join(', ')}</dd>
+            </div>
+          )}
+        </dl>
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="container section" aria-labelledby="related-title">
+        <h2 id="related-title" class="related-title">
+          More from the <em>journal</em>
+        </h2>
+        <div class="related">
+          {related.map((p) => (
+            <JournalCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .post-head {
+    padding-top: var(--space-l);
+  }
+  .ph-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    padding-bottom: var(--space-2xs);
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  h1 {
+    margin-top: var(--space-l);
+    font-size: var(--step-5);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: var(--tracking-display);
+    max-width: 18ch;
+  }
+  .post-head .lede {
+    margin-top: var(--space-m);
+    max-width: 52ch;
+  }
+  .post-cover {
+    margin-top: var(--space-xl);
+  }
+  .sheet {
+    border: 1px solid var(--color-rule);
+  }
+  .post-body {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.4fr);
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+  }
+  .post-side {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .byline {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--space-s);
+    align-items: center;
+  }
+  .byline-mark {
+    border: 1px solid var(--color-rule-soft);
+  }
+  .by-name {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .by-role {
+    color: var(--color-text-muted);
+  }
+  .post-facts {
+    display: grid;
+    gap: var(--space-xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-rule);
+  }
+  .post-facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .post-facts dd {
+    font-size: var(--step--1);
+  }
+  .post-facts a {
+    color: var(--color-accent);
+  }
+  .prose {
+    font-size: var(--step-1);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+  .related-title {
+    font-size: var(--step-4);
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    padding-bottom: var(--space-s);
+    margin-bottom: var(--space-l);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .related-title em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  @media (max-width: 64rem) {
+    .post-body {
+      grid-template-columns: 1fr;
+    }
+    .post-side {
+      grid-template-columns: 1fr 1fr;
+    }
+    .related {
+      grid-template-columns: 1fr 1fr;
+    }
+    .related > :global(:nth-child(3)) {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .post-side,
+    .related {
+      grid-template-columns: 1fr;
+    }
+    .related > :global(:nth-child(3)) {
+      display: grid;
+    }
+  }
+</style>

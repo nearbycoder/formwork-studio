@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Artwork from '../components/Artwork.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { studioSchema, breadcrumbSchema } from '../lib/schema';
+import locationMap from '../assets/studio/location-map.svg';
+
+const a = site.address;
+const next = [
+  ['We read it', 'A partner reads every enquiry — usually the same day.'],
+  ['We call you', 'Within three working days, to talk through the site, the brief and the budget.'],
+  ['We visit', 'If it feels right on both sides, we walk the site together. The first visit is free.'],
+];
+const siteUrl = absoluteUrl('/', Astro.site);
+---
+
+<BaseLayout
+  title="Start a project"
+  description={`Tell ${site.name} about your site and brief. Studio address: ${a.building}, ${a.street}, ${a.locality}, ${a.region}. Call ${site.contact.phone}.`}
+  jsonLd={[studioSchema(siteUrl), breadcrumbSchema([{ name: 'Home', url: siteUrl }, { name: 'Contact', url: absoluteUrl('/contact/', Astro.site) }])]}
+  sheet="A-400"
+  sheetTitle="Contact"
+>
+  <PageHeader
+    sheet="A-400"
+    kicker="Contact"
+    title="Start a <em>project.</em>"
+    lede="Tell us about the site, the brief and the people involved. A few lines is enough — we'll ask about the rest."
+  />
+
+  <div class="container contact-grid">
+    <section aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden">New project enquiry</h2>
+      <EnquiryForm />
+    </section>
+
+    <aside class="contact-side" aria-label="Studio details">
+      <div class="block">
+        <h2 class="eyebrow">The studio</h2>
+        <address>
+          <strong>{site.legalName}</strong>
+          <span>{a.building}</span>
+          <span>{a.street}</span>
+          <span>{a.locality}, {a.region} {a.postalCode}</span>
+        </address>
+        <ul class="direct">
+          <li>
+            <a href={`tel:${site.contact.phoneHref}`} class="tabular"><Icon name="phone" /> {site.contact.phone}</a>
+          </li>
+          <li>
+            <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+          </li>
+          <li class="muted"><Icon name="clock" /> {site.contact.hours}</li>
+        </ul>
+      </div>
+
+      <figure class="map">
+        <div class="sheet">
+          <Artwork src={locationMap} alt={`Map of the studio's location on ${a.street}, near the Willamette River.`} sizes="(max-width: 64rem) 100vw, 32rem" />
+        </div>
+        <figcaption class="mono">
+          <span>{a.coordinates}</span>
+          <a href={a.mapUrl} rel="noopener">Open map <span aria-hidden="true">↗</span></a>
+        </figcaption>
+      </figure>
+
+      <div class="block">
+        <h2 class="eyebrow">What happens next</h2>
+        <ol class="next">
+          {
+            next.map(([title, text], i) => (
+              <li>
+                <span class="n mono" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span>
+                  <strong>{title}.</strong> {text}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .contact-side {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .block {
+    padding-top: var(--space-xs);
+    border-top: 1px solid var(--color-rule);
+  }
+  address {
+    display: grid;
+    margin-top: var(--space-s);
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  address strong {
+    font-weight: 600;
+  }
+  .direct {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .direct a,
+  .direct li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+  }
+  .direct a:hover {
+    text-decoration: underline;
+  }
+  .muted {
+    color: var(--color-text-muted);
+  }
+  .sheet {
+    border: 1px solid var(--color-rule-soft);
+  }
+  .map figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    margin-top: 0.6rem;
+    color: var(--color-text-muted);
+  }
+  .map figcaption a {
+    color: var(--color-text);
+  }
+  .next {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .next li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+  }
+  .next .n {
+    color: var(--color-accent);
+  }
+  .next strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  @media (max-width: 64rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

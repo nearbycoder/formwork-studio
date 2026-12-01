@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Dimension from '../components/Dimension.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex sheet="A-404" sheetTitle="Missing sheet">
+  <section class="container not-found">
+    <div class="nf-sheet">
+      <p class="eyebrow eyebrow-accent">Sheet A-404</p>
+      <h1>This sheet is missing from the <em>set.</em></h1>
+      <Dimension label="Error 404 — not found" />
+      <p class="lede">The page may have moved, or the link may be out of date. The index is a good place to start again.</p>
+      <div class="actions">
+        <a class="button button-signal" href={url('/')}>Back to the index <Icon name="arrow" /></a>
+        <a class="link-arrow" href={url('/projects/')}>See the projects <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-top: var(--space-xl);
+  }
+  .nf-sheet {
+    display: grid;
+    gap: var(--space-l);
+    padding: var(--space-2xl) var(--space-xl);
+    border: 1px dashed var(--color-rule);
+    background-image:
+      linear-gradient(to top right, transparent calc(50% - 0.5px), var(--color-rule-soft) 50%, transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--color-rule-soft) 50%, transparent calc(50% + 0.5px));
+  }
+  h1 {
+    font-size: var(--step-6);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    max-width: 14ch;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .lede {
+    background: var(--color-bg);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+  @media (max-width: 40rem) {
+    .nf-sheet {
+      padding: var(--space-xl) var(--space-m);
+    }
+  }
+</style>

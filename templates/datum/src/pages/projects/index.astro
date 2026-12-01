@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectIndex from '../../components/ProjectIndex.astro';
+import Icon from '../../components/Icon.astro';
+import { getProjects, yearSpan, TYPOLOGY_LABELS, type Typology } from '../../lib/projects';
+import { pad2 } from '../../lib/format';
+
+const projects = await getProjects();
+const typologies = (Object.keys(TYPOLOGY_LABELS) as Typology[])
+  .map((t) => ({ id: t, label: TYPOLOGY_LABELS[t], count: projects.filter((p) => p.data.typology === t).length }))
+  .filter((t) => t.count > 0);
+---
+
+<BaseLayout
+  title="Projects"
+  description="Buildings, interiors and competition entries by the studio — civic, residential, workplace and hospitality projects across the Pacific Northwest."
+  sheet="A-100"
+  sheetTitle="Projects"
+>
+  <PageHeader
+    sheet="A-100"
+    kicker="Index of works"
+    title={`Projects, <em>${yearSpan(projects)}.</em>`}
+    lede="Civic buildings, homes, workplaces and places to stay — each drawn the same way, as a model, a plan, a section and the ground it stands on."
+  />
+
+  <section class="container" aria-labelledby="projects-title" data-projects>
+    <h2 id="projects-title" class="visually-hidden">All projects</h2>
+
+    <div class="toolbar" data-js-only>
+      <div class="filters" role="group" aria-label="Filter by typology">
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">
+          All <span class="n" aria-hidden="true">{pad2(projects.length)}</span>
+        </button>
+        {
+          typologies.map((t) => (
+            <button type="button" class="chip" aria-pressed="false" data-filter={t.id}>
+              {t.label}{' '}
+              <span class="n" aria-hidden="true">
+                {pad2(t.count)}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="views" role="group" aria-label="View as">
+        <button type="button" class="chip" aria-pressed="true" data-view="grid"><Icon name="grid" /> Grid</button>
+        <button type="button" class="chip" aria-pressed="false" data-view="list"><Icon name="list" /> Index</button>
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" aria-live="polite" data-results></p>
+
+    <ul class="grid" data-panel="grid">
+      {
+        projects.map((p, i) => (
+          <li data-typology={p.data.typology}>
+            <ProjectCard project={p} index={i} headingLevel="h3" transition sizes="(max-width: 40rem) 100vw, (max-width: 70rem) 50vw, 32rem" />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="list" data-panel="list" hidden>
+      <ProjectIndex projects={projects} caption="All projects, with location, typology, year and status." id="project-index" />
+    </div>
+    <p class="empty mono" data-empty hidden>No projects match this filter yet.</p>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-projects]');
+  if (root) {
+    const filterButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const viewButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-panel="grid"] > li, [data-panel="list"] tbody tr')];
+    const results = root.querySelector<HTMLElement>('[data-results]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const index = root.querySelector<HTMLElement>('[data-project-index]');
+    const labels = Object.fromEntries(filterButtons.map((b) => [b.dataset.filter, b.firstChild?.textContent?.trim() ?? '']));
+
+    const state = { type: 'all', view: 'grid' };
+
+    const apply = (announce: boolean) => {
+      let shown = 0;
+      items.forEach((item) => {
+        const match = state.type === 'all' || item.dataset.typology === state.type;
+        item.hidden = !match;
+        if (match && item.tagName === 'LI') shown++;
+      });
+      filterButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === state.type)));
+      viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== state.view));
+      empty.hidden = shown > 0;
+      index?.dispatchEvent(new CustomEvent('index:refresh'));
+      if (announce) {
+        const kind = state.type === 'all' ? '' : `${labels[state.type]?.toLowerCase()} `;
+        results.textContent = `Showing ${shown} ${kind}project${shown === 1 ? '' : 's'} as ${state.view === 'grid' ? 'a grid' : 'an index'}.`;
+      }
+      const params = new URLSearchParams();
+      if (state.type !== 'all') params.set('type', state.type);
+      if (state.view !== 'grid') params.set('view', state.view);
+      const query = params.toString();
+      history.replaceState(null, '', query ? `?${query}` : location.pathname);
+    };
+
+    filterButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        state.type = b.dataset.filter ?? 'all';
+        apply(true);
+      }),
+    );
+    viewButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        state.view = b.dataset.view ?? 'grid';
+        apply(true);
+      }),
+    );
+
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type');
+    const view = params.get('view');
+    if (type && filterButtons.some((b) => b.dataset.filter === type)) state.type = type;
+    if (view === 'list') state.view = 'list';
+    if (type || view) apply(false);
+  }
+</script>
+
+<style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    padding-bottom: var(--space-s);
+    margin-bottom: var(--space-l);
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .filters,
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--color-rule-soft);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--color-rule);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  .chip .n {
+    color: inherit;
+    opacity: 0.85;
+  }
+  .chip :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+  .grid > li[hidden],
+  [data-panel][hidden] {
+    display: none;
+  }
+  .empty {
+    padding: var(--space-xl) 0;
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 70rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+/**
+ * A drawn portrait for team members without a photograph: their initials set
+ * on a construction drawing (circle, diagonals, grid) that varies per person.
+ */
+import { initials } from '../lib/format';
+
+interface Props {
+  name: string;
+  index?: number;
+  class?: string;
+}
+const { name, index = 0, class: className } = Astro.props;
+const letters = initials(name);
+let h = 7;
+for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+const cx = 110 + (h % 80);
+const cy = 120 + ((h >> 3) % 70);
+const r = 70 + (h % 40);
+const gx = Array.from({ length: 9 }, (_, i) => 30 * (i + 1));
+const gy = Array.from({ length: 11 }, (_, i) => 30 * (i + 1));
+---
+
+<svg class:list={['monogram', className]} viewBox="0 0 300 360" aria-hidden="true" focusable="false">
+  <rect class="mg-paper" width="300" height="360"></rect>
+  <path class="mg-grid" d={gx.map((x) => `M${x} 0V360`).join('') + gy.map((y) => `M0 ${y}H300`).join('')}></path>
+  <path class="mg-faint" d="M0 0L300 360M300 0L0 360"></path>
+  <circle class="mg-line" cx="150" cy="168" r="112"></circle>
+  <circle class="mg-faint" cx={cx} cy={cy} r={r}></circle>
+  <path class="mg-faint" d={`M${cx - r - 20} ${cy}H${cx + r + 20}M${cx} ${cy - r - 20}V${cy + r + 20}`}></path>
+  <text class="mg-text" x="150" y="214" text-anchor="middle">{letters}</text>
+  <circle class="mg-dot" cx={cx} cy={cy} r="5"></circle>
+  <path class="mg-base" d="M24 318H276"></path>
+  <text class="mg-index" x="24" y="342">{`T-${String(index + 1).padStart(2, '0')}`}</text>
+</svg>
+
+<style>
+  .monogram {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 6;
+  }
+  .mg-paper {
+    fill: var(--draw-paper);
+  }
+  .mg-grid {
+    stroke: var(--color-grid);
+    stroke-width: 1;
+    fill: none;
+  }
+  .mg-faint {
+    stroke: var(--draw-ink-3);
+    stroke-width: 0.8;
+    fill: none;
+  }
+  .mg-line {
+    stroke: var(--draw-ink-2);
+    stroke-width: 1;
+    fill: none;
+  }
+  .mg-text {
+    font-family: var(--font-sans);
+    font-size: 128px;
+    font-weight: 300;
+    letter-spacing: -6px;
+    fill: var(--draw-ink);
+  }
+  .mg-dot {
+    fill: var(--draw-signal);
+  }
+  .mg-base {
+    stroke: var(--draw-ink);
+    stroke-width: 1;
+  }
+  .mg-index {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 1px;
+    fill: var(--draw-ink-2);
+  }
+</style>

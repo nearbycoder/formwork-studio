@@ -1,0 +1,499 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Monogram from '../components/Monogram.astro';
+import StartProject from '../components/StartProject.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { pad2 } from '../lib/format';
+import { studioSchema, breadcrumbSchema } from '../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const steps = (await getCollection('process')).sort((a, b) => a.data.step - b.data.step);
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const recognition = (await getCollection('recognition')).sort((a, b) => b.data.year - a.data.year);
+const recognitionRows = await Promise.all(
+  recognition.map(async (r) => ({ ...r.data, projectEntry: r.data.project ? await getEntry(r.data.project) : undefined })),
+);
+const clients = await getCollection('clients');
+const kinds = { award: 'Award', press: 'Press', exhibition: 'Exhibition' } as const;
+
+const principles = [
+  {
+    title: 'Site first',
+    text: 'We spend longer on the site than anyone expects — walking it at different times of day, drawing what is already there. The building should look as though it waited for the place, not the other way round.',
+  },
+  {
+    title: 'Fewer, better materials',
+    text: 'A short palette, chosen early and detailed carefully: timber that can weather, concrete that shows how it was made, lime that breathes. Materials that age well are the most sustainable ones we know.',
+  },
+  {
+    title: 'Drawn by hand, built by people',
+    text: 'Every project starts on paper and in card. We draw at the scale people build at, and we stay on site until the last detail is done — because the drawing is a promise to the people who make it real.',
+  },
+];
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  studioSchema(siteUrl, {
+    founders: team.slice(0, 2).map((t) => t.data.name),
+    employees: team.map((t) => ({ name: t.data.name, role: t.data.role })),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Studio', url: absoluteUrl('/studio/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Studio"
+  description={`About ${site.name}: our approach, services, process, team and awards. An architecture and interiors studio in ${site.address.locality}, founded ${site.founded}.`}
+  jsonLd={jsonLd}
+  sheet="A-200"
+  sheetTitle="Studio"
+>
+  <PageHeader
+    sheet="A-200"
+    kicker="Practice"
+    title="A small studio for <em>patient</em> buildings."
+    lede={`Founded in ${site.founded} by Signe Holm and Mateo Ibarra, we are fourteen architects and interior designers working from a former ropewalk on the Willamette River.`}
+  />
+
+  <section class="container philosophy" aria-labelledby="philosophy-title">
+    <h2 id="philosophy-title" class="visually-hidden">Philosophy</h2>
+    <p class="manifesto reveal">
+      We believe a good building is mostly invisible: it frames the view, keeps the weather out, lets the light in and gets out of the way
+      of the life inside it. <span class="accent">Everything we draw is in service of that.</span>
+    </p>
+    <ol class="principles">
+      {
+        principles.map((p, i) => (
+          <li class="reveal">
+            <span class="bubble mono" aria-hidden="true">
+              {pad2(i + 1)}
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container" aria-labelledby="services-title">
+    <SectionHead index="01" label="Services" title="Four ways <em>in.</em>" id="services-title" dim="Architecture — Interiors — Feasibility — Planning" />
+    <div class="services">
+      {
+        services.map((s, i) => (
+          <article class="service">
+            <p class="svc-no mono">{pad2(i + 1)}</p>
+            <h3>{s.data.title}</h3>
+            <p class="svc-summary">{s.data.summary}</p>
+            <ul>
+              {s.data.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="process-title">
+    <SectionHead index="02" label="Process" title="How a project <em>runs.</em>" id="process-title" link={{ href: '/journal/how-we-price-our-work/', label: 'How we price our work' }} />
+    <ol class="process">
+      {
+        steps.map((s) => (
+          <li class="step reveal">
+            <p class="step-head">
+              <span class="step-no">{pad2(s.data.step)}</span>
+              <span class="step-dur mono">{s.data.duration}</span>
+            </p>
+            <h3>{s.data.title}</h3>
+            <p>{s.data.summary}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container" aria-labelledby="team-title">
+    <SectionHead index="03" label="People" title="The <em>studio.</em>" id="team-title" dim={`${pad2(team.length)} of ${site.stats[1]?.value ?? team.length} — partners and associates`} />
+    <ul class="team">
+      {
+        team.map((t, i) => (
+          <li class="person">
+            <div class="portrait">
+              {t.data.portrait ? (
+                <Picture src={t.data.portrait} alt={t.data.portraitAlt ?? t.data.name} widths={[300, 600]} sizes="(max-width: 40rem) 50vw, 20rem" formats={['avif', 'webp']} />
+              ) : (
+                <Monogram name={t.data.name} index={i} />
+              )}
+            </div>
+            <h3>{t.data.name}</h3>
+            <p class="role mono">
+              {t.data.role}
+              {t.data.credentials && <span class="cred">{t.data.credentials}</span>}
+            </p>
+            <p class="bio">{t.data.bio}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container" aria-labelledby="awards-title">
+    <SectionHead index="04" label="Recognition" title="Awards <em>&amp; press.</em>" id="awards-title" />
+    <div class="table-wrap">
+      <table class="awards">
+        <caption class="visually-hidden">Awards, press and exhibitions, newest first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            <th scope="col">Recognition</th>
+            <th scope="col" class="c-project">Project</th>
+            <th scope="col" class="c-kind">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            recognitionRows.map((r) => (
+              <tr>
+                <td class="tabular mono">{r.year}</td>
+                <th scope="row">
+                  <span class="aw-title">{r.title}</span>
+                  <span class="aw-source">
+                    {r.source}
+                    {r.result && ` — ${r.result}`}
+                  </span>
+                </th>
+                <td class="c-project">{r.projectEntry ? <a href={url(`/projects/${r.projectEntry.id}/`)}>{r.projectEntry.data.title}</a> : '—'}</td>
+                <td class="c-kind mono">{kinds[r.kind]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="clients-title">
+    <SectionHead index="05" label="Clients" title="Selected <em>clients.</em>" id="clients-title" />
+    <ul class="clients">
+      {
+        clients.map((c) => (
+          <li>
+            <span class="c-name">{c.data.name}</span>
+            <span class="c-sector mono">{c.data.sector}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <StartProject />
+</BaseLayout>
+
+<style>
+  .manifesto {
+    font-size: var(--step-4);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    max-width: 24ch;
+  }
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    margin-top: var(--space-2xl);
+    padding: 0;
+    list-style: none;
+  }
+  .principles li {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-rule);
+  }
+  .bubble {
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 50%;
+  }
+  .principles h3 {
+    font-size: var(--step-2);
+    letter-spacing: -0.035em;
+  }
+  .principles p {
+    color: var(--color-text-soft);
+  }
+
+  .services {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .service {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-m) var(--space-m) var(--space-l);
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .service:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .svc-no {
+    color: var(--color-accent);
+  }
+  .service h3 {
+    font-size: var(--step-3);
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .svc-summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .service ul {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-2xs);
+    border-top: 1px solid var(--color-rule-soft);
+  }
+  .service li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-size: var(--step--1);
+  }
+
+  .process {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+  .step {
+    position: relative;
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding: var(--space-m) var(--space-s) 0 0;
+  }
+  .step::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    background: var(--color-signal);
+  }
+  .step-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .step-no {
+    font-size: var(--step-5);
+    font-weight: 400;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+  .step-dur {
+    color: var(--color-accent);
+  }
+  .step h3 {
+    font-size: var(--step-1);
+    letter-spacing: -0.025em;
+  }
+  .step p:last-child {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .person {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+  }
+  .portrait {
+    margin-bottom: var(--space-xs);
+    border: 1px solid var(--color-rule-soft);
+  }
+  .portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    object-fit: cover;
+  }
+  .person h3 {
+    font-size: var(--step-2);
+    letter-spacing: -0.035em;
+  }
+  .role {
+    color: var(--color-text-muted);
+  }
+  .cred {
+    margin-left: 0.8em;
+    color: var(--color-accent);
+  }
+  .bio {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 44ch;
+  }
+
+  .awards {
+    width: 100%;
+  }
+  .awards th,
+  .awards td {
+    padding: 0.85rem 0.9rem 0.85rem 0;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-size: var(--step--1);
+  }
+  .awards thead th {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    border-bottom-color: var(--color-rule);
+  }
+  .awards tbody th {
+    font-weight: 400;
+  }
+  .aw-title {
+    display: block;
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .aw-source {
+    display: block;
+    color: var(--color-text-muted);
+  }
+  .awards td:first-child {
+    width: 5.5rem;
+    color: var(--color-accent);
+  }
+  .c-kind {
+    width: 8rem;
+    color: var(--color-text-muted);
+  }
+
+  .clients {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+  .clients li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding: 0.85rem var(--space-s) 0.85rem 0;
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .c-name {
+    font-size: var(--step-0);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .c-sector {
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 70rem) {
+    .services {
+      grid-template-columns: 1fr 1fr;
+    }
+    .service:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .service:nth-child(n + 3) {
+      border-top: 1px solid var(--color-rule-soft);
+    }
+    .process {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--space-xl);
+    }
+    .team {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .clients {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 48rem) {
+    .principles {
+      grid-template-columns: 1fr;
+    }
+    .process {
+      grid-template-columns: 1fr;
+      border-top: 0;
+      border-left: 1px solid var(--color-rule);
+      padding-left: var(--space-m);
+    }
+    .step {
+      padding: 0 0 var(--space-l);
+    }
+    .step::before {
+      top: 0.4rem;
+      left: calc(-1 * var(--space-m) - 6px);
+    }
+    .c-project {
+      display: none;
+    }
+    .clients {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .services {
+      grid-template-columns: 1fr;
+    }
+    .service,
+    .service:first-child {
+      border-left: 0;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .service + .service {
+      border-top: 1px solid var(--color-rule-soft);
+    }
+    .c-kind {
+      display: none;
+    }
+    .team {
+      gap: var(--space-l) var(--space-s);
+    }
+  }
+</style>

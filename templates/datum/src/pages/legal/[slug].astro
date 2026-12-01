@@ -1,0 +1,50 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { formatDate, isoDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description} sheet="A-900" sheetTitle={page.data.title}>
+  <PageHeader sheet="A-900" kicker="Legal" title={page.data.title}>
+    {
+      page.data.updated && (
+        <p class="eyebrow updated">
+          Last updated <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time>
+        </p>
+      )
+    }
+  </PageHeader>
+  <div class="container">
+    <div class="prose legal">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .updated {
+    margin-top: var(--space-m);
+  }
+  .legal {
+    margin-left: auto;
+    margin-right: 0;
+  }
+  @media (max-width: 64rem) {
+    .legal {
+      margin-left: 0;
+    }
+  }
+</style>

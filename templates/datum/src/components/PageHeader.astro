@@ -1,0 +1,95 @@
+---
+/**
+ * Interior page header, drawn like the top of a drawing sheet: a zone ruler,
+ * the sheet number and title, a very large heading and an optional lede.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  sheet: string;
+  kicker: string;
+  /** Title (may contain <em> for an accent word). */
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { sheet, kicker, title, lede, crumbs } = Astro.props;
+const zones = Array.from({ length: 12 }, (_, i) => String.fromCharCode(65 + i));
+---
+
+<header class="page-header container">
+  <ol class="zones" aria-hidden="true">
+    {zones.map((z) => <li>{z}</li>)}
+  </ol>
+  <div class="ph-body">
+    <div class="ph-meta">
+      {crumbs ? <Breadcrumbs items={crumbs} /> : <p class="eyebrow">{kicker}</p>}
+      <p class="eyebrow sheet-no">Sheet {sheet}</p>
+    </div>
+    <h1 set:html={title} />
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    padding-top: var(--space-m);
+    margin-bottom: var(--space-xl);
+  }
+  .zones {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    list-style: none;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-muted);
+  }
+  .zones li {
+    padding: 0.2rem 0 0.35rem;
+    text-align: center;
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .zones li:first-child {
+    border-left: 0;
+  }
+  .ph-body {
+    padding-top: var(--space-xl);
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: var(--space-l);
+  }
+  .ph-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+  }
+  .sheet-no {
+    color: var(--color-accent);
+  }
+  h1 {
+    margin-top: var(--space-m);
+    font-size: var(--step-6);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    max-width: 15ch;
+  }
+  h1 :global(em) {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .lede {
+    margin-top: var(--space-m);
+  }
+  @media (max-width: 40rem) {
+    .zones li:nth-child(n + 7) {
+      display: none;
+    }
+    .zones {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,149 @@
+---
+/**
+ * A journal entry, as a row in the archive or a card on other pages.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import Artwork from './Artwork.astro';
+import { url } from '../lib/url';
+import { isoDate, sheetDate, readingTime } from '../lib/format';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  variant?: 'card' | 'row' | 'lead';
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, variant = 'card', headingLevel = 'h3' } = Astro.props;
+const author = await getEntry(post.data.author);
+const Heading = headingLevel;
+const d = post.data;
+---
+
+<article class:list={['journal-card', variant]}>
+  {
+    d.cover && variant !== 'row' && (
+      <div class="jc-sheet">
+        <Artwork src={d.cover} alt={d.coverAlt ?? ''} decorative sizes={variant === 'lead' ? '(max-width: 60rem) 100vw, 55vw' : '(max-width: 60rem) 100vw, 30vw'} />
+      </div>
+    )
+  }
+  <div class="jc-body">
+    <p class="jc-meta mono">
+      <time datetime={isoDate(d.date)}>{sheetDate(d.date)}</time>
+      <span>{d.category}</span>
+      {variant !== 'card' && <span>{readingTime(post.body)} min</span>}
+    </p>
+    <Heading class="jc-title"><a href={url(`/journal/${post.id}/`)}>{d.title}</a></Heading>
+    {variant !== 'card' && <p class="jc-desc">{d.description}</p>}
+    {author && variant !== 'card' && <p class="jc-author">{author.data.name}, {author.data.role.split(',')[0]}</p>}
+  </div>
+</article>
+
+<style>
+  .journal-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .jc-sheet {
+    border: 1px solid var(--color-rule-soft);
+  }
+  .journal-card:hover .jc-sheet {
+    border-color: var(--color-rule);
+  }
+  .jc-body {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .jc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2em;
+    color: var(--color-text-muted);
+  }
+  .jc-title {
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+  .jc-title a {
+    text-decoration: none;
+  }
+  .jc-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .journal-card:hover .jc-title a {
+    color: var(--color-accent);
+  }
+  .jc-desc {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    max-width: 58ch;
+  }
+  .jc-author {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .lead {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .lead .jc-title {
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .lead .jc-desc {
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .row {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--color-rule-soft);
+  }
+  .row .jc-body {
+    display: contents;
+  }
+  .row .jc-meta {
+    flex-direction: column;
+    grid-row: 1 / span 3;
+  }
+  .row .jc-title {
+    font-size: var(--step-3);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .row .jc-title,
+  .row .jc-desc,
+  .row .jc-author {
+    grid-column: 2;
+  }
+  @media (max-width: 56rem) {
+    .lead {
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+    }
+  }
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xs);
+    }
+    .row .jc-meta {
+      flex-direction: row;
+      grid-row: auto;
+    }
+    .row .jc-title,
+    .row .jc-desc,
+    .row .jc-author {
+      grid-column: 1;
+    }
+  }
+</style>

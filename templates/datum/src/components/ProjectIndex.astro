@@ -1,0 +1,278 @@
+---
+/**
+ * The index of works: a real table (readable by screen readers) with a
+ * preview pane that shows the hovered or focused project's drawing. Previews
+ * reuse drawings already on the page; anything else is fetched on demand, so
+ * the table adds almost nothing to the page weight.
+ */
+import { getImage } from 'astro:assets';
+import { url } from '../lib/url';
+import { TYPOLOGY_LABELS, STATUS_LABELS, projectCode, type Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  caption: string;
+  id?: string;
+}
+const { projects, caption, id = 'index' } = Astro.props;
+const rows = await Promise.all(
+  projects.map(async (p) => {
+    const cover = p.data.cover;
+    const isDrawing = typeof cover === 'function' || cover.format === 'svg';
+    const preview = isDrawing ? cover.src : (await getImage({ src: cover, width: 800, format: 'webp' })).src;
+    return { p, preview, kind: isDrawing ? 'svg' : 'img' };
+  }),
+);
+---
+
+<div class="project-index" data-project-index id={id}>
+  <div class="pi-table-wrap">
+    <table class="pi-table">
+      <caption class="visually-hidden">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="c-code">No.</th>
+          <th scope="col" class="c-title">Project</th>
+          <th scope="col" class="c-place">Location</th>
+          <th scope="col" class="c-type">Typology</th>
+          <th scope="col" class="c-year">Year</th>
+          <th scope="col" class="c-status">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map(({ p, preview, kind }, i) => (
+            <tr data-slug={p.id} data-title={p.data.title} data-typology={p.data.typology} data-preview={preview} data-preview-kind={kind}>
+              <td class="c-code mono">{projectCode(p, i)}</td>
+              <th scope="row" class="c-title">
+                <a href={url(`/projects/${p.id}/`)}>{p.data.title}</a>
+                <span class="pi-sub mono">
+                  {p.data.location} · {TYPOLOGY_LABELS[p.data.typology]}
+                </span>
+              </th>
+              <td class="c-place">{p.data.location}</td>
+              <td class="c-type">{TYPOLOGY_LABELS[p.data.typology]}</td>
+              <td class="c-year tabular">{p.data.year}</td>
+              <td class="c-status mono" data-status={p.data.status}>
+                {STATUS_LABELS[p.data.status]}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <aside class="pi-preview" aria-hidden="true" data-js-only data-preview-pane>
+    <div class="pi-sheet">
+      <div class="pi-stage" data-preview-stage></div>
+    </div>
+    <p class="pi-caption mono"><span class="pi-label" data-preview-label></span></p>
+  </aside>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-project-index]').forEach((root) => {
+    const stage = root.querySelector<HTMLElement>('[data-preview-stage]');
+    const label = root.querySelector<HTMLElement>('[data-preview-label]');
+    if (!stage || !label) return;
+    const rows = [...root.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const cache = new Map<string, Promise<Element | null>>();
+    let active: HTMLTableRowElement | null = null;
+
+    const quiet = (el: Element) => {
+      el.removeAttribute('role');
+      el.removeAttribute('aria-label');
+      el.setAttribute('aria-hidden', 'true');
+      el.classList.add('drawing');
+      return el;
+    };
+    // Reuse a drawing already on the page, or fetch the file (drawings are
+    // parsed and inlined so they still follow the colour theme).
+    const drawingFor = (row: HTMLTableRowElement) => {
+      const slug = row.dataset.slug!;
+      if (!cache.has(slug)) {
+        const live = document.querySelector(`[data-drawing-for="${slug}"] svg, [data-drawing-for="${slug}"] img`);
+        const src = row.dataset.preview;
+        let job: Promise<Element | null>;
+        if (live) job = Promise.resolve(quiet(live.cloneNode(true) as Element));
+        else if (src && row.dataset.previewKind === 'svg')
+          job = fetch(src)
+            .then((r) => (r.ok ? r.text() : Promise.reject()))
+            .then((text) => quiet(document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement, true)))
+            .catch(() => null);
+        else if (src) {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          job = Promise.resolve(quiet(img));
+        } else job = Promise.resolve(null);
+        cache.set(slug, job);
+      }
+      return cache.get(slug)!;
+    };
+
+    const show = (row: HTMLTableRowElement) => {
+      active = row;
+      label.textContent = row.dataset.title ?? '';
+      rows.forEach((r) => r.classList.toggle('is-active', r === row));
+      drawingFor(row).then((drawing) => {
+        if (drawing && active === row) stage.replaceChildren(drawing);
+      });
+    };
+    // Warm the cache once the visitor reaches the table.
+    const warm = () => rows.forEach((r) => drawingFor(r));
+    root.addEventListener('pointerenter', warm, { once: true });
+    root.addEventListener('focusin', warm, { once: true });
+
+    rows.forEach((row) => {
+      row.addEventListener('pointerenter', () => show(row));
+      row.addEventListener('focusin', () => show(row));
+    });
+    // Keep the preview in step when a filter hides rows.
+    root.addEventListener('index:refresh', () => {
+      const first = rows.find((r) => !r.hidden);
+      if (first) show(first);
+    });
+    const first = rows.find((r) => !r.hidden);
+    if (first) show(first);
+  });
+</script>
+
+<style>
+  .project-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 30%);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .pi-table {
+    width: 100%;
+    font-size: var(--step--1);
+  }
+  .pi-table th,
+  .pi-table td {
+    padding: 0.95rem 0.9rem 0.95rem 0;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .pi-table thead th {
+    padding-block: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    border-bottom-color: var(--color-rule);
+  }
+  .pi-table tbody tr {
+    position: relative;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .pi-table tbody tr:hover,
+  .pi-table tbody tr:focus-within,
+  .pi-table tbody tr.is-active {
+    background: var(--color-bg-raised);
+  }
+  .pi-table tbody tr.is-active .c-code {
+    color: var(--color-accent);
+  }
+  .c-code {
+    width: 6.5rem;
+    color: var(--color-text-muted);
+    padding-left: 0.6rem !important;
+  }
+  th.c-code {
+    padding-left: 0.6rem !important;
+  }
+  .c-title {
+    font-weight: 500;
+  }
+  tbody .c-title a {
+    font-size: var(--step-2);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-decoration: none;
+  }
+  tbody .c-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  tbody tr:hover .c-title a {
+    color: var(--color-accent);
+  }
+  .pi-sub {
+    display: none;
+    margin-top: 0.3rem;
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+  .c-year {
+    width: 4.5rem;
+  }
+  .c-status {
+    width: 9rem;
+    white-space: nowrap;
+  }
+  td.c-status::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.55em;
+    background: var(--color-text);
+    vertical-align: 0.05em;
+  }
+  td.c-status[data-status='in-progress']::before {
+    background: var(--color-signal);
+  }
+  td.c-status[data-status='competition']::before {
+    background: transparent;
+    border: 1px solid var(--color-text);
+  }
+  .pi-preview {
+    position: sticky;
+    top: var(--space-l);
+  }
+  .pi-sheet {
+    border: 1px solid var(--color-rule);
+    background: var(--draw-paper);
+    aspect-ratio: 4 / 3;
+  }
+  .pi-stage :global(svg),
+  .pi-stage :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pi-caption {
+    margin-top: 0.6rem;
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 70rem) {
+    .project-index {
+      grid-template-columns: 1fr;
+    }
+    .pi-preview {
+      display: none;
+    }
+    .c-place {
+      display: none;
+    }
+  }
+  @media (max-width: 44rem) {
+    .c-type,
+    .c-status {
+      display: none;
+    }
+    .pi-sub {
+      display: block;
+    }
+    .c-code {
+      width: 4.6rem;
+    }
+  }
+</style>

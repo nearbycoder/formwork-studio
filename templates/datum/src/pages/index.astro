@@ -1,0 +1,404 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ProjectStrip from '../components/ProjectStrip.astro';
+import ProjectIndex from '../components/ProjectIndex.astro';
+import JournalCard from '../components/JournalCard.astro';
+import StartProject from '../components/StartProject.astro';
+import Artwork from '../components/Artwork.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { pad2 } from '../lib/format';
+import { getProjects, yearSpan, TYPOLOGY_LABELS, STATUS_LABELS, projectCode } from '../lib/projects';
+import { studioSchema } from '../lib/schema';
+
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.featured);
+const hero = featured[0] ?? projects[0];
+const heroIndex = projects.indexOf(hero);
+// The strip shows the other featured projects (the lead one is already in the hero).
+const others = featured.filter((p) => p !== hero);
+const stripProjects = others.length > 1 ? others : projects.filter((p) => p !== hero).slice(0, 4);
+const stripIndices = stripProjects.map((p) => projects.indexOf(p));
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const siteUrl = absoluteUrl('/', Astro.site);
+const zones = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+---
+
+<BaseLayout
+  sheet="A-000"
+  sheetTitle="Index"
+  jsonLd={studioSchema(siteUrl, {
+    image: absoluteUrl('/og/index.png', Astro.site),
+    founders: team.slice(0, 2).map((t) => t.data.name),
+  })}
+>
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-sheet">
+      <ol class="zones" aria-hidden="true">
+        {zones.map((z) => <li>{z}</li>)}
+      </ol>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Architecture + Interiors — {site.address.locality}, Oregon — Est. {site.founded}</p>
+          <h1 id="hero-title">Quiet buildings, <em>precisely</em> made.</h1>
+          <p class="lede">
+            {site.name} is a studio of architects and interior designers. We design civic buildings, homes, workplaces and places to stay —
+            and draw every one of them by hand before we draw it any other way.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-signal" href={url(site.cta.href)}>
+              {site.cta.label}
+              <Icon name="arrow" />
+            </a>
+            <a class="link-arrow" href={url('/projects/')}>View the work <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <a class="hero-drawing" href={url(`/projects/${hero.id}/`)} aria-label={`${hero.data.title} — view project`} data-drawing-for={hero.id}>
+            <Artwork src={hero.data.cover} alt={hero.data.coverAlt} decorative loading="eager" />
+          </a>
+          <figcaption class="mono">
+            <span class="fig">Fig. 01</span>
+            <span>{hero.data.title}, {hero.data.location}</span>
+          </figcaption>
+        </figure>
+      </div>
+      <dl class="hero-tb">
+        <div>
+          <dt>Project</dt>
+          <dd>{hero.data.title}</dd>
+        </div>
+        <div>
+          <dt>Typology</dt>
+          <dd>{TYPOLOGY_LABELS[hero.data.typology]}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{STATUS_LABELS[hero.data.status]}, {hero.data.year}</dd>
+        </div>
+        <div>
+          <dt>Reference</dt>
+          <dd class="accent">{projectCode(hero, heroIndex)}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section work" aria-labelledby="work-title">
+    <div class="container">
+      <SectionHead
+        index="01"
+        label="Selected work"
+        title="Buildings that stay <em>quiet</em> and last."
+        id="work-title"
+        link={{ href: '/projects/', label: `All ${projects.length} projects` }}
+        dim={`${pad2(stripProjects.length)} featured — ${yearSpan(projects)}`}
+      />
+    </div>
+    <ProjectStrip projects={stripProjects} indices={stripIndices} label="Selected projects" />
+  </section>
+
+  <section class="section container practice" aria-labelledby="practice-title">
+    <SectionHead index="02" label="Practice" title="A small studio that <em>draws</em> every day." id="practice-title" link={{ href: '/studio/', label: 'About the studio' }} />
+    <div class="practice-grid">
+      <p class="statement reveal">
+        We work from a former ropewalk on the Willamette, on a handful of projects at a time. The partner you meet on the first site
+        visit is the partner who draws your building — and who is still there a year after you move in.
+      </p>
+      <dl class="stats">
+        {
+          site.stats.map((s) => (
+            <div class="stat">
+              <dt>{s.label}</dt>
+              <dd class="tabular">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <ol class="services">
+      {
+        services.map((s, i) => (
+          <li class="reveal">
+            <p class="svc-no mono">{pad2(i + 1)}</p>
+            <h3>{s.data.title}</h3>
+            <p>{s.data.summary}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container" aria-labelledby="index-title">
+    <SectionHead
+      index="03"
+      label="Index of works"
+      title="Every project, <em>one</em> table."
+      id="index-title"
+      link={{ href: '/projects/', label: 'Browse by typology' }}
+      dim={`${pad2(projects.length)} projects — ${yearSpan(projects)}`}
+    />
+    <ProjectIndex projects={projects} caption="Index of all projects, with location, typology, year and status." />
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section container" aria-labelledby="journal-title">
+        <SectionHead index="04" label="Journal" title="Notes from the <em>drawing board.</em>" id="journal-title" link={{ href: '/journal/', label: 'All journal entries' }} />
+        <div class="journal-list">
+          {posts.map((p) => (
+            <JournalCard post={p} variant="row" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <StartProject />
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: var(--space-m);
+  }
+  .hero-sheet {
+    border: 1px solid var(--color-rule);
+    background: var(--color-bg-raised);
+  }
+  .zones {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    list-style: none;
+    padding: 0;
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-muted);
+  }
+  .zones li {
+    padding: 0.25rem 0;
+    text-align: center;
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .zones li:first-child {
+    border-left: 0;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-xl);
+    padding: var(--space-xl) var(--space-l) var(--space-l);
+    align-items: center;
+  }
+  .hero-copy {
+    display: grid;
+    gap: var(--space-m);
+    align-content: center;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 1rem + 5.3vw, 6.75rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+  .hero-figure {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .hero-drawing {
+    display: block;
+    border: 1px solid var(--color-rule-soft);
+  }
+  .hero-drawing:hover {
+    border-color: var(--color-rule);
+  }
+  .hero-figure figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    color: var(--color-text-muted);
+  }
+  .fig {
+    color: var(--color-accent);
+  }
+  .hero-tb {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--color-rule);
+  }
+  .hero-tb div {
+    padding: 0.7rem var(--space-s);
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .hero-tb div:first-child {
+    border-left: 0;
+  }
+  .hero-tb dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .hero-tb dd {
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  .work {
+    padding-bottom: var(--space-l);
+  }
+
+  .practice-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .statement {
+    font-size: var(--step-3);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 400;
+    text-wrap: pretty;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--color-rule);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    padding: var(--space-s) 0 var(--space-m);
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .stat:nth-child(odd) {
+    padding-right: var(--space-s);
+    border-right: 1px solid var(--color-rule-soft);
+  }
+  .stat:nth-child(even) {
+    padding-left: var(--space-s);
+  }
+  .stat dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .stat dd {
+    font-size: var(--step-5);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+  }
+  .services {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--space-2xl);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-rule);
+  }
+  .services li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-s) var(--space-m) var(--space-s) 0;
+  }
+  .services li + li {
+    padding-left: var(--space-m);
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .svc-no {
+    color: var(--color-accent);
+  }
+  .services h3 {
+    font-size: var(--step-2);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  .services p:last-child {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .journal-list {
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+
+  @media (max-width: 64rem) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      padding-inline: var(--space-m);
+    }
+    .practice-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+    .services {
+      grid-template-columns: 1fr 1fr;
+    }
+    .services li:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .services li:nth-child(n + 3) {
+      border-top: 1px solid var(--color-rule-soft);
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero-grid {
+      padding: var(--space-l) var(--space-s) var(--space-m);
+    }
+    .zones {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .zones li:nth-child(n + 5) {
+      display: none;
+    }
+    .hero-tb {
+      grid-template-columns: 1fr 1fr;
+    }
+    .hero-tb div:nth-child(3) {
+      border-left: 0;
+    }
+    .hero-tb div:nth-child(n + 3) {
+      border-top: 1px solid var(--color-rule-soft);
+    }
+    .hero-figure figcaption {
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .services {
+      grid-template-columns: 1fr;
+    }
+    .services li,
+    .services li + li {
+      padding: var(--space-s) 0;
+      border-left: 0;
+    }
+    .services li + li {
+      border-top: 1px solid var(--color-rule-soft);
+    }
+  }
+</style>

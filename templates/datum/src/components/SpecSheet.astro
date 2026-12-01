@@ -1,0 +1,150 @@
+---
+/**
+ * The project's facts, laid out like a drawing title block.
+ */
+import { TYPOLOGY_LABELS, STATUS_LABELS, sqm, sqft, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  code: string;
+}
+const { project, code } = Astro.props;
+const d = project.data;
+---
+
+<dl class="spec">
+  <div class="cell">
+    <dt>Reference</dt>
+    <dd class="mono-value code">{code}</dd>
+  </div>
+  <div class="cell">
+    <dt>Status</dt>
+    <dd class="mono-value status" data-status={d.status}>{STATUS_LABELS[d.status]}</dd>
+  </div>
+  <div class="cell">
+    <dt>Location</dt>
+    <dd>{d.location}</dd>
+  </div>
+  <div class="cell">
+    <dt>Year</dt>
+    <dd class="tabular">{d.year}</dd>
+  </div>
+  <div class="cell">
+    <dt>Typology</dt>
+    <dd>{TYPOLOGY_LABELS[d.typology]}</dd>
+  </div>
+  <div class="cell">
+    <dt>Area</dt>
+    <dd class="tabular">{sqm(project)}<span class="alt">{sqft(project)}</span></dd>
+  </div>
+  <div class="cell wide">
+    <dt>Client</dt>
+    <dd>{d.client}</dd>
+  </div>
+  {
+    d.collaborators.length > 0 && (
+      <div class="cell wide">
+        <dt>Collaborators</dt>
+        <dd>
+          <ul>
+            {d.collaborators.map((c) => (
+              <li>
+                <span class="role">{c.role}</span> {c.name}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+  {
+    d.awards.length > 0 && (
+      <div class="cell wide">
+        <dt>Awards</dt>
+        <dd>
+          <ul>
+            {d.awards.map((a) => (
+              <li>
+                <span class="role tabular">{a.year}</span> {a.title}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    )
+  }
+</dl>
+
+<style>
+  .spec {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--color-rule);
+  }
+  .cell {
+    padding: 0.8rem 0.9rem 0.9rem;
+    border-top: 1px solid var(--color-rule-soft);
+  }
+  .cell:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .cell:nth-child(even):not(.wide) {
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+  }
+  dd {
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .mono-value {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .code {
+    color: var(--color-accent);
+  }
+  .status::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.5em;
+    background: var(--color-text);
+  }
+  .status[data-status='in-progress']::before {
+    background: var(--color-signal);
+  }
+  .status[data-status='competition']::before {
+    background: transparent;
+    border: 1px solid var(--color-text);
+  }
+  .alt {
+    display: block;
+    color: var(--color-text-muted);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .role {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+</style>

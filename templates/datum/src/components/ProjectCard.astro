@@ -1,0 +1,114 @@
+---
+/**
+ * Project card for grids and the home-page strip: the cover drawing on its
+ * sheet, the project code, title, place and year. The whole card is clickable.
+ */
+import Artwork from './Artwork.astro';
+import { url } from '../lib/url';
+import { TYPOLOGY_LABELS, STATUS_LABELS, projectCode, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  index: number;
+  headingLevel?: 'h2' | 'h3';
+  /** Name for the cross-page view transition (must be unique on the page). */
+  transition?: boolean;
+  sizes?: string;
+}
+const { project, index, headingLevel = 'h3', transition = false, sizes } = Astro.props;
+const d = project.data;
+const Heading = headingLevel;
+---
+
+<article class="project-card" data-typology={d.typology}>
+  <div class="pc-sheet" data-drawing-for={project.id} style={transition ? `view-transition-name: project-${project.id}` : undefined}>
+    <Artwork src={d.cover} alt={d.coverAlt} decorative sizes={sizes} />
+  </div>
+  <div class="pc-body">
+    <p class="pc-meta mono">
+      <span>{projectCode(project, index)}</span>
+      <span>{TYPOLOGY_LABELS[d.typology]}</span>
+      <span class="tabular">{d.year}</span>
+    </p>
+    <Heading class="pc-title"><a href={url(`/projects/${project.id}/`)}>{d.title}</a></Heading>
+    <p class="pc-place">{d.location}</p>
+    <p class="pc-status mono" data-status={d.status}>{STATUS_LABELS[d.status]}</p>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .pc-sheet {
+    position: relative;
+    border: 1px solid var(--color-rule-soft);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .pc-sheet::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--color-rule);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+  .project-card:hover .pc-sheet::after,
+  .project-card:focus-within .pc-sheet::after {
+    opacity: 1;
+  }
+  .pc-body {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .pc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2em;
+    color: var(--color-text-muted);
+  }
+  .pc-title {
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  .pc-title a {
+    text-decoration: none;
+  }
+  .pc-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .project-card:hover .pc-title a {
+    color: var(--color-accent);
+  }
+  .pc-place {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .pc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    color: var(--color-text-muted);
+  }
+  .pc-status::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--color-text);
+  }
+  .pc-status[data-status='in-progress']::before {
+    background: var(--color-signal);
+  }
+  .pc-status[data-status='competition']::before {
+    background: transparent;
+    border: 1px solid var(--color-text);
+  }
+</style>

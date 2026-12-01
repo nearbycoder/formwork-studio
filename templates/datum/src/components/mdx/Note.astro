@@ -1,0 +1,47 @@
+---
+/**
+ * <Note> — an annotated aside for MDX, like a note on a drawing.
+ * Usage in .mdx:  <Note title="Material">Body text</Note>
+ */
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<aside class="note">
+  {title && <p class="note-title">{title}</p>}
+  <div class="note-body"><slot /></div>
+</aside>
+
+<style>
+  .note {
+    position: relative;
+    margin-block: 2em;
+    padding: var(--space-s) var(--space-m) var(--space-s) var(--space-l);
+    border: 1px solid var(--color-rule-soft);
+    background: var(--color-bg-raised);
+  }
+  .note::before {
+    content: '';
+    position: absolute;
+    left: var(--space-s);
+    top: 1.35rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-signal);
+  }
+  .note-title {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 0.4em;
+  }
+  .note-body {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+</style>

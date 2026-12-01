@@ -1,0 +1,98 @@
+---
+/**
+ * Horizontal strip of featured projects. It is a plain scrollable list (works
+ * with touch, trackpads, the keyboard and without JavaScript); the previous /
+ * next buttons are a progressive enhancement.
+ */
+import ProjectCard from './ProjectCard.astro';
+import Icon from './Icon.astro';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  indices: number[];
+  label: string;
+}
+const { projects, indices, label } = Astro.props;
+---
+
+<div class="strip" data-strip>
+  <div class="strip-controls container" data-js-only>
+    <p class="eyebrow" aria-hidden="true"><span data-strip-pos>01</span> / {String(projects.length).padStart(2, '0')}</p>
+    <div class="strip-buttons">
+      <button class="button strip-btn" type="button" data-strip-prev aria-label="Previous projects">
+        <Icon name="arrow-left" />
+      </button>
+      <button class="button strip-btn" type="button" data-strip-next aria-label="Next projects">
+        <Icon name="arrow" />
+      </button>
+    </div>
+  </div>
+  <ul class="strip-track" aria-label={label} data-strip-track>
+    {
+      projects.map((p, i) => (
+        <li class="strip-item">
+          <ProjectCard project={p} index={indices[i]} transition sizes="(max-width: 40rem) 85vw, 36rem" />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((strip) => {
+    const track = strip.querySelector<HTMLElement>('[data-strip-track]')!;
+    const prev = strip.querySelector<HTMLButtonElement>('[data-strip-prev]')!;
+    const next = strip.querySelector<HTMLButtonElement>('[data-strip-next]')!;
+    const pos = strip.querySelector<HTMLElement>('[data-strip-pos]');
+    const items = [...track.children] as HTMLElement[];
+    const step = () => (items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth);
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+      if (pos) pos.textContent = String(Math.min(items.length, Math.round(track.scrollLeft / step()) + 1)).padStart(2, '0');
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
+</script>
+
+<style>
+  .strip-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-s);
+  }
+  .strip-buttons {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+  .strip-btn {
+    min-width: 2.875rem;
+    padding: 0.5rem;
+  }
+  .strip-track {
+    --inset: max(var(--gutter), (100% - var(--container)) / 2);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(36rem, 84%);
+    gap: var(--space-m);
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--inset) var(--space-m);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--inset);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-text) transparent;
+  }
+  .strip-item {
+    scroll-snap-align: start;
+  }
+</style>

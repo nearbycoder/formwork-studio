@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Datum — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --draw-*,
+   --font-*, --step-*, --space-*), so re-theming the site means editing this
+   file only.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode, "concrete" preset (default)
+   3. Dark mode         [data-theme="dark"] — the night drawing board
+   4. Colour presets    [data-preset="cyanotype" | "terracotta"], light + dark
+   5. Type, space, layout, motion
+
+   Drawings: the generated SVGs carry class names (d-k, d-f1 …). The --draw-*
+   tokens below recolour them, so plans and models follow the theme — in the
+   cyanotype preset's dark mode they become blueprints.
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --concrete-50: #f4f3ef;
+  --concrete-100: #e9e7e2;
+  --concrete-200: #dfdcd6;
+  --concrete-300: #c8c4bb;
+  --concrete-400: #a8a49b;
+  --graphite-950: #171614;
+  --graphite-800: #3b3935;
+  --graphite-600: #5f5c56;
+  --signal-500: #ff4f00; /* international orange — graphics and large fills only */
+  --signal-700: #ad3300; /* text-safe orange */
+
+  --night-950: #111214;
+  --night-900: #17181b;
+  --night-850: #1c1d20;
+  --night-800: #232428;
+  --night-600: #36383d;
+  --night-200: #c7c4bd;
+  --night-100: #e9e7e2;
+
+  /* 2. Semantic tokens (light) --------------------------------------------- */
+  --color-bg: var(--concrete-100);
+  --color-bg-sunken: var(--concrete-200);
+  --color-bg-raised: var(--concrete-50);
+  --color-text: var(--graphite-950);
+  --color-text-soft: var(--graphite-800);
+  --color-text-muted: var(--graphite-600);
+  --color-rule: var(--graphite-950);
+  --color-rule-soft: var(--concrete-300);
+  --color-grid: rgb(23 22 20 / 0.07);
+  --color-accent: var(--signal-700);
+  --color-signal: var(--signal-500);
+  --color-on-signal: var(--graphite-950);
+  --color-focus: var(--signal-700);
+  --color-selection: #ffd5c2;
+  --color-ok: #24603d;
+  --color-error: #a12a08;
+
+  /* Drawings */
+  --draw-paper: #f1f0eb;
+  --draw-ink: #1c1b19;
+  --draw-ink-2: #6f6b64;
+  --draw-ink-3: #a29e95;
+  --draw-signal: #ff4f00;
+  --draw-poche: #1c1b19;
+  --draw-face-0: #f8f7f3;
+  --draw-face-1: #d9d6cf;
+  --draw-face-2: #b7b3a9;
+  --draw-ground: #dfdcd5;
+  --draw-glass: #bcc2c3;
+  --draw-water: #cbd4d6;
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-sans: var(--font-inter-tight), 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace;
+
+  --step--2: clamp(0.75rem, 0.73rem + 0.08vw, 0.8rem);
+  --step--1: clamp(0.84rem, 0.81rem + 0.14vw, 0.92rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem);
+  --step-2: clamp(1.45rem, 1.3rem + 0.75vw, 2rem);
+  --step-3: clamp(1.8rem, 1.5rem + 1.4vw, 2.9rem);
+  --step-4: clamp(2.2rem, 1.7rem + 2.4vw, 4.2rem);
+  --step-5: clamp(2.6rem, 1.75rem + 4.2vw, 6.4rem);
+  --step-6: clamp(3rem, 1.6rem + 6.8vw, 9.5rem);
+  --step-7: clamp(3.4rem, 1rem + 11.5vw, 15rem);
+
+  --leading-tight: 0.92;
+  --leading-snug: 1.12;
+  --leading-normal: 1.55;
+  --tracking-display: -0.045em;
+  --tracking-mono: 0.06em;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.23rem + 0.07vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.47rem + 0.15vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.22vw, 0.9rem);
+  --space-s: clamp(1rem, 0.93rem + 0.3vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.44vw, 1.8rem);
+  --space-l: clamp(2rem, 1.87rem + 0.6vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.9vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.2vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.8rem + 5.2vw, 8.5rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 96rem;
+  --container-narrow: 44rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --measure: 62ch;
+  --hairline: 1px;
+  --header-h: 4.25rem;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration: 320ms;
+}
+
+/* 3. Dark mode — the night drawing board ------------------------------------ */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-950);
+  --color-bg-sunken: #0c0d0e;
+  --color-bg-raised: var(--night-850);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: #9c9992;
+  --color-rule: var(--night-100);
+  --color-rule-soft: var(--night-600);
+  --color-grid: rgb(233 231 226 / 0.06);
+  --color-accent: #ff7a3d;
+  --color-signal: #ff6d2e;
+  --color-on-signal: var(--night-950);
+  --color-focus: #ff7a3d;
+  --color-selection: #5a2a14;
+  --color-ok: #8fd3a8;
+  --color-error: #ff9b7a;
+
+  --draw-paper: var(--night-900);
+  --draw-ink: #e6e4df;
+  --draw-ink-2: #a3a09a;
+  --draw-ink-3: #5c5c5d;
+  --draw-signal: #ff6d2e;
+  --draw-poche: #e6e4df;
+  --draw-face-0: #303237;
+  --draw-face-1: #25272b;
+  --draw-face-2: #1c1d20;
+  --draw-ground: #1f2124;
+  --draw-glass: #3b4a55;
+  --draw-water: #22364a;
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ---------------------------------------------------------- */
+
+/* Cyanotype — Prussian-blue ink with red-pencil markups; a true blueprint at night. */
+:root[data-preset='cyanotype'] {
+  --color-bg: #e5ecf0;
+  --color-bg-sunken: #d6e0e6;
+  --color-bg-raised: #f1f5f7;
+  --color-text: #0d2742;
+  --color-text-soft: #22405f;
+  --color-text-muted: #45617c;
+  --color-rule: #0d2742;
+  --color-rule-soft: #b6c5cf;
+  --color-grid: rgb(13 39 66 / 0.08);
+  --color-accent: #ac2e17;
+  --color-signal: #c23a1e;
+  --color-on-signal: #ffffff;
+  --color-focus: #ac2e17;
+  --color-selection: #f7cfc4;
+  --color-error: #ac2e17;
+
+  --draw-paper: #eef3f6;
+  --draw-ink: #0e2c4d;
+  --draw-ink-2: #4f6b88;
+  --draw-ink-3: #93a9bd;
+  --draw-signal: #d23b1f;
+  --draw-poche: #0e2c4d;
+  --draw-face-0: #f7fafc;
+  --draw-face-1: #d2dee8;
+  --draw-face-2: #b0c4d5;
+  --draw-ground: #dce6ed;
+  --draw-glass: #a9c4d8;
+  --draw-water: #c1d6e4;
+}
+:root[data-preset='cyanotype'][data-theme='dark'] {
+  --color-bg: #0c2340;
+  --color-bg-sunken: #081a31;
+  --color-bg-raised: #122c4f;
+  --color-text: #e8f0f6;
+  --color-text-soft: #c2d3e1;
+  --color-text-muted: #93abc2;
+  --color-rule: #e8f0f6;
+  --color-rule-soft: #2b4a6e;
+  --color-grid: rgb(232 240 246 / 0.07);
+  --color-accent: #ff9a76;
+  --color-signal: #ff9a76;
+  --color-on-signal: #0c2340;
+  --color-focus: #ff9a76;
+  --color-selection: #5b3340;
+  --color-error: #ffb39b;
+
+  --draw-paper: #11305a;
+  --draw-ink: #eaf2f8;
+  --draw-ink-2: #a9c3dc;
+  --draw-ink-3: #5d7fa6;
+  --draw-signal: #ffb36b;
+  --draw-poche: #eaf2f8;
+  --draw-face-0: #2a5288;
+  --draw-face-1: #1f4577;
+  --draw-face-2: #183a67;
+  --draw-ground: #173c69;
+  --draw-glass: #3a6a9e;
+  --draw-water: #1d4a7c;
+}
+
+/* Terracotta — limewash and fired clay. */
+:root[data-preset='terracotta'] {
+  --color-bg: #ede5db;
+  --color-bg-sunken: #e2d7ca;
+  --color-bg-raised: #f6f1ea;
+  --color-text: #2a1b13;
+  --color-text-soft: #4a352a;
+  --color-text-muted: #6e5546;
+  --color-rule: #2a1b13;
+  --color-rule-soft: #cdbfae;
+  --color-grid: rgb(42 27 19 / 0.07);
+  --color-accent: #9c3b19;
+  --color-signal: #b54a24;
+  --color-on-signal: #ffffff;
+  --color-focus: #9c3b19;
+  --color-selection: #f3cdb8;
+  --color-error: #9c3b19;
+
+  --draw-paper: #f4eee6;
+  --draw-ink: #2b1d15;
+  --draw-ink-2: #7a6152;
+  --draw-ink-3: #b29c8a;
+  --draw-signal: #c4532a;
+  --draw-poche: #2b1d15;
+  --draw-face-0: #fbf7f2;
+  --draw-face-1: #e6d6c6;
+  --draw-face-2: #d0b8a2;
+  --draw-ground: #e7dccf;
+  --draw-glass: #c3c5bd;
+  --draw-water: #c9d3cf;
+}
+:root[data-preset='terracotta'][data-theme='dark'] {
+  --color-bg: #1a120e;
+  --color-bg-sunken: #120c09;
+  --color-bg-raised: #241913;
+  --color-text: #f1e6da;
+  --color-text-soft: #d6c4b2;
+  --color-text-muted: #a89280;
+  --color-rule: #f1e6da;
+  --color-rule-soft: #3f2e24;
+  --color-grid: rgb(241 230 218 / 0.06);
+  --color-accent: #f0905f;
+  --color-signal: #f0905f;
+  --color-on-signal: #1a120e;
+  --color-focus: #f0905f;
+  --color-selection: #5a3322;
+  --color-error: #f5a983;
+
+  --draw-paper: #211710;
+  --draw-ink: #f1e4d6;
+  --draw-ink-2: #b59c88;
+  --draw-ink-3: #6b5446;
+  --draw-signal: #f0905f;
+  --draw-poche: #f1e4d6;
+  --draw-face-0: #3d2c22;
+  --draw-face-1: #33251c;
+  --draw-face-2: #2a1e17;
+  --draw-ground: #2c2019;
+  --draw-glass: #4a4a44;
+  --draw-water: #2f3d3d;
+}

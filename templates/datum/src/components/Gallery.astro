@@ -1,0 +1,275 @@
+---
+/**
+ * Project drawings with an accessible lightbox.
+ *
+ * Without JavaScript each figure links to the full image file. With it, a
+ * native <dialog> opens: arrow keys step through the set, Escape or the close
+ * button closes it, and focus returns to the figure you opened.
+ */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Artwork from './Artwork.astro';
+import Icon from './Icon.astro';
+import { pad2 } from '../lib/format';
+
+interface Item {
+  image: ImageMetadata;
+  alt: string;
+  caption: string;
+  wide?: boolean;
+}
+interface Props {
+  items: Item[];
+  /** Figure numbers start here (the cover is usually Fig. 01). */
+  start?: number;
+}
+const { items, start = 2 } = Astro.props;
+
+const prepared = await Promise.all(
+  items.map(async (item, i) => {
+    const isDrawing = typeof item.image === 'function' || item.image.format === 'svg';
+    const full = isDrawing ? item.image.src : (await getImage({ src: item.image, width: 2000, format: 'webp' })).src;
+    return { ...item, full, isDrawing, n: pad2(start + i) };
+  }),
+);
+---
+
+<div class="gallery" data-gallery>
+  <ul class="g-grid">
+    {
+      prepared.map((item, i) => (
+        <li class:list={['g-item reveal-plot', { wide: item.wide }]}>
+          <figure>
+            <a class="g-link" href={item.full} data-gallery-open={i} data-caption={`Fig. ${item.n} — ${item.caption}`} data-kind={item.isDrawing ? 'drawing' : 'photo'}>
+              <Artwork src={item.image} alt={item.alt} sizes={item.wide ? '(max-width: 60rem) 100vw, 90rem' : '(max-width: 60rem) 100vw, 45rem'} />
+              <span class="g-zoom" aria-hidden="true">
+                <Icon name="expand" />
+              </span>
+              <span class="visually-hidden">(enlarge)</span>
+            </a>
+            <figcaption>
+              <span class="g-no">Fig. {item.n}</span>
+              {item.caption}
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-caption" data-lightbox>
+    <div class="lb-frame">
+      <div class="lb-bar">
+        <p class="lb-count mono" aria-hidden="true" data-lb-count></p>
+        <button class="button lb-btn" type="button" data-lb-close>
+          <Icon name="close" />
+          <span class="visually-hidden">Close</span>
+        </button>
+      </div>
+      <div class="lb-stage" data-lb-stage></div>
+      <div class="lb-foot">
+        <button class="button lb-btn" type="button" data-lb-prev>
+          <Icon name="arrow-left" />
+          <span class="visually-hidden">Previous drawing</span>
+        </button>
+        <p class="lb-caption" id="lightbox-caption" data-lb-caption></p>
+        <button class="button lb-btn" type="button" data-lb-next>
+          <Icon name="arrow" />
+          <span class="visually-hidden">Next drawing</span>
+        </button>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-lb-live></p>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const dialog = gallery.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const stage = dialog.querySelector<HTMLElement>('[data-lb-stage]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
+    const live = dialog.querySelector<HTMLElement>('[data-lb-live]')!;
+    const links = [...gallery.querySelectorAll<HTMLAnchorElement>('[data-gallery-open]')];
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const render = (i: number, announce: boolean) => {
+      current = (i + links.length) % links.length;
+      const link = links[current];
+      let node: Element;
+      if (link.dataset.kind === 'drawing') {
+        const svg = link.querySelector('svg, img');
+        node = svg ? (svg.cloneNode(true) as Element) : document.createElement('div');
+      } else {
+        const img = document.createElement('img');
+        img.src = link.href;
+        img.alt = link.querySelector('img')?.alt ?? '';
+        node = img;
+      }
+      stage.replaceChildren(node);
+      caption.textContent = link.dataset.caption ?? '';
+      const label = `${String(current + 1).padStart(2, '0')} / ${String(links.length).padStart(2, '0')}`;
+      count.textContent = label;
+      if (announce) live.textContent = `${caption.textContent} (${current + 1} of ${links.length})`;
+    };
+
+    links.forEach((link, i) => {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        opener = link;
+        render(i, false);
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => render(current - 1, true));
+    dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => render(current + 1, true));
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        render(current + 1, true);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        render(current - 1, true);
+      }
+    });
+    // Click on the backdrop closes the dialog.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      stage.replaceChildren();
+      live.textContent = '';
+      opener?.focus();
+    });
+  });
+</script>
+
+<style>
+  .g-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-m);
+    list-style: none;
+    padding: 0;
+    align-items: start;
+  }
+  .g-item.wide {
+    grid-column: 1 / -1;
+  }
+  .g-link {
+    position: relative;
+    display: block;
+    border: 1px solid var(--color-rule-soft);
+    cursor: zoom-in;
+  }
+  .g-link:hover,
+  .g-link:focus-visible {
+    border-color: var(--color-rule);
+  }
+  .g-zoom {
+    position: absolute;
+    right: 0.75rem;
+    top: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .g-link:hover .g-zoom,
+  .g-link:focus-visible .g-zoom {
+    opacity: 1;
+  }
+  figcaption {
+    display: flex;
+    gap: 1em;
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .g-no {
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    width: min(100% - 2rem, 110rem);
+    max-width: none;
+    height: min(100% - 2rem, 64rem);
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-rule);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .lightbox::backdrop {
+    background: rgb(10 10 11 / 0.82);
+  }
+  .lb-frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+  }
+  .lb-bar,
+  .lb-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-2xs) var(--space-s);
+  }
+  .lb-bar {
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .lb-foot {
+    border-top: 1px solid var(--color-rule-soft);
+  }
+  .lb-count {
+    color: var(--color-text-muted);
+  }
+  .lb-btn {
+    min-width: 2.875rem;
+    padding: 0.5rem;
+  }
+  .lb-stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: var(--space-s);
+    overflow: auto;
+  }
+  .lb-stage :global(svg),
+  .lb-stage :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .lb-caption {
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+  }
+  @media (max-width: 48rem) {
+    .g-grid {
+      grid-template-columns: 1fr;
+    }
+    .g-zoom {
+      opacity: 1;
+    }
+  }
+</style>

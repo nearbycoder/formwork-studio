@@ -1,0 +1,37 @@
+# Services shown on the studio page and home page.
+- id: architecture
+  title: Architecture
+  order: 1
+  summary: New buildings, extensions and adaptive reuse — from the first sketch through planning, construction and the first year of occupation.
+  items:
+    - New buildings and additions
+    - Adaptive reuse and heritage
+    - Mass timber and low-carbon construction
+    - Contract administration
+- id: interiors
+  title: Interiors
+  order: 2
+  summary: Rooms, joinery and lighting designed together, for homes, workplaces and hospitality — including fitting out our own buildings.
+  items:
+    - Interior architecture and joinery
+    - Lighting and material schemes
+    - Furniture selection and custom pieces
+    - Fit-out drawings and site visits
+- id: feasibility
+  title: Feasibility
+  order: 3
+  summary: Before you buy or brief — what a site can hold, what it might cost and what the planning risks are, set out in a short illustrated report.
+  items:
+    - Site capacity and massing studies
+    - Zoning and planning appraisal
+    - Budget and programme estimates
+    - Options for existing buildings
+- id: planning
+  title: Planning + consents
+  order: 4
+  summary: Applications, design review and the conversations around them — with neighbours, heritage officers and the agencies that guard the coast.
+  items:
+    - Planning and land-use applications
+    - Design review presentations
+    - Heritage and coastal consents
+    - Community engagement

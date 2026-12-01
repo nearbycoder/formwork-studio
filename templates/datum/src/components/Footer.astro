@@ -1,0 +1,255 @@
+---
+/**
+ * The footer is drawn as a drawing-sheet title block: studio, contact, index,
+ * and the current sheet's number and title, under a full-width wordmark.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Sheet number for the title block, e.g. "A-101". */
+  sheet?: string;
+  /** Sheet title (usually the page title). */
+  sheetTitle?: string;
+}
+const { sheet = 'A-000', sheetTitle = 'Index' } = Astro.props;
+const year = new Date().getFullYear();
+const a = site.address;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <svg class="wordmark" viewBox="0 0 1000 164" aria-hidden="true" focusable="false">
+      <text x="1" y="158" textLength="996" lengthAdjust="spacing">{site.name}</text>
+    </svg>
+
+    <div class="title-block">
+      <div class="tb-cell tb-studio">
+        <p class="tb-label">Studio</p>
+        <p class="tb-name">{site.legalName}</p>
+        <address>
+          {a.building}<br />
+          {a.street}<br />
+          {a.locality}, {a.region} {a.postalCode}
+        </address>
+      </div>
+
+      <div class="tb-cell">
+        <p class="tb-label">Contact</p>
+        <ul class="tb-list">
+          <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+          <li><a class="tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a></li>
+          <li class="tb-muted">{site.contact.hours}</li>
+        </ul>
+      </div>
+
+      <nav class="tb-cell" aria-label="Footer">
+        <p class="tb-label">Index</p>
+        <ul class="tb-list">
+          {
+            site.nav.map((item) => (
+              <li>
+                <a href={url(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="tb-cell">
+        <p class="tb-label">Elsewhere</p>
+        <ul class="tb-list">
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+          {
+            site.footerLinks.map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="tb-cell tb-sheet">
+        <dl>
+          <div>
+            <dt class="tb-label">Sheet</dt>
+            <dd class="tb-sheet-no">{sheet}</dd>
+          </div>
+          <div>
+            <dt class="tb-label">Title</dt>
+            <dd>{sheetTitle}</dd>
+          </div>
+          <div>
+            <dt class="tb-label">Scale</dt>
+            <dd>1:1</dd>
+          </div>
+          <div>
+            <dt class="tb-label">Drawn</dt>
+            <dd>{site.initials}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="tb-cell tb-cta">
+        <p class="tb-label">New work</p>
+        <a class="button button-signal" href={url(site.cta.href)}>
+          {site.cta.label}
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-meta mono">
+      <p>© <span data-volatile>{year}</span> {site.legalName}</p>
+      <p>{a.coordinates}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-3xl);
+    padding-bottom: var(--space-l);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .wordmark {
+    width: 100%;
+    height: auto;
+    margin-top: var(--space-l);
+    overflow: visible;
+  }
+  .wordmark text {
+    font-family: var(--font-sans);
+    font-size: 209px;
+    font-weight: 600;
+    letter-spacing: -8.4px;
+    fill: var(--color-text);
+  }
+  .title-block {
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 0.75fr 1fr 1.15fr 1.15fr;
+    margin-top: var(--space-l);
+    border: var(--hairline) solid var(--color-rule);
+  }
+  .tb-cell {
+    padding: var(--space-s);
+    border-left: var(--hairline) solid var(--color-rule);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+  .tb-cell:first-child {
+    border-left: 0;
+  }
+  .tb-label {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-2xs);
+  }
+  .tb-name {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  address {
+    font-style: normal;
+    color: var(--color-text-soft);
+  }
+  .tb-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+  }
+  .tb-list a {
+    text-decoration: none;
+  }
+  .tb-list a:hover {
+    text-decoration: underline;
+  }
+  .tb-muted {
+    color: var(--color-text-muted);
+  }
+  .tb-sheet dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs) var(--space-s);
+  }
+  .tb-sheet dt {
+    margin-bottom: 0.1rem;
+  }
+  .tb-sheet dd {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .tb-sheet-no {
+    color: var(--color-accent);
+  }
+  .tb-cta {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .tb-cta .button {
+    align-self: flex-start;
+    white-space: nowrap;
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    padding-top: var(--space-s);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 80rem) {
+    .title-block {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .tb-cell:nth-child(3n + 1) {
+      border-left: 0;
+    }
+    .tb-cell:nth-child(n + 4) {
+      border-top: var(--hairline) solid var(--color-rule);
+    }
+  }
+  @media (max-width: 44rem) {
+    .title-block {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tb-cell {
+      border-left: var(--hairline) solid var(--color-rule);
+    }
+    .tb-cell:nth-child(odd) {
+      border-left: 0;
+    }
+    .tb-cell:nth-child(n + 3) {
+      border-top: var(--hairline) solid var(--color-rule);
+    }
+  }
+  @media (max-width: 26rem) {
+    .title-block {
+      grid-template-columns: 1fr;
+    }
+    .tb-cell {
+      border-left: 0;
+    }
+    .tb-cell:nth-child(n + 2) {
+      border-top: var(--hairline) solid var(--color-rule);
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+# Awards, press and exhibitions — shown on the studio page (newest first).
+- id: cascadia-2025-tidewater
+  year: 2025
+  kind: award
+  title: Honor Award, Civic
+  source: Cascadia Design Awards
+  project: tidewater-library
+  result: Winner
+- id: timber-2025-tidewater
+  year: 2025
+  kind: award
+  title: Pacific Timber Prize
+  source: Pacific Timber Council
+  project: tidewater-library
+  result: Shortlisted
+- id: nwir-2025-northlight
+  year: 2025
+  kind: award
+  title: Best Residential Interior
+  source: Northwest Interiors Review
+  project: northlight-apartment
+  result: Winner
+- id: plan-section-2025
+  year: 2025
+  kind: press
+  title: '“A library that reads the river”'
+  source: Plan & Section, issue 41
+  project: tidewater-library
+- id: meridian-2026
+  year: 2026
+  kind: award
+  title: Meridian Pavilion International Competition
+  source: Meridian Arts Foundation
+  project: meridian-pavilion
+  result: Shortlisted
+- id: nwra-2024-larch
+  year: 2024
+  kind: award
+  title: Best House under 400 m²
+  source: Northwest Residential Awards
+  project: larch-house
+  result: Winner
+- id: preservation-2024-kiln
+  year: 2024
+  kind: award
+  title: Adaptive Reuse Award
+  source: Portland Preservation Awards
+  project: kiln-yard
+  result: Winner
+- id: dwelling-2024
+  year: 2024
+  kind: press
+  title: '“Six houses, one garden”'
+  source: Dwelling Quarterly
+  project: fernhill-courtyard
+- id: exhibition-2024
+  year: 2024
+  kind: exhibition
+  title: Drawn, Not Rendered — architects' drawings 2014–2024
+  source: Coastline Gallery, Seattle
+- id: housing-2023-fernhill
+  year: 2023
+  kind: award
+  title: Winner, Multi-family
+  source: Oregon Housing Design Awards
+  project: fernhill-courtyard
+  result: Winner
+- id: cascadia-2023-kiln
+  year: 2023
+  kind: award
+  title: Merit Award, Workplace
+  source: Cascadia Design Awards
+  project: kiln-yard
+  result: Merit

@@ -1,0 +1,60 @@
+---
+/**
+ * Renders an image slot. Generated drawings (SVG) are inlined so they follow
+ * the colour theme; photographs go through astro:assets <Picture> (AVIF/WebP,
+ * responsive widths). Swap a drawing for a photo in the content frontmatter and
+ * nothing else needs to change.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { SvgComponent } from 'astro/types';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Hide from assistive technology (when a nearby link or caption already says it). */
+  decorative?: boolean;
+  class?: string;
+  sizes?: string;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  widths?: number[];
+}
+const {
+  src,
+  alt,
+  decorative = false,
+  class: className,
+  sizes = '(max-width: 60rem) 100vw, 60vw',
+  loading = 'lazy',
+  fetchpriority,
+  widths = [480, 800, 1200, 1800],
+} = Astro.props;
+const inline = typeof src === 'function';
+const Drawing = src as unknown as SvgComponent;
+---
+
+{
+  inline ? (
+    <Drawing
+      class:list={['drawing', className]}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : alt}
+      aria-hidden={decorative ? 'true' : undefined}
+      focusable="false"
+    />
+  ) : src.format === 'svg' ? (
+    <img class:list={['drawing', className]} src={src.src} width={src.width} height={src.height} alt={decorative ? '' : alt} loading={loading} decoding="async" />
+  ) : (
+    <Picture
+      src={src}
+      alt={decorative ? '' : alt}
+      widths={widths}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      class:list={['photo', className]}
+    />
+  )
+}

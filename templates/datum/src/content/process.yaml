@@ -1,0 +1,31 @@
+# How a project runs — shown as a timeline on the studio page.
+- id: brief
+  step: 1
+  title: Brief + site
+  duration: 2–4 weeks
+  summary: We walk the site with you, listen, and write down what the project needs to do. You leave with a brief, a budget range and a programme.
+- id: feasibility
+  step: 2
+  title: Feasibility
+  duration: 3–6 weeks
+  summary: Massing studies, zoning checks and early cost advice. We test several options before recommending one.
+- id: concept
+  step: 3
+  title: Concept design
+  duration: 6–10 weeks
+  summary: Plans, sections and models of a single idea, developed with you and checked against cost and planning.
+- id: planning
+  step: 4
+  title: Developed design + planning
+  duration: 3–6 months
+  summary: Engineers join, materials are chosen and the application is made. We present at design review and answer the questions that follow.
+- id: technical
+  step: 5
+  title: Technical design + tender
+  duration: 3–5 months
+  summary: The drawings a builder prices from and builds to — and a tender process that compares like with like.
+- id: construction
+  step: 6
+  title: Construction + aftercare
+  duration: 9–24 months
+  summary: Weekly site visits, contract administration and a year of aftercare once you have moved in.

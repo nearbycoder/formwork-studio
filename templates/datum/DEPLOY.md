@@ -1,0 +1,96 @@
+# Deploying Datum
+
+Datum builds to plain static files (`dist/`), so it can be hosted almost anywhere —
+usually for free. Pick one of the four guides below.
+
+## Before you deploy: two settings
+
+| Variable | Example | Purpose |
+| --- | --- | --- |
+| `SITE_URL` | `https://www.yourstudio.com` | Your public address. Used for canonical URLs, the sitemap, RSS and social images. |
+| `BASE_PATH` | `/` (default) or `/my-repo/` | Only needed if the site lives in a sub-folder, such as a GitHub Pages project site. |
+
+Set them as environment variables in your host's dashboard, or edit the fallback
+values at the top of `astro.config.mjs`. Build settings for every host:
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Node.js version:** 24 (22.23 or newer works)
+
+First, put the project in your own Git repository (GitHub, GitLab or Bitbucket):
+
+```bash
+git init && git add . && git commit -m "Datum"
+git remote add origin git@github.com:you/your-studio-site.git
+git push -u origin main
+```
+
+---
+
+## GitHub Pages
+
+The project includes `.github/workflows/deploy-github-pages.yml`.
+
+1. Push the project to GitHub.
+2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main` (or run the workflow from the **Actions** tab). The site is published at
+   `https://<user>.github.io/<repo>/`.
+
+The workflow fills in `SITE_URL` and `BASE_PATH` automatically. For a custom domain,
+add it under **Settings → Pages → Custom domain**, then delete the two `env` lines in
+the workflow (the site will be served from the domain root).
+
+## Netlify
+
+`netlify.toml` already contains the build settings.
+
+1. Go to [app.netlify.com/start](https://app.netlify.com/start) and import your repository.
+2. Under **Environment variables**, add `SITE_URL` (your Netlify or custom domain).
+3. Deploy. `public/_headers` adds security and caching headers automatically.
+
+Using Netlify Forms? Set `forms.netlify: true` in `src/site.config.ts` — see CUSTOMIZING.md §7.
+
+## Vercel
+
+`vercel.json` already contains the build settings and headers.
+
+1. Go to [vercel.com/new](https://vercel.com/new) and import your repository.
+2. Add the `SITE_URL` environment variable.
+3. Deploy.
+
+## Cloudflare Pages
+
+**From Git (recommended)**
+
+1. In the Cloudflare dashboard open **Workers & Pages → Create → Pages → Connect to Git**.
+2. Choose your repository. Framework preset: **Astro** (build `npm run build`, output `dist`).
+3. Add environment variables `SITE_URL` and `NODE_VERSION` = `24`.
+4. Save and deploy. `public/_headers` is applied automatically.
+
+**From your computer**
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name your-studio-site
+```
+
+## Custom domains
+
+Every host above supports custom domains with free HTTPS. After connecting the
+domain, set `SITE_URL` to it and redeploy so canonical URLs and the sitemap match.
+
+## One-click buttons for your own README
+
+Once your copy is in a Git repository, these buttons let colleagues deploy it in one
+click (replace the repository URL):
+
+```markdown
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/you/your-studio-site)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/you/your-studio-site)
+```
+
+## After launch
+
+- Submit `https://www.yourstudio.com/sitemap-index.xml` in Google Search Console and Bing Webmaster Tools.
+- Share a page on LinkedIn to check the social image (use their Post Inspector to refresh caches).
+- Run a Lighthouse audit in Chrome DevTools — Datum scores 98–100 in every category out of the box.

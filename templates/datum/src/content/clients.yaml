@@ -1,0 +1,13 @@
+# Selected clients — shown on the studio page.
+- { id: tidewater-trust, name: Tidewater Library Trust, sector: Civic }
+- { id: kiln-yard-partners, name: Kiln Yard Partners, sector: Workplace }
+- { id: saltgrass, name: Saltgrass Hospitality Co., sector: Hospitality }
+- { id: meridian-arts, name: Meridian Arts Foundation, sector: Culture }
+- { id: ropewalk-hotels, name: Ropewalk Hotels, sector: Hospitality }
+- { id: fernhill-coop, name: Fernhill Housing Cooperative, sector: Housing }
+- { id: columbia-gorge-trust, name: Columbia Gorge Land Trust, sector: Landscape }
+- { id: northbank-school, name: Northbank Montessori School, sector: Education }
+- { id: harbor-district, name: Harbor District Council, sector: Civic }
+- { id: alder-street, name: Alder Street Studios, sector: Workplace }
+- { id: estuary-foundation, name: Estuary Arts Foundation, sector: Culture }
+- { id: private-clients, name: Private clients in Oregon, Washington and California, sector: Residential }

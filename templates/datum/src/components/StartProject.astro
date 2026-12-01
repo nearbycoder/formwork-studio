@@ -1,0 +1,99 @@
+---
+/**
+ * The closing call to action, drawn as a sheet with registration marks.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import Dimension from './Dimension.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Have a site, a brief — or <em>just a hunch?</em>',
+  text = 'Tell us what you are thinking about. We reply to every enquiry within three working days, and the first conversation is always free.',
+} = Astro.props;
+---
+
+<section class="start container" aria-labelledby="start-title">
+  <div class="start-sheet">
+    <p class="eyebrow eyebrow-accent">New work</p>
+    <h2 id="start-title" class="reveal" set:html={title} />
+    <Dimension label={`${site.address.locality} — ${site.address.coordinates}`} class="start-dim" />
+    <div class="start-foot">
+      <p class="start-text">{text}</p>
+      <div class="start-actions">
+        <a class="button button-signal" href={url(site.cta.href)}>
+          {site.cta.label}
+          <Icon name="arrow" />
+        </a>
+        <a class="link-arrow" href={`mailto:${site.contact.newWork}`}>{site.contact.newWork}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .start {
+    margin-top: var(--space-3xl);
+  }
+  .start-sheet {
+    --mark: var(--color-text);
+    position: relative;
+    padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+    border: 1px solid var(--color-rule);
+    background:
+      linear-gradient(var(--mark), var(--mark)) 10px 4px / 1px 13px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 4px 10px / 13px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 10px) 4px / 1px 13px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 4px) 10px / 13px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 10px calc(100% - 4px) / 1px 13px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 4px calc(100% - 10px) / 13px 1px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 10px) calc(100% - 4px) / 1px 13px no-repeat,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 4px) calc(100% - 10px) / 13px 1px no-repeat,
+      var(--color-bg-raised);
+  }
+  h2 {
+    margin-top: var(--space-s);
+    font-size: var(--step-6);
+    font-weight: 500;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    max-width: 14ch;
+  }
+  h2 :global(em) {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .start :global(.start-dim) {
+    margin-block: var(--space-l);
+  }
+  .start-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-m) var(--space-xl);
+    align-items: end;
+  }
+  .start-text {
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--color-text-soft);
+    max-width: 40ch;
+  }
+  .start-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+  @media (max-width: 56rem) {
+    .start-sheet {
+      padding: var(--space-xl) var(--space-m) var(--space-l);
+    }
+    .start-foot {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
