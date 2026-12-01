@@ -91,7 +91,9 @@ node scripts/publish-pages.mjs                         # push built output to ne
 - **CI** (`.github/workflows/ci.yml`, on push/PR): checkout-service typecheck + tests
   against a `stripe-mock` service container + Worker bundle; builds every site; link and CSS checks.
 - **Quality** (`.github/workflows/quality.yml`, manual): Lighthouse CI, Playwright
-  visual/a11y, E2E purchase flow and zip verification — kept manual to save private-repo minutes.
+  visual/a11y, E2E purchase flow and zip verification — kept manual to save private-repo minutes
+  (about 75 minutes for all thirteen sites; untick the `lighthouse` input to skip its ~45 minutes
+  when only tests or packaging changed).
 
 ## Status
 
