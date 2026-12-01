@@ -21,7 +21,7 @@ export default defineConfig({
   expect: {
     // Full-page captures of the tallest pages take a few seconds each on a 2-core CI runner,
     // and a screenshot assertion needs two matching captures.
-    timeout: 20_000,
+    timeout: 30_000,
     toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled', caret: 'hide', scale: 'css' },
   },
   use: {
