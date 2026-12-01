@@ -1,0 +1,60 @@
+---
+/**
+ * <Steps> — wrap a Markdown ordered list to render it as numbered steps
+ * connected by a rail. Available in every MDX file without an import.
+ */
+---
+
+<div class="steps"><slot /></div>
+
+<style>
+  .steps :global(> ol) {
+    list-style: none;
+    counter-reset: step;
+    padding-left: 0;
+  }
+  .steps :global(> ol > li) {
+    position: relative;
+    counter-increment: step;
+    padding: 0 0 1.6rem 3rem;
+    margin: 0;
+  }
+  .steps :global(> ol > li::before) {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--color-accent-line);
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .steps :global(> ol > li::after) {
+    content: '';
+    position: absolute;
+    left: calc(0.95rem - 0.5px);
+    top: 2.3rem;
+    bottom: 0.4rem;
+    width: 1px;
+    background: linear-gradient(var(--color-accent-line), var(--color-line));
+  }
+  .steps :global(> ol > li:last-child) {
+    padding-bottom: 0;
+  }
+  .steps :global(> ol > li:last-child::after) {
+    display: none;
+  }
+  .steps :global(> ol > li > * + *) {
+    margin-top: 0.8rem;
+  }
+  .steps :global(> ol > li > p:first-child) {
+    padding-top: 0.15rem;
+  }
+</style>

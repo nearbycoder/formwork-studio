@@ -1,0 +1,32 @@
+---
+title: Vector search without a second database
+description: Most retrieval pipelines copy data into a separate vector store. Keeping embeddings next to your rows removes a sync job and a failure mode.
+date: 2026-10-09
+author: noor-rahimi
+category: Guides
+tags: [AI, vectors, RAG]
+art: vectors
+---
+
+A typical retrieval-augmented generation (RAG) stack has three copies of the truth: your application database, a vector store and the sync job between them. When the sync lags, your assistant cites a document that was deleted an hour ago.
+
+Basalt stores embeddings in a `vector` column on the same row as the text, the permissions and the timestamps. Retrieval is a query:
+
+```sql
+select d.id, d.title, d.body
+from vector_top_k('documents_embedding_idx', vector(:q), 8) v
+join documents d on d.rowid = v.id
+where d.workspace_id = :workspace and d.deleted_at is null;
+```
+
+## What you get for free
+
+- **Permissions.** The `where` clause enforces the same tenancy rules as the rest of your app.
+- **Freshness.** A deleted or edited row is gone from results the moment the transaction commits.
+- **Joins.** Rank by similarity, then join authors, tags or access lists without a second round trip.
+
+## When a separate vector store still makes sense
+
+If you search billions of vectors across tenants with no filters, a dedicated engine may be cheaper. For the far more common case — millions of vectors, always filtered by tenant — one database is simpler and faster.
+
+The [vector search guide](/docs/guides/vector-search/) walks through schema, indexing and hybrid search.

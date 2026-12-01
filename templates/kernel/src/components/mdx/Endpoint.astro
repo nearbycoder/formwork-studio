@@ -1,0 +1,60 @@
+---
+/**
+ * <Endpoint method="POST" path="/v1/query" host="https://…" /> — an API
+ * endpoint header for reference docs. Available in MDX without an import.
+ */
+interface Props {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  path: string;
+  host?: string;
+}
+const { method, path, host } = Astro.props;
+---
+
+<div class="endpoint" data-code>
+  <span class:list={['method', `m-${method.toLowerCase()}`]}>{method}</span>
+  <code>{path}</code>
+  {host && <span class="host">{host}</span>}
+</div>
+
+<style>
+  .endpoint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--code-bg);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .method {
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-s);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+  .m-get {
+    color: var(--color-ok);
+    background: var(--color-ok-soft);
+  }
+  .m-delete {
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+  code {
+    color: var(--color-heading);
+    font-weight: 500;
+  }
+  .host {
+    flex-basis: 100%;
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+    overflow-wrap: anywhere;
+  }
+</style>

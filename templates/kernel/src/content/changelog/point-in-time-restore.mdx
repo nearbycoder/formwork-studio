@@ -1,0 +1,17 @@
+---
+title: Point-in-time restore to any second
+description: Restore a database — or create a branch — from any second in your retention window, from the console or the CLI.
+date: 2026-09-09
+version: 2.2.0
+tags: [feature, improvement]
+---
+
+Basalt now keeps a continuous WAL archive for every database. Restore to any second in your plan's retention window: 24 hours on Hobby, 7 days on Pro, 30 days on Scale.
+
+```bash
+basalt restore acme-store --to "2026-09-08 14:32:07" --as-branch before-migration
+```
+
+Restoring **as a branch** is the safe default: inspect the data, copy what you need, and delete the branch when you are done. Restoring in place is available from the console with a confirmation step.
+
+Retention on Scale also increased from 14 to 30 days at no extra cost.

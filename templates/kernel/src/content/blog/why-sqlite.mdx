@@ -1,0 +1,30 @@
+---
+title: Why we built Basalt on SQLite
+description: SQLite is the most deployed database in the world. It is also, it turns out, an excellent foundation for a replicated, multi-region service.
+date: 2026-09-16
+author: teo-lindahl
+category: Engineering
+tags: [SQLite, architecture]
+art: regions
+---
+
+When we started Basalt we evaluated building on Postgres, on a custom storage engine and on SQLite. We chose SQLite, and three years in we would make the same choice.
+
+## A single file is a superpower
+
+A SQLite database is a single file with a documented format and a write-ahead log. That makes replication conceptually simple: ship WAL frames from the primary and apply them in order on each replica. Branching is copy-on-write over pages. Backups are page snapshots plus WAL segments.
+
+## The ecosystem already exists
+
+Every language has a SQLite driver, every ORM supports it and every developer has used it. Being compatible with that ecosystem meant our users could start with tools they already know.
+
+## What we had to build
+
+SQLite is an embedded library, not a server. We built the parts a hosted database needs around it:
+
+- A network protocol and the HTTP [Query API](/docs/api/query/).
+- WAL streaming, failover and consistency tracking.
+- Access control, tokens and row-level policies.
+- A vector index that lives in the same file as your tables.
+
+We contribute fixes upstream and publish our WAL streaming format as an open specification.

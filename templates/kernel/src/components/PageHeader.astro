@@ -1,0 +1,68 @@
+---
+/**
+ * Header band for inner pages: optional breadcrumbs, an eyebrow, the page
+ * title (may contain <span class="accent">…</span>), a lede and actions.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  eyebrow?: string;
+  /** HTML allowed (e.g. a highlighted <span class="accent">word</span>). */
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+  align?: 'left' | 'center';
+}
+const { eyebrow, title, lede, crumbs, align = 'left' } = Astro.props;
+---
+
+<header class:list={['page-header', `align-${align}`]}>
+  <div class="grid-backdrop" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="container-wide inner">
+    {crumbs && <Breadcrumbs items={crumbs} />}
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 set:html={title} />
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-2xl) var(--space-xl);
+    overflow: hidden;
+  }
+  .glow {
+    --glow-size: 46rem;
+    top: -20rem;
+    left: 50%;
+    transform: translateX(-30%);
+  }
+  .inner {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .align-center .inner {
+    justify-items: center;
+    text-align: center;
+  }
+  .align-center .lede {
+    margin-inline: auto;
+  }
+  h1 {
+    max-width: 20ch;
+    font-size: var(--step-6);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  h1 :global(.accent) {
+    color: var(--color-accent);
+  }
+  .lede {
+    margin-top: var(--space-3xs);
+  }
+</style>

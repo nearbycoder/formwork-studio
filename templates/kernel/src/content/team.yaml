@@ -1,0 +1,34 @@
+# People: blog authors and the About page. `photo` is optional — without it a
+# gradient monogram is generated. Use the `id` to set a blog post's `author`.
+- id: mara-okonkwo
+  name: Mara Okonkwo
+  role: Co-founder & CEO
+  bio: Previously led storage infrastructure at a large payments company. Writes about pricing, product and why databases should be boring.
+  founder: true
+  order: 1
+- id: teo-lindahl
+  name: Teo Lindahl
+  role: Co-founder & CTO
+  bio: Spent a decade on replication and consensus systems. Designed Basalt's WAL streaming and the copy-on-write branch store.
+  founder: true
+  order: 2
+- id: ines-calloway
+  name: Ines Calloway
+  role: Head of Developer Relations
+  bio: Former SDK maintainer and conference organiser. Owns the docs, the samples and the Discord.
+  order: 3
+- id: jun-watanabe
+  name: Jun Watanabe
+  role: Staff Engineer, Replication
+  bio: Works on the edge read path and the latency budget. Has opinions about p99.
+  order: 4
+- id: rosa-delgado
+  name: Rosa Delgado
+  role: Design Lead
+  bio: Designs the console, the CLI output and anything else a developer has to look at.
+  order: 5
+- id: noor-rahimi
+  name: Noor Rahimi
+  role: Engineering Manager, SDKs
+  bio: Leads the TypeScript, Python and Go SDK teams. Believes every error message should tell you what to do next.
+  order: 6

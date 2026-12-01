@@ -1,0 +1,81 @@
+---
+/** Accordion of questions and answers (native <details>, no JavaScript). */
+interface Props {
+  faqs: { q: string; a: string }[];
+}
+const { faqs } = Astro.props;
+---
+
+<div class="faq">
+  {
+    faqs.map((f) => (
+      <details>
+        <summary>
+          <span>{f.q}</span>
+          <span class="toggle" aria-hidden="true" />
+        </summary>
+        <p>{f.a}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    border-top: 1px solid var(--color-line);
+  }
+  details {
+    border-bottom: 1px solid var(--color-line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: 1.15rem;
+    font-size: var(--step-0);
+    font-weight: 550;
+    color: var(--color-heading);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--color-accent);
+  }
+  .toggle {
+    position: relative;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-s);
+  }
+  .toggle::before,
+  .toggle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.7rem;
+    height: 1.5px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .toggle::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  details[open] .toggle::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  details p {
+    max-width: 68ch;
+    padding-bottom: 1.25rem;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.7;
+  }
+</style>

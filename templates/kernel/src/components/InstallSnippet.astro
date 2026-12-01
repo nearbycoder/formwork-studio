@@ -1,0 +1,93 @@
+---
+/**
+ * One-line install command with a copy button, e.g. `$ npm install @basalt/client`.
+ * The command defaults to `product.install` in site.config.ts.
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  command?: string;
+  /** Smaller variant for footers and cards. */
+  compact?: boolean;
+  class?: string;
+}
+const { command = site.product.install, compact = false, class: className } = Astro.props;
+---
+
+<div class:list={['install', { compact }, className]} data-code>
+  <span class="prompt" aria-hidden="true">$</span>
+  <code>{command}</code>
+  <button type="button" class="install-copy" data-copy-code hidden>
+    <Icon name="copy" size="15" />
+    <Icon name="check" size="15" class="icon-done" />
+    <span class="visually-hidden">Copy “{command}” to clipboard</span>
+  </button>
+</div>
+
+<style>
+  .install {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.35rem 0.3rem 0.95rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--code-bg) 88%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    box-shadow: var(--shadow-card);
+  }
+  .compact {
+    min-height: 2.4rem;
+    font-size: var(--step--2);
+  }
+  .prompt {
+    color: var(--color-accent);
+    user-select: none;
+  }
+  code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-heading);
+  }
+  .install-copy {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    margin-left: auto;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--color-text-soft);
+    cursor: pointer;
+  }
+  .install-copy[hidden] {
+    display: none;
+  }
+  .install-copy:hover {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface-2);
+    color: var(--color-heading);
+  }
+  .install-copy :global(svg) {
+    grid-area: 1 / 1;
+  }
+  .install-copy :global(.icon-done) {
+    visibility: hidden;
+  }
+  .install-copy:global(.is-copied) {
+    color: var(--color-ok);
+  }
+  .install-copy:global(.is-copied) :global(.icon-done) {
+    visibility: visible;
+  }
+  .install-copy:global(.is-copied) :global(svg:first-child) {
+    visibility: hidden;
+  }
+</style>

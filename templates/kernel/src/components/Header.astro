@@ -1,0 +1,249 @@
+---
+/**
+ * Sticky, translucent site header. Below 70rem the navigation moves into a
+ * full-screen menu that uses the Popover API (no JavaScript needed).
+ */
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container-wide header-inner">
+    <a class="brand" href={url('/')} aria-label={`${site.name} — home`}>
+      <Logo />
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <ThemeToggle />
+      <a class="signin" href={site.links.signIn}>Sign in</a>
+      <a class="button button-primary button-small header-cta" href={url(site.cta.href)}>{site.cta.label}</a>
+      <button class="menu-button" type="button" popovertarget="mobile-menu">
+        <Icon name="menu" size="18" />
+        <span class="visually-hidden">Open menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" popover>
+    <div class="mobile-menu-head">
+      <Logo />
+      <button class="menu-button menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+        <Icon name="close" size="18" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile">
+      <ol>
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                <span class="num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="mobile-menu-foot">
+      <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label} <Icon name="arrow" class="arrow" /></a>
+      <a class="button" href={url(site.secondaryCta.href)}>{site.secondaryCta.label}</a>
+      <a class="button button-ghost" href={site.links.signIn}>Sign in</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--header-bg);
+    -webkit-backdrop-filter: saturate(150%) blur(14px);
+    backdrop-filter: saturate(150%) blur(14px);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    height: var(--header-height);
+  }
+  .brand {
+    display: inline-flex;
+    flex: none;
+    text-decoration: none;
+    border-radius: var(--radius-s);
+  }
+  .primary-nav {
+    flex: 1;
+  }
+  .primary-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    list-style: none;
+    padding: 0;
+  }
+  .primary-nav a {
+    position: relative;
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-s);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .primary-nav a:hover {
+    color: var(--color-heading);
+    background: var(--color-surface-2);
+  }
+  .primary-nav a[aria-current='page'] {
+    color: var(--color-heading);
+  }
+  .primary-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.78rem;
+    width: 1.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-glow-a), var(--color-glow-b));
+    transform: translateX(-50%);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+  }
+  .signin {
+    padding: 0.45rem 0.4rem;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: var(--radius-s);
+  }
+  .signin:hover {
+    color: var(--color-heading);
+  }
+  .menu-button {
+    display: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-heading);
+    cursor: pointer;
+  }
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 75rem) {
+    .primary-nav a {
+      padding-inline: 0.5rem;
+    }
+    .signin {
+      display: none;
+    }
+  }
+  @media (max-width: 66rem) {
+    .primary-nav {
+      display: none;
+    }
+    .menu-button {
+      display: inline-grid;
+    }
+    .mobile-menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-l);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0 var(--gutter) var(--space-l);
+      border: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+    }
+    .mobile-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--header-height);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .mobile-menu ol {
+      list-style: none;
+      padding: 0;
+    }
+    .mobile-menu li {
+      border-bottom: 1px solid var(--color-line);
+    }
+    .mobile-menu ol a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-s);
+      padding-block: 0.85rem;
+      font-size: var(--step-3);
+      font-weight: 600;
+      letter-spacing: var(--tracking-tight);
+      color: var(--color-heading);
+      text-decoration: none;
+    }
+    .mobile-menu ol a[aria-current='page'] {
+      color: var(--color-accent);
+    }
+    .mobile-menu .num {
+      font-family: var(--font-mono);
+      font-size: var(--step--1);
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
+    .mobile-menu-foot {
+      display: grid;
+      gap: 0.6rem;
+    }
+  }
+  @media (max-width: 23rem) {
+    .header-cta {
+      display: none;
+    }
+  }
+</style>

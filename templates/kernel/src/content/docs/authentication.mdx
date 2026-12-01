@@ -1,0 +1,62 @@
+---
+title: Authentication
+description: Database tokens, platform tokens and how to scope, store and rotate them safely.
+section: Getting started
+order: 2
+updated: 2026-11-02
+---
+
+Basalt uses bearer tokens for every request. There are two kinds, and most apps only ever need the first.
+
+| Token | Prefix | Grants access to | Typical use |
+| --- | --- | --- | --- |
+| Database token | `bsl_db_` | One database and its branches | Your application, CI jobs |
+| Platform token | `bsl_pt_` | Your organisation's API: create databases, manage members | Infrastructure as code, scripts |
+
+## Create a database token
+
+```bash
+basalt token create acme-store --scope read-write --expires 90d
+```
+
+Tokens can be `read-only` or `read-write`, and can be limited to specific branches with `--branch`. A read-only token is a good default for analytics tools and edge functions that never write.
+
+<Callout type="warning" title="Keep tokens out of the browser">
+Database tokens are secrets. Call Basalt from your server, an edge function or an embedded replica — never ship a token in client-side JavaScript. For public, per-user access use row-level policies with short-lived [JWT tokens](#short-lived-jwt-tokens).
+</Callout>
+
+## Send the token
+
+Every SDK reads `BASALT_TOKEN` from the environment. Over HTTP, pass it in the `Authorization` header:
+
+```bash
+curl https://acme-store.iad.basalt.example/v1/query \
+  -H "Authorization: Bearer $BASALT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "statements": ["select 1"] }'
+```
+
+## Short-lived JWT tokens
+
+For per-user access from untrusted environments, mint a JWT on your server with a database token's signing key. JWTs expire in minutes and carry claims that row-level policies can read.
+
+```ts title="app/api/token.ts"
+import { signToken } from '@basalt/client/jwt';
+
+export async function GET(request: Request) {
+  const user = await requireUser(request);
+  const token = await signToken({ database: 'acme-store', claims: { user_id: user.id }, expiresIn: '10m' });
+  return Response.json({ token });
+}
+```
+
+## Rotate a token
+
+Rotation is zero-downtime: create the new token, deploy it, then revoke the old one.
+
+```bash
+basalt token create acme-store --scope read-write --name api-2026-12
+basalt token revoke acme-store api-2026-09
+```
+
+Revoked tokens stop working within 30 seconds in every region.

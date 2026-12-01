@@ -1,0 +1,32 @@
+# Quotes on the home page. Sample text — replace with real, approved quotes.
+- id: hana-ishikawa
+  quote: We moved sessions and feature flags to Basalt in an afternoon. p95 for signed-in pages dropped from 180 ms to 31 ms, and we deleted a cache layer.
+  name: Hana Ishikawa
+  role: Staff Engineer
+  company: Kitebird
+  featured: true
+- id: oluwaseun-adeyemi
+  quote: Branching changed how we review migrations. Every pull request gets its own copy of production's schema, and reviewers click a preview link instead of reading SQL.
+  name: Oluwaseun Adeyemi
+  role: Platform Lead
+  company: Fernwick
+- id: leo-marchetti
+  quote: Vector search in the same database as our users table means one less system on call. Our retrieval pipeline went from four services to one query.
+  name: Leo Marchetti
+  role: CTO
+  company: Lumora
+- id: clara-voss
+  quote: The query console is the first database UI our product managers actually open. They answer their own questions now.
+  name: Clara Voss
+  role: Head of Data
+  company: Parcelwise
+- id: dev-raghunathan
+  quote: Embedded replicas let our field app work fully offline and sync in the background. It replaced a homegrown sync engine we had maintained for three years.
+  name: Dev Raghunathan
+  role: Mobile Lead
+  company: Mintleaf
+- id: sofia-lindqvist
+  quote: Support answered a 2 a.m. replication question with a flame graph and a fix. That is the moment we signed the annual contract.
+  name: Sofia Lindqvist
+  role: VP Engineering
+  company: Copperline

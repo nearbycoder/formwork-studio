@@ -1,0 +1,44 @@
+---
+/**
+ * Copy-to-clipboard for every code frame, install snippet and terminal.
+ *
+ * Buttons are rendered with the `hidden` attribute (they need JavaScript to work)
+ * and revealed here. Any element with [data-copy-code] inside a [data-code]
+ * container copies that container's <code> text — or its own
+ * data-copy-text attribute when present. Included once, in BaseLayout.
+ */
+---
+
+<p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  const buttons = () => document.querySelectorAll<HTMLButtonElement>('[data-copy-code]');
+
+  if (navigator.clipboard) {
+    buttons().forEach((button) => (button.hidden = false));
+  }
+
+  document.addEventListener('click', async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-copy-code]');
+    if (!button) return;
+    const container = button.closest<HTMLElement>('[data-code]');
+    const text = button.dataset.copyText ?? container?.querySelector('code')?.innerText ?? '';
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text.replace(/\n$/, ''));
+      const label = button.querySelector<HTMLElement>('.code-copy-label');
+      const original = label?.textContent;
+      button.classList.add('is-copied');
+      if (label) label.textContent = 'Copied';
+      if (status) status.textContent = 'Copied to clipboard';
+      window.setTimeout(() => {
+        button.classList.remove('is-copied');
+        if (label && original) label.textContent = original;
+        if (status) status.textContent = '';
+      }, 1800);
+    } catch {
+      if (status) status.textContent = 'Copy failed — select the text and copy it manually.';
+    }
+  });
+</script>

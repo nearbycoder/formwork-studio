@@ -1,0 +1,54 @@
+---
+title: How we cut p99 reads to 9 ms across 38 regions
+description: Tail latency is where edge databases lose their promise. Here is what we changed in the read path — and what didn't work.
+date: 2026-11-12
+author: jun-watanabe
+category: Engineering
+tags: [latency, replication, performance]
+art: latency
+featured: true
+---
+
+Median latency is easy to brag about. Our p50 read has been under 5 ms in every region for a year. But users don't experience the median — they experience the slowest request on the page. In June our **p99 was 41 ms**, and in some regions it spiked past 100 ms several times a day.
+
+This post covers the four changes that brought global p99 down to 9 ms.
+
+## 1. Stop waiting on the WAL for reads that don't need it
+
+Read-your-writes consistency makes a replica wait until it has applied the caller's last write. We were applying that wait to every read in a session, even sessions that had never written. Tracking the WAL position per session — and sending none when there was nothing to wait for — removed about a third of our tail.
+
+```ts title="read-path.ts" {4-6}
+async function read(session: Session, sql: Statement) {
+  const replica = nearestReplica(session.region);
+  // Only wait when this session has written something the replica may not have seen.
+  if (session.lastWrite && replica.appliedPosition < session.lastWrite) {
+    await replica.waitFor(session.lastWrite, { timeout: 50 });
+  }
+  return replica.execute(sql);
+}
+```
+
+## 2. Keep hot pages warm across restarts
+
+Replicas restart for upgrades and scale to zero when idle. A cold replica fetched pages from object storage, which is fast on average and slow at the tail. A small persistent page cache on local NVMe means a restarted replica serves its first queries from disk instead of the network.
+
+<Callout type="note" title="What didn't work">
+We tried pre-fetching the most-read pages on startup. It helped the first query and hurt everything else: the pre-fetch competed with real traffic for I/O. Lazy loading with a persistent cache won.
+</Callout>
+
+## 3. Hedge slow reads
+
+If a replica hasn't answered within the region's p95, we now send the same read to a second replica in the same metro and take whichever answers first. Hedging costs about 2% more reads and removes almost all of the long tail caused by noisy neighbours and garbage-collection pauses.
+
+## 4. Measure the right thing
+
+Our dashboards showed server-side latency. Users saw TLS handshakes, connection setup and queueing in our edge proxy too. We now measure from the SDK, sample every request and alert on p99 per region — not on a global average that hides one bad region.
+
+| Change | p99 impact |
+| --- | --- |
+| Session-aware WAL waits | −14 ms |
+| Persistent page cache | −9 ms |
+| Hedged reads | −7 ms |
+| Edge proxy connection reuse | −2 ms |
+
+Every one of these improvements shipped without an API change. If you're on Basalt, you already have them.

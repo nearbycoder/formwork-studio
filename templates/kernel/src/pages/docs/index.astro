@@ -1,0 +1,225 @@
+---
+import { getCollection } from 'astro:content';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import Icon, { type IconName } from '../../components/Icon.astro';
+import InstallSnippet from '../../components/InstallSnippet.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { getDocsSidebar, docHref, docLabel } from '../../lib/docs';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const groups = await getDocsSidebar();
+const changelog = (await getCollection('changelog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const icons: Record<string, IconName> = { 'Getting started': 'bolt', Concepts: 'layers', 'API reference': 'code', SDKs: 'terminal', Guides: 'book' };
+const blurbs: Record<string, string> = {
+  'Getting started': 'Create a database, connect and run your first query.',
+  Concepts: 'How replication, consistency and branching work.',
+  'API reference': 'Every endpoint, parameter and error code.',
+  SDKs: 'Client libraries for TypeScript and Python.',
+  Guides: 'Task-focused walkthroughs for real projects.',
+};
+
+const sample = `import { createClient } from '@basalt/client';
+
+const db = createClient();
+const { rows } = await db.sql\`select 'hello from the edge' as greeting\`;`;
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Docs', url: absoluteUrl('/docs/', Astro.site) },
+]);
+---
+
+<DocsLayout title="Documentation" description="Guides, concepts, API reference and SDKs for Basalt, the edge database." current="" pageLabel="Overview" jsonLd={jsonLd}>
+  <div class="docs-home">
+    <header class="intro">
+      <p class="eyebrow">Documentation</p>
+      <h1>Build with {site.name}</h1>
+      <p class="lede">Everything you need to create a database, connect from any runtime and run it in production — from a five-minute quickstart to the full API reference.</p>
+      <div class="intro-actions">
+        <a class="button button-primary" href={url('/docs/quickstart/')}>Start the quickstart <Icon name="arrow" class="arrow" /></a>
+        <InstallSnippet />
+      </div>
+    </header>
+
+    <section aria-labelledby="sections-title">
+      <h2 id="sections-title" class="block-title">Browse by topic</h2>
+      <ul class="sections">
+        {
+          groups.map((g) => (
+            <li class="card">
+              <span class="sec-icon">
+                <Icon name={icons[g.section] ?? 'book'} />
+              </span>
+              <h3>{g.section}</h3>
+              <p>{blurbs[g.section] ?? ''}</p>
+              <ul class="links">
+                {g.items.map((doc) => (
+                  <li>
+                    <a href={url(docHref(doc))}>
+                      {docLabel(doc)} <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="first-query" aria-labelledby="first-title">
+      <h2 id="first-title" class="block-title">Your first query</h2>
+      <CodeBlock code={sample} lang="ts" title="hello.ts" />
+    </section>
+
+    <section aria-labelledby="whatsnew-title">
+      <h2 id="whatsnew-title" class="block-title">Recently shipped</h2>
+      <ul class="news">
+        {
+          changelog.map((c) => (
+            <li>
+              <a href={url(`/changelog/${c.id}/`)}>
+                <span class="tag tag-accent">v{c.data.version}</span>
+                <span>{c.data.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="help card" aria-labelledby="help-title">
+      <div>
+        <h2 id="help-title">Need a hand?</h2>
+        <p>Ask in the community, email support from any paid plan, or book an architecture review.</p>
+      </div>
+      <div class="help-actions">
+        <a class="button" href={site.links.community} rel="noopener"><Icon name="discord" /> Community</a>
+        <a class="button" href={`mailto:${site.contact.supportEmail}`}><Icon name="mail" /> Email support</a>
+        <a class="button" href={site.links.status} rel="noopener"><Icon name="activity" /> System status</a>
+      </div>
+    </section>
+  </div>
+</DocsLayout>
+
+<style>
+  .docs-home {
+    display: grid;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-xl);
+  }
+  .docs-home > * {
+    min-width: 0;
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-s);
+    padding-bottom: var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: var(--space-2xs);
+  }
+  .block-title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-1);
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .sections > li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: var(--space-m);
+  }
+  .sec-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.25rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface-3);
+    color: var(--color-accent);
+  }
+  .sections h3 {
+    font-size: var(--step-1);
+  }
+  .sections p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .links {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    list-style: none;
+    padding: 0;
+    font-size: var(--step--1);
+  }
+  .links a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .links a:hover {
+    text-decoration: underline;
+  }
+  .news {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .news a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-heading);
+    text-decoration: none;
+    font-size: var(--step--1);
+  }
+  .news a:hover span:last-child {
+    text-decoration: underline;
+  }
+  .help {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-m);
+  }
+  .help h2 {
+    font-size: var(--step-2);
+  }
+  .help p {
+    margin-top: 0.35rem;
+    color: var(--color-text-soft);
+  }
+  .help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (max-width: 44rem) {
+    .sections {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

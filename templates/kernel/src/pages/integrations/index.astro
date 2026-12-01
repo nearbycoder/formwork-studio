@@ -1,0 +1,211 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import IntegrationMark from '../../components/art/IntegrationMark.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { slugify } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const items = (await getCollection('integrations')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['Platforms', 'Frameworks & ORMs', 'Auth', 'AI', 'Observability', 'Data'].filter((c) => items.some((i) => i.data.category === c));
+// The filter is radio buttons + CSS: one rule per category, generated here.
+const filterCss = categories
+  .map((c) => `.directory:has(#cat-${slugify(c)}:checked) .int-card:not([data-cat='${slugify(c)}']){display:none}`)
+  .join('');
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Integrations', url: absoluteUrl('/integrations/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Integrations" description="Connect Basalt to your platform, framework, ORM, auth provider, AI stack and observability tools." jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Integrations"
+    title='Plug Basalt into <span class="accent">everything you run.</span>'
+    lede="Official, partner and community integrations for platforms, ORMs, auth, AI and observability. All of them work with branches and replicas."
+    crumbs={[{ label: 'Integrations' }]}
+  />
+
+  <section class="container-wide directory" aria-labelledby="dir-title">
+    <h2 id="dir-title" class="visually-hidden">All integrations</h2>
+    <fieldset class="filters">
+      <legend class="visually-hidden">Filter by category</legend>
+      <input class="visually-hidden" type="radio" name="category" id="cat-all" value="all" checked />
+      <label for="cat-all">All <span class="count">{items.length}</span></label>
+      {
+        categories.map((c) => (
+          <>
+            <input class="visually-hidden" type="radio" name="category" id={`cat-${slugify(c)}`} value={slugify(c)} />
+            <label for={`cat-${slugify(c)}`}>
+              {c} <span class="count">{items.filter((i) => i.data.category === c).length}</span>
+            </label>
+          </>
+        ))
+      }
+    </fieldset>
+
+    <ul class="grid">
+      {
+        items.map((item) => (
+          <li class="int-card" data-cat={slugify(item.data.category)}>
+            <a class="card card-link inner" href={url(`/integrations/${item.id}/`)}>
+              <span class="top">
+                <IntegrationMark glyph={item.data.mark.glyph} hue={item.data.mark.hue} size={44} />
+                <span class="badges">
+                  {item.data.status === 'Beta' && <span class="tag tag-accent">Beta</span>}
+                  <span class="tag">{item.data.maintainer === 'Basalt' ? 'Official' : item.data.maintainer}</span>
+                </span>
+              </span>
+              <span class="name">{item.data.name}</span>
+              <span class="summary">{item.data.summary}</span>
+              <span class="cat">{item.data.category}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <style is:inline set:html={filterCss}></style>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="build-title">
+    <div class="card build">
+      <div>
+        <p class="eyebrow">Build an integration</p>
+        <h2 id="build-title">Missing something? Build it with the Query API.</h2>
+        <p>Everything our own integrations do is available over HTTP. Partners get a sandbox organisation, co-marketing and a listing here.</p>
+      </div>
+      <div class="build-actions">
+        <a class="button button-primary" href={url('/docs/api/query/')}>Read the API reference</a>
+        <a class="button" href={url('/contact/')}>Become a partner</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 var(--space-l);
+    padding: 0;
+    border: 0;
+  }
+  .filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+  .filters label:hover {
+    border-color: var(--color-line-strong);
+    color: var(--color-heading);
+  }
+  .filters input:checked + label {
+    border-color: var(--color-button);
+    background: var(--color-button);
+    color: var(--color-on-button);
+  }
+  .filters input:focus-visible + label {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .count {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    opacity: 0.8;
+  }
+  @supports not selector(:has(*)) {
+    .filters {
+      display: none;
+    }
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .inner {
+    display: grid;
+    gap: 0.6rem;
+    height: 100%;
+    padding: var(--space-m);
+    color: inherit;
+  }
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .badges {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .name {
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+  .summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .cat {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .build {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) auto;
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-l);
+  }
+  .build h2 {
+    margin-block: var(--space-2xs);
+    font-size: var(--step-3);
+    letter-spacing: var(--tracking-tight);
+  }
+  .build p:not(.eyebrow) {
+    color: var(--color-text-soft);
+    max-width: 60ch;
+  }
+  .build-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  @media (max-width: 64rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .build {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

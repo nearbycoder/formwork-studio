@@ -1,0 +1,141 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DocsToc from '../../components/docs/DocsToc.astro';
+import DocsPager from '../../components/docs/DocsPager.astro';
+import Icon from '../../components/Icon.astro';
+import { mdxComponents } from '../../components/mdx';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/format';
+import { getDocsInOrder, getPrevNext } from '../../lib/docs';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const docs = await getDocsInOrder();
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+
+interface Props {
+  doc: CollectionEntry<'docs'>;
+}
+const { doc } = Astro.props;
+const { Content, headings } = await render(doc);
+const { prev, next } = await getPrevNext(doc.id);
+const editUrl = site.docs.editBaseUrl && doc.filePath ? `${site.docs.editBaseUrl}${doc.filePath.replace(/^.*?src\/content\/docs\//, '')}` : undefined;
+
+const pageUrl = absoluteUrl(`/docs/${doc.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    type: 'TechArticle',
+    title: doc.data.title,
+    description: doc.data.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/docs/${doc.id}.png`, Astro.site),
+    dateModified: doc.data.updated,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Docs', url: absoluteUrl('/docs/', Astro.site) },
+    { name: doc.data.title, url: pageUrl },
+  ]),
+];
+---
+
+<DocsLayout title={`${doc.data.title} · Docs`} description={doc.data.description} current={doc.id} pageLabel={`${doc.data.section} / ${doc.data.title}`} headings={headings} type="article" jsonLd={jsonLd}>
+  <article class="doc">
+    <Breadcrumbs items={[{ label: 'Docs', href: '/docs/' }, { label: doc.data.section }, { label: doc.data.title }]} />
+    <header class="doc-head">
+      <p class="eyebrow">{doc.data.section}</p>
+      <h1>{doc.data.title}</h1>
+      <p class="lede">{doc.data.description}</p>
+    </header>
+    <div class="toc-inline">
+      <DocsToc headings={headings} variant="inline" />
+    </div>
+    <div class="prose doc-body">
+      <Content components={mdxComponents} />
+    </div>
+    <footer class="doc-foot">
+      <div class="doc-meta">
+        {
+          editUrl && (
+            <a class="edit" href={editUrl} rel="noopener">
+              <Icon name="pencil" size="14" /> Edit this page
+            </a>
+          )
+        }
+        {
+          doc.data.updated && (
+            <p>
+              Last updated <time datetime={isoDate(doc.data.updated)}>{formatDate(doc.data.updated)}</time>
+            </p>
+          )
+        }
+      </div>
+      <DocsPager prev={prev} next={next} />
+    </footer>
+  </article>
+</DocsLayout>
+
+<style>
+  .doc {
+    padding-bottom: var(--space-xl);
+  }
+  .doc-head {
+    display: grid;
+    gap: var(--space-xs);
+    margin-block: var(--space-m) var(--space-l);
+    padding-bottom: var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: 1.04;
+    letter-spacing: var(--tracking-display);
+  }
+  .toc-inline {
+    display: none;
+    margin-bottom: var(--space-l);
+  }
+  .doc-body {
+    max-width: none;
+  }
+  .doc-body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .doc-foot {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+  }
+  .doc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    border-block: 1px solid var(--color-line);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+  .edit:hover {
+    color: var(--color-heading);
+    text-decoration: underline;
+  }
+  @media (max-width: 80rem) {
+    .toc-inline {
+      display: block;
+    }
+  }
+</style>

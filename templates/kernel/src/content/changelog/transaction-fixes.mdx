@@ -1,0 +1,12 @@
+---
+title: Fixes for long-running transactions
+description: Interactive transactions longer than 30 seconds no longer time out on replicas, and conflict errors now include the conflicting table.
+date: 2026-09-23
+version: 2.2.1
+tags: [fix]
+---
+
+- Interactive transactions held open for more than 30 seconds could be closed by the edge proxy with a misleading `unauthorized` error. They now run up to the 5-minute limit and fail with `transaction_timeout` if exceeded.
+- `409 conflict` responses now name the table and row that conflicted.
+- Fixed a race where `db.strong` reads issued during a failover could be routed to a replica.
+- The TypeScript SDK no longer retries non-idempotent batches after a network error mid-request.

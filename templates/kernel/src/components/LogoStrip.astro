@@ -1,0 +1,103 @@
+---
+/** "Trusted by" strip of generated customer wordmarks (src/content/logos.yaml). */
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import Wordmark from './art/Wordmark.astro';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Trusted by 4,000+ teams shipping at the edge' } = Astro.props;
+const logos = await getCollection('logos');
+---
+
+<section class="logos container-wide" aria-labelledby="logos-title">
+  <h2 id="logos-title" class="logos-title">{title}</h2>
+  <ul>
+    {
+      logos.map((logo) => (
+        <li>
+          {logo.data.customer ? (
+            <a href={url(`/customers/${logo.data.customer.id}/`)} aria-label={`${logo.data.name} customer story`}>
+              <Wordmark name={logo.data.name} glyph={logo.data.glyph} weight={logo.data.weight} lowercase={logo.data.lowercase} />
+            </a>
+          ) : (
+            <Wordmark name={logo.data.name} glyph={logo.data.glyph} weight={logo.data.weight} lowercase={logo.data.lowercase} />
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .logos {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-l);
+  }
+  .logos-title {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 400;
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    border-block: 1px solid var(--color-line);
+  }
+  li {
+    display: grid;
+    place-items: center;
+    min-height: 5.5rem;
+    color: var(--color-text-muted);
+  }
+  li + li {
+    border-left: 1px solid var(--color-line);
+  }
+  a {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--duration) var(--ease-out);
+  }
+  a:hover {
+    color: var(--color-heading);
+  }
+  @media (max-width: 70rem) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    li:nth-child(4n + 1) {
+      border-left: 0;
+    }
+    li:nth-child(n + 5) {
+      border-top: 1px solid var(--color-line);
+    }
+  }
+  @media (max-width: 34rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    li:nth-child(4n + 1) {
+      border-left: 1px solid var(--color-line);
+    }
+    li:nth-child(2n + 1) {
+      border-left: 0;
+    }
+    li:nth-child(n + 3) {
+      border-top: 1px solid var(--color-line);
+    }
+    li {
+      min-height: 4.5rem;
+    }
+  }
+</style>

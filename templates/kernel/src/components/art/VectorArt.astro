@@ -1,0 +1,90 @@
+---
+/**
+ * <VectorArt> — an embedding space: clusters of vectors, a query point with
+ * distance rings and lines to its nearest neighbours. Points are generated
+ * deterministically; the neighbours are computed, not drawn by hand.
+ */
+import { r2, rng, uid } from '../../lib/art';
+
+interface Props {
+  class?: string;
+  seed?: string;
+}
+const { class: className, seed = 'basalt-vectors' } = Astro.props;
+const random = rng(seed);
+const clusters = [
+  { x: 120, y: 92, spread: 54, n: 16 },
+  { x: 330, y: 70, spread: 46, n: 13 },
+  { x: 270, y: 168, spread: 52, n: 15 },
+];
+const points = clusters.flatMap((c, ci) =>
+  Array.from({ length: c.n }, () => {
+    const a = random() * Math.PI * 2;
+    const d = Math.sqrt(random()) * c.spread;
+    return { x: r2(c.x + Math.cos(a) * d * 1.25), y: r2(c.y + Math.sin(a) * d * 0.8), c: ci };
+  }),
+);
+const query = { x: 292, y: 136 };
+const nearest = [...points].sort((a, b) => Math.hypot(a.x - query.x, a.y - query.y) - Math.hypot(b.x - query.x, b.y - query.y)).slice(0, 5);
+const id = uid('vec');
+---
+
+<svg class:list={['vector-art', className]} viewBox="0 0 440 220" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={id}>
+      <stop offset="0" style="stop-color: var(--color-glow-a); stop-opacity: 0.35" />
+      <stop offset="1" style="stop-color: var(--color-glow-a); stop-opacity: 0" />
+    </radialGradient>
+  </defs>
+  <circle cx={query.x} cy={query.y} r="70" fill={`url(#${id})`} />
+  <circle class="ring" cx={query.x} cy={query.y} r="26" />
+  <circle class="ring" cx={query.x} cy={query.y} r="48" />
+  {points.map((p) => <circle class:list={['pt', `c${p.c}`]} cx={p.x} cy={p.y} r="3.2" />)}
+  {nearest.map((p) => <line class="link" x1={query.x} y1={query.y} x2={p.x} y2={p.y} />)}
+  {nearest.map((p) => <circle class="hit" cx={p.x} cy={p.y} r="5" />)}
+  <circle class="query" cx={query.x} cy={query.y} r="7" />
+  <text x={query.x + 14} y={query.y - 12} class="tag">query</text>
+  <text x="16" y="208" class="meta">k = 5 · cosine · 4.0 ms</text>
+</svg>
+
+<style>
+  .vector-art {
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+  .pt {
+    fill: var(--art-ink-muted);
+    opacity: 0.55;
+  }
+  .pt.c1 {
+    fill: var(--art-ink-soft);
+  }
+  .ring {
+    fill: none;
+    stroke: var(--color-accent-line);
+    stroke-dasharray: 3 4;
+  }
+  .link {
+    stroke: var(--color-accent);
+    stroke-width: 1.4;
+  }
+  .hit {
+    fill: var(--art-bg);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+  .query {
+    fill: var(--color-accent);
+    stroke: var(--art-bg);
+    stroke-width: 3;
+  }
+  .tag {
+    font-size: 13px;
+    fill: var(--color-accent);
+  }
+  .meta {
+    font-size: 12px;
+    fill: var(--art-ink-muted);
+  }
+</style>

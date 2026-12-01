@@ -1,0 +1,102 @@
+---
+/** Docs navigation grouped by section (order from site.config.ts → docs.sections). */
+import { getDocsSidebar, docHref, docLabel } from '../../lib/docs';
+import { url } from '../../lib/url';
+
+interface Props {
+  /** id of the current page ('' for the docs home). */
+  current: string;
+}
+const { current } = Astro.props;
+const groups = await getDocsSidebar();
+---
+
+<div class="sidebar">
+  <a class:list={['home-link', { active: current === '' }]} href={url('/docs/')} aria-current={current === '' ? 'page' : undefined}>Overview</a>
+  {
+    groups.map((group) => (
+      <div class="group">
+        <p class="group-title">{group.section}</p>
+        <ul>
+          {group.items.map((doc) => (
+            <li>
+              <a href={url(docHref(doc))} aria-current={doc.id === current ? 'page' : undefined}>
+                <span>{docLabel(doc)}</span>
+                {doc.data.badge && <span class="badge">{doc.data.badge}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .sidebar {
+    display: grid;
+    gap: var(--space-m);
+    font-size: var(--step--1);
+  }
+  .home-link {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius-s);
+    color: var(--color-text-soft);
+    text-decoration: none;
+    font-weight: 550;
+  }
+  .group-title {
+    margin-bottom: 0.4rem;
+    padding-inline: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  ul {
+    display: grid;
+    gap: 0.1rem;
+    list-style: none;
+    padding: 0;
+    border-left: 1px solid var(--color-line);
+    margin-left: 0.7rem;
+  }
+  ul a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-left: -1px;
+    padding: 0.38rem 0.7rem 0.38rem 0.9rem;
+    border-left: 1px solid transparent;
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-heading);
+  }
+  ul a:hover {
+    border-left-color: var(--color-line-strong);
+  }
+  ul a[aria-current='page'] {
+    border-left-color: var(--color-accent);
+    color: var(--color-heading);
+    font-weight: 550;
+    background: linear-gradient(90deg, var(--color-accent-soft), transparent);
+  }
+  .home-link.active {
+    color: var(--color-heading);
+    background: var(--color-surface-2);
+  }
+  .badge {
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,267 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { mdxComponents } from '../../components/mdx';
+import { Picture } from 'astro:assets';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const entries = (await getCollection('changelog', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const rendered = await Promise.all(entries.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+const tagLabels = { feature: 'Feature', improvement: 'Improvement', fix: 'Fix' } as const;
+const filters = [
+  { id: 'all', label: 'All updates' },
+  { id: 'feature', label: 'Features' },
+  { id: 'improvement', label: 'Improvements' },
+  { id: 'fix', label: 'Fixes' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Changelog', url: absoluteUrl('/changelog/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Changelog" description="New features, improvements and fixes to Basalt — the database, the SDKs, the CLI and the console." jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Changelog"
+    title='What’s new in <span class="accent">Basalt.</span>'
+    lede="We ship every two weeks. Follow along here or subscribe to the feed in your reader."
+    crumbs={[{ label: 'Changelog' }]}
+  >
+    <div class="head-actions">
+      <a class="button" href={url('/changelog/rss.xml')}><Icon name="rss" /> RSS feed</a>
+      <a class="button button-ghost" href={url('/blog/')}>Read the blog</a>
+    </div>
+  </PageHeader>
+
+  <section class="container-wide changelog" aria-labelledby="releases-title">
+    <h2 id="releases-title" class="visually-hidden">Releases</h2>
+    <fieldset class="filters">
+      <legend class="visually-hidden">Show updates of type</legend>
+      {
+        filters.map((f, i) => (
+          <>
+            <input class="visually-hidden" type="radio" name="changelog-filter" id={`cl-${f.id}`} value={f.id} checked={i === 0} />
+            <label for={`cl-${f.id}`}>
+              {f.id !== 'all' && <span class={`dot dot-${f.id}`} />}
+              {f.label}
+            </label>
+          </>
+        ))
+      }
+    </fieldset>
+
+    <ol class="timeline">
+      {
+        rendered.map(({ entry, Content }) => (
+          <li class="release" data-tags={entry.data.tags.join(' ')} id={entry.id}>
+            <div class="when">
+              <time datetime={isoDate(entry.data.date)}>{formatDate(entry.data.date)}</time>
+              <span class="version">v{entry.data.version}</span>
+            </div>
+            <article class="what">
+              <ul class="tags" aria-label="Type">
+                {entry.data.tags.map((t) => (
+                  <li class={`tag tag-dot tag-${t}`}>{tagLabels[t]}</li>
+                ))}
+              </ul>
+              <h3>
+                <a href={url(`/changelog/${entry.id}/`)}>{entry.data.title}</a>
+              </h3>
+              {entry.data.image && <Picture src={entry.data.image} alt={entry.data.imageAlt ?? ''} widths={[640, 1000]} sizes="(min-width: 64rem) 46rem, 100vw" class="shot" />}
+              <div class="prose">
+                <Content components={mdxComponents} />
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-xs);
+  }
+  .filters {
+    position: sticky;
+    top: calc(var(--header-height) + 0.75rem);
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 var(--space-xl);
+    padding: 0.35rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+  .filters label:hover {
+    color: var(--color-heading);
+  }
+  .filters input:checked + label {
+    background: var(--color-button);
+    color: var(--color-on-button);
+  }
+  .filters input:focus-visible + label {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+  }
+  .dot-feature {
+    background: var(--color-tag-feature);
+  }
+  .dot-improvement {
+    background: var(--color-tag-improvement);
+  }
+  .dot-fix {
+    background: var(--color-tag-fix);
+  }
+  @supports not selector(:has(*)) {
+    .filters {
+      display: none;
+    }
+  }
+  .changelog:has(#cl-feature:checked) .release:not([data-tags~='feature']),
+  .changelog:has(#cl-improvement:checked) .release:not([data-tags~='improvement']),
+  .changelog:has(#cl-fix:checked) .release:not([data-tags~='fix']) {
+    display: none;
+  }
+
+  .timeline {
+    list-style: none;
+    padding: 0;
+  }
+  .release {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding-bottom: var(--space-2xl);
+    scroll-margin-top: calc(var(--header-height) + 5rem);
+  }
+  .when {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    justify-items: start;
+    padding-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .when time {
+    position: sticky;
+    top: calc(var(--header-height) + 5rem);
+    color: var(--color-text-soft);
+  }
+  .version {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-s);
+    color: var(--color-heading);
+    font-size: var(--step--2);
+  }
+  .what {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    padding-left: var(--space-l);
+    border-left: 1px solid var(--color-line);
+  }
+  .what::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0.55rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-accent);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+  }
+  h3 {
+    font-size: var(--step-3);
+    line-height: 1.12;
+    letter-spacing: var(--tracking-tight);
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+  }
+  .what :global(.shot) {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+  }
+  .what > * {
+    min-width: 0;
+  }
+  .what .prose {
+    max-width: none;
+  }
+  @media (max-width: 56rem) {
+    .release {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+    .when {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .when time {
+      position: static;
+    }
+  }
+  @media (max-width: 40rem) {
+    .what {
+      padding-left: var(--space-s);
+    }
+    .filters {
+      border-radius: var(--radius-l);
+    }
+  }
+</style>

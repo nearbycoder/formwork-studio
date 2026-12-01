@@ -1,0 +1,318 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Avatar from '../components/art/Avatar.astro';
+import GlobeArt from '../components/art/GlobeArt.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { organizationSchema, breadcrumbSchema } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const roles = await getCollection('roles');
+
+const figures = [
+  { value: '2022', label: 'Founded in San Francisco' },
+  { value: '46', label: 'People in 14 countries' },
+  { value: '4,000+', label: 'Teams in production' },
+  { value: '$38M', label: 'Raised to date' },
+];
+const timeline = [
+  { year: '2022', text: 'Founded by two storage engineers who were tired of choosing between latency and consistency.' },
+  { year: '2023', text: 'Public beta with read replicas in 12 regions and the first TypeScript SDK.' },
+  { year: '2024', text: 'General availability, SOC 2 Type I and a Series A to expand to 30 regions.' },
+  { year: '2025', text: 'Vector search, embedded replicas and the Python SDK. 2,000 teams in production.' },
+  { year: '2026', text: 'Branching GA, 38 regions and point-in-time restore to the second.' },
+];
+const values = [
+  { title: 'Boring is a feature', text: 'A database should be the least exciting part of your stack. We ship carefully and measure everything.' },
+  { title: 'The tail is the product', text: 'Users feel p99, not averages. Every change is judged by what it does to the slowest request.' },
+  { title: 'Docs are product', text: 'If it is not documented, it is not done. Engineers write the docs for what they build.' },
+  { title: 'Small teams, real ownership', text: 'Teams of three to five own a surface end to end — design, code, on-call and the changelog entry.' },
+];
+const investors = ['Northfold Ventures', 'Tidewater Capital', 'Lantern Fund', 'Quarry Partners'];
+
+const jsonLd = [
+  organizationSchema(absoluteUrl('/', Astro.site), absoluteUrl('/favicon.svg', Astro.site)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'About', url: absoluteUrl('/about/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="About" description={`${site.legalName} builds the edge database for apps that can’t wait. Meet the team, our story and what we believe.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="About"
+    title='We build databases that live <span class="accent">next to your users.</span>'
+    lede="Basalt started with a simple frustration: the speed of light is fixed, but where your data lives is not. So we built a database that goes wherever your users are."
+    crumbs={[{ label: 'About' }]}
+  />
+
+  <section class="container-wide figures-wrap" aria-label="Basalt in numbers">
+    <dl class="figures">
+      {
+        figures.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section container-wide story" aria-labelledby="story-title">
+    <div class="story-copy">
+      <p class="eyebrow">Our story</p>
+      <h2 id="story-title">From a weekend prototype to 38 regions.</h2>
+      <p>Mara and Teo met running storage infrastructure for a payments company, where every millisecond of checkout latency had a dollar figure attached. They kept rebuilding the same thing — caches, read replicas, sync jobs — to move data closer to users.</p>
+      <p>Basalt is that system, done once and done properly: a SQLite-compatible engine with replication, branching and vector search built in, run by a team that is on call for it.</p>
+    </div>
+    <ol class="timeline">
+      {
+        timeline.map((t) => (
+          <li>
+            <span class="year">{t.year}</span>
+            <p>{t.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="values-title">
+    <div class="section-head">
+      <p class="eyebrow">What we believe</p>
+      <h2 id="values-title">Principles we hire and ship by.</h2>
+    </div>
+    <ul class="values">
+      {
+        values.map((v, i) => (
+          <li class="card">
+            <span class="mono idx">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="team-title">
+    <div class="section-head">
+      <p class="eyebrow">Team</p>
+      <h2 id="team-title">The people on call for your data.</h2>
+    </div>
+    <ul class="team">
+      {
+        team.map((p) => (
+          <li class="card person">
+            <Avatar name={p.data.name} photo={p.data.photo} alt={p.data.photoAlt} size={56} />
+            <div>
+              <h3>{p.data.name}</h3>
+              <p class="role">{p.data.role}</p>
+            </div>
+            <p class="bio">{p.data.bio}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container-wide remote" aria-labelledby="remote-title">
+    <div class="card remote-card">
+      <div class="remote-copy">
+        <p class="eyebrow">Remote-first</p>
+        <h2 id="remote-title">A distributed team for a distributed database.</h2>
+        <p>We work across 14 countries with a hub in San Francisco. Backed by {investors.join(', ')} and engineers from the companies you build on.</p>
+        <a class="button button-primary" href={url('/careers/')}>See {roles.length} open roles</a>
+      </div>
+      <div class="remote-art"><GlobeArt labels={false} /></div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-block: 1px solid var(--color-line);
+  }
+  .figures > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding: var(--space-m) var(--space-s);
+  }
+  .figures > div + div {
+    border-left: 1px solid var(--color-line);
+  }
+  .figures dd {
+    font-size: var(--step-5);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    color: var(--color-heading);
+  }
+  .figures dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+  .story-copy {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .story-copy h2 {
+    font-size: var(--step-4);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+  }
+  .story-copy p:not(.eyebrow) {
+    color: var(--color-text-soft);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    border-left: 1px solid var(--color-line);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0 0 var(--space-m) var(--space-m);
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0.4rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-accent);
+  }
+  .year {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-accent);
+  }
+  .timeline p {
+    color: var(--color-text-soft);
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .values li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: var(--space-m);
+  }
+  .idx {
+    color: var(--color-accent);
+    font-size: var(--step--1);
+  }
+  .values h3 {
+    font-size: var(--step-1);
+  }
+  .values p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .team {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .person {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+    align-items: center;
+    padding: var(--space-m);
+  }
+  .person h3 {
+    font-size: var(--step-0);
+  }
+  .role {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .bio {
+    grid-column: 1 / -1;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .remote-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: var(--space-l);
+    align-items: center;
+    padding: var(--space-l);
+    overflow: hidden;
+  }
+  .remote-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .remote-copy h2 {
+    font-size: var(--step-4);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+  }
+  .remote-copy p:not(.eyebrow) {
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 64rem) {
+    .figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .figures > div:nth-child(3) {
+      border-left: 0;
+    }
+    .figures > div:nth-child(n + 3) {
+      border-top: 1px solid var(--color-line);
+    }
+    .story,
+    .remote-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .values {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .team {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .values,
+    .team {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .figures dd {
+      font-size: var(--step-4);
+    }
+  }
+</style>

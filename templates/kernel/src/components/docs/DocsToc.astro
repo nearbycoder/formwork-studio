@@ -1,0 +1,129 @@
+---
+/**
+ * "On this page" — links to the page's h2/h3 headings. On wide screens it sits
+ * in the right column and highlights the section you are reading; on smaller
+ * screens it collapses into a disclosure at the top of the article.
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant?: 'rail' | 'inline';
+}
+const { headings, variant = 'rail' } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 0 &&
+    (variant === 'rail' ? (
+      <nav class="toc rail" aria-label="On this page" data-toc>
+        <p class="toc-title">On this page</p>
+        <ul>
+          {items.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ) : (
+      <details class="toc inline">
+        <summary>On this page</summary>
+        <nav aria-label="On this page (collapsible)">
+          <ul>
+            {items.map((h) => (
+              <li class={`d${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+    ))
+}
+
+<script>
+  // Highlight the section you are reading: the last heading scrolled past the header (progressive enhancement).
+  const toc = document.querySelector<HTMLElement>('[data-toc]');
+  if (toc) {
+    const pairs = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+      .map((link) => ({ link, target: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+      .filter((p): p is { link: HTMLAnchorElement; target: HTMLElement } => p.target !== null);
+    let queued = false;
+    const update = () => {
+      queued = false;
+      let current = -1;
+      pairs.forEach((p, i) => {
+        if (p.target.getBoundingClientRect().top <= 140) current = i;
+      });
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom && pairs.length) current = pairs.length - 1;
+      pairs.forEach((p, i) => p.link.classList.toggle('is-active', i === current));
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
+
+<style>
+  .toc {
+    font-size: var(--step--1);
+  }
+  .toc-title,
+  summary {
+    margin-bottom: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  ul {
+    display: grid;
+    gap: 0.1rem;
+    list-style: none;
+    padding: 0;
+  }
+  a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.8rem;
+    border-left: 1px solid var(--color-line);
+    color: var(--color-text-soft);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .d3 a {
+    padding-left: 1.6rem;
+    font-size: var(--step--2);
+  }
+  a:hover {
+    color: var(--color-heading);
+  }
+  a:global(.is-active) {
+    border-left-color: var(--color-accent);
+    color: var(--color-heading);
+  }
+  .inline {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  .inline summary {
+    margin: 0;
+    cursor: pointer;
+  }
+  .inline nav {
+    margin-top: 0.6rem;
+  }
+</style>

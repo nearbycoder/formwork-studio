@@ -1,0 +1,19 @@
+---
+title: Python SDK 1.0
+description: The Python SDK is stable, with an asyncio client, DB-API 2.0 support and zero-copy DataFrame export.
+date: 2026-10-07
+version: 2.2.4
+tags: [feature]
+---
+
+`basalt` for Python reaches 1.0 with a stable API and semantic versioning from here on.
+
+- `basalt.AsyncClient` — an `asyncio` client with the same methods as the synchronous one.
+- `basalt.dbapi` — a DB-API 2.0 driver, plus a SQLAlchemy dialect via `basalt[sqlalchemy]`.
+- `result.to_pandas()` and `result.to_polars()` — DataFrames without copying through Python objects.
+
+```bash
+pip install --upgrade basalt
+```
+
+Read the [Python SDK docs](/docs/sdks/python/).

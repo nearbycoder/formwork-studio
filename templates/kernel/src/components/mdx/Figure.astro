@@ -1,0 +1,37 @@
+---
+/**
+ * <Figure motif="branches" caption="…" /> — a generated illustration with a
+ * caption, for docs, posts and release notes. Pass `image` (an imported
+ * image) and `alt` to show a screenshot instead. Available in MDX without an import.
+ */
+import type { ImageMetadata } from 'astro';
+import CoverArt from '../art/CoverArt.astro';
+import type { CoverMotif } from '../../lib/art';
+
+interface Props {
+  motif?: CoverMotif;
+  image?: ImageMetadata;
+  alt?: string;
+  caption?: string;
+}
+const { motif = 'signal', image, alt, caption } = Astro.props;
+---
+
+<figure class="figure">
+  <CoverArt motif={motif} image={image} alt={alt} class="figure-art" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .figure :global(.figure-art) {
+    border: 1px solid var(--color-line);
+  }
+  figcaption {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+</style>

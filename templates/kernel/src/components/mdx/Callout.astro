@@ -1,0 +1,67 @@
+---
+/**
+ * <Callout type="note|tip|warning" title="…"> — an aside in docs, posts and release notes.
+ * Available in every MDX file without an import.
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  type?: 'note' | 'tip' | 'warning';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const icons = { note: 'info', tip: 'bulb', warning: 'alert' } as const;
+const labels = { note: 'Note', tip: 'Tip', warning: 'Warning' } as const;
+---
+
+<div class:list={['callout', `callout-${type}`]} role="note">
+  <Icon name={icons[type]} size="18" class="callout-icon" />
+  <div class="callout-body">
+    <p class="callout-title">{title ?? labels[type]}</p>
+    <div class="callout-content"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .callout {
+    --tone: var(--color-accent);
+    --tone-bg: var(--color-accent-soft);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid color-mix(in oklab, var(--tone) 35%, transparent);
+    border-radius: var(--radius);
+    background: var(--tone-bg);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .callout-tip {
+    --tone: var(--color-ok);
+    --tone-bg: var(--color-ok-soft);
+  }
+  .callout-warning {
+    --tone: var(--color-warn);
+    --tone-bg: var(--color-warn-soft);
+  }
+  .callout :global(.callout-icon) {
+    margin-top: 0.15rem;
+    color: var(--tone);
+  }
+  .callout-title {
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  .callout-content {
+    color: var(--color-text-soft);
+  }
+  .callout-content :global(> * + *) {
+    margin-top: 0.6em;
+  }
+  .callout-content :global(p) {
+    margin: 0;
+  }
+  .callout-content :global(a) {
+    color: var(--color-heading);
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+/**
+ * <RestoreArt> — a point-in-time restore timeline: write volume per minute,
+ * an hour scale and a restore marker. Decorative.
+ */
+import { r2, rng } from '../../lib/art';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const random = rng('restore');
+const bars = Array.from({ length: 48 }, (_, i) => {
+  const base = 18 + 14 * Math.sin(i / 5) + random() * 22;
+  const spike = i === 34 ? 52 : i === 35 ? 44 : 0;
+  return { x: 22 + i * 8.4, h: r2(Math.min(92, base + spike)) };
+});
+const markerX = 22 + 33 * 8.4 - 2;
+const hours = ['12:00', '13:00', '14:00', '15:00'];
+---
+
+<svg class:list={['restore-art', className]} viewBox="0 0 440 200" aria-hidden="true" focusable="false">
+  <path class="base" d="M16 132H424" />
+  {bars.map((b, i) => <rect class:list={['bar', { bad: i >= 34 && i <= 35, after: i > 33 }]} x={b.x} y={r2(132 - b.h)} width="5" height={b.h} rx="1.5" />)}
+  {hours.map((h, i) => <text class="hour" x={22 + i * 124} y="154">{h}</text>)}
+  <path class="marker" d={`M${markerX} 22V140`} />
+  <g transform={`translate(${markerX} 22)`}>
+    <rect class="pill" x="-82" y="-16" width="164" height="26" rx="7" />
+    <text class="pill-text" x="0" y="2" text-anchor="middle">restore → 14:32:07</text>
+  </g>
+  <circle class="handle" cx={markerX} cy="140" r="6" />
+  <text class="legend" x="16" y="188">writes / min · 7-day window</text>
+</svg>
+
+<style>
+  .restore-art {
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+  .base {
+    stroke: var(--art-line-strong);
+  }
+  .bar {
+    fill: var(--art-ink-muted);
+    opacity: 0.5;
+  }
+  .bar.after {
+    opacity: 0.22;
+  }
+  .bar.bad {
+    fill: var(--color-danger);
+    opacity: 0.9;
+  }
+  .hour,
+  .legend {
+    font-size: 12px;
+    fill: var(--art-ink-muted);
+  }
+  .marker {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+  .pill {
+    fill: var(--art-panel);
+    stroke: var(--color-accent-line);
+  }
+  .pill-text {
+    font-size: 12px;
+    fill: var(--color-accent);
+  }
+  .handle {
+    fill: var(--color-accent);
+    stroke: var(--art-bg);
+    stroke-width: 3;
+  }
+</style>

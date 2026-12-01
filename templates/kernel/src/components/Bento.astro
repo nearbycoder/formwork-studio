@@ -1,0 +1,305 @@
+---
+/**
+ * The bento feature grid on the home page. Each card pairs a short pitch with
+ * generated product art. Edit the copy here; the art lives in src/components/art/.
+ */
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import CodeBlock from './CodeBlock.astro';
+import GlobeArt from './art/GlobeArt.astro';
+import BranchArt from './art/BranchArt.astro';
+import VectorArt from './art/VectorArt.astro';
+import RestoreArt from './art/RestoreArt.astro';
+
+const sdkSample = `import type { Order } from './schema';
+
+const { rows } = await db.sql<Order>\`
+  select * from orders
+  where id = \${id}
+\`;
+rows[0].total; // number`;
+
+const latency = [
+  { label: 'Embedded replica', value: '0.08 ms', width: 3 },
+  { label: 'Replica in region', value: '4 ms', width: 14 },
+  { label: 'Cross-region primary', value: '140 ms', width: 100 },
+];
+const compliance = ['SOC 2 Type II', 'GDPR & DPA', 'HIPAA BAA', 'SSO · SAML & OIDC', 'Audit logs', 'AES-256 at rest', 'TLS 1.3', 'Private networking'];
+---
+
+<div class="bento">
+  <article class="card bento-card span-4 regions">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="globe" /></span>
+      <h3>Replicas in 38 regions</h3>
+      <p>Add a read replica wherever your users are. Reads stay in-region; writes are forwarded to the primary and stream back in under 100 ms.</p>
+      <dl class="stats">
+        <div><dt>p50 read</dt><dd>4.1 ms</dd></div>
+        <div><dt>Regions</dt><dd>38</dd></div>
+        <div><dt>Replica lag</dt><dd>&lt;100 ms</dd></div>
+      </dl>
+      <a class="link-arrow" href={url('/docs/concepts/replication/')}>How replication works <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="art art-globe"><GlobeArt /></div>
+  </article>
+
+  <article class="card bento-card span-2">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="branch" /></span>
+      <h3>Branch like Git</h3>
+      <p>Instant copy-on-write branches for every pull request, preview and migration.</p>
+    </div>
+    <div class="art"><BranchArt /></div>
+  </article>
+
+  <article class="card bento-card span-2">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="vector" /></span>
+      <h3>Vector search, built in</h3>
+      <p>Store embeddings next to your rows and filter results with plain SQL.</p>
+    </div>
+    <div class="art"><VectorArt /></div>
+  </article>
+
+  <article class="card bento-card span-2">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="history" /></span>
+      <h3>Restore to any second</h3>
+      <p>Continuous WAL archiving. Roll back a bad import — or branch from the moment before it.</p>
+    </div>
+    <div class="art"><RestoreArt /></div>
+  </article>
+
+  <article class="card bento-card span-2 sdk">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="code" /></span>
+      <h3>Typed from end to end</h3>
+      <p>SDKs for TypeScript, Python, Go and Rust, plus a plain HTTP API.</p>
+    </div>
+    <div class="art art-code"><CodeBlock code={sdkSample} lang="ts" title="orders.ts" copy={false} /></div>
+  </article>
+
+  <article class="card bento-card span-3">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="device" /></span>
+      <h3>Embedded replicas</h3>
+      <p>Sync a replica into your server, worker or app. Reads become function calls, and they keep working offline.</p>
+    </div>
+    <div class="art art-bars">
+      <ul class="bars" aria-label="Typical read latency">
+        {
+          latency.map((row) => (
+            <li style={`--w:${row.width}%`}>
+              <span class="bar-label">{row.label}</span>
+              <span class="bar-track" aria-hidden="true"><span class="bar-fill" /></span>
+              <span class="bar-value">{row.value}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </article>
+
+  <article class="card bento-card span-3">
+    <div class="copy">
+      <span class="badge-icon"><Icon name="shield" /></span>
+      <h3>Secure by default</h3>
+      <p>Encryption everywhere, scoped tokens, row-level policies and the paperwork your security team will ask for.</p>
+    </div>
+    <div class="art art-chips">
+      <ul class="chips">
+        {
+          compliance.map((item) => (
+            <li>
+              <Icon name="check" size="14" />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      <a class="link-arrow" href={url('/legal/security/')}>Read about security <span aria-hidden="true">→</span></a>
+    </div>
+  </article>
+</div>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+  .bento-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    overflow: hidden;
+  }
+  .span-2 {
+    grid-column: span 2;
+  }
+  .span-3 {
+    grid-column: span 3;
+  }
+  .span-4 {
+    grid-column: span 4;
+  }
+  .regions {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-rows: 1fr;
+    align-items: center;
+  }
+  .badge-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: var(--space-xs);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface-3);
+    color: var(--color-accent);
+  }
+  .copy {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.45rem;
+  }
+  h3 {
+    font-size: var(--step-1);
+    letter-spacing: -0.02em;
+  }
+  .copy p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    margin-block: var(--space-xs);
+  }
+  .stats dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .stats dd {
+    font-size: var(--step-2);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--color-heading);
+  }
+  .art {
+    display: grid;
+    align-items: end;
+    min-width: 0;
+  }
+  .art-globe {
+    margin: calc(var(--space-m) * -1) calc(var(--space-m) * -1) calc(var(--space-m) * -1) 0;
+  }
+  .art-code :global(.code-frame) {
+    box-shadow: none;
+  }
+  .art-code :global(pre.astro-code) {
+    font-size: 0.8rem;
+  }
+  .bars {
+    display: grid;
+    gap: 0.9rem;
+    list-style: none;
+    padding: 0;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, auto) 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--step--1);
+  }
+  .bar-label {
+    color: var(--color-text-soft);
+  }
+  .bar-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-surface-3);
+    overflow: hidden;
+  }
+  .bar-fill {
+    display: block;
+    width: max(var(--w), 0.5rem);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-glow-a), var(--color-glow-b));
+  }
+  .bar-value {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-heading);
+    text-align: right;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin-bottom: var(--space-s);
+  }
+  .chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: var(--step--2);
+    color: var(--color-text-soft);
+  }
+  .chips li :global(svg) {
+    color: var(--color-ok);
+  }
+  .art-chips {
+    align-content: end;
+    justify-items: start;
+  }
+  @media (max-width: 64rem) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .span-2,
+    .span-3 {
+      grid-column: span 1;
+    }
+    .span-4 {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 44rem) {
+    .bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .span-2,
+    .span-3,
+    .span-4 {
+      grid-column: auto;
+    }
+    .regions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .art-globe {
+      margin: 0 calc(var(--space-m) * -1) calc(var(--space-m) * -1);
+    }
+    .bars li {
+      grid-template-columns: 1fr auto;
+    }
+    .bar-track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+/** Previous / next links at the bottom of a docs page. */
+import type { DocEntry } from '../../lib/docs';
+import { docHref, docLabel } from '../../lib/docs';
+import { url } from '../../lib/url';
+import Icon from '../Icon.astro';
+
+interface Props {
+  prev?: DocEntry;
+  next?: DocEntry;
+}
+const { prev, next } = Astro.props;
+---
+
+<nav class="pager" aria-label="Previous and next pages">
+  {
+    prev ? (
+      <a class="card card-link prev" href={url(docHref(prev))} rel="prev">
+        <span class="dir">
+          <Icon name="arrow-left" size="14" /> Previous
+        </span>
+        <span class="t">{docLabel(prev)}</span>
+        <span class="s">{prev.data.section}</span>
+      </a>
+    ) : (
+      <span />
+    )
+  }
+  {
+    next && (
+      <a class="card card-link next" href={url(docHref(next))} rel="next">
+        <span class="dir">
+          Next <Icon name="arrow" size="14" />
+        </span>
+        <span class="t">{docLabel(next)}</span>
+        <span class="s">{next.data.section}</span>
+      </a>
+    )
+  }
+</nav>
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+  a {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--space-s) var(--space-m);
+    color: inherit;
+  }
+  .next {
+    justify-items: end;
+    text-align: right;
+  }
+  .dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .t {
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  .s {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 30rem) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

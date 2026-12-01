@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const steps = [
+  { title: 'We reply within one business day', text: 'A solutions engineer — not a script — reads every message.' },
+  { title: 'A 30-minute technical call', text: 'We review your workload, regions and latency budget together.' },
+  { title: 'A plan you can test', text: 'A tailored proposal, a sandbox with your data shape and a migration plan.' },
+];
+const a = site.contact.address;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Contact sales', url: absoluteUrl('/contact/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Talk to sales" description={`Talk to the ${site.name} team about Scale and Enterprise plans, migrations, architecture reviews and volume pricing.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Contact sales"
+    title='Let’s design your <span class="accent">data layer.</span>'
+    lede="Tell us about your workload. We help teams choose regions, plan migrations and size plans — and we’ll tell you honestly if Basalt isn’t the right fit."
+    crumbs={[{ label: 'Contact sales' }]}
+  />
+
+  <div class="container-wide contact">
+    <section class="card form-card" aria-labelledby="form-title">
+      <h2 id="form-title" class="form-title">Send us a message</h2>
+      <ContactForm />
+    </section>
+
+    <aside class="side" aria-label="What happens next and other ways to reach us">
+      <div class="block">
+        <h2 class="side-title">What happens next</h2>
+        <ol class="steps">
+          {
+            steps.map((s, i) => (
+              <li>
+                <span class="num" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span>
+                  <strong>{s.title}</strong>
+                  <span>{s.text}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="block">
+        <h2 class="side-title">Other ways to reach us</h2>
+        <ul class="contacts">
+          <li><Icon name="mail" /> <a href={`mailto:${site.contact.salesEmail}`}>{site.contact.salesEmail}</a></li>
+          <li><Icon name="phone" /> <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a></li>
+          <li><Icon name="book" /> <a href={url('/docs/')}>Documentation</a></li>
+          <li><Icon name="activity" /> <a href={site.links.status} rel="noopener">System status</a></li>
+        </ul>
+        <p class="support">Already a customer? Email <a href={`mailto:${site.contact.supportEmail}`}>{site.contact.supportEmail}</a> for technical support.</p>
+      </div>
+
+      <div class="block">
+        <h2 class="side-title">Headquarters</h2>
+        <address>
+          {site.legalName}<br />
+          {a.street}<br />
+          {a.locality}, {a.region} {a.postalCode}
+        </address>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .form-card {
+    padding: var(--space-l);
+  }
+  .form-title {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+  }
+  .side {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .block {
+    display: grid;
+    gap: var(--space-s);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+  .side-title {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.85rem;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-accent);
+  }
+  .steps li > span:last-child {
+    display: grid;
+    gap: 0.15rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .steps strong {
+    color: var(--color-heading);
+    font-size: var(--step-0);
+  }
+  .contacts {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+  }
+  .contacts li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-text-muted);
+  }
+  .contacts a {
+    color: var(--color-heading);
+  }
+  .support {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .support a {
+    color: var(--color-accent);
+  }
+  address {
+    font-style: normal;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+  }
+  @media (max-width: 64rem) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .form-card {
+      padding: var(--space-m);
+    }
+  }
+</style>

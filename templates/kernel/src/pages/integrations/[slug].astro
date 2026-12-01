@@ -1,0 +1,247 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import InstallSnippet from '../../components/InstallSnippet.astro';
+import IntegrationMark from '../../components/art/IntegrationMark.astro';
+import { mdxComponents } from '../../components/mdx';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const items = await getCollection('integrations');
+  return items.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+interface Props {
+  item: CollectionEntry<'integrations'>;
+}
+const { item } = Astro.props;
+const { Content } = await render(item);
+const data = item.data;
+const related = (await getCollection('integrations', (i) => i.id !== item.id))
+  .sort((a, b) => Number(b.data.category === data.category) - Number(a.data.category === data.category) || a.data.order - b.data.order)
+  .slice(0, 3);
+const maintainer = data.maintainer === 'Basalt' ? `${site.name} (official)` : data.maintainer;
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Integrations', url: absoluteUrl('/integrations/', Astro.site) },
+  { name: data.name, url: absoluteUrl(`/integrations/${item.id}/`, Astro.site) },
+]);
+---
+
+<BaseLayout title={`${data.name} integration`} description={data.summary} jsonLd={jsonLd}>
+  <header class="int-header">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="container-wide">
+      <Breadcrumbs items={[{ label: 'Integrations', href: '/integrations/' }, { label: data.name }]} />
+      <div class="head">
+        <div class="pair" aria-hidden="true">
+          <span class="basalt-tile"><Icon name="database" size="28" /></span>
+          <span class="plus">+</span>
+          <IntegrationMark glyph={data.mark.glyph} hue={data.mark.hue} size={64} image={data.logoImage} />
+        </div>
+        <div>
+          <h1>{site.name} + {data.name}</h1>
+          <p class="lede">{data.summary}</p>
+          <ul class="tags">
+            <li class="tag">{data.category}</li>
+            <li class="tag">{data.maintainer === 'Basalt' ? 'Official' : data.maintainer}</li>
+            {data.status === 'Beta' && <li class="tag tag-accent">Beta</li>}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container-wide layout">
+    <article class="prose">
+      <Content components={mdxComponents} />
+    </article>
+    <aside class="side" aria-label="Integration details">
+      <div class="card facts">
+        <dl>
+          <div><dt>Category</dt><dd>{data.category}</dd></div>
+          <div><dt>Maintained by</dt><dd>{maintainer}</dd></div>
+          <div><dt>Status</dt><dd>{data.status}</dd></div>
+          {
+            data.website && (
+              <div>
+                <dt>Website</dt>
+                <dd>
+                  <a href={data.website} rel="noopener">
+                    {new URL(data.website).host} <Icon name="arrow-up-right" size="13" />
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        {data.install && <InstallSnippet command={data.install} compact />}
+        <a class="button" href={url('/docs/quickstart/')}>Basalt quickstart <Icon name="arrow" class="arrow" /></a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section container-wide" aria-labelledby="related-title">
+    <h2 id="related-title" class="related-title">Related integrations</h2>
+    <ul class="related">
+      {
+        related.map((r) => (
+          <li>
+            <a class="card card-link rel" href={url(`/integrations/${r.id}/`)}>
+              <IntegrationMark glyph={r.data.mark.glyph} hue={r.data.mark.hue} size={40} />
+              <span>
+                <strong>{r.data.name}</strong>
+                <span>{r.data.category}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .int-header {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-xl) var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+    overflow: hidden;
+  }
+  .head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+    margin-top: var(--space-m);
+  }
+  .pair {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .basalt-tile {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 25%;
+    background: var(--color-surface-3);
+    color: var(--color-accent);
+  }
+  .plus {
+    font-family: var(--font-mono);
+    color: var(--color-text-muted);
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+  }
+  .lede {
+    margin-top: var(--space-2xs);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-xl);
+    padding-top: var(--space-xl);
+  }
+  .side {
+    position: relative;
+  }
+  .facts {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-m));
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+  }
+  .facts dl {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .facts dl > div {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .facts dd {
+    color: var(--color-heading);
+    font-size: var(--step--1);
+  }
+  .facts dd a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--color-accent);
+  }
+  .facts .button {
+    justify-content: center;
+  }
+  .related-title {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .rel {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: var(--space-s);
+    color: inherit;
+  }
+  .rel > span {
+    display: grid;
+  }
+  .rel strong {
+    color: var(--color-heading);
+  }
+  .rel span span {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+  }
+  @media (max-width: 64rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .related {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

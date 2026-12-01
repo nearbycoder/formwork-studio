@@ -1,0 +1,79 @@
+---
+title: Vector search
+description: Store embeddings next to your data, build an index and run filtered nearest-neighbour queries in plain SQL.
+section: Guides
+order: 1
+badge: New
+updated: 2026-10-21
+---
+
+Basalt stores vectors in a native column type and indexes them with an approximate nearest-neighbour (ANN) index. Because vectors live in the same database as the rest of your data, you can filter, join and paginate search results with ordinary SQL.
+
+<Figure motif="vectors" caption="A query vector and its five nearest neighbours by cosine distance." />
+
+## 1. Add a vector column
+
+Choose the dimension your embedding model produces. Most models produce 768 to 3,072 dimensions.
+
+```sql title="migrations/0007_embeddings.sql"
+alter table documents add column embedding vector(1536);
+
+create index documents_embedding_idx
+  on documents using vector (embedding)
+  with (metric = 'cosine');
+```
+
+## 2. Store embeddings
+
+Generate embeddings with any provider and write them like any other value.
+
+```ts {4}
+const embedding = await embed(doc.body); // number[1536]
+
+await db.sql`
+  update documents set embedding = vector(${JSON.stringify(embedding)}) where id = ${doc.id}
+`;
+```
+
+## 3. Query nearest neighbours
+
+`vector_top_k` returns the ids of the closest rows from the index. Join it back to your table and add any filters you need.
+
+```sql {3-4}
+select d.id, d.title, v.distance
+from vector_top_k('documents_embedding_idx', vector(:query), 20) as v
+join documents d on d.rowid = v.id
+where d.workspace_id = :workspace and d.archived = 0
+order by v.distance
+limit 5;
+```
+
+<Callout type="tip" title="Filtered search is fast">
+Basalt pushes simple equality filters into the index scan, so filtering by tenant or workspace does not degrade recall the way post-filtering does.
+</Callout>
+
+## Hybrid search
+
+Combine vector similarity with full-text relevance using reciprocal rank fusion:
+
+```sql
+with semantic as (
+  select id, row_number() over (order by distance) as rank
+  from vector_top_k('documents_embedding_idx', vector(:query), 50)
+),
+keyword as (
+  select rowid as id, row_number() over (order by rank) as rank
+  from documents_fts where documents_fts match :terms limit 50
+)
+select id, sum(1.0 / (60 + rank)) as score
+from (select * from semantic union all select * from keyword)
+group by id order by score desc limit 10;
+```
+
+## Sizing
+
+| Dimensions | Storage per million vectors | Typical p50 query |
+| --- | --- | --- |
+| 768 | 3.1 GB | 3 ms |
+| 1,536 | 6.2 GB | 4 ms |
+| 3,072 | 12.3 GB | 7 ms |

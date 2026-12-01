@@ -1,0 +1,371 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CtaBand from '../components/CtaBand.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import GlobeArt from '../components/art/GlobeArt.astro';
+import BranchArt from '../components/art/BranchArt.astro';
+import VectorArt from '../components/art/VectorArt.astro';
+import RestoreArt from '../components/art/RestoreArt.astro';
+import ReplicationDiagram from '../components/art/ReplicationDiagram.astro';
+import IntegrationMark from '../components/art/IntegrationMark.astro';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs', ({ data }) => data.topic !== 'pricing')).sort((a, b) => a.data.order - b.data.order).map((f) => f.data);
+const integrations = (await getCollection('integrations')).sort((a, b) => a.data.order - b.data.order).slice(0, 6);
+
+const embedded = `import { createClient } from '@basalt/client/embedded';
+
+// A local replica file, kept in sync with the primary.
+const db = await createClient({
+  path: './data/replica.db',
+  syncInterval: '1s',
+});
+
+const { rows } = await db.sql\`select * from flags\`; // ~80 µs, works offline`;
+
+const features: { id: string; eyebrow: string; title: string; text: string; points: string[]; link: { label: string; href: string } }[] = [
+  {
+    id: 'replication',
+    eyebrow: 'Replication',
+    title: 'Read replicas in 38 regions, one connection string.',
+    text: 'Add replicas wherever your users and compute are. Basalt routes each read to the nearest one and forwards writes to the primary, so your code never changes.',
+    points: ['Replicas ready in about a minute', 'Session consistency by default, strong reads on demand', 'Automatic failover within the same continent'],
+    link: { label: 'Replication & consistency', href: '/docs/concepts/replication/' },
+  },
+  {
+    id: 'branching',
+    eyebrow: 'Branching',
+    title: 'A database for every pull request.',
+    text: 'Branches are copy-on-write, so they take under a second to create whatever the size of the database, and cost nothing until you write to them.',
+    points: ['GitHub Action creates and deletes branches per pull request', 'Schema diffs and one-command merges', 'Branch from a masked copy of production'],
+    link: { label: 'Branching guide', href: '/docs/concepts/branching/' },
+  },
+  {
+    id: 'vectors',
+    eyebrow: 'Vector search',
+    title: 'Embeddings live next to your rows.',
+    text: 'A native vector column and ANN index, queried with SQL. Filter by tenant inside the index scan, join to your tables and paginate like any other query.',
+    points: ['Up to 3,072 dimensions', 'Cosine, dot-product and L2 metrics', 'Hybrid search with full-text ranking'],
+    link: { label: 'Vector search guide', href: '/docs/guides/vector-search/' },
+  },
+  {
+    id: 'restore',
+    eyebrow: 'Point-in-time restore',
+    title: 'Undo any mistake, to the second.',
+    text: 'Every database keeps a continuous WAL archive. Restore in place or — safer — into a branch you can inspect before you copy anything back.',
+    points: ['Up to 30 days on Scale, 90 on Enterprise', 'Restore as a branch in seconds', 'Encrypted backups in a second region'],
+    link: { label: 'Release notes: PITR', href: '/changelog/point-in-time-restore/' },
+  },
+];
+
+const more: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'lock', title: 'Row-level policies', text: 'Enforce tenancy in the database with policies that read JWT claims.' },
+  { icon: 'key', title: 'Scoped tokens', text: 'Read-only, branch-scoped and short-lived tokens for every environment.' },
+  { icon: 'users', title: 'SSO & audit logs', text: 'SAML and OIDC sign-in with a searchable log of every change.' },
+  { icon: 'sync', title: 'Change data capture', text: 'Stream inserts, updates and deletes to queues and webhooks.' },
+  { icon: 'activity', title: 'OpenTelemetry', text: 'Traces and metrics for every query, exported to your observability stack.' },
+  { icon: 'database', title: 'SQLite compatible', text: 'Use existing drivers, ORMs and the SQLite tools you already know.' },
+  { icon: 'gauge', title: 'Query insights', text: 'Rows read, latency and plans for every statement, ranked by cost.' },
+  { icon: 'layers', title: 'Full-text search', text: 'FTS5 indexes with ranking, highlighting and prefix queries.' },
+  { icon: 'terminal', title: 'Terraform provider', text: 'Databases, replicas, tokens and members as code.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Features', url: absoluteUrl('/features/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Features" description="Read replicas in 38 regions, database branching, vector search, point-in-time restore and embedded replicas — everything Basalt does, in one place." jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Features"
+    title='Everything a database should do <span class="accent">at the edge.</span>'
+    lede="Basalt combines a SQLite-compatible engine with global replication, branching and vector search — so your data layer is one system, not five."
+    crumbs={[{ label: 'Features' }]}
+  >
+    <nav class="jump" aria-label="On this page">
+      {features.map((f) => <a href={`#${f.id}`}>{f.eyebrow}</a>)}
+      <a href="#embedded">Embedded replicas</a>
+      <a href="#more">More</a>
+    </nav>
+  </PageHeader>
+
+  {
+    features.map((f, i) => (
+      <section id={f.id} class:list={['section', 'container-wide', 'feature', { flip: i % 2 === 1 }]} aria-labelledby={`${f.id}-title`}>
+        <div class="feature-copy">
+          <p class="eyebrow">{f.eyebrow}</p>
+          <h2 id={`${f.id}-title`}>{f.title}</h2>
+          <p class="feature-text">{f.text}</p>
+          <ul class="points">
+            {f.points.map((p) => (
+              <li>
+                <Icon name="check" size="16" />
+                {p}
+              </li>
+            ))}
+          </ul>
+          <a class="link-arrow" href={url(f.link.href)}>
+            {f.link.label} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="card feature-art">
+          {f.id === 'replication' && <GlobeArt />}
+          {f.id === 'branching' && <BranchArt />}
+          {f.id === 'vectors' && <VectorArt />}
+          {f.id === 'restore' && <RestoreArt />}
+        </div>
+      </section>
+    ))
+  }
+
+  <section id="embedded" class="section container-wide feature" aria-labelledby="embedded-title">
+    <div class="feature-copy">
+      <p class="eyebrow">Embedded replicas</p>
+      <h2 id="embedded-title">Reads in microseconds. Even offline.</h2>
+      <p class="feature-text">Sync a replica file into your server, worker or mobile app. Reads become local function calls; writes go to the primary and sync back automatically.</p>
+      <ul class="points">
+        <li><Icon name="check" size="16" /> Sync on an interval or on demand</li>
+        <li><Icon name="check" size="16" /> Works with every SQLite driver</li>
+        <li><Icon name="check" size="16" /> Encrypted at rest on the device</li>
+      </ul>
+      <a class="link-arrow" href={url('/docs/sdks/typescript/')}>TypeScript SDK <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="feature-code">
+      <CodeBlock code={embedded} lang="ts" title="worker/flags.ts" highlight="4-7" />
+    </div>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="arch-title">
+    <div class="section-head center">
+      <p class="eyebrow">Architecture</p>
+      <h2 id="arch-title">One primary, many replicas, <span class="accent">zero routing code.</span></h2>
+    </div>
+    <ReplicationDiagram />
+  </section>
+
+  <section id="more" class="section container-wide" aria-labelledby="more-title">
+    <div class="section-head">
+      <p class="eyebrow">And more</p>
+      <h2 id="more-title">The details that make it production-ready.</h2>
+    </div>
+    <ul class="more">
+      {
+        more.map((m) => (
+          <li>
+            <span class="more-icon">
+              <Icon name={m.icon} />
+            </span>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container-wide integrations-band" aria-labelledby="int-title">
+    <div class="int-copy">
+      <p class="eyebrow">Integrations</p>
+      <h2 id="int-title">Fits the stack you already have.</h2>
+      <a class="link-arrow" href={url('/integrations/')}>Browse all integrations <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="int-list">
+      {
+        integrations.map((i) => (
+          <li>
+            <a href={url(`/integrations/${i.id}/`)}>
+              <IntegrationMark glyph={i.data.mark.glyph} hue={i.data.mark.hue} size={40} />
+              <span>{i.data.name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container faq" aria-labelledby="faq-title">
+    <div class="section-head">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Questions engineers ask us</h2>
+    </div>
+    <FaqList faqs={faqs} />
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-s);
+  }
+  .jump a {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    text-decoration: none;
+  }
+  .jump a:hover {
+    border-color: var(--color-accent-line);
+    color: var(--color-heading);
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    align-items: center;
+    scroll-margin-top: var(--header-height);
+  }
+  .feature + .feature {
+    padding-top: 0;
+  }
+  .flip .feature-copy {
+    order: 2;
+  }
+  .feature-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .feature-copy h2 {
+    font-size: var(--step-4);
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+  }
+  .feature-text {
+    color: var(--color-text-soft);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .points {
+    display: grid;
+    gap: 0.6rem;
+    margin-block: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+    color: var(--color-text);
+    font-size: var(--step--1);
+  }
+  .points li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .points :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+  .feature-art {
+    display: grid;
+    place-items: center;
+    min-height: 22rem;
+    padding: var(--space-l);
+  }
+  .more {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    list-style: none;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .more li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: var(--space-m);
+    background: var(--color-bg);
+  }
+  .more h3 {
+    font-size: var(--step-0);
+  }
+  .more p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .more-icon {
+    color: var(--color-accent);
+    margin-bottom: 0.25rem;
+  }
+  .integrations-band {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .int-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .int-copy h2 {
+    font-size: var(--step-4);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+  }
+  .int-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+  }
+  .int-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-heading);
+    font-size: var(--step--1);
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .int-list a:hover {
+    border-color: var(--color-accent-line);
+  }
+  .faq .section-head {
+    margin-bottom: var(--space-l);
+  }
+  @media (max-width: 64rem) {
+    .feature,
+    .integrations-band {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flip .feature-copy {
+      order: 0;
+    }
+    .more {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .feature-art {
+      min-height: 0;
+    }
+  }
+  @media (max-width: 40rem) {
+    .more,
+    .int-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feature-art {
+      padding: var(--space-s);
+    }
+  }
+</style>

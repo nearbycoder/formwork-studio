@@ -1,0 +1,601 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Terminal from '../components/Terminal.astro';
+import InstallSnippet from '../components/InstallSnippet.astro';
+import CodeTabs, { type CodeTab } from '../components/CodeTabs.astro';
+import LogoStrip from '../components/LogoStrip.astro';
+import Bento from '../components/Bento.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import ReplicationDiagram from '../components/art/ReplicationDiagram.astro';
+import DashboardMock from '../components/art/DashboardMock.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatShortDate, isoDate } from '../lib/format';
+import { organizationSchema, websiteSchema, softwareApplicationSchema } from '../lib/schema';
+
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const releases = (await getCollection('changelog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  organizationSchema(siteUrl, absoluteUrl('/favicon.svg', Astro.site)),
+  websiteSchema(siteUrl),
+  softwareApplicationSchema({
+    siteUrl,
+    url: absoluteUrl('/pricing/', Astro.site),
+    image: absoluteUrl('/og/index.png', Astro.site),
+    plans: plans.map((p) => ({ name: p.data.name, description: p.data.tagline, priceMonthly: p.data.priceMonthly, priceAnnual: p.data.priceAnnual })),
+  }),
+];
+
+const samples: CodeTab[] = [
+  {
+    label: 'TypeScript',
+    lang: 'ts',
+    title: 'app/orders.ts',
+    highlight: '6-12',
+    code: `import { createClient } from '@basalt/client';
+
+const db = createClient(); // reads BASALT_URL and BASALT_TOKEN
+
+export async function recentOrders(customerId: string) {
+  const { rows } = await db.sql\`
+    select id, total, status, created_at
+    from orders
+    where customer_id = \${customerId}
+    order by created_at desc
+    limit 10
+  \`;
+  return rows; // answered by the nearest replica in ~4 ms
+}`,
+  },
+  {
+    label: 'Python',
+    lang: 'python',
+    title: 'app/orders.py',
+    highlight: '6-10',
+    code: `import basalt
+
+db = basalt.connect()  # reads BASALT_URL and BASALT_TOKEN
+
+def recent_orders(customer_id: str):
+    result = db.execute(
+        "select id, total, status, created_at from orders "
+        "where customer_id = ? order by created_at desc limit 10",
+        [customer_id],
+    )
+    return result.rows  # answered by the nearest replica`,
+  },
+  {
+    label: 'Go',
+    lang: 'go',
+    title: 'orders/orders.go',
+    highlight: '13-15',
+    code: `package orders
+
+import (
+	"context"
+
+	"basalt.example/go/basalt"
+)
+
+var db = basalt.MustConnect() // reads BASALT_URL and BASALT_TOKEN
+
+func Recent(ctx context.Context, customerID string) ([]Order, error) {
+	var out []Order
+	err := db.Select(ctx, &out,
+		\`select id, total, status, created_at from orders
+		 where customer_id = ? order by created_at desc limit 10\`, customerID)
+	return out, err
+}`,
+  },
+  {
+    label: 'Rust',
+    lang: 'rust',
+    title: 'src/orders.rs',
+    highlight: '4-8',
+    code: `use basalt::Client;
+
+pub async fn recent_orders(db: &Client, customer_id: &str) -> basalt::Result<Vec<Order>> {
+    db.query_as(
+        "select id, total, status, created_at from orders
+         where customer_id = ? order by created_at desc limit 10",
+        [customer_id],
+    )
+    .await
+}`,
+  },
+  {
+    label: 'cURL',
+    lang: 'bash',
+    title: 'Query API',
+    code: `curl https://acme-store.iad.basalt.example/v1/query \\
+  -H "Authorization: Bearer $BASALT_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "statements": [{
+      "sql": "select id, total from orders where customer_id = ? limit 10",
+      "args": ["cus_42"]
+    }]
+  }'`,
+  },
+];
+
+const dx = [
+  { icon: 'bolt', title: 'Zero config', text: 'One URL and one token. The SDK routes reads and writes for you.' },
+  { icon: 'layers', title: 'Works with your stack', text: 'SQLite-compatible, so your ORM, migrations and tools already work.' },
+  { icon: 'terminal', title: 'A CLI you will enjoy', text: 'Create, branch, restore and query from the terminal — or from CI.' },
+] as const;
+
+const stats = [
+  { value: '4.1 ms', label: 'p50 read latency, globally' },
+  { value: '38', label: 'regions with read replicas' },
+  { value: '99.99%', label: 'uptime SLA on Scale' },
+  { value: '2.3B', label: 'queries served every day' },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="glow hero-glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b hero-glow-b" aria-hidden="true"></div>
+    <div class="container-wide hero-inner">
+      <div class="hero-copy">
+        {
+          site.product.announcement && (
+            <a class="announce" href={url(site.product.announcement.href)}>
+              <span class="announce-tag">New</span>
+              <span>{site.product.announcement.label}</span>
+              <Icon name="arrow" size="14" />
+            </a>
+          )
+        }
+        <h1 id="hero-title">SQL at the edge, <span class="hl">4&nbsp;ms</span> from every user.</h1>
+        <p class="lede">
+          {site.name} is a SQLite-compatible database that replicates to 38 regions, branches like Git and searches vectors natively. Start free and scale to billions of reads.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label} <Icon name="arrow" class="arrow" /></a>
+          <a class="button" href={url(site.secondaryCta.href)}>{site.secondaryCta.label}</a>
+        </div>
+        <InstallSnippet class="hero-install" />
+        <ul class="hero-proof">
+          <li><Icon name="check" size="14" /> Free up to 5 GB</li>
+          <li><Icon name="check" size="14" /> No credit card</li>
+          <li><Icon name="check" size="14" /> SOC 2 Type II</li>
+        </ul>
+      </div>
+      <div class="hero-visual">
+        <Terminal class="hero-terminal" />
+      </div>
+    </div>
+    <LogoStrip />
+  </section>
+
+  <section class="section container-wide" aria-labelledby="platform-title">
+    <div class="section-head">
+      <p class="eyebrow">Platform</p>
+      <h2 id="platform-title">Everything your data layer needs. <span class="accent">Nothing it doesn’t.</span></h2>
+      <p>One database for transactional data, embeddings and sync — replicated, branchable and restorable to the second.</p>
+    </div>
+    <Bento />
+  </section>
+
+  <section class="section container-wide dx" aria-labelledby="dx-title">
+    <div class="dx-copy">
+      <div class="section-head">
+        <p class="eyebrow">Developer experience</p>
+        <h2 id="dx-title">Query from anywhere, in the language you <span class="accent">already write.</span></h2>
+        <p>Every SDK speaks the same HTTP API, so there are no drivers to compile and nothing to keep warm.</p>
+      </div>
+      <ul class="dx-list">
+        {
+          dx.map((item) => (
+            <li>
+              <span class="dx-icon">
+                <Icon name={item.icon} />
+              </span>
+              <span>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="link-arrow" href={url('/docs/sdks/typescript/')}>Read the SDK reference <span aria-hidden="true">→</span></a>
+    </div>
+    <CodeTabs label="Example: fetch a customer's recent orders" tabs={samples} />
+  </section>
+
+  <section class="section container-wide arch" aria-labelledby="arch-title">
+    <div class="section-head center">
+      <p class="eyebrow">How it works</p>
+      <h2 id="arch-title">Writes go to the primary. <span class="accent">Reads never leave the region.</span></h2>
+      <p>Your app connects to one URL. Basalt answers reads from the nearest replica and streams every commit to every region in under 100 ms.</p>
+    </div>
+    <ReplicationDiagram />
+    <ol class="arch-steps">
+      <li><span class="mono">01</span><strong>Read locally.</strong> Queries hit the replica in your user’s region — typically 2–6 ms.</li>
+      <li><span class="mono">02</span><strong>Write once.</strong> Writes are forwarded to the primary over a warm, encrypted connection.</li>
+      <li><span class="mono">03</span><strong>Stay consistent.</strong> Sessions always read their own writes; strong reads are one flag away.</li>
+    </ol>
+  </section>
+
+  <section class="section console" aria-labelledby="console-title">
+    <div class="container-wide console-inner">
+      <div class="section-head center">
+        <p class="eyebrow">Console</p>
+        <h2 id="console-title">See every query, branch and replica <span class="accent">in one place.</span></h2>
+        <p>Live latency by region, rows read per statement, replica lag and usage — designed for engineers, readable by everyone.</p>
+      </div>
+      <div class="console-stage">
+        <div class="glow console-glow" aria-hidden="true"></div>
+        <DashboardMock class="console-mock" />
+      </div>
+      <dl class="stats">
+        {
+          stats.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="quotes-title">
+    <div class="section-head">
+      <p class="eyebrow">Customers</p>
+      <h2 id="quotes-title">Loved by teams who <span class="accent">ship on Fridays.</span></h2>
+    </div>
+    <Testimonials />
+    <a class="link-arrow more" href={url('/customers/')}>Read customer stories <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="section-tight container-wide" aria-labelledby="releases-title">
+    <div class="releases-head">
+      <h2 id="releases-title" class="eyebrow">Latest releases</h2>
+      <a class="link-arrow" href={url('/changelog/')}>Full changelog <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="releases">
+      {
+        releases.map((r) => (
+          <li>
+            <a class="card card-link release" href={url(`/changelog/${r.id}/`)}>
+              <span class="release-meta">
+                <span class="tag tag-accent">v{r.data.version}</span>
+                <time datetime={isoDate(r.data.date)}>{formatShortDate(r.data.date)}</time>
+              </span>
+              <strong>{r.data.title}</strong>
+              <span class="release-desc">{r.data.description}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Hero ------------------------------------------------------------------ */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-top: var(--space-2xl);
+    overflow: hidden;
+  }
+  .hero-glow-a {
+    --glow-size: 56rem;
+    top: -26rem;
+    right: -12rem;
+  }
+  .hero-glow-b {
+    --glow-size: 40rem;
+    top: 6rem;
+    right: 18%;
+    opacity: 0.8;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-xl);
+  }
+  .hero-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .announce {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 100%;
+    padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-surface) 80%, transparent);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+  .announce:hover {
+    border-color: var(--color-accent-line);
+    color: var(--color-heading);
+  }
+  .announce-tag {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 1.55rem + 3.9vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: var(--tracking-display);
+    max-width: 13ch;
+    margin-top: var(--space-2xs);
+  }
+  .hl {
+    color: var(--color-accent);
+    background: linear-gradient(90deg, var(--color-glow-a), var(--color-glow-b)) left 92% / 100% 0.07em no-repeat;
+    white-space: nowrap;
+  }
+  .hero-copy .lede {
+    max-width: 52ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-2xs);
+  }
+  .hero-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    padding: 0;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .hero-proof li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .hero-proof :global(svg) {
+    color: var(--color-ok);
+  }
+  .hero-visual {
+    position: relative;
+    min-width: 0;
+  }
+  .hero-visual::before {
+    content: '';
+    position: absolute;
+    inset: 8% -4% -6% 6%;
+    z-index: -1;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, var(--color-glow-a), var(--color-glow-b));
+    opacity: calc(var(--glow-strength) * 0.55);
+    filter: blur(48px);
+  }
+  .hero-visual :global(.hero-terminal) {
+    transform: perspective(1600px) rotateY(-6deg) rotateX(2deg);
+  }
+
+  /* Developer experience --------------------------------------------------- */
+  .dx {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .dx .section-head {
+    margin-bottom: var(--space-l);
+  }
+  .dx .section-head h2 {
+    font-size: var(--step-4);
+  }
+  .dx-list {
+    display: grid;
+    gap: var(--space-m);
+    list-style: none;
+    padding: 0;
+    margin-bottom: var(--space-l);
+  }
+  .dx-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+  }
+  .dx-list li > span:last-child {
+    display: grid;
+    gap: 0.2rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .dx-list strong {
+    font-size: var(--step-0);
+    color: var(--color-heading);
+  }
+  .dx-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    color: var(--color-accent);
+    background: var(--color-surface-2);
+  }
+
+  /* Architecture --------------------------------------------------------- */
+  .arch-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .arch-steps li {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+  .arch-steps .mono {
+    color: var(--color-accent);
+  }
+  .arch-steps strong {
+    color: var(--color-heading);
+    font-size: var(--step-0);
+  }
+
+  /* Console ------------------------------------------------------------------ */
+  .console {
+    overflow: hidden;
+    border-block: 1px solid var(--color-line);
+    background: linear-gradient(180deg, transparent, var(--color-surface) 50%, transparent);
+  }
+  .console-stage {
+    position: relative;
+    isolation: isolate;
+    max-width: 68rem;
+    margin-inline: auto;
+  }
+  .console-glow {
+    --glow-size: 70rem;
+    top: -10rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .console-stage :global(.console-mock) {
+    border-radius: 16px;
+    box-shadow: var(--shadow-float);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--space-xl);
+    border-top: 1px solid var(--color-line);
+  }
+  .stats > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding: var(--space-m) var(--space-s) 0;
+  }
+  .stats > div + div {
+    border-left: 1px solid var(--color-line);
+  }
+  .stats dd {
+    font-size: var(--step-5);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    color: var(--color-heading);
+  }
+  .stats dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+
+  .more {
+    margin-top: var(--space-m);
+  }
+
+  /* Releases ------------------------------------------------------------------ */
+  .releases-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-bottom: var(--space-s);
+  }
+  .releases-head h2 {
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-mono);
+  }
+  .releases {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .release {
+    display: grid;
+    gap: 0.5rem;
+    height: 100%;
+    padding: var(--space-m);
+    color: inherit;
+  }
+  .release-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .release strong {
+    font-size: var(--step-0);
+    line-height: 1.35;
+    color: var(--color-heading);
+  }
+  .release-desc {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 64rem) {
+    .hero-inner,
+    .dx {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-glow-b {
+      top: auto;
+      bottom: 4rem;
+      right: -14rem;
+    }
+    .hero-visual :global(.hero-terminal) {
+      transform: none;
+    }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stats > div:nth-child(3) {
+      border-left: 0;
+    }
+    .releases {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 44rem) {
+    .arch-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stats dd {
+      font-size: var(--step-4);
+    }
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+title: Branching
+description: Create instant, copy-on-write copies of a database for pull requests, previews, migrations and experiments.
+section: Concepts
+order: 2
+badge: New
+updated: 2026-11-18
+---
+
+A **branch** is a full, writable copy of a database that shares unchanged pages with its parent. Creating one takes under a second regardless of size, and you only pay for the pages a branch changes.
+
+<Figure motif="branches" caption="A preview branch forks from main, receives a migration, and is merged back when the pull request lands." />
+
+## Create a branch
+
+```bash
+basalt branch create acme-store pr-482 --from main
+```
+
+The branch gets its own URL — `basalt://acme-store--pr-482.iad.basalt.example` — and works with every SDK and the Query API. Point a preview deployment at it and test migrations against production-shaped data.
+
+## Branches in pull requests
+
+The GitHub integration creates a branch for every pull request, comments with the connection string and deletes the branch when the pull request closes.
+
+```yaml title=".github/workflows/preview.yml" {9-12}
+name: Preview database
+on: pull_request
+
+jobs:
+  branch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: basalt/branch-action@v2
+        with:
+          database: acme-store
+          token: ${{ secrets.BASALT_PLATFORM_TOKEN }}
+```
+
+## Schema diffs and merging
+
+`basalt branch diff` compares schemas and shows the migration needed to bring the parent in line. Merging applies that migration to the parent — data written to the branch is **not** copied back.
+
+```bash
+basalt branch diff acme-store pr-482
+basalt branch merge acme-store pr-482 --into main
+```
+
+<Callout type="warning" title="Merging is a schema operation">
+Merges replay schema changes only. To move data between branches, export it with `basalt dump` or write it from your application.
+</Callout>
+
+## Limits
+
+| Plan | Branches per database | Branch lifetime |
+| --- | --- | --- |
+| Pro | 10 | Unlimited |
+| Scale | 100 | Unlimited |
+| Enterprise | Custom | Custom |

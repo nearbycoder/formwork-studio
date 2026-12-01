@@ -1,0 +1,110 @@
+---
+/** Blog post card: generated cover (or photo), category, title, summary and byline. */
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatShortDate, isoDate, readingTime } from '../lib/format';
+import CoverArt from './art/CoverArt.astro';
+import Avatar from './art/Avatar.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  /** Heading level for the title (2 on index pages, 3 inside sections). */
+  level?: 2 | 3;
+}
+const { post, level = 3 } = Astro.props;
+const author = await getEntry(post.data.author);
+const Heading = level === 2 ? 'h2' : 'h3';
+---
+
+<article class="card post-card">
+  <CoverArt motif={post.data.art} image={post.data.cover} alt={post.data.coverAlt} class="post-cover" />
+  <div class="body">
+    <p class="meta">
+      <span class="cat">{post.data.category}</span>
+      <time datetime={isoDate(post.data.date)}>{formatShortDate(post.data.date)}</time>
+    </p>
+    <Heading class="title"><a href={url(`/blog/${post.id}/`)}>{post.data.title}</a></Heading>
+    <p class="desc">{post.data.description}</p>
+    {
+      author && (
+        <p class="byline">
+          <Avatar name={author.data.name} photo={author.data.photo} alt={author.data.photoAlt} size={28} />
+          <span>{author.data.name}</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span>{readingTime(post.body)} min read</span>
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .post-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    transition: border-color var(--duration) var(--ease-out);
+  }
+  .post-card:hover {
+    border-color: var(--color-accent-line);
+  }
+  .post-card :global(.post-cover) {
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .body {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: var(--space-m);
+  }
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .cat {
+    color: var(--color-accent);
+  }
+  .title {
+    font-size: var(--step-1);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  /* The whole card is clickable through the title link. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .post-card:has(.title a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .desc {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .byline span:first-of-type {
+    color: var(--color-text-soft);
+  }
+</style>

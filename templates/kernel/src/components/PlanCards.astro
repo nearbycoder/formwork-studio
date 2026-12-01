@@ -1,0 +1,270 @@
+---
+/**
+ * Pricing plans from src/content/plans.yaml with a monthly/annual switch.
+ *
+ * The switch is two radio buttons and CSS (:has) — no JavaScript. Browsers
+ * without :has support (and readers of the raw HTML) simply see both prices.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { formatPrice } from '../lib/format';
+import Icon from './Icon.astro';
+
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<div class="pricing">
+  <fieldset class="billing">
+    <legend class="visually-hidden">Billing period</legend>
+    <input class="visually-hidden" type="radio" id="billing-monthly" name="billing" value="monthly" />
+    <label for="billing-monthly">Monthly</label>
+    <input class="visually-hidden" type="radio" id="billing-annual" name="billing" value="annual" checked />
+    <label for="billing-annual">Annual <span class="save">{site.pricing.annualSavings}</span></label>
+  </fieldset>
+
+  <ul class="plans">
+    {
+      plans.map(({ data: plan }) => (
+        <li class:list={['plan', 'card', { highlighted: plan.highlighted }]}>
+          <div class="plan-head">
+            <h3>{plan.name}</h3>
+            {plan.badge && <span class="tag tag-accent">{plan.badge}</span>}
+          </div>
+          <p class="tagline">{plan.tagline}</p>
+          <div class="price">
+            {plan.priceMonthly === null || plan.priceAnnual === null ? (
+              <p class="amount">
+                <span class="figure">{plan.priceLabel}</span>
+              </p>
+            ) : (
+              <>
+                <p class="amount" data-period="monthly">
+                  <span class="period-label">Monthly</span>
+                  <span class="figure">{formatPrice(plan.priceMonthly)}</span>
+                  <span class="per">/ month</span>
+                </p>
+                <p class="amount" data-period="annual">
+                  <span class="period-label">Annual</span>
+                  <span class="figure">{formatPrice(plan.priceAnnual)}</span>
+                  <span class="per">/ month</span>
+                  {plan.priceAnnual > 0 && <span class="billed">{formatPrice(plan.priceAnnual * 12)} billed yearly</span>}
+                </p>
+              </>
+            )}
+            {plan.priceNote && <p class="note">{plan.priceNote}</p>}
+          </div>
+          <a class:list={['button', { 'button-primary': plan.highlighted }]} href={url(plan.cta.href)}>
+            {plan.cta.label}
+            <Icon name="arrow" class="arrow" />
+          </a>
+          <div class="features">
+            {plan.featuresIntro && <p class="features-intro">{plan.featuresIntro}</p>}
+            <ul>
+              {plan.features.map((feature) => (
+                <li>
+                  <Icon name="check" size="15" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .pricing {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .billing {
+    display: inline-flex;
+    justify-self: center;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-surface);
+  }
+  .billing label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    font-weight: 550;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .billing input:checked + label {
+    background: var(--color-button);
+    color: var(--color-on-button);
+  }
+  .billing input:focus-visible + label {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .save {
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-ok-soft);
+    color: var(--color-ok);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+  }
+  .billing input:checked + label .save {
+    background: color-mix(in oklab, var(--color-ok) 18%, transparent);
+    color: var(--color-on-button);
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--space-s);
+    row-gap: 0;
+    list-style: none;
+    padding: 0;
+  }
+  /* Subgrid keeps taglines, prices, buttons and feature lists aligned across cards. */
+  .plan {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-s);
+    margin-bottom: var(--space-s);
+    padding: var(--space-m);
+  }
+  .plan > * {
+    min-width: 0;
+  }
+  .highlighted {
+    border-color: var(--color-accent-line);
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in oklab, var(--color-glow-a) calc(var(--glow-strength) * 38%), transparent), transparent 70%),
+      linear-gradient(180deg, var(--color-surface-2), var(--color-surface) 60%);
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 1px color-mix(in oklab, var(--color-glow-a) 25%, transparent);
+  }
+  .plan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  h3 {
+    font-size: var(--step-1);
+  }
+  .tagline {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .price {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding-block: var(--space-2xs);
+  }
+  .amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.4rem;
+  }
+  .figure {
+    font-size: var(--step-5);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    color: var(--color-heading);
+  }
+  .per {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+  .period-label {
+    flex-basis: 100%;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .billed {
+    flex-basis: 100%;
+    margin-top: 0.3rem;
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .note {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .plan .button {
+    justify-content: center;
+    width: 100%;
+  }
+  .features {
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+  .features-intro {
+    margin-bottom: 0.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  .features ul {
+    display: grid;
+    gap: 0.55rem;
+    list-style: none;
+    padding: 0;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .features li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.55rem;
+    align-items: start;
+  }
+  .features li :global(svg) {
+    margin-top: 0.2rem;
+    color: var(--color-accent);
+  }
+
+  /* With :has support, the switch shows one billing period at a time. */
+  @supports selector(:has(*)) {
+    .period-label {
+      display: none;
+    }
+    .pricing:has(#billing-annual:checked) [data-period='monthly'],
+    .pricing:has(#billing-monthly:checked) [data-period='annual'] {
+      display: none;
+    }
+  }
+  @supports not selector(:has(*)) {
+    .billing {
+      display: none;
+    }
+  }
+
+  @media (max-width: 72rem) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .plans {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

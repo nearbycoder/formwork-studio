@@ -1,0 +1,258 @@
+---
+/**
+ * Contact-sales form.
+ *
+ * Configure delivery in src/site.config.ts → `forms`:
+ *  - endpoint: any form backend URL that accepts POST (Formspree, Basin, your API...)
+ *  - netlify: true to use Netlify Forms
+ * With neither set, the form runs in demo mode and submits nothing.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+
+const { endpoint, netlify } = site.forms;
+const mode = endpoint ? 'endpoint' : netlify ? 'netlify' : 'demo';
+const sizes = ['1–10', '11–50', '51–200', '201–1,000', '1,000+'];
+const interests = ['Scale plan', 'Enterprise plan', 'Migration from another database', 'Architecture review', 'Partnership', 'Something else'];
+---
+
+<form
+  class="sales-form"
+  method="post"
+  action={endpoint || undefined}
+  name={netlify ? 'contact-sales' : undefined}
+  data-netlify={netlify ? 'true' : undefined}
+  netlify-honeypot={netlify ? 'company_website' : undefined}
+  data-mode={mode}
+  data-sales-form
+  novalidate
+>
+  {netlify && <input type="hidden" name="form-name" value="contact-sales" />}
+
+  <div class="row two">
+    <div class="field">
+      <label for="cf-name">Full name <span aria-hidden="true">*</span></label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label for="cf-email">Work email <span aria-hidden="true">*</span></label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required />
+    </div>
+  </div>
+
+  <div class="row two">
+    <div class="field">
+      <label for="cf-company">Company <span aria-hidden="true">*</span></label>
+      <input id="cf-company" name="company" type="text" autocomplete="organization" required />
+    </div>
+    <div class="field">
+      <label for="cf-size">Company size</label>
+      <select id="cf-size" name="company_size">
+        {sizes.map((s) => <option value={s}>{s} people</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="cf-interest">What can we help with?</label>
+    <select id="cf-interest" name="interest">
+      {interests.map((i) => <option value={i}>{i}</option>)}
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="cf-message">Tell us about your project <span aria-hidden="true">*</span></label>
+    <textarea id="cf-message" name="message" rows="6" maxlength="2000" required aria-describedby="cf-message-hint"
+    ></textarea>
+    <p id="cf-message-hint" class="hint">Current database, data size, regions and timeline all help us prepare. {site.legal.formNotice}</p>
+  </div>
+
+  <div class="honeypot" aria-hidden="true">
+    <label for="cf-company-website">Company website</label>
+    <input id="cf-company-website" name="company_website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field check">
+    <input id="cf-updates" name="product_updates" type="checkbox" value="yes" />
+    <label for="cf-updates">Send me occasional product updates (no more than once a month).</label>
+  </div>
+
+  <div class="actions">
+    <button class="button button-primary" type="submit" disabled={mode === 'demo'} data-submit>Contact sales</button>
+    <p class="hint"><span aria-hidden="true">*</span> Required · <a href={url('/legal/privacy/')}>Privacy policy</a></p>
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-status></p>
+  {
+    mode === 'demo' && (
+      <noscript>
+        <p class="status is-info">This form is in demo mode. Configure a form endpoint in site.config.ts to receive enquiries.</p>
+      </noscript>
+    )
+  }
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-sales-form]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    submit.disabled = false;
+
+    const setStatus = (message: string, tone: 'ok' | 'error' | 'info') => {
+      status.textContent = message;
+      status.className = `status is-${tone}`;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        const firstInvalid = form.querySelector<HTMLElement>(':invalid');
+        firstInvalid?.focus();
+        setStatus('Please complete the required fields marked with an asterisk.', 'error');
+        form.classList.add('was-validated');
+        return;
+      }
+      const mode = form.dataset.mode;
+      if (mode === 'netlify') return; // let Netlify handle the POST natively
+      event.preventDefault();
+
+      if (mode === 'demo') {
+        setStatus('Demo mode: this form is not connected yet, so nothing was sent. See CUSTOMIZING.md → Forms.', 'info');
+        return;
+      }
+
+      submit.disabled = true;
+      setStatus('Sending…', 'info');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        setStatus('Thanks — a solutions engineer will reply within one business day.', 'ok');
+      } catch {
+        setStatus('Sorry — your message could not be sent. Please email us directly.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .sales-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-m);
+  }
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+  label {
+    font-size: var(--step--1);
+    font-weight: 550;
+    color: var(--color-heading);
+  }
+  input[type='text'],
+  input[type='email'],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--step-0);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-text-muted);
+  }
+  textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-focus);
+  }
+  .was-validated :invalid {
+    border-color: var(--color-danger);
+    border-width: 2px;
+  }
+  .hint {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .hint a {
+    color: var(--color-text-soft);
+  }
+  .check {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.7rem;
+  }
+  .check input {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    accent-color: var(--color-accent-strong);
+  }
+  .check label {
+    font-weight: 400;
+    color: var(--color-text-soft);
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    padding: 0.85rem 1rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-size: var(--step--1);
+  }
+  .status.is-ok {
+    color: var(--color-ok);
+  }
+  .status.is-error {
+    color: var(--color-danger);
+  }
+  .status.is-info {
+    color: var(--color-text);
+  }
+  @media (max-width: 40rem) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

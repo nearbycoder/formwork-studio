@@ -1,0 +1,22 @@
+---
+title: Filtered vector search and 3,072-dimension vectors
+description: Vector indexes now push equality filters into the scan, and support embeddings up to 3,072 dimensions.
+date: 2026-10-21
+version: 2.3.0
+tags: [feature, improvement]
+---
+
+Vector search gets two upgrades that matter for multi-tenant AI apps.
+
+**Filtered search.** Equality filters in the `where` clause — such as `workspace_id = ?` — are now applied inside the index scan. Recall stays above 0.98 even when a filter matches 1% of rows, and queries no longer need to over-fetch.
+
+```sql {4}
+select d.id, d.title
+from vector_top_k('documents_embedding_idx', vector(:q), 10) v
+join documents d on d.rowid = v.id
+where d.workspace_id = :workspace;
+```
+
+**Larger vectors.** The `vector` column type now accepts up to 3,072 dimensions, so the newest embedding models work without truncation.
+
+See the updated [vector search guide](/docs/guides/vector-search/).

@@ -1,0 +1,71 @@
+# Pricing plans, shown on /pricing/ (and the home page CTA).
+# priceMonthly / priceAnnual are whole currency units per month; use null for "Custom".
+- id: hobby
+  name: Hobby
+  tagline: For side projects, prototypes and learning.
+  priceMonthly: 0
+  priceAnnual: 0
+  priceNote: Free forever. No credit card.
+  cta: { label: Start for free, href: /docs/quickstart/ }
+  order: 1
+  features:
+    - 5 GB storage
+    - 500 million row reads / month
+    - 10 million row writes / month
+    - 3 databases, 2 regions
+    - Community support on Discord
+
+- id: pro
+  name: Pro
+  tagline: For production apps with real users.
+  priceMonthly: 29
+  priceAnnual: 24
+  priceNote: Includes usage below. Overage billed per GB and per billion reads.
+  cta: { label: Start a 14-day trial, href: /docs/quickstart/ }
+  highlighted: true
+  badge: Most popular
+  order: 2
+  featuresIntro: Everything in Hobby, plus
+  features:
+    - 50 GB storage
+    - 25 billion row reads / month
+    - 250 million row writes / month
+    - Unlimited databases, 8 regions
+    - Database branching and previews
+    - 7-day point-in-time restore
+    - Email support, 1 business day
+
+- id: scale
+  name: Scale
+  tagline: For teams with serious traffic and compliance needs.
+  priceMonthly: 299
+  priceAnnual: 249
+  priceNote: Volume discounts above 1 TB.
+  cta: { label: Start a 14-day trial, href: /docs/quickstart/ }
+  order: 3
+  featuresIntro: Everything in Pro, plus
+  features:
+    - 500 GB storage
+    - All 38 regions and embedded replicas
+    - 30-day point-in-time restore
+    - SSO (SAML & OIDC) and audit logs
+    - SOC 2 Type II report and DPA
+    - 99.99% uptime SLA
+    - Priority support, 4-hour response
+
+- id: enterprise
+  name: Enterprise
+  tagline: For platforms, regulated industries and custom deployments.
+  priceMonthly: null
+  priceAnnual: null
+  priceLabel: Custom
+  priceNote: Annual contracts, invoiced billing.
+  cta: { label: Talk to sales, href: /contact/ }
+  order: 4
+  featuresIntro: Everything in Scale, plus
+  features:
+    - Dedicated clusters or bring your own cloud
+    - HIPAA BAA and private networking
+    - Custom SLA up to 99.995%
+    - 24/7 support with a named engineer
+    - Migration and architecture reviews

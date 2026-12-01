@@ -1,0 +1,40 @@
+---
+title: Branch your database like you branch your code
+description: Every pull request deserves production-shaped data. A walkthrough of the preview-database workflow we use ourselves.
+date: 2026-10-28
+author: ines-calloway
+category: Product
+tags: [branching, workflow, CI]
+art: branches
+---
+
+Code review has preview deployments. Databases have a shared staging environment that someone broke last Tuesday. Branching fixes that: every pull request gets its own copy of the database, created in under a second and deleted when the pull request closes.
+
+## The workflow
+
+1. A developer opens a pull request with a migration.
+2. CI creates a branch from `main` and runs the migration against it.
+3. The preview deployment points at the branch, with production-shaped data.
+4. Reviewers click the preview, not a screenshot of a query plan.
+5. On merge, the migration runs on `main`. The branch is deleted.
+
+```yaml title=".github/workflows/preview.yml"
+- uses: basalt/branch-action@v2
+  with:
+    database: acme-store
+    token: ${{ secrets.BASALT_PLATFORM_TOKEN }}
+```
+
+## Why copy-on-write matters
+
+A branch shares every unchanged page with its parent, so creating one is a metadata operation — it takes the same 400 ms for a 1 GB database as for a 1 TB one. You pay only for the pages a branch changes, which for a typical migration test is a few megabytes.
+
+## Sensitive data
+
+Production-shaped doesn't have to mean production data. Branch from a nightly **masked** branch instead of `main`, where a scheduled job replaces emails, names and addresses with realistic fakes. Your previews get real distributions without real customers.
+
+Branching is generally available on Pro and above. [Read the docs](/docs/concepts/branching/) or try it in the CLI:
+
+```bash
+basalt branch create acme-store my-first-branch
+```

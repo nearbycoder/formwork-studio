@@ -1,0 +1,210 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, formatSalary, isoDate } from '../../lib/format';
+import { jobPostingSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const roles = await getCollection('roles');
+  return roles.map((role) => ({ params: { slug: role.id }, props: { role } }));
+}
+
+interface Props {
+  role: CollectionEntry<'roles'>;
+}
+const { role } = Astro.props;
+const { Content } = await render(role);
+const d = role.data;
+const salary = d.salary ? `${formatSalary(d.salary.min, d.salary.currency)}–${formatSalary(d.salary.max, d.salary.currency)} ${d.salary.currency}` : undefined;
+const applyHref = `mailto:${site.contact.careersEmail}?subject=${encodeURIComponent(`Application: ${d.title}`)}`;
+const others = (await getCollection('roles', (r) => r.id !== role.id)).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+
+const pageUrl = absoluteUrl(`/careers/${role.id}/`, Astro.site);
+const jsonLd = [
+  jobPostingSchema({
+    title: d.title,
+    description: `<p>${d.summary}</p>`,
+    url: pageUrl,
+    datePosted: d.posted,
+    validThrough: d.closes,
+    employmentType: d.type,
+    remote: d.remote,
+    location: d.location,
+    salary: d.salary ? { min: d.salary.min, max: d.salary.max, currency: d.salary.currency } : undefined,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Careers', url: absoluteUrl('/careers/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={`${d.title} — Careers`} description={d.summary} jsonLd={jsonLd}>
+  <header class="role-header">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="container-wide">
+      <Breadcrumbs items={[{ label: 'Careers', href: '/careers/' }, { label: d.team }]} />
+      <p class="eyebrow team">{d.team}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <ul class="facts">
+        <li><Icon name="pin" size="15" /> {d.location}</li>
+        <li><Icon name="clock" size="15" /> {d.type}</li>
+        {salary && <li class="tabular"><Icon name="gauge" size="15" /> {salary}</li>}
+      </ul>
+    </div>
+  </header>
+
+  <div class="container-wide layout">
+    <article class="prose">
+      <Content />
+      <h2>How to apply</h2>
+      <p>Email <a href={applyHref}>{site.contact.careersEmail}</a> with your CV or a link to your work, and a few sentences about why this role. We reply to every application within five working days.</p>
+    </article>
+    <aside class="side" aria-label="Apply">
+      <div class="card apply">
+        <p class="apply-title">Interested?</p>
+        <a class="button button-primary" href={applyHref}>Apply for this role <Icon name="arrow" class="arrow" /></a>
+        <dl>
+          <div><dt>Posted</dt><dd><time datetime={isoDate(d.posted)}>{formatDate(d.posted)}</time></dd></div>
+          {salary && <div><dt>Salary</dt><dd>{salary}</dd></div>}
+          <div><dt>Location</dt><dd>{d.location}</dd></div>
+        </dl>
+        <a class="link-arrow" href={url('/careers/')}>All open roles <span aria-hidden="true">→</span></a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section container-wide" aria-labelledby="other-title">
+    <h2 id="other-title" class="other-title">Other open roles</h2>
+    <ul class="others">
+      {
+        others.map((o) => (
+          <li>
+            <a class="card card-link other" href={url(`/careers/${o.id}/`)}>
+              <span class="o-team">{o.data.team}</span>
+              <span class="o-title">{o.data.title}</span>
+              <span class="o-loc">{o.data.location}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .role-header {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-xl) var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+    overflow: hidden;
+  }
+  .team {
+    margin-top: var(--space-l);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    max-width: 24ch;
+    font-size: var(--step-5);
+    line-height: 1.03;
+    letter-spacing: var(--tracking-display);
+  }
+  .lede {
+    margin-top: var(--space-s);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .facts :global(svg) {
+    color: var(--color-accent);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-xl);
+    padding-top: var(--space-xl);
+  }
+  .apply {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-m));
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+  }
+  .apply-title {
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  .apply .button {
+    justify-content: center;
+  }
+  .apply dl {
+    display: grid;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+  }
+  .apply dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .apply dd {
+    color: var(--color-heading);
+  }
+  .other-title {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+  }
+  .others {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .other {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: var(--space-m);
+    color: inherit;
+  }
+  .o-team,
+  .o-loc {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .o-title {
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+  @media (max-width: 64rem) {
+    .layout,
+    .others {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

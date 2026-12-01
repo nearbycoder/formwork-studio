@@ -1,0 +1,10 @@
+# "Trusted by" wordmarks on the home page. Generated from a glyph and the name —
+# replace with your customers' real logos (see CUSTOMIZING.md → Logos).
+- { id: lumora, name: Lumora, glyph: orbit, weight: 600, customer: lumora }
+- { id: parcelwise, name: parcelwise, glyph: stack, weight: 700, lowercase: true, customer: parcelwise }
+- { id: fernwick, name: Fernwick, glyph: leaf, weight: 500, customer: fernwick }
+- { id: kitebird, name: Kitebird, glyph: prism, weight: 700, customer: kitebird }
+- { id: halftone, name: Halftone, glyph: grid, weight: 600 }
+- { id: mintleaf, name: mintleaf, glyph: wave, weight: 600, lowercase: true }
+- { id: copperline, name: Copperline, glyph: arc, weight: 500 }
+- { id: orbitly, name: Orbitly, glyph: spark, weight: 700 }

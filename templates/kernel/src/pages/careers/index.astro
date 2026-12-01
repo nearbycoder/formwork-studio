@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon, { type IconName } from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatSalary } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const roles = (await getCollection('roles')).sort((a, b) => a.data.order - b.data.order);
+const teams = [...new Set(roles.map((r) => r.data.team))].map((team) => ({ team, roles: roles.filter((r) => r.data.team === team) }));
+
+const perks: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'globe', title: 'Remote-first', text: 'Work from anywhere within four hours of a teammate. Meet up twice a year.' },
+  { icon: 'gauge', title: 'Top-of-market pay', text: 'Published salary bands and meaningful equity for every role.' },
+  { icon: 'clock', title: 'Real time off', text: 'Five weeks of vacation plus a company-wide recharge week each December.' },
+  { icon: 'shield', title: 'Health & family', text: 'Full health coverage for you and your dependants, and 20 weeks of parental leave.' },
+  { icon: 'book', title: 'Learning budget', text: '$2,500 a year for conferences, courses and books.' },
+  { icon: 'device', title: 'Home office', text: 'A $3,000 setup budget and the laptop of your choice.' },
+];
+const process = [
+  { title: 'Intro call', text: '30 minutes with the hiring manager about the role and your goals.' },
+  { title: 'Practical exercise', text: 'A paid, take-home task (four hours max) close to the real work.' },
+  { title: 'Team conversations', text: 'Meet three future teammates; discuss your exercise and how you like to work.' },
+  { title: 'Offer', text: 'A decision within a week of your final conversation, with salary and equity in writing.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Careers', url: absoluteUrl('/careers/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Careers" description={`Join ${site.name}: remote-first roles in engineering, developer relations, design and go-to-market.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Careers"
+    title='Build the database of <span class="accent">the edge.</span>'
+    lede="We are a small, remote-first team working on hard problems in storage, replication and developer experience. Salaries are published for every role."
+    crumbs={[{ label: 'Careers' }]}
+  >
+    <a class="button button-primary" href="#open-roles">See {roles.length} open roles <Icon name="arrow" class="arrow" /></a>
+  </PageHeader>
+
+  <section class="container-wide" aria-labelledby="perks-title">
+    <h2 id="perks-title" class="visually-hidden">Benefits</h2>
+    <ul class="perks">
+      {
+        perks.map((p) => (
+          <li>
+            <span class="perk-icon">
+              <Icon name={p.icon} />
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="open-roles" class="section container-wide roles" aria-labelledby="roles-title">
+    <div class="section-head">
+      <p class="eyebrow">Open roles</p>
+      <h2 id="roles-title">Find your team.</h2>
+    </div>
+    {
+      teams.map(({ team, roles }) => (
+        <div class="team-group">
+          <h3 class="team-title">
+            {team} <span class="count">{roles.length}</span>
+          </h3>
+          <ul class="role-list">
+            {roles.map((role) => (
+              <li>
+                <a class="role" href={url(`/careers/${role.id}/`)}>
+                  <span class="role-title">{role.data.title}</span>
+                  <span class="role-meta">
+                    <span>
+                      <Icon name="pin" size="14" /> {role.data.location}
+                    </span>
+                    <span>{role.data.type}</span>
+                    {role.data.salary && (
+                      <span class="tabular">
+                        {formatSalary(role.data.salary.min, role.data.salary.currency)}–{formatSalary(role.data.salary.max, role.data.salary.currency)}
+                      </span>
+                    )}
+                  </span>
+                  <Icon name="arrow" class="role-arrow" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+    <p class="open-note">Don’t see your role? Email <a href={`mailto:${site.contact.careersEmail}`}>{site.contact.careersEmail}</a> and tell us what you would build.</p>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="process-title">
+    <div class="section-head">
+      <p class="eyebrow">How we hire</p>
+      <h2 id="process-title">Four steps, about three weeks.</h2>
+    </div>
+    <ol class="process">
+      {
+        process.map((s, i) => (
+          <li class="card">
+            <span class="mono step">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .perks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    list-style: none;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  .perks li {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+    padding: var(--space-m);
+    background: var(--color-bg);
+  }
+  .perk-icon {
+    color: var(--color-accent);
+  }
+  .perks h3 {
+    font-size: var(--step-0);
+  }
+  .perks p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .team-group + .team-group {
+    margin-top: var(--space-l);
+  }
+  .team-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: var(--tracking-mono);
+    color: var(--color-text-soft);
+  }
+  .count {
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--color-surface-3);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .role-list {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-m);
+    padding: 1.1rem 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-heading);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .role:hover {
+    background: var(--color-surface);
+  }
+  .role-title {
+    font-size: var(--step-1);
+    font-weight: 550;
+    letter-spacing: -0.015em;
+  }
+  .role-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    justify-content: flex-end;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .role-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .role :global(.role-arrow) {
+    color: var(--color-text-muted);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .role:hover :global(.role-arrow) {
+    color: var(--color-accent);
+    transform: translateX(3px);
+  }
+  .open-note {
+    margin-top: var(--space-l);
+    color: var(--color-text-soft);
+  }
+  .open-note a {
+    color: var(--color-accent);
+  }
+  .process {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .process li {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+    padding: var(--space-m);
+  }
+  .step {
+    color: var(--color-accent);
+    font-size: var(--step--1);
+  }
+  .process h3 {
+    font-size: var(--step-0);
+  }
+  .process p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 64rem) {
+    .perks,
+    .process {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .role {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .role-meta {
+      grid-column: 1;
+      justify-content: flex-start;
+    }
+    .role :global(.role-arrow) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+  @media (max-width: 40rem) {
+    .perks,
+    .process {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

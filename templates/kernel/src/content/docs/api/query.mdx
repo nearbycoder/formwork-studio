@@ -1,0 +1,83 @@
+---
+title: Query API
+description: Run SQL over HTTPS from any language — request format, parameters, responses, errors and rate limits.
+section: API reference
+order: 1
+updated: 2026-10-21
+---
+
+The Query API runs one or more SQL statements against a database or branch. Every SDK uses it under the hood, so anything an SDK can do, `curl` can do too.
+
+<Endpoint method="POST" path="/v1/query" host="https://{database}.{region}.basalt.example" />
+
+## Request
+
+Send JSON with an `Authorization: Bearer` header containing a [database token](/docs/authentication/).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `statements` | `array` | **Required.** SQL strings, or objects with `sql` and `args`. Run in order. |
+| `args` | `array` | Positional arguments for a single statement (`?` placeholders). |
+| `transaction` | `boolean` | Run all statements in one transaction. Default `false`. |
+| `consistency` | `string` | `session`, `eventual` or `strong`. Default `session`. |
+| `branch` | `string` | Target a branch instead of the default branch. |
+
+```bash title="Request"
+curl https://acme-store.iad.basalt.example/v1/query \
+  -H "Authorization: Bearer $BASALT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "statements": [
+      { "sql": "select id, total from orders where status = ? limit 2", "args": ["paid"] }
+    ],
+    "consistency": "session"
+  }'
+```
+
+## Response
+
+A successful request returns `200` with one result per statement.
+
+```json title="200 OK" {4-5}
+{
+  "results": [
+    {
+      "columns": ["id", "total"],
+      "rows": [[1042, 48.5], [1043, 112.0]],
+      "rows_read": 2,
+      "rows_written": 0,
+      "duration_ms": 4.1
+    }
+  ],
+  "region": "fra",
+  "wal_position": "0/1A3F2C8"
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `results[].columns` | Column names, in order. |
+| `results[].rows` | Rows as arrays of values. |
+| `results[].rows_read` | Rows scanned — this is what usage-based billing counts. |
+| `region` | The region that answered the read. |
+| `wal_position` | Pass back as `x-basalt-after` to read your own writes from another client. |
+
+## Errors
+
+Errors use standard HTTP status codes and a JSON body with a stable `code`.
+
+| Status | `code` | Meaning |
+| --- | --- | --- |
+| `400` | `sql_error` | The statement failed to parse or execute. `message` has details. |
+| `401` | `unauthorized` | Missing, expired or revoked token. |
+| `404` | `not_found` | The database or branch does not exist. |
+| `409` | `conflict` | A transaction conflicted with another write. Safe to retry. |
+| `429` | `rate_limited` | Too many requests. Retry after the `retry-after` header. |
+
+## Rate limits
+
+| Plan | Requests / second / database | Max statements per request |
+| --- | --- | --- |
+| Hobby | 50 | 20 |
+| Pro | 1,000 | 100 |
+| Scale and Enterprise | 10,000+ | 500 |

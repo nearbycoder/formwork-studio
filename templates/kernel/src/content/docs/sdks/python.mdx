@@ -1,0 +1,68 @@
+---
+title: Python SDK
+description: Use Basalt from Python 3.10+ with a synchronous or asyncio client, parameterised queries and transactions.
+section: SDKs
+order: 2
+badge: Updated
+updated: 2026-10-07
+---
+
+The `basalt` package provides a synchronous client and an `asyncio` client with the same API. It requires Python 3.10 or newer.
+
+```bash
+pip install basalt
+```
+
+## Connect and query
+
+```python title="app/db.py"
+import os
+import basalt
+
+db = basalt.connect(
+    url=os.environ["BASALT_URL"],
+    token=os.environ["BASALT_TOKEN"],
+)
+
+result = db.execute("select id, total from orders where status = ?", ["paid"])
+for row in result.rows:
+    print(row["id"], row["total"])
+```
+
+Rows behave like both tuples and dictionaries. `result.rows_read` reports the rows scanned, which is what usage is billed on.
+
+## Async client
+
+```python {4}
+import asyncio
+import basalt
+
+async def main():
+    async with basalt.AsyncClient() as db:
+        result = await db.execute("select count(*) as n from orders")
+        print(result.rows[0]["n"])
+
+asyncio.run(main())
+```
+
+## Transactions
+
+```python
+with db.transaction() as tx:
+    tx.execute("update accounts set balance = balance - ? where id = ?", [amount, sender])
+    tx.execute("update accounts set balance = balance + ? where id = ?", [amount, receiver])
+```
+
+The transaction commits when the block exits and rolls back if it raises.
+
+## Working with DataFrames
+
+`result.to_pandas()` and `result.to_polars()` return a DataFrame without copying through Python objects — useful for notebooks and batch jobs.
+
+```python
+orders = db.execute("select * from orders where created_at > date('now', '-7 days')").to_polars()
+```
+
+<Callout type="note" title="Django and SQLAlchemy">
+Because Basalt is SQLite-compatible, the `basalt.dbapi` module works as a DB-API 2.0 driver. Install `basalt[sqlalchemy]` for a SQLAlchemy dialect.
+</Callout>

@@ -1,0 +1,51 @@
+---
+title: Replication & consistency
+description: How writes reach the primary, how replicas stay current and which consistency level to choose for each query.
+section: Concepts
+order: 1
+sidebarLabel: Replication
+updated: 2026-11-04
+---
+
+Every Basalt database has one **primary** that accepts writes and any number of **read replicas** in other regions. Your application connects to a single URL; Basalt routes each statement to the right place.
+
+<ReplicationDiagram />
+
+## The write path
+
+1. Your app sends a write to the nearest Basalt edge location.
+2. The edge forwards it to the primary over a persistent, encrypted connection.
+3. The primary commits the transaction to its write-ahead log (WAL) and acknowledges it.
+4. The WAL is streamed to every replica, which applies frames in order.
+
+Replication lag is typically **under 100 ms** between continents and under 20 ms within a continent. The console shows live lag per replica.
+
+## Consistency levels
+
+Each query can choose how fresh its answer must be. The default suits most applications.
+
+| Level | Reads from | Guarantees | Use for |
+| --- | --- | --- | --- |
+| `session` (default) | Nearest replica | Your session always sees its own writes | Most app traffic |
+| `eventual` | Nearest replica | Data at most a few hundred ms old | Dashboards, feeds, caches |
+| `strong` | Primary | Latest committed data, globally | Balances, inventory, uniqueness checks |
+
+```ts {3}
+const { rows } = await db.sql`select balance from accounts where id = ${id}`;
+// Force a read from the primary for this one query:
+const fresh = await db.strong.sql`select balance from accounts where id = ${id}`;
+```
+
+<Callout type="note" title="How read-your-writes works">
+After a write, the SDK remembers the WAL position it was committed at. Later reads in the same session wait — usually a few milliseconds — until the replica has applied that position. No sticky sessions or region pinning required.
+</Callout>
+
+## Choosing regions
+
+- Put the **primary** where most writes come from, or next to your main backend.
+- Add **replicas** wherever you have users or compute — reads in a region with a replica typically complete in 2–6 ms.
+- Replicas can be added and removed at any time without downtime; a new replica is ready in about a minute for a 10 GB database.
+
+## Failover
+
+If a primary becomes unavailable, Basalt promotes the most up-to-date replica in the same continent within 30 seconds. Writes made during the failover window return a retryable error that the SDKs retry automatically.

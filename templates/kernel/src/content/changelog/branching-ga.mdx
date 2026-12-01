@@ -1,0 +1,22 @@
+---
+title: Database branching is generally available
+description: Branches are now GA on Pro and above, with GitHub pull-request automation, schema diffs and up to 100 branches per database.
+date: 2026-11-18
+version: 2.4.0
+tags: [feature, improvement]
+---
+
+Branching leaves beta today. Every Pro, Scale and Enterprise database can create instant, copy-on-write branches for pull requests, previews and risky migrations.
+
+<Figure motif="branches" caption="Branches fork in under a second and only store the pages they change." />
+
+- **GitHub automation.** The new `basalt/branch-action@v2` creates a branch per pull request, comments with its URL and cleans up on close.
+- **Schema diffs.** `basalt branch diff` prints the migration between two branches; merges apply it to the parent.
+- **Higher limits.** Scale databases can keep up to 100 branches (Pro: 10).
+- **Billing.** Branches are billed only for the storage they change — a fresh branch of a 40 GB database costs nothing until you write to it.
+
+```bash
+basalt branch create acme-store pr-482 --from main
+```
+
+Read the [branching guide](/docs/concepts/branching/) to get started.

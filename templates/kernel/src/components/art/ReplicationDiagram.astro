@@ -1,0 +1,247 @@
+---
+/**
+ * <ReplicationDiagram> — how Basalt routes reads, writes and replication:
+ * clients read from the nearest replica, writes are forwarded to the primary,
+ * and the primary streams its WAL to every replica. Scrolls sideways on
+ * narrow screens. Used on the home page, the features page and in the docs.
+ */
+import { uid } from '../../lib/art';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const id = uid('arch');
+
+const clients = [
+  { x: 250, label: 'edge function', meta: 'fra' },
+  { x: 480, label: 'api server', meta: 'iad' },
+  { x: 710, label: 'mobile app', meta: 'embedded replica' },
+];
+const replicas = [
+  { x: 268, code: 'fra', ms: '3 ms' },
+  { x: 428, code: 'sin', ms: '4 ms' },
+  { x: 588, code: 'gru', ms: '4 ms' },
+  { x: 748, code: 'iad', ms: '2 ms' },
+];
+const primary = { x: 456, y: 372, w: 248, h: 64 };
+const top = { x: primary.x + primary.w / 2, y: primary.y };
+const wal = (r: { x: number }) => `M${top.x} ${top.y}C${top.x} ${top.y - 52} ${r.x + 28} ${top.y - 60} ${r.x + 28} 278`;
+---
+
+<figure class:list={['arch', className]}>
+  <div class="arch-scroll" tabindex="0" role="region" aria-label="Architecture diagram (scrolls horizontally)">
+    <svg viewBox="0 0 960 500" role="img" aria-labelledby={`${id}-title`} focusable="false">
+      <title id={`${id}-title`}>Clients read from the nearest replica, writes are forwarded to the primary in iad, and the primary streams its write-ahead log to replicas in fra, sin, gru and iad and to embedded replicas.</title>
+      <defs>
+        <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1="0" y1={top.y} x2="0" y2="270">
+          <stop offset="0" style="stop-color: var(--color-glow-a)" />
+          <stop offset="1" style="stop-color: var(--color-glow-b)" />
+        </linearGradient>
+        <linearGradient id={`${id}-k`} gradientUnits="userSpaceOnUse" x1="440" y1="0" x2="466" y2="0">
+          <stop offset="0" style="stop-color: var(--color-glow-a)" />
+          <stop offset="1" style="stop-color: var(--color-glow-b)" />
+        </linearGradient>
+        <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10Z" class="arrowhead" />
+        </marker>
+        <marker id={`${id}-arrow-w`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10Z" class="arrowhead-w" />
+        </marker>
+      </defs>
+
+      <g class="tiers">
+        <text x="40" y="84">YOUR APP</text>
+        <text x="40" y="254">READ REPLICAS</text>
+        <text x="40" y="270" class="tier-sub">38 regions</text>
+        <text x="40" y="408">PRIMARY</text>
+        <path d="M40 150H900M40 322H900" class="divider" />
+      </g>
+
+      <!-- reads: client → nearest replica -->
+      <path class="read" d="M300 112V206" marker-end={`url(#${id}-arrow)`} />
+      <path class="read" d="M600 112V140Q600 160 620 162L760 178Q776 180 776 196V206" marker-end={`url(#${id}-arrow)`} />
+      <!-- embedded replica syncs from the WAL -->
+      <path class="local" d="M836 112V330Q836 404 716 404" />
+
+      <!-- writes: client → primary -->
+      <path class="write" d="M380 112C380 250 500 300 516 362" marker-end={`url(#${id}-arrow-w)`} />
+      <path class="write" d="M540 112C540 230 560 300 560 362" marker-end={`url(#${id}-arrow-w)`} />
+
+      <!-- WAL stream: primary → replicas -->
+      {replicas.map((r) => <path class="wal" stroke={`url(#${id}-g)`} d={wal(r)} />)}
+      {replicas.map((r, i) => <path class="pulse" d={wal(r)} pathLength="100" style={`animation-delay:${(i * 0.7).toFixed(1)}s`} />)}
+
+      {
+        clients.map((c) => (
+          <g transform={`translate(${c.x} 52)`} class="client">
+            <rect width="190" height="60" rx="10" />
+            <circle cx="22" cy="30" r="5" class="client-dot" />
+            <text x="38" y="26" class="label">{c.label}</text>
+            <text x="38" y="45" class="meta">{c.meta}</text>
+          </g>
+        ))
+      }
+
+      {
+        replicas.map((r) => (
+          <g transform={`translate(${r.x} 216)`} class="replica">
+            <ellipse cx="28" cy="8" rx="28" ry="8" class="cyl-top" />
+            <path d="M0 8v46c0 4.4 12.5 8 28 8s28-3.6 28-8V8" class="cyl" />
+            <path d="M0 24c0 4.4 12.5 8 28 8s28-3.6 28-8M0 40c0 4.4 12.5 8 28 8s28-3.6 28-8" class="cyl-ring" />
+            <text x="68" y="26" class="label">{r.code}</text>
+            <text x="68" y="44" class="meta">{r.ms}</text>
+          </g>
+        ))
+      }
+
+      <g transform={`translate(${primary.x} ${primary.y})`} class="primary">
+        <rect width={primary.w} height={primary.h} rx="12" />
+        <text x="20" y="27" class="label">acme-store · iad</text>
+        <text x="20" y="47" class="meta">writes · WAL 0/1A3F2C8</text>
+        <rect x={primary.w - 36} y="18" width="16" height="28" rx="4" class="wal-icon" />
+      </g>
+
+      <g class="legend" transform="translate(40 474)">
+        <path class="divider" d="M0 -18H860" />
+        <path class="read" d="M0 0H26" />
+        <text x="36" y="4">read · 2–6 ms</text>
+        <path class="write" d="M210 0H236" />
+        <text x="246" y="4">write · forwarded</text>
+        <path class="wal-key" d="M440 0H466" stroke={`url(#${id}-k)`} />
+        <text x="476" y="4">WAL stream · &lt;100 ms</text>
+        <path class="local" d="M690 0H716" />
+        <text x="726" y="4">embedded sync</text>
+      </g>
+    </svg>
+  </div>
+</figure>
+
+<style>
+  .arch {
+    margin: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--art-bg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .arch-scroll {
+    overflow-x: auto;
+    padding: var(--space-s);
+  }
+  .arch-scroll:focus-visible {
+    outline-offset: -3px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    max-width: 960px;
+    min-width: 640px;
+    height: auto;
+    margin-inline: auto;
+    font-family: var(--font-mono);
+  }
+  .tiers text {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    fill: var(--art-ink-muted);
+  }
+  .tiers .tier-sub {
+    letter-spacing: 0.02em;
+    fill: var(--art-ink-soft);
+  }
+  .divider {
+    stroke: var(--art-line);
+    stroke-dasharray: 2 6;
+  }
+  .client rect,
+  .primary rect:first-child {
+    fill: var(--art-panel);
+    stroke: var(--art-line-strong);
+  }
+  .primary rect:first-child {
+    stroke: var(--color-accent-line);
+  }
+  .client-dot {
+    fill: var(--color-ok);
+  }
+  .label {
+    font-size: 14px;
+    font-weight: 500;
+    fill: var(--art-ink);
+  }
+  .meta {
+    font-size: 12px;
+    fill: var(--art-ink-muted);
+  }
+  .cyl,
+  .cyl-top {
+    fill: var(--art-panel);
+    stroke: var(--color-accent);
+    stroke-width: 1.4;
+  }
+  .cyl-ring {
+    fill: none;
+    stroke: var(--color-accent-line);
+  }
+  .wal-icon {
+    fill: var(--color-accent-soft);
+    stroke: var(--color-accent);
+  }
+  .read {
+    fill: none;
+    stroke: var(--art-ink-soft);
+    stroke-width: 1.6;
+  }
+  .local {
+    fill: none;
+    stroke: var(--art-ink-soft);
+    stroke-width: 1.6;
+    stroke-dasharray: 2 4;
+  }
+  .write {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.6;
+    stroke-dasharray: 6 5;
+  }
+  .wal,
+  .wal-key {
+    fill: none;
+    stroke-width: 2;
+    stroke-opacity: 0.7;
+  }
+  .pulse {
+    fill: none;
+    stroke: var(--art-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 4 100;
+    stroke-dashoffset: 104;
+    animation: wal-pulse 2.8s linear infinite;
+  }
+  .arrowhead {
+    fill: var(--art-ink-soft);
+  }
+  .arrowhead-w {
+    fill: var(--color-accent);
+  }
+  .legend text {
+    font-size: 12px;
+    fill: var(--art-ink-soft);
+  }
+  @keyframes wal-pulse {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      display: none;
+    }
+  }
+</style>

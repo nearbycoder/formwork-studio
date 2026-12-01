@@ -1,0 +1,200 @@
+---
+/**
+ * Three-column documentation layout: sidebar navigation, the article and an
+ * "On this page" rail. Below 64rem the sidebar opens as a full-height panel
+ * (Popover API, no JavaScript) from a sticky "Docs menu" bar.
+ */
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import type { SeoProps } from '../components/BaseHead.astro';
+import DocsSidebar from '../components/docs/DocsSidebar.astro';
+import DocsToc from '../components/docs/DocsToc.astro';
+import Icon from '../components/Icon.astro';
+
+interface Props extends SeoProps {
+  /** id of the current docs entry ('' for the docs home). */
+  current: string;
+  /** Label for the mobile menu bar. */
+  pageLabel: string;
+  headings?: MarkdownHeading[];
+}
+const { current, pageLabel, headings = [], ...seo } = Astro.props;
+const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout {...seo}>
+  <div class="docs-bar">
+    <div class="container-wide docs-bar-inner">
+      <button class="docs-menu-button" type="button" popovertarget="docs-nav">
+        <Icon name="menu" size="16" />
+        Docs menu
+      </button>
+      <span class="docs-bar-page">{pageLabel}</span>
+    </div>
+  </div>
+
+  <div class:list={['container-wide', 'docs', { 'has-toc': hasToc }]}>
+    <nav id="docs-nav" class="docs-nav" popover aria-label="Documentation">
+      <div class="docs-nav-head">
+        <span class="docs-nav-title">Documentation</span>
+        <button class="docs-close" type="button" popovertarget="docs-nav" popovertargetaction="hide">
+          <Icon name="close" size="16" />
+          <span class="visually-hidden">Close documentation menu</span>
+        </button>
+      </div>
+      <DocsSidebar current={current} />
+    </nav>
+
+    <div class="docs-main">
+      <slot />
+    </div>
+
+    {
+      hasToc && (
+        <aside class="docs-toc" aria-label="Table of contents">
+          <DocsToc headings={headings} />
+        </aside>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-bar {
+    display: none;
+  }
+  .docs {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding-top: var(--space-l);
+  }
+  .docs.has-toc {
+    grid-template-columns: 15rem minmax(0, 1fr) 13rem;
+  }
+  .docs-main {
+    min-width: 0;
+    max-width: 48rem;
+  }
+
+  /* Sidebar: always visible on wide screens (the popover attribute only matters on small ones). */
+  .docs-nav {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+    display: block;
+    align-self: start;
+    max-height: calc(100vh - var(--header-height) - var(--space-xl));
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0 0.5rem var(--space-l) 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow-y: auto;
+    inset: auto;
+  }
+  .docs-nav-head {
+    display: none;
+  }
+  .docs-toc {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+    align-self: start;
+    max-height: calc(100vh - var(--header-height) - var(--space-xl));
+    overflow-y: auto;
+  }
+
+  @media (max-width: 80rem) {
+    .docs.has-toc {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+    .docs-toc {
+      display: none;
+    }
+  }
+  @media (max-width: 64rem) {
+    .docs-bar {
+      position: sticky;
+      top: var(--header-height);
+      z-index: 40;
+      display: block;
+      border-bottom: 1px solid var(--color-line);
+      background: var(--header-bg);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .docs-bar-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 3rem;
+    }
+    .docs-menu-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.25rem;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--color-line-strong);
+      border-radius: var(--radius-s);
+      background: var(--color-surface);
+      color: var(--color-heading);
+      font-size: var(--step--1);
+      cursor: pointer;
+    }
+    .docs-bar-page {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      color: var(--color-text-muted);
+    }
+    .docs,
+    .docs.has-toc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .docs-nav:not(:popover-open) {
+      display: none;
+    }
+    .docs-nav:popover-open {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(22rem, 88vw);
+      max-height: none;
+      height: 100%;
+      padding: 0 var(--space-m) var(--space-l);
+      border-right: 1px solid var(--color-line);
+      background: var(--color-bg);
+      overflow-y: auto;
+    }
+    .docs-nav::backdrop {
+      background: rgb(0 0 0 / 0.5);
+    }
+    .docs-nav-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--header-height);
+      margin-bottom: var(--space-s);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .docs-nav-title {
+      font-weight: 600;
+      color: var(--color-heading);
+    }
+    .docs-close {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius);
+      background: var(--color-surface);
+      color: var(--color-heading);
+      cursor: pointer;
+    }
+  }
+</style>

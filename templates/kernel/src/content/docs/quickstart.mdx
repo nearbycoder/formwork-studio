@@ -1,0 +1,72 @@
+---
+title: Quickstart
+description: Create a database, connect from your app and run your first query in about five minutes.
+section: Getting started
+order: 1
+updated: 2026-11-18
+---
+
+This guide takes you from an empty folder to a replicated database that your app can query from anywhere. You need **Node.js 22 or newer** and a free Basalt account — no credit card required.
+
+<Steps>
+
+1. **Install the CLI and sign in.** The CLI creates databases, manages branches and opens an interactive SQL shell.
+
+   ```bash
+   npm install --global basalt
+   basalt login
+   ```
+
+2. **Create a database.** Pick a primary region close to where your writes happen. You can add read replicas now or later.
+
+   ```bash
+   basalt db create acme-store --region iad --replicas fra,sin
+   ```
+
+3. **Create a token.** Database tokens are scoped to one database. Store the URL and token as environment variables.
+
+   ```dotenv title=".env.local"
+   BASALT_URL=basalt://acme-store.iad.basalt.example
+   BASALT_TOKEN=bsl_db_8f2c…
+   ```
+
+4. **Install the client and run a query.** The SDK reads `BASALT_URL` and `BASALT_TOKEN` automatically.
+
+   ```bash
+   npm install @basalt/client
+   ```
+
+   ```ts title="scripts/first-query.ts" {5-7}
+   import { createClient } from '@basalt/client';
+
+   const db = createClient();
+
+   await db.sql`create table if not exists orders (id integer primary key, total real, status text)`;
+   await db.sql`insert into orders (total, status) values (${48.5}, ${'paid'})`;
+   const { rows } = await db.sql`select count(*) as paid from orders where status = 'paid'`;
+
+   console.log(rows[0].paid); // → 1
+   ```
+
+</Steps>
+
+Run the script with `npx tsx scripts/first-query.ts`. The first query creates the table on the primary; the select is answered by the replica nearest to you.
+
+<Callout type="tip" title="Using the interactive shell">
+`basalt shell acme-store` opens a SQL prompt with autocomplete, timing and a `.replicas` command that shows which region answered each query.
+</Callout>
+
+## What just happened
+
+- **Writes went to the primary** in `iad`. Basalt forwards them automatically, so your code never needs to know where the primary is.
+- **Reads were served by a replica.** Replicas apply changes within about 100 ms; your own session always sees its own writes. See [Replication & consistency](/docs/concepts/replication/).
+- **Nothing was provisioned.** Databases scale to zero when idle and wake in under 20 ms.
+
+## Next steps
+
+| If you want to… | Read |
+| --- | --- |
+| Give every pull request its own database | [Branching](/docs/concepts/branching/) |
+| Call Basalt from any language over HTTP | [Query API](/docs/api/query/) |
+| Add semantic search to an existing table | [Vector search](/docs/guides/vector-search/) |
+| Use Basalt from Python | [Python SDK](/docs/sdks/python/) |

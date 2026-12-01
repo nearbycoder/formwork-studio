@@ -1,0 +1,163 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PlanCards from '../components/PlanCards.astro';
+import ComparisonTable from '../components/ComparisonTable.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { url, absoluteUrl } from '../lib/url';
+import { softwareApplicationSchema, faqSchema, breadcrumbSchema } from '../lib/schema';
+
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs', ({ data }) => data.topic === 'pricing')).sort((a, b) => a.data.order - b.data.order).map((f) => f.data);
+
+const usage = [
+  { item: 'Storage', price: '$0.75', unit: 'per GB-month above your plan' },
+  { item: 'Row reads', price: '$1.00', unit: 'per billion above your plan' },
+  { item: 'Row writes', price: '$1.00', unit: 'per million above your plan' },
+  { item: 'Embedded replica sync', price: '$0.10', unit: 'per GB synced' },
+];
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  softwareApplicationSchema({
+    siteUrl,
+    url: absoluteUrl('/pricing/', Astro.site),
+    image: absoluteUrl('/og/pricing.png', Astro.site),
+    plans: plans.map((p) => ({ name: p.data.name, description: p.data.tagline, priceMonthly: p.data.priceMonthly, priceAnnual: p.data.priceAnnual })),
+  }),
+  faqSchema(faqs),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Pricing', url: absoluteUrl('/pricing/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="Pricing" description="Start free, pay for what you use. Compare Basalt's Hobby, Pro, Scale and Enterprise plans, usage pricing and limits." jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Pricing"
+    title='Start free. <span class="accent">Scale without surprises.</span>'
+    lede="Every plan includes replicas, vector search and the full SQL dialect. Pay a flat monthly fee for a generous quota, and only pay for usage above it."
+    align="center"
+  />
+
+  <section class="container-wide plans-section" aria-labelledby="plans-title">
+    <h2 id="plans-title" class="visually-hidden">Plans</h2>
+    <PlanCards />
+    <p class="fine-print">Prices in USD, excluding taxes. Annual plans are billed up front. <a href={url('/contact/')}>Need a volume quote?</a></p>
+  </section>
+
+  <section class="section container-wide usage" aria-labelledby="usage-title">
+    <div class="usage-copy">
+      <p class="eyebrow">Usage pricing</p>
+      <h2 id="usage-title">Only pay for what you use above your plan.</h2>
+      <p>Usage is metered per database and shown live in the console. Set a monthly spend cap on any paid plan and Basalt will warn you at 80% and pause overages at 100%.</p>
+    </div>
+    <dl class="usage-list">
+      {
+        usage.map((u) => (
+          <div>
+            <dt>{u.item}</dt>
+            <dd>
+              <strong>{u.price}</strong> <span>{u.unit}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section container-wide" aria-labelledby="compare-title">
+    <div class="section-head">
+      <p class="eyebrow">Compare plans</p>
+      <h2 id="compare-title">Every limit, side by side.</h2>
+    </div>
+    <ComparisonTable />
+  </section>
+
+  <section class="section container faq-section" aria-labelledby="faq-title">
+    <div class="section-head">
+      <p class="eyebrow">FAQ</p>
+      <h2 id="faq-title">Pricing questions</h2>
+      <p>Something else? <a class="inline-link" href={url('/contact/')}>Talk to our team</a> — engineers answer, not a bot.</p>
+    </div>
+    <FaqList faqs={faqs} />
+  </section>
+
+  <CtaBand title='Try Pro free for <span class="accent">14 days.</span>' text="All features, no credit card. If you don’t upgrade, your databases move to Hobby and keep running." />
+</BaseLayout>
+
+<style>
+  .plans-section {
+    padding-bottom: var(--space-m);
+  }
+  .fine-print {
+    margin-top: var(--space-m);
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .fine-print a,
+  .inline-link {
+    color: var(--color-accent);
+  }
+  .usage {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .usage-copy {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .usage-copy h2 {
+    font-size: var(--step-4);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+  }
+  .usage-copy p:not(.eyebrow) {
+    color: var(--color-text-soft);
+  }
+  .usage-list {
+    border-top: 1px solid var(--color-line);
+  }
+  .usage-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--space-s);
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .usage-list dt {
+    font-weight: 550;
+    color: var(--color-heading);
+  }
+  .usage-list dd {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+  .usage-list strong {
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    font-weight: 500;
+    color: var(--color-heading);
+    margin-right: 0.35rem;
+  }
+  .faq-section .section-head {
+    margin-bottom: var(--space-l);
+  }
+  @media (max-width: 56rem) {
+    .usage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 30rem) {
+    .usage-list > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+  }
+</style>

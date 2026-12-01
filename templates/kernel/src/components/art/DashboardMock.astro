@@ -1,0 +1,299 @@
+---
+/**
+ * <DashboardMock> — a product UI mock of the Basalt console drawn in SVG:
+ * sidebar, metric tiles with sparklines, a latency chart and a replica table.
+ * Every number and curve is generated deterministically at build time.
+ * Replace with a real screenshot via <Picture> when you have one.
+ */
+import { r2, rng, uid } from '../../lib/art';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const id = uid('dash');
+const random = rng('dashboard');
+
+const nav = ['Overview', 'Tables', 'Branches', 'Replicas', 'Query console', 'Usage', 'Settings'];
+const tiles = [
+  { label: 'Reads / s', value: '12.4k', delta: '+8.2%' },
+  { label: 'Writes / s', value: '384', delta: '+1.1%' },
+  { label: 'p50 latency', value: '4.1 ms', delta: '−0.6' },
+  { label: 'p99 latency', value: '9.2 ms', delta: '−3.4' },
+];
+
+/** Smooth-ish series of `n` points within a band. */
+function series(n: number, base: number, amp: number, seedShift: number) {
+  return Array.from({ length: n }, (_, i) => base + amp * Math.sin(i / 3.1 + seedShift) + (random() - 0.5) * amp * 0.9);
+}
+function line(values: number[], x0: number, x1: number, y0: number, y1: number, min: number, max: number) {
+  const step = (x1 - x0) / (values.length - 1);
+  return values.map((v, i) => `${i ? 'L' : 'M'}${r2(x0 + i * step)},${r2(y1 - ((v - min) / (max - min)) * (y1 - y0))}`).join('');
+}
+const sparks = tiles.map((_, i) => line(series(16, 10, 3, i), 0, 150, 0, 26, 2, 18));
+
+// Chart: read latency by region (ms), 0–12 ms on the y axis.
+const chart = { x0: 250, x1: 890, y0: 276, y1: 410 };
+const regions = [
+  { code: 'fra', cls: 's1', values: series(36, 3.4, 0.9, 0.4) },
+  { code: 'iad', cls: 's2', values: series(36, 2.6, 0.7, 1.7) },
+  { code: 'sin', cls: 's3', values: series(36, 5.2, 1.3, 2.9) },
+];
+const p99 = series(36, 9, 1.4, 0.9);
+const areaTop = line(p99, chart.x0, chart.x1, chart.y0, chart.y1, 0, 12);
+const area = `${areaTop}L${chart.x1},${chart.y1}L${chart.x0},${chart.y1}Z`;
+
+const rows = [
+  { region: 'iad', name: 'Virginia', role: 'primary', lag: '—', p50: '2.4 ms' },
+  { region: 'fra', name: 'Frankfurt', role: 'replica', lag: '38 ms', p50: '3.1 ms' },
+  { region: 'sin', name: 'Singapore', role: 'replica', lag: '74 ms', p50: '4.6 ms' },
+];
+---
+
+<svg class:list={['dash', className]} viewBox="0 0 960 600" role="img" aria-label="The Basalt console: live reads, writes and latency for the acme-store database, with a replica table." focusable="false">
+  <defs>
+    <linearGradient id={`${id}-area`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--color-glow-a); stop-opacity: 0.28" />
+      <stop offset="1" style="stop-color: var(--color-glow-a); stop-opacity: 0" />
+    </linearGradient>
+    <clipPath id={`${id}-clip`}>
+      <rect width="960" height="600" rx="16" />
+    </clipPath>
+  </defs>
+
+  <g clip-path={`url(#${id}-clip)`}>
+    <rect class="win" width="960" height="600" />
+    <!-- title bar -->
+    <rect class="bar" width="960" height="40" />
+    <circle class="tl" cx="22" cy="20" r="5" /><circle class="tl" cx="40" cy="20" r="5" /><circle class="tl" cx="58" cy="20" r="5" />
+    <rect class="url" x="330" y="10" width="300" height="20" rx="6" />
+    <text class="t-muted" x="480" y="24" text-anchor="middle">app.basalt.example/acme-store</text>
+    <path class="rule" d="M0 40.5H960" />
+
+    <!-- sidebar -->
+    <rect class="side" x="0" y="41" width="200" height="560" />
+    <path class="rule" d="M200.5 41V600" />
+    <path class="logo" d="m28 66 8.7 5v10L28 86l-8.7-5V71Z" />
+    <text class="t-strong" x="46" y="81">acme-store</text>
+    <rect class="pill" x="128" y="68" width="58" height="18" rx="9" />
+    <text class="t-pill" x="157" y="81" text-anchor="middle">prod</text>
+    {
+      nav.map((item, i) => (
+        <g>
+          {i === 0 && <rect class="nav-active" x="12" y={113 + i * 34} width="176" height="28" rx="7" />}
+          <rect class:list={['nav-icon', { on: i === 0 }]} x="24" y={121 + i * 34} width="12" height="12" rx="3" />
+          <text class:list={[i === 0 ? 't-strong' : 't-soft']} x="46" y={131 + i * 34}>
+            {item}
+          </text>
+        </g>
+      ))
+    }
+    <text class="t-muted" x="24" y="560">Usage · 18.2 GB of 50 GB</text>
+    <rect class="meter" x="24" y="570" width="152" height="6" rx="3" />
+    <rect class="meter-fill" x="24" y="570" width="56" height="6" rx="3" />
+
+    <!-- header -->
+    <text class="t-title" x="232" y="88">Overview</text>
+    <rect class="chip" x="772" y="68" width="136" height="28" rx="8" />
+    <text class="t-soft" x="840" y="87" text-anchor="middle">Last 24 hours</text>
+
+    <!-- metric tiles -->
+    {
+      tiles.map((t, i) => (
+        <g transform={`translate(${232 + i * 172} 112)`}>
+          <rect class="tile" width="160" height="108" rx="10" />
+          <text class="t-muted" x="14" y="26">{t.label}</text>
+          <text class="t-value" x="14" y="56">{t.value}</text>
+          <text class:list={['t-delta']} x="146" y="26" text-anchor="end">{t.delta}</text>
+          <g transform="translate(5 70)">
+            <path class="spark" d={sparks[i]} />
+          </g>
+        </g>
+      ))
+    }
+
+    <!-- chart -->
+    <rect class="tile" x="232" y="236" width="676" height="210" rx="10" />
+    <text class="t-strong" x="250" y="258">Read latency by region</text>
+    {
+      regions.map((r, i) => (
+        <g>
+          <rect class:list={['key', r.cls]} x={688 + i * 74} y="249" width="10" height="10" rx="2" />
+          <text class="t-soft" x={704 + i * 74} y="258">{r.code}</text>
+        </g>
+      ))
+    }
+    {[0, 4, 8, 12].map((v) => <path class="gridline" d={`M${chart.x0} ${r2(chart.y1 - (v / 12) * (chart.y1 - chart.y0))}H${chart.x1}`} />)}
+    {[4, 8].map((v) => <text class="t-axis" x={chart.x0 + 4} y={r2(chart.y1 - (v / 12) * (chart.y1 - chart.y0) - 5)}>{v} ms</text>)}
+    <path d={area} fill={`url(#${id}-area)`} />
+    <path class="p99" d={areaTop} />
+    {regions.map((r) => <path class:list={['series', r.cls]} d={line(r.values, chart.x0, chart.x1, chart.y0, chart.y1, 0, 12)} />)}
+    <text class="t-axis" x={chart.x0} y="432">00:00</text>
+    <text class="t-axis" x={(chart.x0 + chart.x1) / 2} y="432" text-anchor="middle">12:00</text>
+    <text class="t-axis" x={chart.x1} y="432" text-anchor="end">now</text>
+
+    <!-- replica table -->
+    <rect class="tile" x="232" y="462" width="676" height="138" rx="10" />
+    {['Region', 'Role', 'Lag', 'p50'].map((h, i) => <text class="t-head" x={[250, 520, 680, 840][i]} y="488">{h}</text>)}
+    <path class="rule" d="M232 498H908" />
+    {
+      rows.map((row, i) => (
+        <g transform={`translate(0 ${520 + i * 30})`}>
+          <circle class="ok" cx="256" cy="-4" r="4" />
+          <text class="t-strong" x="270" y="0">{row.region}</text>
+          <text class="t-muted" x="306" y="0">{row.name}</text>
+          <text class="t-soft" x="520" y="0">{row.role}</text>
+          <text class="t-soft" x="680" y="0">{row.lag}</text>
+          <text class="t-strong" x="840" y="0">{row.p50}</text>
+        </g>
+      ))
+    }
+  </g>
+  <rect class="frame" x="0.5" y="0.5" width="959" height="599" rx="16" />
+</svg>
+
+<style>
+  .dash {
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+  }
+  .win {
+    fill: var(--art-bg);
+  }
+  .bar,
+  .side {
+    fill: var(--art-panel);
+  }
+  .frame {
+    fill: none;
+    stroke: var(--art-line-strong);
+  }
+  .rule {
+    stroke: var(--art-line);
+  }
+  .tl {
+    fill: var(--art-line-strong);
+  }
+  .url,
+  .chip {
+    fill: var(--art-bg);
+    stroke: var(--art-line);
+  }
+  .logo {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+  .pill {
+    fill: var(--color-ok-soft);
+  }
+  .t-pill {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    fill: var(--color-ok);
+  }
+  .nav-active {
+    fill: var(--art-node);
+    stroke: var(--art-line);
+  }
+  .nav-icon {
+    fill: none;
+    stroke: var(--art-ink-muted);
+    stroke-width: 1.4;
+  }
+  .nav-icon.on {
+    stroke: var(--color-accent);
+  }
+  .meter {
+    fill: var(--art-line);
+  }
+  .meter-fill {
+    fill: var(--color-accent);
+  }
+  .tile {
+    fill: var(--art-panel);
+    stroke: var(--art-line);
+  }
+  .t-title {
+    font-size: 22px;
+    font-weight: 600;
+    fill: var(--art-ink);
+    letter-spacing: -0.02em;
+  }
+  .t-strong {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--art-ink);
+  }
+  .t-soft {
+    font-size: 13px;
+    fill: var(--art-ink-soft);
+  }
+  .t-muted,
+  .t-axis {
+    font-size: 12px;
+    fill: var(--art-ink-muted);
+  }
+  .t-axis {
+    font-family: var(--font-mono);
+  }
+  .t-head {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+    fill: var(--art-ink-muted);
+  }
+  .t-value {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    fill: var(--art-ink);
+  }
+  .t-delta {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    fill: var(--color-ok);
+  }
+  .spark {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.6;
+  }
+  .gridline {
+    stroke: var(--art-line);
+    stroke-dasharray: 2 4;
+  }
+  .p99 {
+    fill: none;
+    stroke: var(--color-glow-a);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 4;
+    opacity: 0.8;
+  }
+  .series {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .s1 {
+    stroke: var(--color-accent);
+    fill: var(--color-accent);
+  }
+  .s2 {
+    stroke: var(--color-glow-b-text);
+    fill: var(--color-glow-b-text);
+  }
+  .s3 {
+    stroke: var(--art-ink-soft);
+    fill: var(--art-ink-soft);
+  }
+  .series.s1,
+  .series.s2,
+  .series.s3 {
+    fill: none;
+  }
+  .ok {
+    fill: var(--color-ok);
+  }
+</style>

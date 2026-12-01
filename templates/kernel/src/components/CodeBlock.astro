@@ -1,0 +1,27 @@
+---
+/**
+ * <CodeBlock> — syntax-highlighted code rendered at build time with Shiki
+ * (Astro's built-in <Code> component), in a frame with a filename and a copy
+ * button. Colours come from the --astro-code-* tokens in tokens.css.
+ *
+ * Usage: <CodeBlock code={source} lang="ts" title="src/db.ts" highlight="3-4" />
+ */
+import { Code } from 'astro:components';
+import { codeFrame } from '../lib/shiki';
+
+interface Props {
+  code: string;
+  lang?: string;
+  title?: string;
+  /** Lines to highlight, e.g. "2,5-7". */
+  highlight?: string;
+  lineNumbers?: boolean;
+  copy?: boolean;
+}
+const { code, lang = 'ts', title, highlight, lineNumbers = false, copy = true } = Astro.props;
+const meta = [title ? `title="${title}"` : '', highlight ? `{${highlight}}` : '', lineNumbers ? 'showLineNumbers' : '', copy ? '' : 'nocopy']
+  .filter(Boolean)
+  .join(' ');
+---
+
+<Code code={code.trim()} lang={lang as never} theme="css-variables" meta={meta} transformers={[codeFrame()]} />

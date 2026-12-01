@@ -1,0 +1,245 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import CoverArt from '../../components/art/CoverArt.astro';
+import Avatar from '../../components/art/Avatar.astro';
+import { mdxComponents } from '../../components/mdx';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const author = await getEntry(post.data.author);
+const related = (await getCollection('blog', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => Number(b.data.category === post.data.category) - Number(a.data.category === post.data.category) || b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+
+const pageUrl = absoluteUrl(`/blog/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    type: 'BlogPosting',
+    title: post.data.title,
+    description: post.data.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/blog/${post.id}.png`, Astro.site),
+    datePublished: post.data.date,
+    dateModified: post.data.updated,
+    authorName: author?.data.name ?? site.name,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Blog', url: absoluteUrl('/blog/', Astro.site) },
+    { name: post.data.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} type="article" publishedTime={post.data.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="post">
+    <header class="container-narrow post-head">
+      <Breadcrumbs items={[{ label: 'Blog', href: '/blog/' }, { label: post.data.category }]} />
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+      <div class="byline">
+        {
+          author && (
+            <span class="author">
+              <Avatar name={author.data.name} photo={author.data.photo} alt={author.data.photoAlt} size={40} />
+              <span>
+                <span class="author-name">{author.data.name}</span>
+                <span class="author-role">{author.data.role}</span>
+              </span>
+            </span>
+          )
+        }
+        <p class="dateline">
+          <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+          <span>{readingTime(post.body)} min read</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="container cover-wrap">
+      <CoverArt motif={post.data.art} image={post.data.cover} alt={post.data.coverAlt} priority class="post-cover" />
+    </div>
+
+    <div class="container-narrow">
+      <div class="prose post-body">
+        <Content components={mdxComponents} />
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {post.data.tags.map((t) => (
+              <li class="tag">#{t}</li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        author && (
+          <aside class="card author-card" aria-label="About the author">
+            <Avatar name={author.data.name} photo={author.data.photo} alt={author.data.photoAlt} size={56} />
+            <div>
+              <p class="author-name">{author.data.name}</p>
+              <p class="author-role">{author.data.role}</p>
+              <p class="author-bio">{author.data.bio}</p>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <h2 id="related-title" class="related-title">Keep reading</h2>
+        <div class="related">
+          {related.map((p) => (
+            <ArticleCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Reading progress bar driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-glow-a), var(--color-glow-b));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+  .post-head {
+    display: grid;
+    gap: var(--space-s);
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-5);
+    line-height: 1.03;
+    letter-spacing: var(--tracking-display);
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .author > span {
+    display: grid;
+  }
+  .author-name {
+    font-weight: 600;
+    color: var(--color-heading);
+    font-size: var(--step--1);
+  }
+  .author-role {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .dateline {
+    display: flex;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .cover-wrap {
+    max-width: 60rem;
+    margin-bottom: var(--space-xl);
+  }
+  .cover-wrap :global(.post-cover) {
+    border: 1px solid var(--color-line);
+  }
+  .post-body {
+    max-width: none;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .author-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+    padding: var(--space-m);
+  }
+  .author-bio {
+    margin-top: 0.4rem;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .related-title {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+  @media (max-width: 44rem) {
+    .related {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

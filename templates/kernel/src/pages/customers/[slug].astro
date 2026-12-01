@@ -1,0 +1,292 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Wordmark from '../../components/art/Wordmark.astro';
+import Avatar from '../../components/art/Avatar.astro';
+import { mdxComponents } from '../../components/mdx';
+import { url, absoluteUrl } from '../../lib/url';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('customers');
+  return stories.map((story) => ({ params: { slug: story.id }, props: { story } }));
+}
+
+interface Props {
+  story: CollectionEntry<'customers'>;
+}
+const { story } = Astro.props;
+const { Content } = await render(story);
+const d = story.data;
+const others = (await getCollection('customers', (s) => s.id !== story.id)).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
+
+const pageUrl = absoluteUrl(`/customers/${story.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/customers/${story.id}.png`, Astro.site),
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Customers', url: absoluteUrl('/customers/', Astro.site) },
+    { name: d.company, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={`${d.company}: ${d.title}`} description={d.summary} type="article" jsonLd={jsonLd}>
+  <header class="story-header">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container-wide">
+      <Breadcrumbs items={[{ label: 'Customers', href: '/customers/' }, { label: d.company }]} />
+      <div class="brand">
+        {d.logoImage ? <Picture src={d.logoImage} alt={d.company} height={40} /> : <Wordmark name={d.company} glyph={d.logo.glyph} weight={d.logo.weight} lowercase={d.logo.lowercase} size="lg" />}
+      </div>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      <dl class="stats">
+        {
+          d.stats.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </header>
+
+  <div class="container-wide layout">
+    <aside class="facts" aria-label={`About ${d.company}`}>
+      <dl>
+        <div><dt>Industry</dt><dd>{d.industry}</dd></div>
+        <div><dt>Headquarters</dt><dd>{d.location}</dd></div>
+        <div><dt>Company size</dt><dd>{d.size}</dd></div>
+        <div><dt>Customer since</dt><dd>{d.customerSince}</dd></div>
+      </dl>
+      {
+        d.uses.length > 0 && (
+          <div class="uses">
+            <p class="uses-title">Uses</p>
+            <ul>
+              {d.uses.map((u) => (
+                <li class="tag">{u}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+    <article class="body">
+      <figure class="pull">
+        <blockquote>
+          <p>“{d.quote.text}”</p>
+        </blockquote>
+        <figcaption>
+          <Avatar name={d.quote.name} size={44} />
+          <span><strong>{d.quote.name}</strong><span>{d.quote.role}</span></span>
+        </figcaption>
+      </figure>
+      <div class="prose">
+        <Content components={mdxComponents} />
+      </div>
+    </article>
+  </div>
+
+  <section class="section container-wide" aria-labelledby="more-title">
+    <h2 id="more-title" class="more-title">More customer stories</h2>
+    <ul class="more">
+      {
+        others.map((o) => (
+          <li>
+            <a class="card card-link other" href={url(`/customers/${o.id}/`)}>
+              <Wordmark name={o.data.company} glyph={o.data.logo.glyph} weight={o.data.logo.weight} lowercase={o.data.logo.lowercase} size="sm" />
+              <span>{o.data.title}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .story-header {
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-xl) var(--space-l);
+    border-bottom: 1px solid var(--color-line);
+    overflow: hidden;
+  }
+  .glow {
+    --glow-size: 44rem;
+    top: -22rem;
+    right: -10rem;
+  }
+  .brand {
+    margin-block: var(--space-l) var(--space-s);
+    color: var(--color-heading);
+  }
+  h1 {
+    max-width: 22ch;
+    font-size: var(--step-5);
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+  }
+  .lede {
+    margin-top: var(--space-s);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-xl);
+    border-top: 1px solid var(--color-line);
+  }
+  .stats > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding: var(--space-m) var(--space-s) 0 0;
+  }
+  .stats > div + div {
+    padding-left: var(--space-s);
+    border-left: 1px solid var(--color-line);
+  }
+  .stats dd {
+    font-size: var(--step-5);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    color: var(--color-heading);
+  }
+  .stats dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding-top: var(--space-xl);
+  }
+  .facts {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-m));
+    display: grid;
+    gap: var(--space-m);
+  }
+  .facts dl {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .facts dl > div {
+    display: grid;
+    gap: 0.15rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .facts dt,
+  .uses-title {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .facts dd {
+    color: var(--color-heading);
+    font-size: var(--step--1);
+  }
+  .uses ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .pull {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0 0 var(--space-l);
+    padding: var(--space-l);
+    border: 1px solid var(--color-accent-line);
+    border-radius: var(--radius-l);
+    background: linear-gradient(135deg, var(--color-accent-soft), transparent 70%);
+  }
+  .pull p {
+    font-size: var(--step-2);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    color: var(--color-heading);
+  }
+  .pull figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: var(--step--1);
+  }
+  .pull figcaption > span {
+    display: grid;
+  }
+  .pull figcaption strong {
+    color: var(--color-heading);
+  }
+  .pull figcaption span span {
+    color: var(--color-text-muted);
+  }
+  .more-title {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-2);
+  }
+  .more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+    list-style: none;
+    padding: 0;
+  }
+  .other {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    color: var(--color-heading);
+    font-weight: 550;
+    font-size: var(--step-0);
+  }
+  @media (max-width: 64rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .facts {
+      position: static;
+    }
+    .facts dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stats > div + div {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

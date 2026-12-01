@@ -1,0 +1,101 @@
+# Rows of the plan comparison table on /pricing/. `values` are keyed by plan id
+# (see plans.yaml): true = included, false = not included, or a short string.
+- id: storage
+  order: 1
+  group: Usage
+  label: Storage included
+  values: { hobby: 5 GB, pro: 50 GB, scale: 500 GB, enterprise: Custom }
+- id: row-reads
+  order: 2
+  group: Usage
+  label: Row reads / month
+  hint: A row read is one row scanned by a query. Indexed lookups read only the rows they return.
+  values: { hobby: 500M, pro: 25B, scale: 250B, enterprise: Custom }
+- id: row-writes
+  order: 3
+  group: Usage
+  label: Row writes / month
+  values: { hobby: 10M, pro: 250M, scale: 2.5B, enterprise: Custom }
+- id: databases
+  order: 4
+  group: Usage
+  label: Databases
+  values: { hobby: '3', pro: Unlimited, scale: Unlimited, enterprise: Unlimited }
+- id: regions
+  order: 5
+  group: Usage
+  label: Replica regions
+  values: { hobby: '2', pro: '8', scale: All 38, enterprise: All 38 + private }
+
+- id: replicas
+  order: 6
+  group: Platform
+  label: Read replicas
+  values: { hobby: true, pro: true, scale: true, enterprise: true }
+- id: vectors
+  order: 7
+  group: Platform
+  label: Vector search
+  values: { hobby: true, pro: true, scale: true, enterprise: true }
+- id: branching
+  order: 8
+  group: Platform
+  label: Database branching
+  values: { hobby: false, pro: true, scale: true, enterprise: true }
+- id: pitr
+  order: 9
+  group: Platform
+  label: Point-in-time restore
+  values: { hobby: 24 hours, pro: 7 days, scale: 30 days, enterprise: 90 days }
+- id: embedded
+  order: 10
+  group: Platform
+  label: Embedded replicas
+  values: { hobby: false, pro: false, scale: true, enterprise: true }
+
+- id: sso
+  order: 11
+  group: Security
+  label: SSO (SAML & OIDC)
+  values: { hobby: false, pro: false, scale: true, enterprise: true }
+- id: audit
+  order: 12
+  group: Security
+  label: Audit logs
+  values: { hobby: false, pro: 7 days, scale: 1 year, enterprise: Unlimited }
+- id: soc2
+  order: 13
+  group: Security
+  label: SOC 2 Type II report
+  values: { hobby: false, pro: false, scale: true, enterprise: true }
+- id: hipaa
+  order: 14
+  group: Security
+  label: HIPAA BAA
+  values: { hobby: false, pro: false, scale: false, enterprise: true }
+- id: private-networking
+  order: 15
+  group: Security
+  label: Private networking
+  values: { hobby: false, pro: false, scale: false, enterprise: true }
+
+- id: community
+  order: 16
+  group: Support
+  label: Community (Discord)
+  values: { hobby: true, pro: true, scale: true, enterprise: true }
+- id: email
+  order: 17
+  group: Support
+  label: Email support
+  values: { hobby: false, pro: 1 business day, scale: 4 hours, enterprise: 1 hour }
+- id: sla
+  order: 18
+  group: Support
+  label: Uptime SLA
+  values: { hobby: false, pro: false, scale: 99.99%, enterprise: Custom }
+- id: named-engineer
+  order: 19
+  group: Support
+  label: Named support engineer
+  values: { hobby: false, pro: false, scale: false, enterprise: true }

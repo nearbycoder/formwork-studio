@@ -1,0 +1,88 @@
+---
+/** The closing call to action: headline, install snippet and buttons over a neon glow. */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import InstallSnippet from './InstallSnippet.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Ship your first query in <span class="accent">ninety seconds.</span>',
+  text = 'Free up to 5 GB and 500 million reads a month. No credit card, no sales call — unless you want one.',
+} = Astro.props;
+---
+
+<section class="cta container-wide" aria-labelledby="cta-title">
+  <div class="cta-card">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="glow glow-1" aria-hidden="true"></div>
+    <div class="glow glow-b glow-2" aria-hidden="true"></div>
+    <p class="eyebrow">Get started</p>
+    <h2 id="cta-title" set:html={title} />
+    <p class="cta-text">{text}</p>
+    <div class="cta-actions">
+      <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label} <Icon name="arrow" class="arrow" /></a>
+      <a class="button" href={url(site.secondaryCta.href)}>{site.secondaryCta.label}</a>
+    </div>
+    <InstallSnippet />
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: var(--space-2xl) 0;
+  }
+  .cta-card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding: var(--space-2xl) var(--space-m);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, var(--color-surface), var(--color-bg));
+    text-align: center;
+    overflow: hidden;
+  }
+  .cta-card :global(.grid-backdrop) {
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000 20%, transparent 100%);
+    background-position: center bottom;
+  }
+  .glow-1 {
+    --glow-size: 40rem;
+    bottom: -18rem;
+    left: 50%;
+    transform: translateX(-75%);
+  }
+  .glow-2 {
+    --glow-size: 34rem;
+    bottom: -16rem;
+    left: 50%;
+    transform: translateX(-15%);
+  }
+  h2 {
+    max-width: 18ch;
+    font-size: var(--step-5);
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+  }
+  h2 :global(.accent) {
+    color: var(--color-accent);
+  }
+  .cta-text {
+    max-width: 52ch;
+    color: var(--color-text-soft);
+    font-size: var(--step-1);
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: var(--space-2xs);
+  }
+</style>

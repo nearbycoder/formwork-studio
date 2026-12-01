@@ -1,0 +1,195 @@
+---
+/**
+ * <GlobeArt> — an orthographic wireframe globe with replica regions and the
+ * replication arcs between them. Geometry is computed at build time from real
+ * coordinates; colours come from the theme tokens. Decorative.
+ */
+import { r2, uid } from '../../lib/art';
+
+interface Props {
+  class?: string;
+  /** Show region codes and latency labels. */
+  labels?: boolean;
+}
+const { class: className, labels = true } = Astro.props;
+
+const W = 520;
+const H = 360;
+const R = 158;
+const cx = 300;
+const cy = 196;
+const deg = Math.PI / 180;
+const lon0 = -40 * deg;
+const lat0 = 22 * deg;
+
+type V3 = [number, number, number];
+const toV = (lat: number, lon: number): V3 => [Math.cos(lat * deg) * Math.cos(lon * deg), Math.cos(lat * deg) * Math.sin(lon * deg), Math.sin(lat * deg)];
+/** Rotate into view space → [screenX, screenY, depth]. */
+function project([x, y, z]: V3, scale = 1) {
+  const x1 = x * Math.cos(lon0) + y * Math.sin(lon0);
+  const y1 = -x * Math.sin(lon0) + y * Math.cos(lon0);
+  const depth = x1 * Math.cos(lat0) + z * Math.sin(lat0);
+  const up = -x1 * Math.sin(lat0) + z * Math.cos(lat0);
+  return { X: cx + R * scale * y1, Y: cy - R * scale * up, depth, rim: y1 * y1 + up * up };
+}
+
+/** Split a sampled line into front-facing polylines. */
+function frontPaths(points: V3[]): string[] {
+  const paths: string[] = [];
+  let current: string[] = [];
+  for (const p of points) {
+    const q = project(p);
+    if (q.depth > 0) current.push(`${r2(q.X)},${r2(q.Y)}`);
+    else if (current.length) {
+      if (current.length > 1) paths.push(`M${current.join('L')}`);
+      current = [];
+    }
+  }
+  if (current.length > 1) paths.push(`M${current.join('L')}`);
+  return paths;
+}
+
+const parallels = [-60, -30, 0, 30, 60].flatMap((lat) => frontPaths(Array.from({ length: 73 }, (_, i) => toV(lat, -180 + i * 5))));
+const meridians = Array.from({ length: 12 }, (_, i) => -180 + i * 30).flatMap((lon) => frontPaths(Array.from({ length: 37 }, (_, i) => toV(-90 + i * 5, lon))));
+
+const regions = [
+  { code: 'sfo', lat: 37.6, lon: -122.4, ms: 5, side: 'left' },
+  { code: 'iad', lat: 38.9, lon: -77.4, ms: 2, primary: true, side: 'below-left' },
+  { code: 'gru', lat: -23.4, lon: -46.6, ms: 4, side: 'left' },
+  { code: 'fra', lat: 50.1, lon: 8.7, ms: 3, side: 'right' },
+  { code: 'jnb', lat: -26.1, lon: 28.2, ms: 6, side: 'right' },
+].map((r) => ({ ...r, ...project(toV(r.lat, r.lon)) }));
+const labelPos = (side: string) =>
+  side === 'left'
+    ? { x: -12, y: 4, anchor: 'end' }
+    : side === 'below-left'
+      ? { x: -10, y: 22, anchor: 'end' }
+      : { x: 12, y: 4, anchor: 'start' };
+
+const byCode = Object.fromEntries(regions.map((r) => [r.code, r]));
+
+/** A great-circle arc lifted above the surface. */
+function arc(a: string, b: string): string {
+  const A = toV(byCode[a].lat, byCode[a].lon);
+  const B = toV(byCode[b].lat, byCode[b].lon);
+  const omega = Math.acos(Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]));
+  const pts: string[] = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32;
+    const s1 = Math.sin((1 - t) * omega) / Math.sin(omega);
+    const s2 = Math.sin(t * omega) / Math.sin(omega);
+    const v: V3 = [A[0] * s1 + B[0] * s2, A[1] * s1 + B[1] * s2, A[2] * s1 + B[2] * s2];
+    const q = project(v, 1 + 0.22 * Math.sin(Math.PI * t) * Math.min(1, omega));
+    pts.push(`${r2(q.X)},${r2(q.Y)}`);
+  }
+  return `M${pts.join('L')}`;
+}
+const arcs = [
+  ['iad', 'fra'],
+  ['iad', 'gru'],
+  ['iad', 'sfo'],
+  ['fra', 'jnb'],
+].map(([a, b], i) => ({ d: arc(a, b), delay: i * 0.7 }));
+
+const id = uid('globe');
+---
+
+<svg class:list={['globe', className]} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={`${id}-sphere`} cx="0.38" cy="0.3" r="0.75">
+      <stop offset="0" style="stop-color: var(--color-accent-strong); stop-opacity: 0.16" />
+      <stop offset="0.7" style="stop-color: var(--color-accent-strong); stop-opacity: 0.02" />
+      <stop offset="1" style="stop-color: var(--color-accent-strong); stop-opacity: 0" />
+    </radialGradient>
+    <linearGradient id={`${id}-arc`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color: var(--color-glow-a)" />
+      <stop offset="1" style="stop-color: var(--color-glow-b)" />
+    </linearGradient>
+  </defs>
+  <circle cx={cx} cy={cy} r={R} fill={`url(#${id}-sphere)`} class="limb" />
+  <g class="grid">
+    {parallels.map((d) => <path d={d} />)}
+    {meridians.map((d) => <path d={d} />)}
+  </g>
+  <g class="arcs" stroke={`url(#${id}-arc)`}>
+    {arcs.map((a) => <path d={a.d} class="arc" />)}
+    {arcs.map((a) => <path d={a.d} class="packet" pathLength="100" style={`animation-delay:${a.delay}s`} />)}
+  </g>
+  <g class="nodes">
+    {
+      regions.map((r) => (
+        <g transform={`translate(${r2(r.X)} ${r2(r.Y)})`} class:list={['node', { primary: r.primary }]}>
+          <circle r={r.primary ? 11 : 8} class="halo" />
+          <circle r={r.primary ? 4.5 : 3.5} class="dot" />
+          {labels && (
+            <text x={labelPos(r.side).x} y={labelPos(r.side).y} text-anchor={labelPos(r.side).anchor}>
+              {r.code}
+              <tspan class="ms" dx="6">{r.primary ? 'primary' : `${r.ms} ms`}</tspan>
+            </text>
+          )}
+        </g>
+      ))
+    }
+  </g>
+</svg>
+
+<style>
+  .globe {
+    width: 100%;
+    height: auto;
+    font-family: var(--font-mono);
+    overflow: visible;
+  }
+  .limb {
+    stroke: var(--art-line-strong);
+    stroke-width: 1;
+  }
+  .grid path {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 1;
+  }
+  .arc {
+    fill: none;
+    stroke-width: 1.6;
+    stroke-opacity: 0.75;
+  }
+  .packet {
+    fill: none;
+    stroke: var(--art-ink);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 3 100;
+    stroke-dashoffset: 103;
+    animation: packet 3.6s linear infinite;
+  }
+  .halo {
+    fill: var(--color-accent-soft);
+    stroke: var(--color-accent-line);
+  }
+  .dot {
+    fill: var(--color-accent);
+  }
+  .primary .dot {
+    fill: var(--art-ink);
+  }
+  text {
+    font-size: 13px;
+    font-weight: 500;
+    fill: var(--art-ink);
+  }
+  .ms {
+    fill: var(--art-ink-muted);
+    font-weight: 400;
+  }
+  @keyframes packet {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .packet {
+      display: none;
+    }
+  }
+</style>

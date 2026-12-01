@@ -1,0 +1,49 @@
+---
+/**
+ * The product logo: a basalt column (hexagon) in the preset's neon gradient,
+ * plus the wordmark. Colours follow the theme tokens.
+ */
+import { site } from '../site.config';
+import { uid } from '../lib/art';
+
+interface Props {
+  /** Show only the mark (no wordmark). */
+  markOnly?: boolean;
+  size?: number;
+  class?: string;
+}
+const { markOnly = false, size = 26, class: className } = Astro.props;
+const id = uid('logo');
+---
+
+<span class:list={['logo', className]}>
+  <svg class="logo-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" style="stop-color: var(--color-glow-a)"></stop>
+        <stop offset="1" style="stop-color: var(--color-glow-b)"></stop>
+      </linearGradient>
+    </defs>
+    <path d="M16 3.2 27.1 9.6v12.8L16 28.8 4.9 22.4V9.6Z" fill="none" stroke={`url(#${id})`} stroke-width="2.4" stroke-linejoin="round"></path>
+    <path d="m16 10.4 5.5 3.2v6.3L16 23.1l-5.5-3.2v-6.3Z" fill={`url(#${id})`}></path>
+  </svg>
+  {!markOnly && <span class="logo-word">{site.name.toLowerCase()}</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--color-heading);
+  }
+  .logo-mark {
+    flex: none;
+  }
+  .logo-word {
+    font-size: 1.28rem;
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+</style>

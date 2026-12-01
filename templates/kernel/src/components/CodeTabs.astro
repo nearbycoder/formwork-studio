@@ -1,0 +1,134 @@
+---
+/**
+ * <CodeTabs> — the same example in several languages, as accessible tabs
+ * (WAI-ARIA tabs pattern: arrow keys, Home and End move between tabs).
+ * Code is highlighted at build time. Without JavaScript every panel is shown.
+ *
+ * Usage: <CodeTabs label="Query examples" tabs={[{ label: 'TypeScript', lang: 'ts', title: 'app.ts', code }]} />
+ */
+import CodeBlock from './CodeBlock.astro';
+import { uid } from '../lib/art';
+
+export interface CodeTab {
+  label: string;
+  lang: string;
+  title?: string;
+  code: string;
+  highlight?: string;
+}
+interface Props {
+  tabs: CodeTab[];
+  /** Accessible name for the tab list. */
+  label: string;
+  class?: string;
+}
+const { tabs, label, class: className } = Astro.props;
+const base = uid('tabs');
+---
+
+<div class:list={['code-tabs', className]} data-tabs>
+  <div class="tablist" role="tablist" aria-label={label}>
+    {
+      tabs.map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${base}-tab-${i}`}
+          aria-controls={`${base}-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  {
+    tabs.map((tab, i) => (
+      <div class="tabpanel" role="tabpanel" id={`${base}-panel-${i}`} aria-labelledby={`${base}-tab-${i}`} hidden={i !== 0}>
+        <CodeBlock code={tab.code} lang={tab.lang} title={tab.title} highlight={tab.highlight} />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (next: HTMLButtonElement, focus = true) => {
+      for (const tab of tabs) {
+        const active = tab === next;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !active;
+      }
+      if (focus) next.focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab, false));
+      tab.addEventListener('keydown', (event) => {
+        const keys: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        select(tabs[(keys[event.key] + tabs.length) % tabs.length]);
+      });
+    });
+  });
+</script>
+
+<style>
+  .code-tabs {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: calc(var(--radius) + 2px);
+    background: var(--color-surface);
+    justify-self: start;
+    max-width: 100%;
+  }
+  [role='tab'] {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--color-text-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  [role='tab']:hover {
+    color: var(--color-heading);
+  }
+  [role='tab'][aria-selected='true'] {
+    border-color: var(--color-line-strong);
+    background: var(--color-surface-3);
+    color: var(--color-heading);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  .tabpanel {
+    min-width: 0;
+  }
+  @media (max-width: 30rem) {
+    .tablist {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    [role='tab'] {
+      flex: none;
+      padding-inline: 0.6rem;
+    }
+  }
+</style>

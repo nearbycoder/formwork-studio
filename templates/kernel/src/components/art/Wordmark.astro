@@ -1,0 +1,48 @@
+---
+/**
+ * <Wordmark> — a generated logo for a fictional company: a glyph plus the name
+ * set in Geist. Used in the "trusted by" strip and on customer stories.
+ * Replace with real logos via `logoImage` (customers) — see CUSTOMIZING.md.
+ */
+import { glyphPaths, type Glyph } from '../../lib/art';
+
+interface Props {
+  name: string;
+  glyph: Glyph;
+  weight?: number;
+  lowercase?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { name, glyph, weight = 600, lowercase = false, size = 'md', class: className } = Astro.props;
+const tracking = weight >= 700 ? '-0.05em' : weight <= 500 ? '-0.015em' : '-0.035em';
+---
+
+<span class:list={['wordmark', `wm-${size}`, className]} role="img" aria-label={name} style={`--wm-weight:${weight};--wm-tracking:${tracking}`}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={glyphPaths[glyph]} />
+  <span aria-hidden="true">{lowercase ? name.toLowerCase() : name}</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 1.2rem;
+    font-weight: var(--wm-weight);
+    letter-spacing: var(--wm-tracking);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .wm-sm {
+    font-size: 1rem;
+  }
+  .wm-lg {
+    font-size: 1.6rem;
+  }
+  svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+  }
+</style>

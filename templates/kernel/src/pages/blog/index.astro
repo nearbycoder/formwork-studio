@@ -1,0 +1,180 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import CoverArt from '../../components/art/CoverArt.astro';
+import Avatar from '../../components/art/Avatar.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const leadAuthor = lead ? await getEntry(lead.data.author) : undefined;
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Blog', url: absoluteUrl('/blog/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Blog" description="Engineering deep dives, product news and practical guides from the team building Basalt." jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Blog"
+    title='Notes from the <span class="accent">edge.</span>'
+    lede="Engineering deep dives, product news and practical guides from the people building Basalt."
+    crumbs={[{ label: 'Blog' }]}
+  >
+    <div class="head-actions">
+      <a class="button" href={url('/rss.xml')}><Icon name="rss" /> Subscribe via RSS</a>
+      <a class="button button-ghost" href={url('/changelog/')}>Changelog</a>
+    </div>
+  </PageHeader>
+
+  {
+    lead && (
+      <section class="container-wide" aria-labelledby="lead-title">
+        <article class="card lead">
+          <CoverArt motif={lead.data.art} image={lead.data.cover} alt={lead.data.coverAlt} priority class="lead-cover" />
+          <div class="lead-body">
+            <p class="meta">
+              <span class="cat">{lead.data.category}</span>
+              <time datetime={isoDate(lead.data.date)}>{formatDate(lead.data.date)}</time>
+            </p>
+            <h2 id="lead-title">
+              <a href={url(`/blog/${lead.id}/`)}>{lead.data.title}</a>
+            </h2>
+            <p class="desc">{lead.data.description}</p>
+            {leadAuthor && (
+              <p class="byline">
+                <Avatar name={leadAuthor.data.name} photo={leadAuthor.data.photo} size={36} />
+                <span>
+                  <strong>{leadAuthor.data.name}</strong>
+                  <span>
+                    {leadAuthor.data.role} · {readingTime(lead.body)} min read
+                  </span>
+                </span>
+              </p>
+            )}
+          </div>
+        </article>
+      </section>
+    )
+  }
+
+  <section class="section container-wide" aria-labelledby="all-title">
+    <h2 id="all-title" class="visually-hidden">All posts</h2>
+    <div class="grid">
+      {rest.map((post) => <ArticleCard post={post} />)}
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-xs);
+  }
+  .lead {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    overflow: hidden;
+    transition: border-color var(--duration) var(--ease-out);
+  }
+  .lead:hover {
+    border-color: var(--color-accent-line);
+  }
+  .lead :global(.lead-cover) {
+    height: 100%;
+    border-radius: 0;
+    border-right: 1px solid var(--color-line);
+  }
+  .lead-body {
+    display: grid;
+    gap: var(--space-s);
+    align-content: center;
+    padding: var(--space-xl) var(--space-l);
+  }
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .cat {
+    color: var(--color-accent);
+  }
+  h2 {
+    font-size: var(--step-4);
+    line-height: 1.06;
+    letter-spacing: var(--tracking-display);
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h2 a:focus-visible {
+    outline: none;
+  }
+  .lead:has(h2 a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .desc {
+    color: var(--color-text-soft);
+    font-size: var(--step-1);
+  }
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+  }
+  .byline > span {
+    display: grid;
+  }
+  .byline strong {
+    color: var(--color-heading);
+  }
+  .byline span span {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+  @media (max-width: 64rem) {
+    .lead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lead :global(.lead-cover) {
+      border-right: 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .lead-body {
+      padding: var(--space-m);
+    }
+  }
+  @media (max-width: 44rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

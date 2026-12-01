@@ -1,0 +1,99 @@
+---
+title: TypeScript SDK
+description: Install @basalt/client, configure it for Node.js and edge runtimes, and use typed queries, transactions and batches.
+section: SDKs
+order: 1
+updated: 2026-11-18
+---
+
+`@basalt/client` is a dependency-free TypeScript client that runs in Node.js 22+, Bun, Deno and edge runtimes. It speaks the [Query API](/docs/api/query/) over HTTP and keeps a warm connection when the runtime allows it.
+
+```bash
+npm install @basalt/client
+```
+
+## Create a client
+
+```ts title="src/db.ts"
+import { createClient } from '@basalt/client';
+
+export const db = createClient({
+  url: process.env.BASALT_URL,
+  token: process.env.BASALT_TOKEN,
+  consistency: 'session',
+});
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `url` | `BASALT_URL` | Database or branch URL. |
+| `token` | `BASALT_TOKEN` | Database token or short-lived JWT. |
+| `consistency` | `'session'` | Default consistency level for reads. |
+| `timeout` | `10_000` | Request timeout in milliseconds. |
+| `fetch` | `globalThis.fetch` | Custom fetch, for instrumentation or proxies. |
+
+## Query with tagged templates
+
+Interpolated values are always sent as parameters, never concatenated into SQL. Pass a row type to get typed results.
+
+```ts {6}
+type Order = { id: number; total: number; status: 'paid' | 'refunded' };
+
+const status = 'paid';
+const { rows } = await db.sql<Order>`
+  select id, total, status from orders
+  where status = ${status} order by id desc limit 20
+`;
+rows[0].total; // number
+```
+
+## Transactions and batches
+
+`transaction()` runs a callback in an interactive transaction on the primary. `batch()` sends several statements in one round trip and runs them atomically.
+
+```ts
+await db.transaction(async (tx) => {
+  const [{ stock }] = (await tx.sql`select stock from products where id = ${productId}`).rows;
+  if (stock < 1) throw new Error('Out of stock');
+  await tx.sql`update products set stock = stock - 1 where id = ${productId}`;
+  await tx.sql`insert into orders (product_id, status) values (${productId}, 'paid')`;
+});
+
+await db.batch([
+  db.sql`insert into audit_log (event) values ('import.started')`,
+  db.sql`delete from staging_rows where imported = 1`,
+]);
+```
+
+## Edge runtimes
+
+The client has no Node.js-only dependencies. In an edge function, create it at module scope so connections are reused between requests:
+
+```ts title="functions/orders.ts"
+import { createClient } from '@basalt/client';
+
+const db = createClient();
+
+export default async function handler(request: Request) {
+  const id = new URL(request.url).searchParams.get('id');
+  const { rows } = await db.sql`select * from orders where id = ${id}`;
+  return Response.json(rows[0] ?? null, { status: rows[0] ? 200 : 404 });
+}
+```
+
+## Errors
+
+All errors extend `BasaltError` and carry the Query API's `code`. Conflicts and failovers are retried automatically with jittered backoff; set `retries: 0` to disable.
+
+```ts
+import { BasaltError } from '@basalt/client';
+
+try {
+  await db.sql`insert into users (email) values (${email})`;
+} catch (error) {
+  if (error instanceof BasaltError && error.code === 'sql_error' && /UNIQUE/.test(error.message)) {
+    return { error: 'That email is already registered.' };
+  }
+  throw error;
+}
+```

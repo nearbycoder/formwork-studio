@@ -1,0 +1,20 @@
+---
+title: Faster cold reads in São Paulo and Johannesburg
+description: Replicas in gru and jnb now keep hot pages in memory across restarts, cutting first-query latency by up to 70%.
+date: 2026-11-04
+version: 2.3.2
+tags: [improvement, fix]
+---
+
+Replicas in `gru` and `jnb` moved to the new storage nodes with a persistent page cache. A replica that restarts — for maintenance or after scaling to zero — now serves its first query from memory instead of object storage.
+
+| Region | p50 cold read (before) | p50 cold read (after) |
+| --- | --- | --- |
+| `gru` São Paulo | 61 ms | 18 ms |
+| `jnb` Johannesburg | 74 ms | 22 ms |
+
+**Fixes**
+
+- Fixed `basalt shell` dropping the last line of multi-line pastes on Windows terminals.
+- `rows_read` is now reported correctly for queries that use covering indexes.
+- The console's replica map no longer shows removed replicas until the page is refreshed.

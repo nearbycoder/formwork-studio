@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "/",
+    "/features/",
+    "/pricing/",
+    "/docs/",
+    "/docs/quickstart/",
+    "/integrations/",
+    "/integrations/orbit-functions/",
+    "/customers/",
+    "/customers/lumora/",
+    "/changelog/",
+    "/changelog/branching-ga/",
+    "/blog/",
+    "/blog/p99-reads-38-regions/",
+    "/about/",
+    "/careers/",
+    "/careers/developer-advocate/",
+    "/contact/",
+    "/legal/privacy/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/pricing/", "/docs/quickstart/", "/changelog/", "/blog/p99-reads-38-regions/", "/integrations/"]
+}

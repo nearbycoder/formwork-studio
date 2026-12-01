@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Terminal from '../components/Terminal.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="not-found container-wide">
+    <div class="grid-backdrop" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="eyebrow">Error 404</p>
+      <h1>This page returned <span class="accent">0&nbsp;rows.</span></h1>
+      <p class="lede">The page may have moved, or the link may be out of date. Try the docs, or head back to the start.</p>
+      <div class="actions">
+        <a class="button button-primary" href={url('/')}>Back to home <Icon name="arrow" class="arrow" /></a>
+        <a class="button" href={url('/docs/')}>Browse the docs</a>
+        <a class="button button-ghost" href={url('/contact/')}>Contact us</a>
+      </div>
+    </div>
+    <Terminal
+      title="~/basalt.example — zsh"
+      label="Terminal session: the requested page was not found"
+      copy="cd /docs"
+      lines={[
+        { cmd: 'basalt sql "select * from pages where path = :path"' },
+        { out: [['0 rows', 'warn'], [' · 0.9 ms', 'dim']] },
+        { blank: true },
+        { cmd: 'cd /docs' },
+      ]}
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+    padding-block: var(--space-2xl);
+  }
+  .copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .accent {
+    color: var(--color-accent);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: var(--space-2xs);
+  }
+  @media (max-width: 56rem) {
+    .not-found {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

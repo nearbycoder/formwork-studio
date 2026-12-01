@@ -1,0 +1,47 @@
+# Frequently asked questions. `topic: pricing` questions appear on /pricing/
+# (with FAQPage structured data); the rest appear on /features/ and /legal/security/.
+- id: row-reads
+  order: 1
+  topic: pricing
+  q: What counts as a row read?
+  a: Every row a query scans counts as one row read. Queries that use an index only read the rows they return, so a lookup by primary key costs one read. The query console shows the reads for every statement.
+- id: overages
+  order: 2
+  topic: pricing
+  q: What happens if I go over my plan's limits?
+  a: On Hobby, writes pause until the next billing cycle and reads keep working. On paid plans nothing stops — usage above your quota is billed at $0.75 per GB of storage and $1 per billion row reads, and you can set a spend cap.
+- id: switching
+  order: 3
+  topic: pricing
+  q: Can I change plans at any time?
+  a: Yes. Upgrades take effect immediately and are prorated; downgrades apply at the end of the current billing period. Your databases, branches and replicas are never deleted when you change plans.
+- id: annual
+  order: 4
+  topic: pricing
+  q: How does annual billing work?
+  a: Annual plans are billed once a year up front and cost the same as ten months of the monthly plan. Usage above your included quota is still billed monthly.
+- id: startups
+  order: 5
+  topic: pricing
+  q: Do you offer discounts for startups, education or open source?
+  a: Yes. Startups under two years old get 12 months of Pro free, and open-source maintainers and students get Pro for free. Contact sales with a link to your project.
+- id: trial
+  order: 6
+  topic: pricing
+  q: Is there a free trial for Pro and Scale?
+  a: Both include a 14-day trial with no credit card required. If you do not upgrade, your databases move to the Hobby plan and keep running within its limits.
+- id: data-location
+  order: 7
+  topic: security
+  q: Where is my data stored?
+  a: Your primary database lives in the region you choose. Read replicas only exist in the regions you add. Enterprise customers can pin data to a single jurisdiction or run Basalt in their own cloud account.
+- id: compatibility
+  order: 8
+  topic: product
+  q: Is Basalt compatible with SQLite?
+  a: Basalt speaks the SQLite dialect and file format, so existing SQLite tools, ORMs and drivers work unchanged. It adds replication, branching and vector indexes on top.
+- id: consistency
+  order: 9
+  topic: product
+  q: Will my users read stale data?
+  a: Replicas apply changes within about 100 ms. Writes made through the SDK are always visible to the same session (read-your-writes), and any query can opt into strong consistency by reading from the primary.
