@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+  <span class="visually-hidden">Night shift (dark mode)</span>
+  <Icon name="moon" class="icon-moon" size="20" />
+  <Icon name="sun" class="icon-sun" size="20" />
+</button>
+
+<script>
+  const STORAGE_KEY = 'fetch-theme';
+  const root = document.documentElement;
+
+  function apply(theme: 'light' | 'dark') {
+    root.dataset.theme = theme;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+    });
+  }
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* storage unavailable — the choice lasts for this page view */
+      }
+    });
+  });
+
+  // Follow the operating system until the visitor makes an explicit choice.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    if (!stored && root.dataset.defaultTheme === 'system') apply(event.matches ? 'dark' : 'light');
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    flex: none;
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+    cursor: pointer;
+    box-shadow: var(--shadow-s);
+    transition:
+      translate var(--duration-fast) var(--ease-bounce),
+      box-shadow var(--duration-fast) var(--ease-out),
+      rotate var(--duration) var(--ease-bounce);
+  }
+  .theme-toggle:hover {
+    translate: -1px -1px;
+    box-shadow: 4px 4px 0 var(--color-shadow);
+    rotate: -12deg;
+  }
+  .theme-toggle:active {
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--color-shadow);
+  }
+  :global([data-theme='dark']) .theme-toggle {
+    background: var(--brand-lilac);
+  }
+  .theme-toggle :global(svg) {
+    grid-area: 1 / 1;
+  }
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+</style>

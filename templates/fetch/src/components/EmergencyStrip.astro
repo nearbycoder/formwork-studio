@@ -1,0 +1,103 @@
+---
+/**
+ * Slim emergency notice above the header on every page.
+ * Text and partner hospital come from `site.emergency` in site.config.ts.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+const { enabled, label, partner } = site.emergency;
+---
+
+{
+  enabled && (
+    <aside class="emergency-strip" aria-label="Emergency information">
+      <div class="container inner">
+        <span class="siren" aria-hidden="true">
+          <Icon name="siren" size="16" strokeWidth={2.5} />
+        </span>
+        <p>
+          <strong>{label}</strong>
+          <span class="long"> After hours, {partner.name} is open 24/7:</span>
+          <span class="short"> 24/7 partner ER:</span>{' '}
+          <a class="tel tabular" href={`tel:${partner.phoneHref}`}>
+            {partner.phone}
+          </a>
+        </p>
+        <a class="more" href={url('/emergency/')}>
+          What to do<span class="visually-hidden"> in a pet emergency</span>
+          <Icon name="arrow" size="15" strokeWidth={2.5} />
+        </a>
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .emergency-strip {
+    background: var(--color-deep);
+    color: var(--color-on-deep);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 700;
+  }
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.6rem;
+    padding-block: 0.35rem;
+  }
+  .siren {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--brand-tomato);
+    color: var(--color-on-bright);
+  }
+  p {
+    flex: 1;
+    min-width: 0;
+  }
+  strong {
+    color: var(--brand-sun);
+    font-weight: 900;
+  }
+  .tel {
+    color: inherit;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .tel:hover,
+  .more:hover {
+    color: var(--brand-sun);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: inherit;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .short {
+    display: none;
+  }
+  @media (max-width: 52rem) {
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+  }
+  @media (max-width: 30rem) {
+    .more {
+      display: none;
+    }
+  }
+</style>

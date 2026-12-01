@@ -1,0 +1,609 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Pet from '../components/Pet.astro';
+import Icon from '../components/Icon.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Steps from '../components/Steps.astro';
+import PlanTag from '../components/PlanTag.astro';
+import TeamCard from '../components/TeamCard.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import EmergencyPanel from '../components/EmergencyPanel.astro';
+import LocationCard from '../components/LocationCard.astro';
+import JournalCard from '../components/JournalCard.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { speciesInfo, speciesTags } from '../lib/species';
+import { clinicSchema, organizationSchema, locationId } from '../lib/schema';
+
+const services = (await getCollection('services', (s) => s.data.featured)).sort((a, b) => a.data.order - b.data.order);
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const featuredTeam = [...team.filter((t) => t.data.group === 'vets'), ...team.filter((t) => t.data.group === 'grooming')].slice(0, 4);
+const reviews = (await getCollection('reviews', (r) => r.data.featured)).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order).slice(0, 5);
+
+const firstVisit = [
+  { title: 'Book in two minutes', text: 'Choose a time online, or call and we’ll find one together. New clients are always welcome.' },
+  { title: 'We fetch the records', text: 'Tell us your previous vet and we’ll request your pet’s history before you arrive.' },
+  { title: 'A slow, friendly hello', text: 'Thirty minutes, nose to tail, at your pet’s pace — with plenty of treats and zero rush.' },
+  { title: 'Home with a plan', text: 'Clear next steps, prices in writing and a summary in your inbox. And a biscuit for the road.' },
+];
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const clinicIds = locations.map((l) => locationId(absoluteUrl(`/locations/${l.id}/`, Astro.site)));
+const jsonLd = [
+  organizationSchema(siteUrl, absoluteUrl('/og/index.png', Astro.site), clinicIds),
+  ...locations.map((l) =>
+    clinicSchema(l.data, {
+      pageUrl: absoluteUrl(`/locations/${l.id}/`, Astro.site),
+      siteUrl,
+      image: absoluteUrl(`/og/locations/${l.id}.png`, Astro.site),
+    }),
+  ),
+];
+const tones = ['sun', 'sky', 'grass', 'tomato'] as const;
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- Hero ------------------------------------------------------------------ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="sticker sticker-grass hello"><Icon name="heart" /> New clients welcome</p>
+        <h1 class="display">
+          Friendly vet care for every <span class="nowrap"><span class="pill-word">paw</span>,</span>
+          <span class="nowrap"><span class="pill-word pill-sky">claw</span> &amp;</span>
+          <span class="nowrap"><span class="pill-word pill-grass">feather</span>.</span>
+        </h1>
+        <p class="lede">
+          {site.name} is a neighbourhood vet clinic and grooming studio in Denver. Check-ups, vaccines, dental care, surgery and gentle grooming
+          for dogs, cats, small pets and exotics — with late appointments and no rush.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href={site.booking.url} rel="noopener"><Icon name="calendar" /> {site.booking.label}</a>
+          <a class="btn btn-lg" href={url('/new-clients/')}>New here? Start here</a>
+        </div>
+        <ul class="facts">
+          <li><Icon name="clock" /> Late nights Tue &amp; Thu</li>
+          <li><Icon name="cat" /> Cat-only waiting lounge</li>
+          <li><Icon name="scissors" /> Grooming &amp; boarding</li>
+        </ul>
+      </div>
+
+      <div class="mosaic" aria-hidden="true">
+        <div class="m m-dog">
+          <Pet art={{ species: 'dog', breed: 'floppy', coat: 'caramel', accent: 'chocolate', mood: 'happy', collar: 'sky' }} shape="circle" tile="sun" wiggle />
+        </div>
+        <div class="m m-cat">
+          <Pet art={{ species: 'cat', breed: 'tabby', coat: 'ginger', mood: 'smug', collar: 'grass' }} shape="arch" tile="sky" />
+        </div>
+        <div class="m m-bird">
+          <Pet art={{ species: 'bird', breed: 'budgie', mood: 'curious' }} shape="scallop" tile="tomato" />
+        </div>
+        <div class="m m-rabbit">
+          <Pet art={{ species: 'rabbit', breed: 'lop', coat: 'cream', accent: 'caramel', muzzle: 'white', mood: 'happy' }} shape="squircle" tile="grass" />
+        </div>
+        <div class="m m-pig">
+          <Pet art={{ species: 'guinea-pig', coat: 'caramel', accent: 'charcoal', muzzle: 'white', mood: 'wink' }} shape="circle" tile="lilac" />
+        </div>
+        <div class="m m-tortoise">
+          <Pet art={{ species: 'tortoise', mood: 'happy' }} shape="blob" tile="pink" />
+        </div>
+        <p class="sticker sticker-plain s-late">Open late Tue &amp; Thu</p>
+        <p class="sticker sticker-tomato s-love">Low-stress handling</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Species picker --------------------------------------------------------- -->
+  <section class="band wash-sun species" aria-labelledby="species-title">
+    <div class="edge" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Who’s coming in?</p>
+          <h2 id="species-title">We see all sorts.</h2>
+        </div>
+        <p class="aside">Pick your pet to see the services we offer them.</p>
+      </div>
+      <ul class="species-grid">
+        {
+          speciesTags.map((tag, i) => (
+            <li>
+              <a class={`species-card tone-${tones[i]}`} href={url(`/services/?pet=${tag}`)}>
+                <span class="species-art">
+                  <Pet art={speciesInfo[tag].art} shape="circle" tile={speciesInfo[tag].tile} />
+                </span>
+                <span class="species-name">{speciesInfo[tag].plural}</span>
+                <span class="species-blurb">{speciesInfo[tag].blurb}</span>
+                <span class="species-go" aria-hidden="true">
+                  <Icon name="arrow" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </section>
+
+  <!-- Services ------------------------------------------------------------------ -->
+  <section class="section container" aria-labelledby="services-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Services</p>
+        <h2 id="services-title">Everything under one <span class="mark">(very friendly)</span> roof.</h2>
+        <p>Check-ups to surgery, grooming to boarding — all eight services come with a starting price.</p>
+      </div>
+      <a class="link-arrow" href={url('/services/')}>All services and prices <Icon name="arrow" /></a>
+    </div>
+    <ul class="card-grid services-grid">
+      {
+        services.map((s) => (
+          <li>
+            <ServiceCard service={s} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- First visit ---------------------------------------------------------------- -->
+  <section class="band wash-sky" aria-labelledby="visit-title">
+    <div class="edge" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Your first visit</p>
+          <h2 id="visit-title">New here? It’s easy.</h2>
+        </div>
+        <a class="btn" href={url('/new-clients/')}>New client guide <Icon name="arrow" /></a>
+      </div>
+      <Steps steps={firstVisit} />
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </section>
+
+  <!-- Wellness plans ---------------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="plans-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Wellness plans</p>
+        <h2 id="plans-title">A year of <span class="nowrap">check-ups,</span> one easy monthly price.</h2>
+        <p>Exams, vaccines and parasite prevention bundled for puppies, kittens, adults and seniors.</p>
+      </div>
+      <a class="link-arrow" href={url('/wellness-plans/')}>Compare plans <Icon name="arrow" /></a>
+    </div>
+    <div class="plan-grid">
+      {plans.map((p) => <PlanTag plan={p} full={false} />)}
+    </div>
+  </section>
+
+  <!-- Team ---------------------------------------------------------------------------- -->
+  <section class="section container team" aria-labelledby="team-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Our team</p>
+        <h2 id="team-title">Meet the crew <span class="mark">(and their crew).</span></h2>
+        <p>Every one of us goes home to animals of our own. Here are a few of them.</p>
+      </div>
+      <a class="link-arrow" href={url('/team/')}>Meet everyone <Icon name="arrow" /></a>
+    </div>
+    <ul class="people-grid">
+      {
+        featuredTeam.map((person) => (
+          <li>
+            <TeamCard person={person} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Reviews ------------------------------------------------------------------------------ -->
+  <section class="band wash-grass" aria-labelledby="reviews-title">
+    <div class="edge" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Happy tails</p>
+          <h2 id="reviews-title">Kind words from the waiting room.</h2>
+        </div>
+        <a class="link-arrow" href={url('/reviews/')}>Read more reviews <Icon name="arrow" /></a>
+      </div>
+      <div class="review-grid">
+        {reviews.map((r, i) => <ReviewCard review={r} tone={(['sun', 'sky', 'tomato', 'sun'] as const)[i % 4]} />)}
+      </div>
+      <p class="disclaimer sample-note">{site.legal.reviews}</p>
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </section>
+
+  <!-- Emergency ------------------------------------------------------------------------------ -->
+  <section class="section container emergency-wrap">
+    <EmergencyPanel />
+  </section>
+
+  <!-- Locations ------------------------------------------------------------------------------- -->
+  <section class="container section locations" aria-labelledby="locations-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Visit us</p>
+        <h2 id="locations-title">Two clinics, ten minutes apart.</h2>
+      </div>
+      <a class="link-arrow" href={url('/locations/')}>Hours, parking &amp; directions <Icon name="arrow" /></a>
+    </div>
+    <div class="location-grid">
+      {locations.map((l) => <LocationCard location={l} />)}
+    </div>
+  </section>
+
+  <!-- Journal ------------------------------------------------------------------------------------ -->
+  <section class="section container" aria-labelledby="journal-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Pet health library</p>
+        <h2 id="journal-title">Good advice, no jargon.</h2>
+      </div>
+      <a class="link-arrow" href={url('/journal/')}>All articles <Icon name="arrow" /></a>
+    </div>
+    <ul class="card-grid journal-grid">
+      {
+        posts.map((p) => (
+          <li>
+            <JournalCard post={p} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- FAQ ---------------------------------------------------------------------------------------- -->
+  <section class="section container faq" aria-labelledby="faq-title">
+    <div class="faq-intro">
+      <p class="kicker">Questions</p>
+      <h2 id="faq-title">Before you ask…</h2>
+      <p>The things new clients ask us most. Can’t see yours? Call us on <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>.</p>
+      <a class="btn" href={url('/faq/')}>All questions <Icon name="arrow" /></a>
+    </div>
+    <FaqList faqs={faqs.map((f) => f.data)} />
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero ----------------------------------------------------------------------- */
+  .hero {
+    padding-block: var(--space-m) var(--space-2xl);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xl);
+  }
+  .hello {
+    margin-bottom: var(--space-m);
+  }
+  h1 {
+    font-size: clamp(2.85rem, 1.6rem + 4.3vw, 5.4rem);
+    max-width: 12.5ch;
+  }
+  .hero .lede {
+    margin-top: var(--space-m);
+    max-width: 44ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 800;
+  }
+  .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+  .facts :global(svg) {
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--color-primary-text);
+  }
+
+  .mosaic {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    align-items: center;
+    padding: var(--space-m) var(--space-2xs) var(--space-2xs);
+  }
+  /* The "sticker sheet" the animals sit on */
+  .mosaic::before {
+    content: '';
+    position: absolute;
+    inset: 9% 1% 1% 5%;
+    z-index: -1;
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--color-outline) 22%, transparent) 1.6px, transparent 2px) 0 0 / 20px 20px,
+      var(--wash-sky);
+    box-shadow: var(--shadow-l);
+    rotate: -2deg;
+  }
+  .m {
+    transition: rotate var(--duration) var(--ease-bounce), scale var(--duration) var(--ease-bounce);
+  }
+  .m:hover {
+    rotate: -5deg;
+    scale: 1.04;
+  }
+  .m-dog {
+    grid-column: 1 / 3;
+    grid-row: 1 / 3;
+  }
+  .m-cat {
+    grid-column: 3;
+    grid-row: 1;
+    rotate: 4deg;
+  }
+  .m-bird {
+    grid-column: 3;
+    grid-row: 2;
+    rotate: -5deg;
+  }
+  .m-rabbit {
+    grid-column: 1;
+    grid-row: 3;
+    rotate: -4deg;
+  }
+  .m-pig {
+    grid-column: 2;
+    grid-row: 3;
+    rotate: 3deg;
+  }
+  .m-tortoise {
+    grid-column: 3;
+    grid-row: 3;
+    rotate: -2deg;
+  }
+  .s-late {
+    position: absolute;
+    left: -3%;
+    top: 4%;
+    rotate: -8deg;
+  }
+  .s-love {
+    position: absolute;
+    right: -2%;
+    top: 63%;
+    rotate: 6deg;
+  }
+
+  /* Species picker -------------------------------------------------------------- */
+  .species .aside {
+    font-family: var(--font-ui);
+    font-weight: 800;
+    color: var(--color-text-soft);
+  }
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .species-card {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: 0.2rem;
+    height: 100%;
+    padding: var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-m);
+    text-decoration: none;
+    transition:
+      translate var(--duration) var(--ease-bounce),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .species-card:hover {
+    color: inherit;
+    translate: -3px -4px;
+    box-shadow: var(--shadow-l);
+  }
+  .species-art {
+    width: 7.5rem;
+    margin: -3.4rem 0 var(--space-2xs) -0.6rem;
+    transition: rotate var(--duration) var(--ease-bounce);
+  }
+  .species-card:hover .species-art {
+    rotate: -8deg;
+  }
+  .species-name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .species-blurb {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-text-soft);
+  }
+  .species-go {
+    position: absolute;
+    right: var(--space-s);
+    top: var(--space-s);
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+    transition: translate var(--duration-fast) var(--ease-bounce);
+  }
+  .tone-sky .species-go {
+    background: var(--brand-sky);
+  }
+  .tone-grass .species-go {
+    background: var(--brand-grass);
+  }
+  .tone-tomato .species-go {
+    background: var(--brand-tomato);
+  }
+  .species-card:hover .species-go {
+    translate: 3px 0;
+  }
+
+  /* Grids ------------------------------------------------------------------------- */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .card-grid > li {
+    display: grid;
+  }
+  .services-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .journal-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    align-items: start;
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .sample-note {
+    margin-top: var(--space-l);
+  }
+  .emergency-wrap {
+    padding-top: var(--space-3xl);
+    padding-bottom: 0;
+  }
+  .location-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+
+  /* FAQ ---------------------------------------------------------------------------- */
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-intro h2 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .faq-intro p:not(.kicker) {
+    margin-block: var(--space-s) var(--space-m);
+    color: var(--color-text-soft);
+  }
+  .faq-intro a:not(.btn) {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 75rem) {
+    .plan-grid,
+    .review-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 64rem) {
+    .services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mosaic {
+      max-width: 34rem;
+      margin-inline: auto;
+      width: 100%;
+    }
+    .species-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-xl);
+    }
+    .faq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 46rem) {
+    .location-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .services-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .species-grid {
+      gap: var(--space-xl) var(--space-s);
+    }
+    .species-card {
+      padding: var(--space-s);
+    }
+    .species-art {
+      width: 5.5rem;
+      margin-top: -2.6rem;
+    }
+    .species-go {
+      display: none;
+    }
+    .review-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plan-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-s);
+    }
+    .s-late {
+      left: 0;
+      top: -2%;
+    }
+    .s-love {
+      right: 0;
+    }
+  }
+</style>

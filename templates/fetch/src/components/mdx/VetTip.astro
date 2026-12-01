@@ -1,0 +1,69 @@
+---
+/**
+ * A "Vet tip" sticker callout for journal articles (MDX).
+ * Usage: <VetTip title="Start small">Text of the tip.</VetTip>
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  title?: string;
+  tone?: 'sun' | 'sky' | 'grass' | 'tomato';
+}
+const { title = 'Vet tip', tone = 'sun' } = Astro.props;
+---
+
+<aside class:list={['vet-tip', `tone-${tone}`]}>
+  <p class="label"><Icon name="paw" size="16" strokeWidth={2.4} /> {title}</p>
+  <div class="body"><slot /></div>
+</aside>
+
+<style>
+  .vet-tip {
+    position: relative;
+    margin-block: 2em;
+    padding: var(--space-l) var(--space-m) var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-m);
+    background: var(--wash-sun);
+    box-shadow: var(--shadow-m);
+  }
+  .tone-sky {
+    background: var(--wash-sky);
+  }
+  .tone-grass {
+    background: var(--wash-grass);
+  }
+  .tone-tomato {
+    background: var(--wash-tomato);
+  }
+  .label {
+    position: absolute;
+    top: 0;
+    left: var(--space-m);
+    translate: 0 -55%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.25em 0.85em;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    font-weight: 600;
+    rotate: -2deg;
+  }
+  .tone-sky .label {
+    background: var(--brand-sky);
+  }
+  .tone-grass .label {
+    background: var(--brand-grass);
+  }
+  .tone-tomato .label {
+    background: var(--brand-tomato);
+  }
+  .body > :global(* + *) {
+    margin-top: 0.7em;
+  }
+</style>

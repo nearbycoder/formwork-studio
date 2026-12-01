@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const reviews = (await getCollection('reviews')).sort((a, b) => a.data.order - b.data.order);
+const average = reviews.reduce((n, r) => n + r.data.rating, 0) / Math.max(1, reviews.length);
+const allSample = reviews.every((r) => r.data.sample);
+const tones = ['sun', 'sky', 'grass', 'tomato'] as const;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Reviews', url: absoluteUrl('/reviews/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Reviews" description={`What clients say about ${site.name}: calm visits, clear prices and lots of treats.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Happy tails"
+    title="Kind words from the <span class='pill-word pill-pink'>waiting room</span>."
+    lede="Dogs, cats, rabbits, a tortoise and one very loud cockatiel — here’s what their people tell us."
+    crumbs={[{ label: 'Reviews' }]}
+    wash="grass"
+    art={{ species: 'guinea-pig', coat: 'caramel', accent: 'charcoal', muzzle: 'white', mood: 'happy', tile: 'lilac', shape: 'scallop' }}
+  >
+    <p class="score">
+      <span class="big tabular">{average.toFixed(1)}</span>
+      <span class="stars" aria-hidden="true"></span>
+      <span class="of">average from {reviews.length} {allSample ? 'sample ' : ''}reviews</span>
+    </p>
+  </PageHeader>
+
+  <section class="container" aria-label="Reviews">
+    <p class="sample-banner sticker sticker-plain"><Icon name="info" /> {site.legal.reviews}</p>
+    <div class="wall">
+      {reviews.map((r, i) => <ReviewCard review={r} tone={tones[i % tones.length]} />)}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="leave card">
+      <div>
+        <h2>Been in to see us?</h2>
+        <p>We read every review, and we’d love to hear how your visit went — good, bad or furry.</p>
+      </div>
+      <a class="btn btn-sun" href={`mailto:${site.contact.email}?subject=My%20visit`}><Icon name="chat" /> Tell us about it</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.8rem;
+    margin-top: var(--space-m);
+    font-family: var(--font-ui);
+    font-weight: 800;
+  }
+  .big {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .stars {
+    width: 7rem;
+    height: 1.4rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8Z' fill='%23ffc933' stroke='%231c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      0 0 / 1.4rem 1.4rem repeat-x;
+  }
+  .sample-banner {
+    margin-bottom: var(--space-l);
+    rotate: -1deg;
+    font-family: var(--font-ui);
+    font-weight: 800;
+  }
+  .wall {
+    columns: 3 20rem;
+    column-gap: var(--space-m);
+  }
+  .wall > :global(*) {
+    break-inside: avoid;
+    margin-bottom: var(--space-l);
+  }
+  .leave {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    background: var(--wash-sky);
+  }
+  .leave h2 {
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .leave p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+  }
+</style>

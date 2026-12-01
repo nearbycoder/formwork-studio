@@ -1,0 +1,380 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Pet from '../../components/Pet.astro';
+import Icon from '../../components/Icon.astro';
+import SpeciesChips from '../../components/SpeciesChips.astro';
+import PriceList from '../../components/PriceList.astro';
+import Steps from '../../components/Steps.astro';
+import FaqList from '../../components/FaqList.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import EmergencyPanel from '../../components/EmergencyPanel.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatPrice, fromPrice } from '../../lib/format';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}
+
+interface Props {
+  service: CollectionEntry<'services'>;
+}
+const { service } = Astro.props;
+const { Content } = await render(service);
+const d = service.data;
+const paid = d.prices.filter((p) => p.amount > 0);
+const from = paid.length ? fromPrice(paid) : 0;
+
+const team = (await getCollection('team', (t) => t.data.services.some((s) => s.id === service.id))).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const locations = (await getCollection('locations', (l) => l.data.services.some((s) => s.id === service.id))).sort((a, b) => a.data.order - b.data.order);
+const others = (await getCollection('services', (s) => s.id !== service.id))
+  .sort((a, b) => Math.abs(a.data.order - d.order) - Math.abs(b.data.order - d.order))
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/services/${service.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  serviceSchema({ name: d.title, description: d.summary, url: pageUrl, price: from, siteUrl }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Services', url: absoluteUrl('/services/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+  ...(d.faqs.length ? [faqSchema(d.faqs)] : []),
+];
+const tile = d.art.tile ?? 'sun';
+const wash = (['sky', 'sun', 'grass', 'tomato'] as const).includes(tile as 'sky') ? (tile as 'sky' | 'sun' | 'grass' | 'tomato') : 'sun';
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <header class:list={['service-hero band', `wash-${wash === 'sun' ? 'sky' : 'sun'}`]}>
+    <div class="container hero-grid">
+      <div class="copy">
+        <div class="hero-top">
+          <Breadcrumbs items={[{ label: 'Services', href: '/services/' }, { label: d.title }]} />
+          <p class="kicker">Services</p>
+        </div>
+        <div class="hero-main">
+        <h1>{d.title}</h1>
+        <p class="lede">{d.summary}</p>
+        <SpeciesChips species={d.species} label={`${d.title} is for`} />
+        <ul class="quick">
+          {from > 0 && (
+            <li>
+              <span class="q-label">From</span>
+              <span class="q-value tabular">{formatPrice(from)}</span>
+            </li>
+          )}
+          <li>
+            <span class="q-label">Time</span>
+            <span class="q-value small">{d.duration}</span>
+          </li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href={site.booking.url} rel="noopener"><Icon name="calendar" /> {site.booking.label}</a>
+          <a class="btn btn-lg" href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> Call us</a>
+        </div>
+        </div>
+      </div>
+      <div class="art">
+        {d.image ? <Picture src={d.image} alt={d.imageAlt ?? ''} widths={[400, 640]} sizes="20rem" class="photo" /> : <Pet art={d.art} confetti />}
+      </div>
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </header>
+
+  <div class="container layout">
+    <div class="main">
+      <div class="prose">
+        <Content />
+      </div>
+
+      {
+        d.includes.length > 0 && (
+          <section class="block" aria-labelledby="includes-title">
+            <h2 id="includes-title">What’s included</h2>
+            <ul class="ticks includes">
+              {d.includes.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        d.steps.length > 0 && (
+          <section class="block" aria-labelledby="steps-title">
+            <h2 id="steps-title">How it works</h2>
+            <Steps steps={d.steps} />
+          </section>
+        )
+      }
+
+      {
+        d.faqs.length > 0 && (
+          <section class="block" aria-labelledby="faq-title">
+            <h2 id="faq-title">Questions</h2>
+            <FaqList faqs={d.faqs} />
+          </section>
+        )
+      }
+    </div>
+
+    <aside class="side" aria-label={`${d.title} prices and locations`}>
+      <section class="price-card card" aria-labelledby="price-title">
+        <h2 id="price-title">Prices</h2>
+        <PriceList prices={d.prices} caption={`${d.title} prices`} />
+      </section>
+      {
+        locations.length > 0 && (
+          <section class="where card" aria-labelledby="where-title">
+            <h2 id="where-title">Where</h2>
+            <ul>
+              {locations.map((l) => (
+                <li>
+                  <a href={url(`/locations/${l.id}/`)}>{l.data.name}</a>
+                  <span>{l.data.street}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </aside>
+  </div>
+
+  {
+    d.urgent && (
+      <section class="container section">
+        <EmergencyPanel more />
+      </section>
+    )
+  }
+
+  {
+    team.length > 0 && (
+      <section class="container section" aria-labelledby="team-title">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Who you’ll see</p>
+            <h2 id="team-title">The {d.title.toLowerCase()} team</h2>
+          </div>
+          <a class="link-arrow" href={url('/team/')}>
+            Meet everyone <Icon name="arrow" />
+          </a>
+        </div>
+        <ul class="people-grid">
+          {team.map((person) => (
+            <li>
+              <TeamCard person={person} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="container section" aria-labelledby="more-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">More services</p>
+        <h2 id="more-title">You might also need</h2>
+      </div>
+      <a class="link-arrow" href={url('/services/')}>All services <Icon name="arrow" /></a>
+    </div>
+    <ul class="grid">
+      {
+        others.map((s) => (
+          <li>
+            <ServiceCard service={s} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .service-hero {
+    padding-block: var(--space-l) var(--space-xl);
+    margin-bottom: var(--space-2xl);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+    align-items: center;
+    gap: var(--space-xl);
+  }
+  .hero-top {
+    display: grid;
+    gap: var(--space-l);
+    justify-items: start;
+  }
+  .hero-main {
+    margin-top: var(--space-s);
+  }
+  .hero-main > :global(* + *) {
+    margin-top: var(--space-s);
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
+  }
+  .lede {
+    max-width: 50ch;
+  }
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .quick li {
+    display: grid;
+    padding: 0.5rem 1rem;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+  .q-label {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .q-value {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .q-value.small {
+    font-size: var(--step-0);
+    padding-block: 0.25rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding-top: var(--space-2xs);
+  }
+  .art {
+    width: 100%;
+  }
+  .art :global(.photo img) {
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-xl);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 23rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .block {
+    margin-top: var(--space-xl);
+  }
+  .block h2 {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .includes {
+    padding: var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-l);
+    background: var(--wash-grass);
+  }
+  .side {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-m);
+  }
+  .price-card,
+  .where {
+    padding: var(--space-m);
+  }
+  .side h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-2xs);
+  }
+  .where ul {
+    display: grid;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+  }
+  .where li {
+    display: grid;
+  }
+  .where a {
+    font-weight: 900;
+  }
+  .where span {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+    font-weight: 700;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .grid > li {
+    display: grid;
+  }
+  @media (max-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .side {
+      position: static;
+    }
+  }
+  @media (max-width: 48rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 7.5rem;
+      grid-template-areas: 'top art' 'main main';
+      align-items: end;
+      row-gap: var(--space-xs);
+    }
+    .copy {
+      display: contents;
+    }
+    .hero-top {
+      grid-area: top;
+      align-self: start;
+    }
+    .hero-main {
+      grid-area: main;
+      margin-top: 0;
+    }
+    .art {
+      grid-area: art;
+      margin-top: var(--space-s);
+    }
+  }
+  @media (max-width: 30rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 5.75rem;
+    }
+  }
+</style>

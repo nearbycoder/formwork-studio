@@ -1,0 +1,33 @@
+---
+/**
+ * A ticked checklist for journal articles (MDX).
+ * Usage: <Checklist items={['Soft toothbrush', 'Pet toothpaste']} />
+ */
+interface Props {
+  items: string[];
+  title?: string;
+}
+const { items, title } = Astro.props;
+---
+
+<div class="checklist">
+  {title && <p class="title">{title}</p>}
+  <ul class="ticks">
+    {items.map((item) => <li set:html={item} />)}
+  </ul>
+</div>
+
+<style>
+  .checklist {
+    padding: var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+  }
+  .title {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+</style>

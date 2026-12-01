@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PlanTag from '../components/PlanTag.astro';
+import Steps from '../components/Steps.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatPrice } from '../lib/format';
+import { breadcrumbSchema, faqSchema, organizationId } from '../lib/schema';
+
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const cheapest = Math.min(...plans.flatMap((p) => p.data.prices.map((x) => x.monthly)));
+const faqs = [
+  {
+    q: 'Is a wellness plan insurance?',
+    a: 'No. A plan spreads the cost of routine, preventive care — exams, vaccines, parasite prevention — over twelve monthly payments. Insurance covers unexpected illness and injury. Many of our clients have both.',
+  },
+  {
+    q: 'Can I cancel?',
+    a: 'Plans run for twelve months. If you cancel early, we compare what you’ve paid with the regular price of the care you’ve used, and settle the difference either way. Plans end automatically if a pet passes away, with any credit refunded.',
+  },
+  {
+    q: 'What happens when my puppy or kitten turns one?',
+    a: 'We’ll remind you a month before, and move your pet onto the Adult plan at its regular monthly price. You can also choose to stop.',
+  },
+  {
+    q: 'Do plans cover rabbits and other small pets?',
+    a: 'Not yet as a standard plan, but ask us: we can set up a custom plan for rabbits, guinea pigs and ferrets that bundles exams, vaccines and dental checks.',
+  },
+];
+const how = [
+  { title: 'Choose a plan', text: 'Pick the plan for your pet’s life stage. Sign up at your next visit, or ask us to send the paperwork.' },
+  { title: 'Pay monthly', text: 'Twelve equal card payments. No sign-up fee, no interest, and your first visit can be the same day.' },
+  { title: 'Book as usual', text: 'Use your included care whenever you like. Member discounts apply automatically at the front desk.' },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'OfferCatalog',
+    name: `${site.name} wellness plans`,
+    itemListElement: plans.flatMap((p) =>
+      p.data.prices.map((price) => ({
+        '@type': 'Offer',
+        name: `${p.data.name} plan${p.data.prices.length > 1 ? ` — ${price.label}` : ''}`,
+        description: p.data.audience,
+        price: price.monthly,
+        priceCurrency: site.currency,
+        offeredBy: { '@id': organizationId(absoluteUrl('/', Astro.site)) },
+      })),
+    ),
+  },
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Wellness plans', url: absoluteUrl('/wellness-plans/', Astro.site) },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title="Wellness plans"
+  description={`Puppy, kitten, adult and senior wellness plans from ${formatPrice(cheapest)} a month — exams, vaccines and parasite prevention, spread into easy monthly payments.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Wellness plans"
+    title="A year of <span class='nowrap'>check-ups,</span> <span class='pill-word pill-sky'>one</span> easy monthly price."
+    lede={`Everything your pet needs to stay well — exams, vaccines, parasite prevention and more — for one monthly payment, from ${formatPrice(cheapest)} a month.`}
+    crumbs={[{ label: 'Wellness plans' }]}
+    wash="sun"
+    art={{ species: 'dog', breed: 'pointy', coat: 'ginger', accent: 'ginger', muzzle: 'white', mood: 'happy', collar: 'sky', tile: 'tomato', shape: 'circle' }}
+  />
+
+  <section class="container" aria-label="Plans">
+    <div class="plans">
+      {plans.map((p) => <PlanTag plan={p} level="h2" />)}
+    </div>
+    <p class="disclaimer fine">{site.legal.plans} {site.legal.pricing}</p>
+  </section>
+
+  <section class="band wash-sky how" aria-labelledby="how-title">
+    <div class="edge" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">How it works</p>
+          <h2 id="how-title">Sign up, pay monthly, relax.</h2>
+        </div>
+        <a class="btn btn-primary" href={site.booking.url} rel="noopener"><Icon name="calendar" /> Book a visit</a>
+      </div>
+      <Steps steps={how} />
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </section>
+
+  <section class="container section" aria-labelledby="faq-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Questions</p>
+        <h2 id="faq-title">Plan questions</h2>
+      </div>
+      <a class="link-arrow" href={url('/faq/')}>All questions <Icon name="arrow" /></a>
+    </div>
+    <FaqList faqs={faqs} />
+  </section>
+</BaseLayout>
+
+<style>
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l) var(--space-m);
+    align-items: start;
+    padding-top: var(--space-s);
+  }
+  .fine {
+    margin-top: var(--space-l);
+    max-width: 90ch;
+  }
+  .how {
+    margin-top: var(--space-2xl);
+  }
+  @media (max-width: 75rem) {
+    .plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .plans {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,502 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Pet from '../../components/Pet.astro';
+import Icon from '../../components/Icon.astro';
+import SpeciesChips from '../../components/SpeciesChips.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { initials, shortName } from '../../lib/format';
+import { breadcrumbSchema, locationId, organizationId, personSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const team = await getCollection('team');
+  return team.map((person) => ({ params: { slug: person.id }, props: { person } }));
+}
+
+interface Props {
+  person: CollectionEntry<'team'>;
+}
+const { person } = Astro.props;
+const { Content } = await render(person);
+const d = person.data;
+const locations = await getEntries(d.locations);
+const services = await getEntries(d.services);
+const posts = (await getCollection('journal', (p) => (p.data.author.id === person.id || p.data.reviewer?.id === person.id) && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const colleagues = (await getCollection('team', (t) => t.id !== person.id && t.data.group === d.group)).slice(0, 3);
+const first = d.pets[0];
+
+const pageUrl = absoluteUrl(`/team/${person.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  personSchema({
+    name: d.name,
+    credentials: d.credentials,
+    role: d.role,
+    description: d.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/team/${person.id}.png`, Astro.site),
+    languages: d.languages,
+    education: d.education,
+    memberships: d.memberships,
+    worksFor: [organizationId(siteUrl), ...locations.map((l) => locationId(absoluteUrl(`/locations/${l.id}/`, Astro.site)))],
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Our team', url: absoluteUrl('/team/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+const bookUrl = d.bookingUrl ?? site.booking.url;
+---
+
+<BaseLayout title={`${d.name}${d.credentials ? `, ${d.credentials}` : ''}`} description={d.summary} type="profile" jsonLd={jsonLd}>
+  <header class="profile-hero band wash-sky">
+    <div class="container hero-grid">
+      <div class="portrait">
+        {
+          d.photo ? (
+            <Picture src={d.photo} alt={d.photoAlt ?? d.name} widths={[360, 560, 720]} sizes="(max-width: 48rem) 70vw, 24rem" class="photo" />
+          ) : first ? (
+            <Pet art={first.art} confetti label={`Illustration of ${first.name}, ${d.name}’s ${first.kind.split(',')[0].toLowerCase()}`} />
+          ) : null
+        }
+        <span class="badge" aria-hidden="true">{initials(d.name)}</span>
+      </div>
+      <div class="copy">
+        <div class="hero-top">
+          <Breadcrumbs items={[{ label: 'Our team', href: '/team/' }, { label: d.name }]} />
+          <p class="kicker">{d.role}</p>
+        </div>
+        <div class="hero-main">
+        <h1>
+          {d.name}
+          {d.credentials && <span class="creds">{d.credentials}</span>}
+        </h1>
+        {d.pronouns && <p class="pronouns">Pronouns: {d.pronouns}</p>}
+        <p class="lede">{d.summary}</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href={bookUrl} rel="noopener"><Icon name="calendar" /> Book with {shortName(d.name)}</a>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </header>
+
+  <div class="container layout">
+    <div class="main">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        d.fact && (
+          <p class="fact">
+            <span class="sticker">Fun fact</span>
+            {d.fact}
+          </p>
+        )
+      }
+
+      {
+        d.pets.length > 0 && (
+          <section class="pets" aria-labelledby="pets-title">
+            <h2 id="pets-title">{shortName(d.name)}’s {d.pets.length === 1 ? 'pet' : 'pets'}</h2>
+            <ul class="pet-grid">
+              {d.pets.map((p) => (
+                <li class="pet-card card">
+                  <div class="pet-art">
+                    <Pet art={p.art} />
+                  </div>
+                  <div>
+                    <h3>{p.name}</h3>
+                    <p class="kind">{p.kind}</p>
+                    {p.note && <p class="note">{p.note}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+
+    <aside class="side" aria-label={`About ${d.name}`}>
+      {
+        d.species.length > 0 && (
+          <section class="side-card card">
+            <h2>Loves seeing</h2>
+            <SpeciesChips species={d.species} label={`${d.name} especially sees`} />
+          </section>
+        )
+      }
+      {
+        d.interests.length > 0 && (
+          <section class="side-card card">
+            <h2>Special interests</h2>
+            <ul class="ticks">
+              {d.interests.map((i) => (
+                <li>{i}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      <section class="side-card card">
+        <h2>Find {shortName(d.name)} at</h2>
+        <ul class="links">
+          {
+            locations.map((l) => (
+              <li>
+                <Icon name="pin" /> <a href={url(`/locations/${l.id}/`)}>{l.data.name}</a>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          services.length > 0 && (
+            <>
+              <h2 class="sub">Services</h2>
+              <ul class="links">
+                {services.map((s) => (
+                  <li>
+                    <Icon name="paw" /> <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </section>
+      {
+        (d.education.length > 0 || d.languages.length > 0) && (
+          <section class="side-card card">
+            {d.education.length > 0 && (
+              <>
+                <h2>Training</h2>
+                <ul class="edu">
+                  {d.education.map((e) => (
+                    <li>
+                      <strong>{e.degree}</strong>
+                      <span>{e.year ? `${e.school}, ${e.year}` : e.school}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {d.memberships.length > 0 && (
+              <>
+                <h2 class="sub">Memberships</h2>
+                <ul class="edu">
+                  {d.memberships.map((m) => (
+                    <li>{m}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <h2 class="sub">Languages</h2>
+            <p class="langs">{d.languages.join(', ')}</p>
+          </section>
+        )
+      }
+    </aside>
+  </div>
+
+  {
+    posts.length > 0 && (
+      <section class="container section" aria-labelledby="posts-title">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Pet health library</p>
+            <h2 id="posts-title">Written or reviewed by {shortName(d.name)}</h2>
+          </div>
+        </div>
+        <ul class="grid">
+          {posts.map((p) => (
+            <li>
+              <JournalCard post={p} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    colleagues.length > 0 && (
+      <section class="container section" aria-labelledby="colleagues-title">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Our team</p>
+            <h2 id="colleagues-title">Also on the team</h2>
+          </div>
+          <a class="link-arrow" href={url('/team/')}>
+            Meet everyone <Icon name="arrow" />
+          </a>
+        </div>
+        <ul class="people-grid">
+          {colleagues.map((c) => (
+            <li>
+              <TeamCard person={c} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .profile-hero {
+    padding-block: var(--space-xl);
+    margin-bottom: var(--space-2xl);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-2xl);
+  }
+  .portrait {
+    position: relative;
+  }
+  .portrait :global(.photo img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-l);
+  }
+  .badge {
+    position: absolute;
+    right: 4%;
+    bottom: 6%;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    box-shadow: var(--shadow-s);
+    rotate: 8deg;
+  }
+  .hero-top {
+    display: grid;
+    gap: var(--space-l);
+    justify-items: start;
+  }
+  .hero-main {
+    margin-top: var(--space-s);
+  }
+  .hero-main > :global(* + *) {
+    margin-top: var(--space-s);
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
+  }
+  .creds {
+    display: inline-block;
+    margin-left: 0.25em;
+    padding: 0.05em 0.3em;
+    border: var(--border) solid var(--color-outline);
+    border-radius: 0.2em;
+    background: var(--color-surface);
+    font-size: 0.38em;
+    vertical-align: 0.6em;
+    box-shadow: var(--shadow-s);
+  }
+  .pronouns {
+    font-family: var(--font-ui);
+    font-weight: 800;
+    color: var(--color-text-soft);
+  }
+  .lede {
+    max-width: 54ch;
+  }
+  .actions {
+    padding-top: var(--space-2xs);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+    padding: var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-l);
+    background: var(--wash-sun);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .pets {
+    margin-top: var(--space-xl);
+  }
+  .pets h2 {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .pet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .pet-card {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+  }
+  .pet-art {
+    margin-top: -1.75rem;
+  }
+  @media (max-width: 30rem) {
+    .pet-card {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+    }
+  }
+  .pet-card h3 {
+    font-size: var(--step-2);
+    line-height: 1;
+  }
+  .kind {
+    margin-top: 0.2rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 900;
+    color: var(--color-primary-text);
+  }
+  .note {
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--color-text-soft);
+  }
+  .side {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .side-card {
+    padding: var(--space-m);
+    box-shadow: var(--shadow-s);
+  }
+  .side-card h2 {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step-1);
+  }
+  .side-card .sub {
+    margin-top: var(--space-m);
+  }
+  .links {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-weight: 800;
+  }
+  .links li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .links :global(svg) {
+    color: var(--color-primary-text);
+    flex: none;
+  }
+  .edu {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .edu li {
+    display: grid;
+  }
+  .edu strong {
+    font-weight: 900;
+  }
+  .edu span,
+  .langs {
+    color: var(--color-text-soft);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .grid > li {
+    display: grid;
+  }
+  @media (max-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+  }
+  @media (max-width: 48rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 8rem;
+      grid-template-areas: 'top art' 'main main';
+      align-items: end;
+      gap: var(--space-xs) var(--space-s);
+    }
+    .copy {
+      display: contents;
+    }
+    .hero-top {
+      grid-area: top;
+      align-self: start;
+    }
+    .hero-main {
+      grid-area: main;
+      margin-top: 0;
+    }
+    .portrait {
+      grid-area: art;
+    }
+    .badge {
+      width: 2.8rem;
+      height: 2.8rem;
+      font-size: var(--step-0);
+    }
+  }
+  @media (max-width: 30rem) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 6.5rem;
+    }
+  }
+</style>

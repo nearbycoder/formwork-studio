@@ -1,0 +1,338 @@
+---
+/**
+ * Site header: logo, primary navigation, colour-mode toggle and the booking
+ * button. Below 64rem the navigation moves into a full-screen menu that uses
+ * the Popover API (no JavaScript needed).
+ */
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const dots = ['tomato', 'sky', 'sun', 'grass', 'pink', 'lilac'];
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="home-link" href={url('/')}>
+      <Logo />
+      <span class="visually-hidden"> — home page</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <span class="toggle-wide"><ThemeToggle /></span>
+      <a class="btn btn-primary book" href={site.booking.url} rel="noopener">
+        <Icon name="calendar" />
+        <span class="book-long">{site.booking.label}</span>
+        <span class="book-short" aria-hidden="true">{site.booking.shortLabel}</span>
+      </a>
+      <button class="btn menu-button" type="button" popovertarget="mobile-menu">
+        <Icon name="menu" />
+        <span class="menu-label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" popover>
+    <div class="menu-head">
+      <Logo />
+      <button class="btn menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+        <Icon name="close" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Menu">
+      <ul class="menu-links">
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                <span class={`dot dot-${dots[i % dots.length]}`} aria-hidden="true" />
+                {item.label}
+                <Icon name="arrow" class="go" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="menu-more">
+        {
+          site.practiceLinks.map((item) => (
+            <li>
+              <a href={url(item.href)}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="menu-foot">
+      <a class="btn btn-primary btn-lg" href={site.booking.url} rel="noopener">
+        <Icon name="calendar" />
+        {site.booking.label}
+      </a>
+      <a class="btn" href={`tel:${site.contact.phoneHref}`}>
+        <Icon name="phone" />
+        <span class="tabular">{site.contact.phone}</span>
+      </a>
+      <div class="menu-theme">
+        <ThemeToggle />
+        <span aria-hidden="true">Day / night</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 5;
+    background: var(--color-bg);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: 5rem;
+    padding-block: var(--space-2xs);
+  }
+  .home-link {
+    flex: none;
+    text-decoration: none;
+    color: var(--color-text);
+    border-radius: var(--radius-m);
+  }
+  .home-link:hover {
+    color: var(--color-text);
+  }
+
+  .primary-nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+  .primary-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    list-style: none;
+    padding: 0;
+  }
+  .primary-nav a {
+    display: block;
+    padding: 0.45rem 0.8rem;
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+  .primary-nav a:hover {
+    color: var(--color-text);
+    background: var(--color-bg-sunken);
+  }
+  .primary-nav a[aria-current='page'] {
+    color: var(--color-on-bright);
+    background: var(--brand-sun);
+    border-color: var(--color-outline);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+  }
+  .book-short {
+    display: none;
+  }
+  .menu-button {
+    display: none;
+  }
+
+  /* Mobile menu ------------------------------------------------------------- */
+  .mobile-menu {
+    display: none;
+  }
+  .mobile-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-s) var(--gutter) var(--space-l);
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    overflow-y: auto;
+  }
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .menu-close {
+    width: 3rem;
+    padding: 0;
+  }
+  .menu-links {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+  }
+  .menu-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 1rem;
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-s);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.15;
+    text-decoration: none;
+  }
+  .menu-links a[aria-current='page'] {
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+  }
+  .menu-links :global(.go) {
+    margin-left: auto;
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .dot {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 50%;
+  }
+  .dot-tomato {
+    background: var(--brand-tomato);
+  }
+  .dot-sky {
+    background: var(--brand-sky);
+  }
+  .dot-sun {
+    background: var(--brand-sun);
+  }
+  .dot-grass {
+    background: var(--brand-grass);
+  }
+  .dot-pink {
+    background: var(--brand-pink);
+  }
+  .dot-lilac {
+    background: var(--brand-lilac);
+  }
+  .menu-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-weight: 800;
+  }
+  .menu-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: auto;
+  }
+  .menu-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 80rem) {
+    .primary-nav a {
+      padding-inline: 0.55rem;
+    }
+  }
+  @media (max-width: 70rem) {
+    .primary-nav {
+      display: none;
+    }
+    .menu-button {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 40rem) {
+    .bar {
+      min-height: 4.25rem;
+      gap: 0.5rem;
+    }
+    .menu-label,
+    .book-long {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .book-short {
+      display: inline;
+    }
+    .actions {
+      gap: 0.45rem;
+    }
+    .actions .btn {
+      min-height: 2.75rem;
+      padding-inline: 0.85rem;
+      font-size: var(--step--1);
+    }
+    .home-link :global(.sub) {
+      display: none;
+    }
+    .home-link :global(.name) {
+      font-size: 1.3rem;
+    }
+    .home-link :global(.logo-mark) {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+  @media (max-width: 26rem) {
+    .toggle-wide {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,320 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { groupHours } from '../lib/format';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Pet from './Pet.astro';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer band wash-deep">
+  <div class="edge" aria-hidden="true"></div>
+  <div class="container">
+    <div class="cta">
+      <div class="cta-art" aria-hidden="true">
+        <Pet art={{ species: 'dog', breed: 'pointy', coat: 'ginger', accent: 'ginger', muzzle: 'white', mood: 'tongue', collar: 'sky' }} shape="circle" tile="sun" />
+      </div>
+      <div class="cta-copy">
+        <h2>Ready when they are.</h2>
+        <p>{site.booking.note}</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary btn-lg" href={site.booking.url} rel="noopener">
+          <Icon name="calendar" />
+          {site.booking.label}
+        </a>
+        <a class="btn btn-lg call" href={`tel:${site.contact.phoneHref}`}>
+          <Icon name="phone" />
+          <span class="tabular">{site.contact.phone}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="brand">
+        <a class="home" href={url('/')}><Logo /><span class="visually-hidden"> — home page</span></a>
+        <p class="tagline">{site.tagline}</p>
+        <a class="mail" href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+      </div>
+
+      <nav class="col" aria-label="Services">
+        <h2 class="col-title">Services</h2>
+        <ul>
+          {
+            services.map((s) => (
+              <li>
+                <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="col" aria-label="The practice">
+        <h2 class="col-title">The practice</h2>
+        <ul>
+          {
+            [...site.nav.filter((n) => n.href !== '/services/'), ...site.practiceLinks].map((item) => (
+              <li>
+                <a href={url(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="col visit">
+        <h2 class="col-title">Visit us</h2>
+        {
+          locations.map((l) => (
+            <div class="loc">
+              <a class="loc-name" href={url(`/locations/${l.id}/`)}>
+                {l.data.name}
+              </a>
+              <address>
+                {l.data.street}
+                <br />
+                {l.data.locality}, {l.data.region} {l.data.postalCode}
+              </address>
+              <ul class="hours">
+                {groupHours(l.data.hours).map((g) => (
+                  <li>
+                    <span>{g.days}</span> <span class="tabular">{g.hours}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="legal">
+      <p class="disclaimer">{site.legal.medical}</p>
+      <div class="meta-row">
+        <p>© <span data-volatile>{year}</span> {site.legalName}.</p>
+        <ul>
+          {
+            site.footerLinks.map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))
+          }
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: calc(var(--space-2xl) + 5rem);
+    padding-top: var(--space-xl);
+    padding-bottom: var(--space-l);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .site-footer a {
+    color: inherit;
+  }
+  .site-footer a:hover {
+    color: var(--brand-sun);
+  }
+  .cta {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-xl);
+    background: var(--brand-sky);
+    color: var(--color-on-bright);
+    box-shadow: var(--shadow-l);
+    margin-top: calc(-1 * var(--space-xl) - 5.5rem);
+  }
+  :global([data-theme='dark']) .cta {
+    box-shadow: 8px 8px 0 #000;
+  }
+  .cta-art {
+    width: 7.5rem;
+    margin-block: -2.2rem -0.5rem;
+  }
+  .cta h2 {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .cta p {
+    margin-top: 0.4rem;
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .cta .btn {
+    border-color: var(--ink-900);
+    box-shadow: 3px 3px 0 var(--ink-900);
+  }
+  .cta .btn:hover {
+    box-shadow: 5px 5px 0 var(--ink-900);
+  }
+  .cta .call {
+    background: var(--cream-50);
+    color: var(--ink-900);
+  }
+  .site-footer .cta a:hover {
+    color: var(--ink-900);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1.3fr;
+    gap: var(--space-l);
+    padding-block: var(--space-m) var(--space-l);
+  }
+  .home {
+    display: inline-block;
+    text-decoration: none;
+  }
+  .brand :global(.sub) {
+    color: var(--color-on-deep-muted);
+  }
+  .brand :global(.mark-bg) {
+    stroke: var(--cream-100);
+  }
+  .tagline {
+    margin-block: var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.3;
+    max-width: 22ch;
+  }
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-weight: 800;
+  }
+  .col-title {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--brand-sun);
+  }
+  .col ul {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0;
+    list-style: none;
+  }
+  .col a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .col a:hover {
+    text-decoration: underline;
+    text-decoration-style: wavy;
+  }
+  .loc + .loc {
+    margin-top: var(--space-s);
+  }
+  .loc-name {
+    font-weight: 900;
+  }
+  address {
+    font-style: normal;
+    color: var(--color-on-deep-muted);
+    line-height: 1.5;
+  }
+  .hours {
+    margin-top: 0.3rem;
+    color: var(--color-on-deep-muted);
+  }
+  .col .hours {
+    gap: 0.1rem;
+  }
+  .hours li {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .hours li span:first-child {
+    min-width: 4.4rem;
+    font-weight: 800;
+    color: var(--color-on-deep);
+  }
+  .legal {
+    display: grid;
+    gap: var(--space-s);
+    padding-top: var(--space-m);
+    border-top: var(--border-thin) dashed color-mix(in srgb, var(--color-on-deep) 35%, transparent);
+  }
+  .legal .disclaimer {
+    color: var(--color-on-deep-muted);
+    max-width: 80ch;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    color: var(--color-on-deep-muted);
+  }
+  .meta-row ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .meta-row a {
+    font-weight: 700;
+  }
+  @media (max-width: 64rem) {
+    .cta {
+      grid-template-columns: auto 1fr;
+    }
+    .cta-actions {
+      grid-column: 1 / -1;
+    }
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .cta {
+      grid-template-columns: 1fr;
+      padding: var(--space-m);
+      border-radius: var(--radius-l);
+      text-align: left;
+    }
+    .cta-art {
+      width: 5.5rem;
+      margin-block: -3rem 0;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

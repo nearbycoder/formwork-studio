@@ -1,0 +1,152 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatPrice, fromPrice } from '../lib/format';
+import Icon from './Icon.astro';
+import Pet from './Pet.astro';
+import SpeciesChips from './SpeciesChips.astro';
+
+interface Props {
+  service: CollectionEntry<'services'>;
+  /** Heading level for the card title. */
+  level?: 'h2' | 'h3';
+}
+const { service, level = 'h3' } = Astro.props;
+const { title, summary, species, prices, art } = service.data;
+const paid = prices.filter((p) => p.amount > 0);
+const from = paid.length ? fromPrice(paid) : null;
+const Heading = level;
+---
+
+<article class="service-card card" data-species={species.join(' ')}>
+  <div class="art">
+    <Pet art={art} />
+  </div>
+  <div class="body">
+    <Heading class="title">
+      <a href={url(`/services/${service.id}/`)}>{title}</a>
+    </Heading>
+    <p class="summary">{summary}</p>
+    <SpeciesChips species={species} label={`${title} is for`} />
+  </div>
+  <div class="foot">
+    {from !== null && <p class="from">from <strong class="tabular">{formatPrice(from)}</strong></p>}
+    <span class="go" aria-hidden="true"><Icon name="arrow" size="20" strokeWidth={2.6} /></span>
+  </div>
+</article>
+
+<style>
+  .service-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: var(--space-m);
+    transition:
+      translate var(--duration) var(--ease-bounce),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .service-card:hover,
+  .service-card:focus-within {
+    translate: -3px -4px;
+    box-shadow: var(--shadow-l);
+  }
+  .art {
+    width: 7.5rem;
+    margin: -0.25rem 0 var(--space-s) -0.4rem;
+    transition: rotate var(--duration) var(--ease-bounce);
+  }
+  .service-card:hover .art {
+    rotate: -6deg;
+  }
+  .title {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .title a:hover {
+    color: inherit;
+  }
+  .service-card:has(a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .summary {
+    margin-block: var(--space-xs) var(--space-s);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+    padding-top: var(--space-s);
+    border-top: var(--border-thin) dashed var(--color-line);
+  }
+  .from {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .from strong {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .go {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: auto;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    transition: translate var(--duration-fast) var(--ease-bounce);
+  }
+  .service-card:hover .go {
+    translate: 4px 0;
+  }
+  .service-card :global(.species-chips) {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  @media (max-width: 40rem) {
+    .service-card {
+      grid-template-columns: 5rem minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: var(--space-s);
+      padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+    }
+    .art {
+      width: 100%;
+      margin: 0;
+      align-self: start;
+    }
+    .foot {
+      grid-column: 1 / -1;
+      margin-top: var(--space-2xs);
+      padding-top: var(--space-xs);
+    }
+    .summary {
+      margin-bottom: var(--space-xs);
+    }
+  }
+</style>

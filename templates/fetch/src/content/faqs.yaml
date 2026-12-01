@@ -1,0 +1,71 @@
+# Questions & answers for /faq/ (also used on the home and new-clients pages).
+- id: what-animals
+  category: general
+  order: 1
+  q: Which animals do you see?
+  a: Dogs and cats of all ages, plus rabbits, guinea pigs, rats, hamsters and other small mammals, pet birds, tortoises and many reptiles. If you’re not sure, give us a call.
+- id: new-clients-welcome
+  category: new-clients
+  order: 2
+  q: Are you accepting new clients?
+  a: Yes! We welcome new clients at both clinics. Book online or call us, and we’ll request your pet’s records from your previous vet for you.
+- id: first-visit-length
+  category: new-clients
+  order: 3
+  q: How long is a first visit?
+  a: We book thirty minutes for every new patient, so there’s time to get to know your pet, go through their history and answer your questions.
+- id: records
+  category: new-clients
+  order: 4
+  q: How do I transfer my pet’s records?
+  a: Fill in the records-transfer request on our New clients page (or tell us your previous vet’s name when you book) and we’ll ask them to send everything over before your visit.
+- id: cost-first-visit
+  category: costs
+  order: 5
+  q: How much does a first visit cost?
+  a: A wellness exam for a dog or cat is $68. Vaccines, tests or medication are extra, and we always explain the cost before we do anything.
+- id: payment
+  category: costs
+  order: 6
+  q: How can I pay?
+  a: We take all major cards, contactless payments and HSA-style pet health cards. Payment is due at the time of the visit. Wellness plans are paid monthly by card.
+- id: insurance
+  category: costs
+  order: 7
+  q: Do you accept pet insurance?
+  a: Yes. Most pet insurance reimburses you directly, and we’re happy to fill in claim forms and send records to your insurer at no charge.
+- id: wellness-plan-insurance
+  category: costs
+  order: 8
+  q: Is a wellness plan the same as insurance?
+  a: No. Wellness plans spread the cost of routine preventive care — exams, vaccines, parasite prevention — over the year. Insurance covers unexpected illness and injury. Many of our clients have both.
+- id: same-day
+  category: appointments
+  order: 9
+  q: Can I get a same-day appointment?
+  a: Usually, yes. We hold urgent slots every morning and afternoon. Call as early as you can and we’ll fit you in.
+- id: evening
+  category: appointments
+  order: 10
+  q: Do you have evening or weekend appointments?
+  a: The Sunnyside Clinic is open until 8pm on Tuesdays and Thursdays and on Saturday mornings. The Northside Lodge opens at 7am on weekdays and on Sunday mornings.
+- id: after-hours
+  category: emergencies
+  order: 11
+  q: What do I do in an emergency when you’re closed?
+  a: Call Moonbeam Animal Emergency on (303) 555-0199. They’re open 24 hours a day, every day, and they send your pet’s notes to us the next morning.
+- id: stay-with-pet
+  category: appointments
+  order: 12
+  q: Can I stay with my pet during their visit?
+  a: Yes, for exams, vaccines and most tests. For surgery, dentistry and some imaging, your pet stays with our nurses and we keep you updated by text.
+- id: grooming-vaccines
+  category: grooming-boarding
+  order: 13
+  q: Does my pet need vaccines for grooming or boarding?
+  a: Yes. Dogs need up-to-date core vaccines, rabies and Bordetella; cats need core vaccines and rabies. We can give any that are due before the appointment.
+- id: grooming-anxious
+  category: grooming-boarding
+  order: 14
+  q: My dog hates being groomed. Can you help?
+  a: We offer short “happy visits”, split sessions and quiet appointment times. If your dog is very anxious, our vets can prescribe something to help them relax.

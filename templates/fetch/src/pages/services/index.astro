@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ServiceBrowser from '../../components/ServiceBrowser.astro';
+import EmergencyPanel from '../../components/EmergencyPanel.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Services', url: absoluteUrl('/services/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Services & prices"
+  description="Wellness exams, vaccinations, dental care, surgery, diagnostics, urgent care, grooming and boarding for dogs, cats, small pets and exotics — with starting prices."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Services"
+    title="Care for <span class='pill-word pill-sky'>every</span> kind of pet."
+    lede="From first vaccines to golden-oldie check-ups, from bath day to boarding. Pick your pet to see what we offer them — every service lists a starting price."
+    crumbs={[{ label: 'Services' }]}
+    wash="sun"
+    art={{ species: 'cat', breed: 'tabby', coat: 'ginger', mood: 'smile', prop: 'stethoscope', collar: 'grass', tile: 'sky', shape: 'squircle' }}
+  />
+
+  <section class="container" aria-label="All services">
+    <ServiceBrowser services={services} />
+  </section>
+
+  <section class="container section help">
+    <div class="help-card card">
+      <h2>Not sure what your pet needs?</h2>
+      <p>Book a wellness exam and we’ll work it out together — or call and talk it through with a nurse.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={site.booking.url} rel="noopener"><Icon name="calendar" /> {site.booking.label}</a>
+        <a class="btn" href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> <span class="tabular">{site.contact.phone}</span></a>
+        <a class="link-arrow" href={url('/wellness-plans/')}>See wellness plans <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <EmergencyPanel />
+  </section>
+</BaseLayout>
+
+<style>
+  .help-card {
+    padding: var(--space-l);
+    background: var(--wash-sky);
+  }
+  .help-card h2 {
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .help-card p {
+    margin-top: var(--space-xs);
+    max-width: 56ch;
+    color: var(--color-text-soft);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+</style>

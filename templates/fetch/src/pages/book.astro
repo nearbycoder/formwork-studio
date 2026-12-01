@@ -1,0 +1,211 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { groupHours, telHref } from '../lib/format';
+import { breadcrumbSchema } from '../lib/schema';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Book a visit', url: absoluteUrl('/book/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Book a visit" description={`Book online in two minutes, request an appointment or call ${site.name} on ${site.contact.phone}. New clients welcome.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Appointments"
+    title="Book a <span class='pill-word pill-primary'>visit</span>."
+    lede="The fastest way is online — you’ll see live availability at both clinics. Or send us a request and we’ll call you back with a time."
+    crumbs={[{ label: 'Book a visit' }]}
+    wash="sky"
+    art={{ species: 'cat', breed: 'patched', coat: 'white', accent: 'charcoal', muzzle: 'white', mood: 'wink', collar: 'tomato', tile: 'sun', shape: 'squircle' }}
+  />
+
+  <div class="container layout">
+    <div class="main">
+      <section class="online card" aria-labelledby="online-title">
+        <span class="sticker sticker-grass flag">Quickest</span>
+        <h2 id="online-title">Book online</h2>
+        <p>{site.booking.note}</p>
+        <a class="btn btn-primary btn-lg" href={site.booking.url} rel="noopener">
+          <Icon name="calendar" /> Open online booking <Icon name="external" />
+        </a>
+      </section>
+
+      <section class="request" aria-labelledby="request-title">
+        <h2 id="request-title">Or request an appointment</h2>
+        <p class="intro">Tell us a little about you and your pet, and we’ll call or text within one working day to confirm a time.</p>
+        <p class="not-emergency">
+          <Icon name="siren" />
+          <span>
+            <strong>Not for emergencies.</strong> If your pet needs help now, call us on <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a> or,
+            after hours, {site.emergency.partner.name} on <a href={`tel:${site.emergency.partner.phoneHref}`}>{site.emergency.partner.phone}</a>.
+          </span>
+        </p>
+        <AppointmentForm />
+      </section>
+    </div>
+
+    <aside class="side" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Call, email or visit</h2>
+      {
+        locations.map((l) => (
+          <section class="loc card">
+            <h3>
+              <a href={url(`/locations/${l.id}/`)}>{l.data.name}</a>
+            </h3>
+            <p class="phone">
+              <Icon name="phone" />
+              <a class="tabular" href={`tel:${telHref(l.data.phone)}`}>
+                {l.data.phone}
+              </a>
+            </p>
+            <p class="addr">
+              {l.data.street}, {l.data.locality}
+            </p>
+            <ul class="hours">
+              {groupHours(l.data.hours).map((g) => (
+                <li>
+                  <span>{g.days}</span>
+                  <span class="tabular">{g.hours}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <p class="mail">
+        <Icon name="mail" />
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+      </p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .online {
+    position: relative;
+    padding: var(--space-l);
+    background: var(--wash-sun);
+  }
+  .flag {
+    position: absolute;
+    top: -1rem;
+    right: var(--space-m);
+    rotate: 4deg;
+  }
+  .online h2,
+  .request h2 {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .online p {
+    margin-block: var(--space-xs) var(--space-m);
+    color: var(--color-text-soft);
+  }
+  .request {
+    margin-top: var(--space-2xl);
+  }
+  .intro {
+    margin-top: var(--space-xs);
+    color: var(--color-text-soft);
+  }
+  .not-emergency {
+    display: flex;
+    gap: 0.7rem;
+    margin-block: var(--space-m);
+    padding: var(--space-s) var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-m);
+    background: var(--wash-tomato);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .not-emergency :global(svg) {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-primary-text);
+  }
+  .not-emergency a {
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .side {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-m);
+  }
+  .side > h2 {
+    font-size: var(--step-2);
+  }
+  .loc {
+    padding: var(--space-m);
+    box-shadow: var(--shadow-s);
+  }
+  .loc h3 {
+    font-size: var(--step-1);
+  }
+  .loc h3 a {
+    text-decoration: none;
+  }
+  .phone,
+  .mail {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: 0.35rem;
+    font-family: var(--font-ui);
+    font-weight: 900;
+  }
+  .phone :global(svg),
+  .mail :global(svg) {
+    color: var(--color-primary-text);
+    flex: none;
+  }
+  .mail a {
+    overflow-wrap: anywhere;
+  }
+  .addr {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-text-soft);
+  }
+  .hours {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .hours li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-weight: 800;
+  }
+  @media (max-width: 60rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

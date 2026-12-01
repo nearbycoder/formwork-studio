@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "/",
+    "/services/",
+    "/services/dental-care/",
+    "/team/",
+    "/team/imogen-hale/",
+    "/new-clients/",
+    "/wellness-plans/",
+    "/book/",
+    "/emergency/",
+    "/locations/",
+    "/locations/sunnyside/",
+    "/journal/",
+    "/journal/brushing-your-dogs-teeth/",
+    "/reviews/",
+    "/faq/",
+    "/about/",
+    "/legal/privacy/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/services/dental-care/", "/team/imogen-hale/", "/wellness-plans/", "/book/", "/journal/brushing-your-dogs-teeth/", "/locations/sunnyside/"]
+}

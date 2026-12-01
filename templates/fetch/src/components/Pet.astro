@@ -1,0 +1,65 @@
+---
+/**
+ * <Pet> — one of Fetch's original flat-bold animal illustrations, drawn as
+ * inline SVG on a coloured "sticker" tile. The animal's head may pop out of
+ * the top of the tile. Colours come from tokens.css, so the art follows the
+ * colour mode. Decorative by default; pass `label` to describe it.
+ *
+ * Usage: <Pet art={{ species: 'dog', breed: 'pug', mood: 'happy' }} shape="circle" tile="sun" />
+ * See src/lib/pets.ts for every option.
+ */
+import { nextUid, tileSvg, type PetOptions, type TileShape, type Bright } from '../lib/pets';
+
+interface Props {
+  art: PetOptions & { tile?: Bright; shape?: TileShape };
+  /** Tile shape (overrides art.shape). */
+  shape?: TileShape;
+  /** Tile colour (overrides art.tile). */
+  tile?: Bright;
+  confetti?: boolean;
+  label?: string;
+  class?: string;
+  /** Gentle idle animation (hero use; disabled for reduced motion). */
+  wiggle?: boolean;
+}
+
+const { art, shape, tile, confetti = false, label, class: className, wiggle = false } = Astro.props;
+const { tile: artTile, shape: artShape, ...pet } = art;
+const uid = nextUid();
+const svg = tileSvg({ pet, shape: shape ?? artShape ?? 'circle', tile: tile ?? artTile ?? 'sky', uid, confetti, label });
+---
+
+<div class:list={['pet', className, { wiggle }]} set:html={svg} />
+
+<style>
+  .pet {
+    position: relative;
+  }
+  .pet :global(svg) {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wiggle {
+      transform-origin: 50% 90%;
+      animation: wiggle 5.5s var(--ease-out) infinite;
+    }
+    @keyframes wiggle {
+      0%,
+      82%,
+      100% {
+        rotate: 0deg;
+      }
+      86% {
+        rotate: -4deg;
+      }
+      90% {
+        rotate: 3deg;
+      }
+      94% {
+        rotate: -1.5deg;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { key: 'vets', title: 'Veterinarians', blurb: 'Diagnosis, surgery, dentistry and every check-up.' },
+  { key: 'nurses', title: 'Veterinary nurses', blurb: 'Anesthesia, dental days, vaccines, puppy clinics and a lot of cuddles.' },
+  { key: 'grooming', title: 'Grooming studio', blurb: 'Baths, cuts and nail trims at the Northside Lodge.' },
+  { key: 'care-team', title: 'Client care', blurb: 'Bookings, estimates, reminders and remembering everyone’s name.' },
+] as const;
+const petCount = team.reduce((n, t) => n + t.data.pets.length, 0);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Our team', url: absoluteUrl('/team/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Our team"
+  description={`Meet the veterinarians, nurses, groomers and client-care team at ${site.name} — and the ${petCount} animals they go home to.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Our team"
+    title="Meet the crew <span class='pill-word pill-tomato'>(and their crew)</span>."
+    lede={`${team.length} people, ${petCount} pets of our own, and one shared belief: a calm visit is a better visit. Without photos, each of us is pictured as our own pet — which, honestly, we prefer.`}
+    crumbs={[{ label: 'Our team' }]}
+    wash="grass"
+    art={{ species: 'dog', breed: 'pug', coat: 'cream', accent: 'black', mood: 'tongue', prop: 'bandana', collar: 'grass', tile: 'pink', shape: 'blob' }}
+  />
+
+  {
+    groups.map((g) => {
+      const people = team.filter((t) => t.data.group === g.key);
+      return people.length ? (
+        <section class="container group" aria-labelledby={`group-${g.key}`}>
+          <div class="group-head">
+            <h2 id={`group-${g.key}`}>{g.title}</h2>
+            <p>{g.blurb}</p>
+          </div>
+          <ul class="people-grid">
+            {people.map((person) => (
+              <li>
+                <TeamCard person={person} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null;
+    })
+  }
+
+  <section class="container section">
+    <div class="join card">
+      <div>
+        <h2>Want to join the pack?</h2>
+        <p>We’re always happy to hear from kind, curious vets, nurses and groomers. Send a note and your CV to {site.contact.email}.</p>
+      </div>
+      <a class="btn btn-sun" href={`mailto:${site.contact.email}?subject=Working%20at%20${encodeURIComponent(site.name)}`}><Icon name="mail" /> Get in touch</a>
+    </div>
+  </section>
+  <p class="container back"><a class="link-arrow" href={url('/about/')}>Our story <Icon name="arrow" /></a></p>
+</BaseLayout>
+
+<style>
+  .group + .group {
+    margin-top: var(--space-2xl);
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-m);
+    margin-bottom: var(--space-l);
+    padding-bottom: var(--space-s);
+    border-bottom: var(--border) dashed var(--color-line);
+  }
+  .group-head h2 {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .group-head p {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    color: var(--color-text-soft);
+  }
+  .join {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    background: var(--wash-sun);
+  }
+  .join h2 {
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .join p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    max-width: 60ch;
+  }
+  .back {
+    margin-top: calc(-1 * var(--space-l));
+  }
+</style>

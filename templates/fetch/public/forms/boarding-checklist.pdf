@@ -1,0 +1,78 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 2259 >>
+stream
+1 0.36 0.23 rg 0 712 612 80 re f
+0.11 0.10 0.23 RG 3 w 0 712 m 612 712 l S
+0.11 0.10 0.23 rg BT /F2 22 Tf 48 752 Td (Boarding checklist) Tj ET
+0.11 0.10 0.23 rg BT /F1 10 Tf 48 728 Td (Puddle Lane Veterinary Clinic & Grooming) Tj ET
+0.24 0.23 0.36 rg BT /F1 11 Tf 48 680 Td (Please complete one checklist per pet and bring it on check-in day.) Tj ET
+1 0.79 0.2 rg 48 634 6 14 re f
+0.11 0.10 0.23 rg BT /F2 13 Tf 60 638 Td (Stay) Tj ET
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 612 Td (PET'S NAME) Tj ET
+0.11 0.10 0.23 RG 1 w 48 596 m 564 596 l S
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 579 Td (CHECK-IN DATE AND TIME) Tj ET
+0.11 0.10 0.23 RG 1 w 48 563 m 564 563 l S
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 546 Td (COLLECTION DATE AND TIME) Tj ET
+0.11 0.10 0.23 RG 1 w 48 530 m 564 530 l S
+1 0.79 0.2 rg 48 501 6 14 re f
+0.11 0.10 0.23 rg BT /F2 13 Tf 60 505 Td (Feeding) Tj ET
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 479 Td (FOOD BRAND AND AMOUNT) Tj ET
+0.11 0.10 0.23 RG 1 w 48 463 m 564 463 l S
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 446 Td (FEEDING TIMES) Tj ET
+0.11 0.10 0.23 RG 1 w 48 430 m 564 430 l S
+1 0.79 0.2 rg 48 401 6 14 re f
+0.11 0.10 0.23 rg BT /F2 13 Tf 60 405 Td (Medication) Tj ET
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 379 Td (MEDICINE, DOSE AND TIMES) Tj ET
+0.11 0.10 0.23 RG 1 w 48 363 m 564 363 l S
+1 0.79 0.2 rg 48 334 6 14 re f
+0.11 0.10 0.23 rg BT /F2 13 Tf 60 338 Td (While you are away) Tj ET
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 312 Td (EMERGENCY CONTACT \(NAME AND PHONE\)) Tj ET
+0.11 0.10 0.23 RG 1 w 48 296 m 564 296 l S
+0.11 0.10 0.23 RG 1.5 w 48 277 11 11 re S
+0.11 0.10 0.23 rg BT /F1 10 Tf 65 279 Td (Daily photo by text) Tj ET
+0.11 0.10 0.23 RG 1.5 w 176.8 277 11 11 re S
+0.11 0.10 0.23 rg BT /F1 10 Tf 193.8 279 Td (Grooming on collection day) Tj ET
+0.11 0.10 0.23 RG 1.5 w 342 277 11 11 re S
+0.11 0.10 0.23 rg BT /F1 10 Tf 359 279 Td (Extra playtime) Tj ET
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 253 Td (SIGNATURE) Tj ET
+0.11 0.10 0.23 RG 1 w 48 237 m 564 237 l S
+0.35 0.34 0.46 rg BT /F2 9 Tf 48 220 Td (DATE) Tj ET
+0.11 0.10 0.23 RG 1 w 48 204 m 564 204 l S
+0.11 0.10 0.23 RG 1 w 48 52 m 564 52 l S
+0.35 0.34 0.46 rg BT /F1 8 Tf 48 36 Td (2140 Puddle Lane, Denver, CO 80211  -  \(303\) 555-0142  -  hello@puddlelane.example   -   Sample form - replace before use.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Title (Boarding checklist - Puddle Lane Veterinary Clinic & Grooming) /Producer (Fetch template) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000348 00000 n 
+0000000450 00000 n 
+0000002761 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+2880
+%%EOF

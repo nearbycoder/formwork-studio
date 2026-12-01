@@ -1,0 +1,115 @@
+---
+/**
+ * Numbered steps joined by a dotted trail of paw prints.
+ */
+interface Props {
+  steps: { title: string; text: string }[];
+  level?: 'h2' | 'h3';
+}
+const { steps, level = 'h3' } = Astro.props;
+const Heading = level;
+const colours = ['sun', 'sky', 'grass', 'tomato'];
+---
+
+<ol class="steps" style={`--count: ${steps.length}`}>
+  {
+    steps.map((step, i) => (
+      <li class={`step c-${colours[i % colours.length]}`}>
+        <span class="num" aria-hidden="true">
+          {i + 1}
+        </span>
+        <Heading class="title">{step.title}</Heading>
+        <p>{step.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+  }
+  /* Dotted trail from each number to the next */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(1.75rem - 3px);
+    left: 4.25rem;
+    right: calc(-1 * var(--space-l) + 0.5rem);
+    height: 6px;
+    background: radial-gradient(circle, var(--color-text-muted) 2.4px, transparent 3px) 0 50% / 16px 6px repeat-x;
+  }
+  .num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: var(--space-s);
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    box-shadow: var(--shadow-s);
+  }
+  .c-sky .num {
+    background: var(--brand-sky);
+  }
+  .c-grass .num {
+    background: var(--brand-grass);
+  }
+  .c-tomato .num {
+    background: var(--brand-tomato);
+  }
+  .step:nth-child(even) .num {
+    rotate: 6deg;
+  }
+  .step:nth-child(odd) .num {
+    rotate: -6deg;
+  }
+  .title {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .step p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  @media (max-width: 52rem) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+    .step:not(:last-child)::after {
+      top: 4.1rem;
+      bottom: calc(-1 * var(--space-m) + 0.5rem);
+      left: calc(1.75rem - 3px);
+      right: auto;
+      width: 6px;
+      height: auto;
+      background: radial-gradient(circle, var(--color-text-muted) 2.4px, transparent 3px) 50% 0 / 6px 16px repeat-y;
+    }
+    .step {
+      padding-left: 4.75rem;
+      min-height: 3.5rem;
+    }
+    .num {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+  }
+</style>

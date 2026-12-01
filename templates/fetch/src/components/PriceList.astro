@@ -1,0 +1,89 @@
+---
+import { site } from '../site.config';
+import { formatPrice } from '../lib/format';
+
+interface Props {
+  prices: { label: string; amount: number; unit?: string; note?: string }[];
+  caption: string;
+}
+const { prices, caption } = Astro.props;
+/** "per tooth, from" → { from: true, rest: "per tooth" } */
+const unitParts = (unit = '') => ({ from: /\bfrom\b/.test(unit), rest: unit.replace(/,?\s*\bfrom\b,?\s*/, ' ').trim() });
+---
+
+<div class="price-list">
+  <table>
+    <caption class="visually-hidden">{caption}</caption>
+    <tbody>
+      {
+        prices.map((p) => (
+          <tr>
+            <th scope="row">
+              {p.label}
+              {p.note && <span class="note">{p.note}</span>}
+            </th>
+            <td class="tabular">
+              {p.amount > 0 ? (
+                <>
+                  {unitParts(p.unit).from && <span class="unit">from </span>}
+                  <strong>{formatPrice(p.amount)}</strong>
+                  {unitParts(p.unit).rest && <span class="unit"> {unitParts(p.unit).rest}</span>}
+                </>
+              ) : (
+                <strong class="included">Included</strong>
+              )}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="disclaimer">{site.legal.pricing}</p>
+</div>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-ui);
+  }
+  th,
+  td {
+    padding: 0.75rem 0;
+    border-bottom: var(--border-thin) dashed var(--color-line);
+    vertical-align: top;
+  }
+  th {
+    text-align: left;
+    font-size: var(--step--1);
+    font-weight: 800;
+    padding-right: var(--space-s);
+  }
+  td {
+    text-align: right;
+    white-space: nowrap;
+  }
+  td strong {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .included {
+    color: var(--color-ok);
+  }
+  .unit {
+    font-size: var(--step--2);
+    font-weight: 800;
+    color: var(--color-text-muted);
+  }
+  .note {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .disclaimer {
+    margin-top: var(--space-s);
+  }
+</style>

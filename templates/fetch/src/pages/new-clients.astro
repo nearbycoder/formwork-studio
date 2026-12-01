@@ -1,0 +1,318 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Steps from '../components/Steps.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const forms = (await getCollection('forms')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs', (f) => f.data.category === 'new-clients' || f.data.category === 'costs'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((f) => f.data);
+
+const steps = [
+  { title: 'Book a first visit', text: 'Book online in two minutes, or call us. Choose a wellness exam — we book thirty minutes for every new patient.' },
+  { title: 'Send the paperwork', text: 'Fill in the registration form and the records-transfer request, and we’ll ask your previous vet for your pet’s history.' },
+  { title: 'Arrive five minutes early', text: 'Cats head to the quiet lounge; dogs to the main room. Nervous pets can wait in the car — we’ll text when we’re ready.' },
+  { title: 'Nose-to-tail exam', text: 'We go slowly, with treats and a floor exam if your pet prefers. You stay with them the whole time.' },
+  { title: 'Leave with a plan', text: 'Vaccines due, a weight target, dental care and prices in writing — plus a summary in your inbox.' },
+];
+
+const bring: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'file', title: 'Previous records', text: 'Or just your old vet’s name — we’ll request them for you.' },
+  { icon: 'heart', title: 'Food & medication list', text: 'Brand names and doses, or snap a photo of the packets.' },
+  { icon: 'paw', title: 'Lead or carrier', text: 'Dogs on a short lead; cats and small pets in a secure carrier.' },
+  { icon: 'shield', title: 'A fresh stool sample', text: 'If your pet is due a parasite check. A teaspoon is plenty.' },
+  { icon: 'chat', title: 'Your questions', text: 'Write them down beforehand. No question is too small.' },
+  { icon: 'bone', title: 'A favourite treat', text: 'We have plenty, but a familiar one can help nervous pets.' },
+];
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'New clients', url: absoluteUrl('/new-clients/', Astro.site) },
+  ]),
+  faqSchema(faqs),
+];
+const tones = ['sun', 'sky', 'grass', 'tomato', 'pink', 'lilac'];
+---
+
+<BaseLayout title="New clients" description={`New to ${site.name}? What to bring, the forms to fill in and how your pet’s first visit works.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="New clients"
+    title="New here? Welcome to the <span class='pill-word pill-grass'>pack</span>."
+    lede="Registering takes five minutes, and your first visit is a relaxed thirty-minute hello. Here’s everything you need to know before you come in."
+    crumbs={[{ label: 'New clients' }]}
+    wash="grass"
+    art={{ species: 'rabbit', breed: 'lop', coat: 'cream', accent: 'caramel', muzzle: 'white', mood: 'happy', prop: 'hearts', tile: 'sun', shape: 'circle' }}
+  >
+    <div class="head-actions">
+      <a class="btn btn-primary btn-lg" href={site.booking.url} rel="noopener"><Icon name="calendar" /> Book a first visit</a>
+      <a class="btn btn-lg" href="#forms"><Icon name="download" /> Get the forms</a>
+    </div>
+  </PageHeader>
+
+  <section class="container section first" aria-labelledby="steps-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Your first visit</p>
+        <h2 id="steps-title">Five easy steps.</h2>
+      </div>
+    </div>
+    <Steps steps={steps} />
+  </section>
+
+  <section class="band wash-sun" aria-labelledby="bring-title">
+    <div class="edge" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Packing list</p>
+          <h2 id="bring-title">What to bring</h2>
+        </div>
+      </div>
+      <ul class="bring">
+        {
+          bring.map((b, i) => (
+            <li class={`bring-card card t-${tones[i % tones.length]}`}>
+              <span class="b-icon">
+                <Icon name={b.icon} size="30" />
+              </span>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </section>
+
+  <section class="container section" id="forms" aria-labelledby="forms-title">
+    <div class="forms-grid">
+      <div class="forms-intro">
+        <p class="kicker">Paperwork</p>
+        <h2 id="forms-title">Forms to fill in</h2>
+        <p>Print, fill in and bring them along, or email them to <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> before your visit. Prefer to do it on the phone? Call us and we’ll fill them in with you.</p>
+        <p class="disclaimer">Sample placeholder forms — replace them with your practice’s own documents.</p>
+      </div>
+      <ul class="forms">
+        {
+          forms.map((f) => (
+            <li class="form-row card">
+              <span class="f-icon" aria-hidden="true">
+                <Icon name="file" size="26" />
+              </span>
+              <div>
+                <h3>{f.data.title}</h3>
+                <p>{f.data.description}</p>
+              </div>
+              <a class="btn btn-sm" href={url(f.data.file)} download>
+                <Icon name="download" /> {f.data.format}
+                <span class="visually-hidden">
+                  : {f.data.title} ({f.data.size})
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="container section pay" aria-labelledby="pay-title">
+    <div class="pay-card card">
+      <div>
+        <p class="kicker">Paying for care</p>
+        <h2 id="pay-title">No surprises on the bill.</h2>
+        <p>
+          We give written estimates before any procedure, take all major cards and contactless payments, and happily fill in pet-insurance
+          claim forms for free. Wellness plans spread routine care into monthly payments.
+        </p>
+      </div>
+      <div class="pay-actions">
+        <a class="btn btn-sun" href={url('/wellness-plans/')}>Wellness plans <Icon name="arrow" /></a>
+        <a class="btn" href={url('/services/')}>Services &amp; prices <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section faq" aria-labelledby="faq-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Questions</p>
+        <h2 id="faq-title">New-client questions</h2>
+      </div>
+      <a class="link-arrow" href={url('/faq/')}>All questions <Icon name="arrow" /></a>
+    </div>
+    <FaqList faqs={faqs} />
+  </section>
+</BaseLayout>
+
+<style>
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding-top: var(--space-xs);
+  }
+  .first {
+    padding-top: 0;
+  }
+  .bring {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .bring-card {
+    padding: var(--space-m);
+    box-shadow: var(--shadow-s);
+  }
+  .b-icon {
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    margin-bottom: var(--space-s);
+    border: var(--border) solid var(--color-outline);
+    border-radius: 1rem;
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+    rotate: -6deg;
+  }
+  .t-sky .b-icon {
+    background: var(--brand-sky);
+    rotate: 5deg;
+  }
+  .t-grass .b-icon {
+    background: var(--brand-grass);
+  }
+  .t-tomato .b-icon {
+    background: var(--brand-tomato);
+    rotate: 4deg;
+  }
+  .t-pink .b-icon {
+    background: var(--brand-pink);
+  }
+  .t-lilac .b-icon {
+    background: var(--brand-lilac);
+    rotate: 6deg;
+  }
+  .bring-card h3 {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .bring-card p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .forms-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .forms-intro h2 {
+    margin-top: var(--space-2xs);
+    font-size: min(var(--step-5), 3.6rem);
+    line-height: 1;
+  }
+  .forms-intro p:not(.kicker) {
+    margin-top: var(--space-s);
+    color: var(--color-text-soft);
+  }
+  .forms-intro a {
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  .forms {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    box-shadow: var(--shadow-s);
+  }
+  .f-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 0.8rem;
+    background: var(--wash-sky);
+  }
+  .form-row h3 {
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  .form-row p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .pay-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding: var(--space-l);
+    background: var(--wash-sky);
+  }
+  .pay-card > div:first-child {
+    max-width: 44rem;
+  }
+  .pay-card h2 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .pay-card p:not(.kicker) {
+    margin-top: var(--space-s);
+    color: var(--color-text-soft);
+  }
+  .pay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+  .pay {
+    padding-block: 0;
+  }
+  @media (max-width: 60rem) {
+    .bring {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 36rem) {
+    .bring {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 56rem) {
+    .forms-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 34rem) {
+    .form-row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .form-row .btn {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+</style>

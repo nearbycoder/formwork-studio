@@ -1,0 +1,100 @@
+---
+/**
+ * Accessible accordion of questions built on <details>/<summary>.
+ */
+interface Props {
+  faqs: { q: string; a: string }[];
+  /** Heading level used inside each summary for document outline. */
+  level?: 'h2' | 'h3';
+}
+const { faqs, level = 'h3' } = Astro.props;
+const Heading = level;
+---
+
+<div class="faq-list">
+  {
+    faqs.map((f) => (
+      <details>
+        <summary>
+          <Heading class="q">{f.q}</Heading>
+          <span class="toggle" aria-hidden="true" />
+        </summary>
+        <div class="a">
+          <p>{f.a}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq-list {
+    display: grid;
+    gap: var(--space-s);
+  }
+  details {
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-s);
+    transition: box-shadow var(--duration-fast) var(--ease-out);
+  }
+  details[open] {
+    box-shadow: var(--shadow-m);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    cursor: pointer;
+    list-style: none;
+    border-radius: calc(var(--radius-m) - 3px);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .q {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .toggle {
+    position: relative;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--brand-sun);
+    transition:
+      rotate var(--duration) var(--ease-bounce),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .toggle::before,
+  .toggle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.85rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ink-900);
+    translate: -50% -50%;
+  }
+  .toggle::after {
+    rotate: 90deg;
+  }
+  details[open] .toggle {
+    rotate: 135deg;
+    background: var(--brand-grass);
+  }
+  .a {
+    padding: 0 var(--space-m) var(--space-m);
+    color: var(--color-text-soft);
+    max-width: 68ch;
+  }
+</style>

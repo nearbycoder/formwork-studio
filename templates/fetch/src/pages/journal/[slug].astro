@@ -1,0 +1,337 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import SpeciesChips from '../../components/SpeciesChips.astro';
+import Pet from '../../components/Pet.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const author = await getEntry(d.author);
+const reviewer = d.reviewer ? await getEntry(d.reviewer) : undefined;
+const service = d.service ? await getEntry(d.service) : undefined;
+const related = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort(
+    (a, b) =>
+      Number(b.data.species.some((s) => d.species.includes(s))) - Number(a.data.species.some((s) => d.species.includes(s))) ||
+      b.data.date.valueOf() - a.data.date.valueOf(),
+  )
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: d.date,
+    dateModified: d.updated,
+    authorName: author?.data.name ?? site.name,
+    authorUrl: author ? absoluteUrl(`/team/${author.id}/`, Astro.site) : absoluteUrl('/', Astro.site),
+    reviewerName: reviewer?.data.name,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Pet health library', url: absoluteUrl('/journal/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+const tile = d.art.tile ?? 'sun';
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedTime={d.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"><span class="runner"></span></div>
+  <article>
+    <header class:list={['article-head', `cover-${tile}`]}>
+      <div class="container-narrow">
+        <Breadcrumbs items={[{ label: 'Pet health', href: '/journal/' }, { label: d.category }]} />
+      </div>
+      <div class="container-narrow head-grid">
+        <div class="head-copy">
+          <p class="kicker">{d.category}</p>
+          <h1>{d.title}</h1>
+          <p class="lede">{d.description}</p>
+        </div>
+        <div class="head-art">
+          {d.cover ? <Picture src={d.cover} alt={d.coverAlt ?? ''} widths={[320, 520]} sizes="14rem" /> : <Pet art={{ ...d.art, tile }} confetti />}
+        </div>
+      </div>
+      <div class="container-narrow">
+        <div class="byline">
+          {
+            author && (
+              <a class="person" href={url(`/team/${author.id}/`)}>
+                <span class="avatar">{author.data.pets[0] && <Pet art={author.data.pets[0].art} />}</span>
+                <span>
+                  <span class="who">{author.data.name}</span>
+                  <span class="meta">{author.data.role}</span>
+                </span>
+              </a>
+            )
+          }
+          <p class="meta dateline">
+            <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+            <span>{readingTime(post.body)} min read</span>
+          </p>
+        </div>
+        {
+          reviewer && (
+            <p class="reviewed">
+              <Icon name="shield" />
+              <span>
+                Reviewed by <a href={url(`/team/${reviewer.id}/`)}>{reviewer.data.name}</a>{reviewer.data.credentials ? `, ${reviewer.data.credentials}` : ''}
+              </span>
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container-narrow body">
+      <div class="prose article-body">
+        <Content />
+      </div>
+      <footer class="article-foot">
+        {d.species.length > 0 && <SpeciesChips species={d.species} label="This article is about" />}
+        {
+          d.tags.length > 0 && (
+            <ul class="chips tags" aria-label="Topics">
+              {d.tags.map((t) => (
+                <li class="chip">#{t}</li>
+              ))}
+            </ul>
+          )
+        }
+        {
+          service && (
+            <a class="service-link card" href={url(`/services/${service.id}/`)}>
+              <span class="kicker">Related service</span>
+              <span class="s-title">{service.data.title}</span>
+              <Icon name="arrow" class="s-go" />
+            </a>
+          )
+        }
+        <p class="disclaimer">{site.legal.medical}</p>
+      </footer>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="container section" aria-labelledby="related-title">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Keep reading</p>
+            <h2 id="related-title">More from the library</h2>
+          </div>
+          <a class="link-arrow" href={url('/journal/')}>
+            All articles <Icon name="arrow" />
+          </a>
+        </div>
+        <ul class="grid">
+          {related.map((p) => (
+            <li>
+              <JournalCard post={p} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Reading progress: a little dot runs along the top of the page (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: 6px;
+    background: var(--color-primary);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  .runner {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+
+  .article-head {
+    padding-block: var(--space-l) var(--space-l);
+    margin-bottom: var(--space-l);
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    align-items: center;
+    gap: var(--space-l);
+    margin-top: var(--space-l);
+  }
+  .head-copy > :global(* + *) {
+    margin-top: var(--space-s);
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+  .head-art :global(img) {
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-l);
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+    padding: var(--space-s) 0;
+    border-block: var(--border-thin) dashed var(--color-line);
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+  .person > span:last-child {
+    display: grid;
+  }
+  .avatar {
+    width: 3.4rem;
+    flex: none;
+  }
+  .who {
+    font-family: var(--font-ui);
+    font-weight: 900;
+  }
+  .person:hover .who {
+    text-decoration: underline;
+    text-decoration-style: wavy;
+  }
+  .dateline {
+    display: flex;
+    gap: 1em;
+    font-weight: 700;
+  }
+  .reviewed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+    margin-top: var(--space-s);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--color-text-soft);
+  }
+  .reviewed :global(svg) {
+    color: var(--color-ok);
+    width: 1.2em;
+    height: 1.2em;
+  }
+  .reviewed a {
+    color: var(--color-text);
+    font-weight: 900;
+  }
+  .article-body {
+    max-width: none;
+    font-size: var(--step-0);
+  }
+  .article-body > :global(p:first-child) {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .article-foot {
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-m);
+    border-top: var(--border) dashed var(--color-line);
+  }
+  .service-link {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: var(--space-m);
+    padding-right: 4rem;
+    background: var(--wash-sun);
+    text-decoration: none;
+    transition: translate var(--duration) var(--ease-bounce);
+  }
+  .service-link:hover {
+    color: inherit;
+    translate: -2px -3px;
+  }
+  .s-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+  }
+  .service-link :global(.s-go) {
+    position: absolute;
+    right: var(--space-m);
+    top: 50%;
+    translate: 0 -50%;
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .grid > li {
+    display: grid;
+  }
+  @media (max-width: 40rem) {
+    .head-grid {
+      grid-template-columns: minmax(0, 1fr) 6rem;
+      align-items: start;
+      gap: var(--space-s);
+    }
+    h1 {
+      font-size: var(--step-4);
+    }
+  }
+</style>

@@ -1,0 +1,189 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { url } from '../lib/url';
+import { formatDate, isoDate, readingTime } from '../lib/format';
+import Pet from './Pet.astro';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  level?: 'h2' | 'h3';
+  /** Large, horizontal layout for the featured article. */
+  lead?: boolean;
+}
+const { post, level = 'h3', lead = false } = Astro.props;
+const author = await getEntry(post.data.author);
+const { title, description, date, category, art, cover, coverAlt } = post.data;
+const tile = art.tile ?? 'sun';
+const Heading = level;
+---
+
+<article class:list={['journal-card card', `cover-${tile}`, { lead }]}>
+  <div class="cover">
+    {
+      cover ? (
+        <Picture src={cover} alt={coverAlt ?? ''} widths={[480, 800]} sizes="(max-width: 52rem) 100vw, 36rem" />
+      ) : (
+        <div class="cover-art">
+          <Pet art={{ ...art, tile: tile === 'sun' ? 'sky' : 'sun' }} confetti />
+        </div>
+      )
+    }
+    <p class="category sticker sticker-plain">{category}</p>
+  </div>
+  <div class="body">
+    <Heading class="title"><a href={url(`/journal/${post.id}/`)}>{title}</a></Heading>
+    {lead && <p class="desc">{description}</p>}
+    <p class="meta">
+      <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime(post.body)} min read</span>
+      {author && <span class="by">by {author.data.name}</span>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .journal-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    transition:
+      translate var(--duration) var(--ease-bounce),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .journal-card:hover,
+  .journal-card:focus-within {
+    translate: -3px -4px;
+    box-shadow: var(--shadow-l);
+  }
+  .journal-card:has(a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-bottom: var(--border) solid var(--color-outline);
+    background: var(--brand-sun);
+    overflow: hidden;
+  }
+  .cover-sky .cover {
+    background: var(--brand-sky);
+  }
+  .cover-grass .cover {
+    background: var(--brand-grass);
+  }
+  .cover-tomato .cover {
+    background: var(--brand-tomato);
+  }
+  .cover-lilac .cover,
+  .cover-pink .cover {
+    background: var(--brand-lilac);
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ink-900) 18%, transparent) 2px, transparent 2.5px) 0 0 / 22px 22px;
+  }
+  .cover :global(picture),
+  .cover :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-art {
+    position: relative;
+    width: 46%;
+    transition:
+      rotate var(--duration) var(--ease-bounce),
+      scale var(--duration) var(--ease-bounce);
+  }
+  .journal-card:hover .cover-art {
+    rotate: -5deg;
+    scale: 1.05;
+  }
+  .category {
+    position: absolute;
+    top: var(--space-s);
+    left: var(--space-s);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+  }
+  .title {
+    font-size: var(--step-2);
+    line-height: 1.12;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .title a:hover {
+    color: inherit;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .desc {
+    color: var(--color-text-soft);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.5rem;
+    margin-top: auto;
+    font-weight: 700;
+  }
+  .by {
+    flex-basis: 100%;
+  }
+  .lead {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .lead .cover {
+    aspect-ratio: auto;
+    min-height: 100%;
+    border-bottom: 0;
+    border-right: var(--border) solid var(--color-outline);
+  }
+  .lead .cover-art {
+    width: 48%;
+  }
+  .lead .body {
+    justify-content: center;
+    padding: var(--space-l);
+  }
+  .lead .title {
+    font-size: var(--step-4);
+    line-height: 1.02;
+  }
+  @media (max-width: 52rem) {
+    .lead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lead .cover {
+      aspect-ratio: 16 / 10;
+      border-right: 0;
+      border-bottom: var(--border) solid var(--color-outline);
+    }
+    .lead .title {
+      font-size: var(--step-3);
+    }
+  }
+</style>

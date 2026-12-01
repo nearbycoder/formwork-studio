@@ -1,0 +1,41 @@
+---
+/**
+ * Small outlined chips listing the animals a service, plan or person covers.
+ */
+import Icon from './Icon.astro';
+import { speciesInfo, type SpeciesTag } from '../lib/species';
+
+interface Props {
+  species: readonly SpeciesTag[];
+  label?: string;
+  class?: string;
+}
+const { species, label = 'For', class: className } = Astro.props;
+const icons = { dog: 'dog', cat: 'cat', 'small-pets': 'rabbit', exotics: 'bird' } as const;
+---
+
+<ul class:list={['chips species-chips', className]} aria-label={label}>
+  {
+    species.map((s) => (
+      <li class={`chip chip-${s}`}>
+        <Icon name={icons[s]} size="15" strokeWidth={2.2} />
+        {speciesInfo[s].plural}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .chip-dog {
+    background: color-mix(in srgb, var(--brand-sun) 35%, var(--color-surface));
+  }
+  .chip-cat {
+    background: color-mix(in srgb, var(--brand-sky) 28%, var(--color-surface));
+  }
+  .chip-small-pets {
+    background: color-mix(in srgb, var(--brand-grass) 28%, var(--color-surface));
+  }
+  .chip-exotics {
+    background: color-mix(in srgb, var(--brand-tomato) 24%, var(--color-surface));
+  }
+</style>

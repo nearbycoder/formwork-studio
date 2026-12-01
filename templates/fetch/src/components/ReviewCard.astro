@@ -1,0 +1,151 @@
+---
+/**
+ * A review in a speech bubble, signed by the owner and their pet.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { tileSvg, nextUid, type PetOptions } from '../lib/pets';
+
+interface Props {
+  review: CollectionEntry<'reviews'>;
+  tone?: 'sun' | 'sky' | 'grass' | 'tomato';
+}
+const { review, tone = 'sun' } = Astro.props;
+const { quote, name, pet, species, rating, sample } = review.data;
+
+const looks: Record<string, PetOptions> = {
+  dog: { species: 'dog', breed: 'floppy', coat: 'caramel', accent: 'chocolate', mood: 'happy', collar: 'sky' },
+  cat: { species: 'cat', breed: 'plain', coat: 'white', accent: 'grey', muzzle: 'white', mood: 'smile', collar: 'tomato' },
+  rabbit: { species: 'rabbit', breed: 'lop', coat: 'cream', accent: 'caramel', muzzle: 'white', mood: 'happy' },
+  bird: { species: 'bird', breed: 'cockatiel', coat: 'grey', accent: 'charcoal', muzzle: 'sun', mood: 'happy' },
+  tortoise: { species: 'tortoise', mood: 'happy' },
+  'guinea-pig': { species: 'guinea-pig', mood: 'happy' },
+};
+const avatar = tileSvg({ pet: looks[species], shape: 'circle', tile: tone === 'sun' ? 'sky' : 'sun', uid: nextUid('rv') });
+---
+
+<figure class:list={['review', `tone-${tone}`]}>
+  <blockquote>
+    <div class="top">
+      <div class="stars" role="img" aria-label={`${rating} out of 5 stars`} style={`--rating: ${rating}`}></div>
+      {sample && <p class="sample">Sample review</p>}
+    </div>
+    <p class="quote">{quote}</p>
+  </blockquote>
+  <figcaption>
+    <span class="avatar" set:html={avatar} />
+    <span>
+      <strong>{name}</strong>
+      <span class="pet">with {pet}</span>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  blockquote {
+    position: relative;
+    flex: 1;
+    padding: var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-m);
+  }
+  blockquote::after {
+    content: '';
+    position: absolute;
+    left: 2.2rem;
+    bottom: -1.05rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-right: var(--border) solid var(--color-outline);
+    border-bottom: var(--border) solid var(--color-outline);
+    background: inherit;
+    rotate: 45deg;
+    border-bottom-right-radius: 4px;
+  }
+  .tone-sky blockquote {
+    background: var(--wash-sky);
+  }
+  .tone-grass blockquote {
+    background: var(--wash-grass);
+  }
+  .tone-tomato blockquote {
+    background: var(--wash-tomato);
+  }
+  .tone-sun blockquote {
+    background: var(--wash-sun);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: var(--space-xs);
+  }
+  /* Five stars drawn with two repeating backgrounds: outlines, then the filled share. */
+  .stars {
+    --star: 1.3rem;
+    position: relative;
+    width: calc(5 * var(--star));
+    height: var(--star);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8Z' fill='none' stroke='%235a5775' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      0 0 / var(--star) var(--star) repeat-x;
+  }
+  .stars::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--rating, 5) * var(--star));
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8Z' fill='%23ffc933' stroke='%231c1a3a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      0 0 / var(--star) var(--star) repeat-x;
+  }
+  .quote {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding-left: 1rem;
+    margin-top: 0.4rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+  figcaption > span:nth-child(2) {
+    display: grid;
+  }
+  .avatar {
+    width: 3.4rem;
+    flex: none;
+  }
+  .avatar :global(svg) {
+    width: 100%;
+    overflow: visible;
+  }
+  strong {
+    font-weight: 900;
+  }
+  .pet {
+    color: var(--color-text-muted);
+    font-weight: 700;
+  }
+  .sample {
+    padding: 0.05em 0.6em;
+    border: var(--border-thin) dashed var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 800;
+    color: var(--color-text-soft);
+  }
+</style>

@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Fetch — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --font-*,
+   --step-*, --space-*), so re-theming the site is a matter of editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode — "day shift" (default)
+   3. Dark mode         [data-theme="dark"] — "night shift"
+   4. Colour presets    [data-preset="bluebird" | "meadow"] brand overrides
+   5. Type, space, shape, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --cream-50: #fffdf8;
+  --cream-100: #fff8ec;
+  --cream-200: #fcefd8;
+  --cream-300: #f0dcbb;
+  --ink-900: #1c1a3a;
+  --ink-700: #3c3a5c;
+  --ink-600: #5a5775;
+
+  --tomato-500: #ff5b3a;
+  --tomato-600: #b0301a;
+  --tomato-300: #ff8a70;
+  --tomato-100: #ffe0d6;
+  --sky-500: #3fa9f5;
+  --sky-600: #145fa8;
+  --sky-300: #7fcbff;
+  --sky-100: #d9efff;
+  --sun-400: #ffc933;
+  --sun-600: #8a5a00;
+  --sun-300: #ffd866;
+  --sun-100: #fff0bf;
+  --grass-500: #33c06b;
+  --grass-600: #18703d;
+  --grass-300: #6fdb98;
+  --grass-100: #d8f5e2;
+  --pink-300: #ff9ec2;
+  --lilac-300: #b7a6ff;
+
+  --night-950: #070819;
+  --night-900: #11132e;
+  --night-850: #161940;
+  --night-800: #1c2049;
+  --night-700: #282d63;
+  --night-600: #3a4080;
+  --night-300: #b4b0d6;
+  --night-200: #dcd6f0;
+  --night-100: #fff6e6;
+
+  /* 2. Semantic tokens (light — "day shift") -------------------------------- */
+  --color-bg: var(--cream-100);
+  --color-bg-sunken: var(--cream-200);
+  --color-surface: var(--cream-50);
+  --color-text: var(--ink-900);
+  --color-text-soft: var(--ink-700);
+  --color-text-muted: var(--ink-600);
+  /** Chunky outlines on cards, buttons, inputs and stickers. */
+  --color-outline: var(--ink-900);
+  /** Hard offset shadows. */
+  --color-shadow: var(--ink-900);
+  /** Soft dividers inside cards and lists. */
+  --color-line: var(--cream-300);
+
+  /* Brand roles — the colour presets below remap these */
+  --color-primary: var(--tomato-500);
+  --color-primary-text: var(--tomato-600);
+  --color-primary-soft: var(--tomato-100);
+  --color-on-primary: var(--ink-900);
+  --color-secondary: var(--sky-500);
+  --color-secondary-text: var(--sky-600);
+  --color-secondary-soft: var(--sky-100);
+  --color-highlight: var(--sun-400);
+  --color-focus: var(--sky-600);
+  --color-selection: var(--sun-300);
+
+  /* The four brights, used for stickers, illustrations and section washes */
+  --brand-tomato: var(--tomato-500);
+  --brand-sky: var(--sky-500);
+  --brand-sun: var(--sun-400);
+  --brand-grass: var(--grass-500);
+  --brand-pink: var(--pink-300);
+  --brand-lilac: var(--lilac-300);
+  /** Text that sits on a bright fill is always dark, in both modes. */
+  --color-on-bright: var(--ink-900);
+
+  --wash-tomato: var(--tomato-100);
+  --wash-sky: var(--sky-100);
+  --wash-sun: var(--sun-100);
+  --wash-grass: var(--grass-100);
+
+  /* Footer & emergency strip */
+  --color-deep: var(--ink-900);
+  --color-on-deep: var(--cream-100);
+  --color-on-deep-muted: #cfcbe6;
+
+  --color-ok: var(--grass-600);
+  --color-error: #b42318;
+
+  /* Illustrations (see src/lib/pets.ts — keep the hex fallbacks there in sync) */
+  --pet-line: var(--ink-900);
+  --pet-cream: #fff1d6;
+  --pet-white: #ffffff;
+  --pet-ginger: #ff9f45;
+  --pet-caramel: #e3a867;
+  --pet-chocolate: #9a5e40;
+  --pet-charcoal: #57557a;
+  --pet-black: #2c2a48;
+  --pet-grey: #bcc1d8;
+  --pet-golden: #ffcf5c;
+  --pet-apricot: #ffc9a0;
+  --pet-leaf: #a7d86a;
+  --pet-blush: #ff8fb1;
+  --pet-tongue: #ff6f91;
+  --pet-glass: #e6f5ff;
+  --pet-paper: #fffdf8;
+  --pet-steel: #a9b0cc;
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-fredoka), ui-rounded, 'Arial Rounded MT Bold', Arial, sans-serif;
+  --font-text: var(--font-nunito-sans), 'Segoe UI', Arial, sans-serif;
+  --font-ui: var(--font-nunito-sans), 'Segoe UI', Arial, sans-serif;
+
+  /* Fluid type scale: 320px → 1440px viewports */
+  --step--2: clamp(0.78rem, 0.7629rem + 0.0857vw, 0.84rem);
+  --step--1: clamp(0.89rem, 0.87rem + 0.1vw, 0.96rem);
+  --step-0: clamp(1.03rem, 1.0029rem + 0.1357vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1429rem + 0.2857vw, 1.4rem);
+  --step-2: clamp(1.42rem, 1.3114rem + 0.5429vw, 1.8rem);
+  --step-3: clamp(1.7rem, 1.5143rem + 0.9286vw, 2.35rem);
+  --step-4: clamp(2rem, 1.6857rem + 1.5714vw, 3.1rem);
+  --step-5: clamp(2.35rem, 1.8214rem + 2.6429vw, 4.2rem);
+  --step-6: clamp(2.7rem, 1.8714rem + 4.1429vw, 5.6rem);
+  --step-7: clamp(3.05rem, 1.9786rem + 5.3571vw, 6.8rem);
+
+  --leading-tight: 0.98;
+  --leading-snug: 1.12;
+  --leading-normal: 1.62;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.2357rem + 0.0714vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.4714rem + 0.1429vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7071rem + 0.2143vw, 0.9rem);
+  --space-s: clamp(1rem, 0.9429rem + 0.2857vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4143rem + 0.4286vw, 1.8rem);
+  --space-l: clamp(2rem, 1.8571rem + 0.7143vw, 2.5rem);
+  --space-xl: clamp(3rem, 2.7857rem + 1.0714vw, 3.75rem);
+  --space-2xl: clamp(4rem, 3.4286rem + 2.8571vw, 6rem);
+  --space-3xl: clamp(5.5rem, 4.5rem + 5vw, 9rem);
+
+  /* Layout & shape --------------------------------------------------------- */
+  --container: 80rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --measure: 66ch;
+  --border: 3px;
+  --border-thin: 2px;
+  --radius-s: 10px;
+  --radius-m: 18px;
+  --radius-l: 28px;
+  --radius-xl: 44px;
+  --radius-pill: 999px;
+  --shadow-s: 3px 3px 0 var(--color-shadow);
+  --shadow-m: 5px 5px 0 var(--color-shadow);
+  --shadow-l: 8px 8px 0 var(--color-shadow);
+  --wave-height: 22px;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 160ms;
+  --duration: 280ms;
+  --duration-slow: 650ms;
+}
+
+/* 3. Dark mode — "night shift" ------------------------------------------------ */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-900);
+  --color-bg-sunken: #0d0f27;
+  --color-surface: var(--night-800);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: var(--night-300);
+  --color-outline: #cfc8ef;
+  --color-shadow: var(--night-950);
+  --color-line: var(--night-700);
+
+  --color-primary: var(--tomato-500);
+  --color-primary-text: var(--tomato-300);
+  --color-primary-soft: #3a1d3f;
+  --color-on-primary: var(--ink-900);
+  --color-secondary: var(--sky-500);
+  --color-secondary-text: var(--sky-300);
+  --color-secondary-soft: #13295a;
+  --color-highlight: var(--sun-400);
+  --color-focus: var(--sun-300);
+  --color-selection: #4a3d7a;
+
+  --wash-tomato: #2e1a3f;
+  --wash-sky: #122656;
+  --wash-sun: #29264f;
+  --wash-grass: #0f2c45;
+
+  --color-deep: var(--night-950);
+  --color-on-deep: var(--night-100);
+  --color-on-deep-muted: var(--night-300);
+
+  --color-ok: var(--grass-300);
+  --color-error: #ff9b8a;
+
+  --pet-paper: #fbf7ff;
+  --pet-white: #f6f4ff;
+  --pet-glass: #d8eeff;
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ------------------------------------------------------------ */
+/* Bluebird — sky blue leads, sunflower supports */
+:root[data-preset='bluebird'] {
+  --color-primary: var(--sky-500);
+  --color-primary-text: var(--sky-600);
+  --color-primary-soft: var(--sky-100);
+  --color-secondary: var(--sun-400);
+  --color-secondary-text: var(--sun-600);
+  --color-secondary-soft: var(--sun-100);
+  --color-highlight: var(--tomato-300);
+  --color-focus: var(--tomato-600);
+}
+:root[data-preset='bluebird'][data-theme='dark'] {
+  --color-primary-text: var(--sky-300);
+  --color-primary-soft: #13295a;
+  --color-secondary-text: var(--sun-300);
+  --color-secondary-soft: #29264f;
+  --color-focus: var(--tomato-300);
+}
+/* Meadow — grass green leads, tomato supports */
+:root[data-preset='meadow'] {
+  --color-primary: var(--grass-500);
+  --color-primary-text: var(--grass-600);
+  --color-primary-soft: var(--grass-100);
+  --color-secondary: var(--tomato-500);
+  --color-secondary-text: var(--tomato-600);
+  --color-secondary-soft: var(--tomato-100);
+  --color-highlight: var(--sun-400);
+  --color-focus: var(--sky-600);
+}
+:root[data-preset='meadow'][data-theme='dark'] {
+  --color-primary-text: var(--grass-300);
+  --color-primary-soft: #0f2c45;
+  --color-secondary-text: var(--tomato-300);
+  --color-secondary-soft: #3a1d3f;
+  --color-focus: var(--sun-300);
+}

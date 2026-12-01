@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EmergencyPanel from '../components/EmergencyPanel.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, emergencyPartnerSchema } from '../lib/schema';
+
+const p = site.emergency.partner;
+const goNow = [
+  'Struggling to breathe, or gums that look blue, grey or very pale',
+  'Collapse, fainting or not able to stand',
+  'Heavy bleeding that won’t stop with gentle pressure',
+  'A swollen, tight tummy with retching but nothing coming up',
+  'Straining to pee with little or nothing passing — especially male cats',
+  'A seizure lasting more than two minutes, or several in a row',
+  'Eating something toxic: chocolate, grapes, xylitol, lilies (cats), medicines',
+  'Hit by a car, a bad fall or a dog fight — even if they seem fine',
+  'A rabbit that has stopped eating or stopped passing droppings',
+];
+const today = [
+  'Vomiting or diarrhoea more than twice, or with blood',
+  'Limping, or not putting weight on a leg',
+  'A sore, red or cloudy eye, or squinting',
+  'Not eating for 24 hours (12 hours for cats; any time for rabbits)',
+  'Wounds, bites or lumps that have appeared quickly',
+  'Scratching, shaking the head or a smelly ear',
+];
+const jsonLd = [
+  emergencyPartnerSchema(absoluteUrl('/', Astro.site)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Emergencies', url: absoluteUrl('/emergency/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Pet emergencies"
+  description={`What to do in a pet emergency. In opening hours call ${site.name} on ${site.contact.phone}; after hours call ${p.name}, open 24/7, on ${p.phone}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Emergencies"
+    title="Pet emergency? Here’s <span class='pill-word pill-tomato'>what to do</span>."
+    lede={site.emergency.safety}
+    crumbs={[{ label: 'Emergencies' }]}
+    wash="tomato"
+    art={{ species: 'dog', breed: 'fold', coat: 'golden', accent: 'caramel', mood: 'worried', prop: 'bandage', collar: 'sky', tile: 'sun', shape: 'squircle' }}
+  />
+
+  <section class="container">
+    <EmergencyPanel more={false} />
+  </section>
+
+  <section class="container section partner" aria-labelledby="partner-title">
+    <div class="partner-card card">
+      <div class="p-copy">
+        <p class="kicker">Our 24/7 partner</p>
+        <h2 id="partner-title">{p.name}</h2>
+        <p class="p-hours"><Icon name="clock" /> {p.hours}</p>
+        <address>
+          <Icon name="pin" />
+          <span>{p.street}, {p.locality}, {p.region} {p.postalCode}</span>
+        </address>
+        <p class="p-note">{p.note}</p>
+        <div class="p-actions">
+          <a class="btn btn-primary btn-lg" href={`tel:${p.phoneHref}`}><Icon name="phone" /> <span class="tabular">{p.phone}</span></a>
+          <a class="btn btn-lg" href={p.mapUrl} rel="noopener"><Icon name="arrow-up-right" /> Directions</a>
+        </div>
+      </div>
+      <div class="p-tips">
+        <h3>On the way</h3>
+        <ul class="ticks">
+          <li>Call ahead so the team can get ready for you.</li>
+          <li>Keep your pet warm and as still as possible.</li>
+          <li>Bring any packaging if they’ve eaten something.</li>
+          <li>Muzzle or wrap anxious pets gently in a towel — pain can make the gentlest pet bite.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section signs" aria-label="Warning signs">
+    <div class="sign-card now card">
+      <h2><span class="dot" aria-hidden="true"></span> Go now — call on the way</h2>
+      <ul>
+        {goNow.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+    <div class="sign-card soon card">
+      <h2><span class="dot" aria-hidden="true"></span> Call us today</h2>
+      <ul>
+        {today.map((s) => <li>{s}</li>)}
+      </ul>
+      <p class="soon-note">We hold same-day slots for these every day we’re open. <a href={url('/services/urgent-care/')}>About urgent care</a></p>
+    </div>
+  </section>
+  <p class="container disclaimer">
+    Sample guidance for demonstration — have your medical director review this page. It is general information, not a diagnosis. If in doubt, call a vet.
+  </p>
+</BaseLayout>
+
+<style>
+  .partner-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    padding: var(--space-l);
+  }
+  .p-copy h2 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .p-hours,
+  address {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5em;
+    margin-top: var(--space-s);
+    font-style: normal;
+    font-family: var(--font-ui);
+    font-weight: 800;
+  }
+  .p-hours :global(svg),
+  address :global(svg) {
+    flex: none;
+    margin-top: 0.25em;
+    color: var(--color-primary-text);
+  }
+  .p-note {
+    margin-top: var(--space-s);
+    color: var(--color-text-soft);
+  }
+  .p-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .p-tips {
+    padding: var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--color-bg-sunken);
+  }
+  .p-tips h3 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+  .signs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding-top: 0;
+  }
+  .sign-card {
+    padding: var(--space-l);
+  }
+  .now {
+    background: var(--wash-tomato);
+  }
+  .soon {
+    background: var(--wash-sun);
+  }
+  .sign-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .dot {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex: none;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--brand-tomato);
+  }
+  .soon .dot {
+    background: var(--brand-sun);
+  }
+  .sign-card ul {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.2rem;
+  }
+  .sign-card li::marker {
+    color: var(--color-primary-text);
+  }
+  .soon-note {
+    margin-top: var(--space-m);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .soon-note a {
+    font-weight: 900;
+  }
+  @media (max-width: 56rem) {
+    .partner-card,
+    .signs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

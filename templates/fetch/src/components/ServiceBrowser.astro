@@ -1,0 +1,161 @@
+---
+/**
+ * Services grid with a species filter. The filter is a plain radio group, and
+ * the cards are hidden with CSS `:has()` — no JavaScript needed. A tiny script
+ * announces the result count to screen readers and supports links such as
+ * /services/?pet=cat to pre-select a species.
+ */
+import type { CollectionEntry } from 'astro:content';
+import ServiceCard from './ServiceCard.astro';
+import Icon from './Icon.astro';
+import { speciesInfo, speciesTags } from '../lib/species';
+
+interface Props {
+  services: CollectionEntry<'services'>[];
+}
+const { services } = Astro.props;
+const icons = { dog: 'dog', cat: 'cat', 'small-pets': 'rabbit', exotics: 'bird' } as const;
+---
+
+<div class="service-browser" data-service-browser>
+  <fieldset class="filter">
+    <legend>Show services for</legend>
+    <div class="options">
+      <label class="opt">
+        <input type="radio" name="pet" value="all" checked />
+        <span><Icon name="paw" size="18" /> All pets</span>
+      </label>
+      {
+        speciesTags.map((tag) => (
+          <label class={`opt opt-${tag}`}>
+            <input type="radio" name="pet" value={tag} />
+            <span>
+              <Icon name={icons[tag]} size="18" /> {speciesInfo[tag].plural}
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+  <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+
+  <ul class="grid">
+    {
+      services.map((s) => (
+        <li data-species={s.data.species.join(' ')}>
+          <ServiceCard service={s} level="h2" />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-service-browser]').forEach((browser) => {
+    const status = browser.querySelector<HTMLElement>('[data-status]')!;
+    const radios = browser.querySelectorAll<HTMLInputElement>('input[name="pet"]');
+    const items = [...browser.querySelectorAll<HTMLElement>('li[data-species]')];
+    const update = (announce: boolean) => {
+      const value = browser.querySelector<HTMLInputElement>('input[name="pet"]:checked')?.value ?? 'all';
+      const shown = items.filter((li) => value === 'all' || (li.dataset.species ?? '').split(' ').includes(value)).length;
+      const label = browser.querySelector<HTMLInputElement>('input[name="pet"]:checked')?.closest('label')?.textContent?.trim() ?? '';
+      if (announce) status.textContent = `Showing ${shown} service${shown === 1 ? '' : 's'} for ${label.toLowerCase()}.`;
+    };
+    const wanted = new URLSearchParams(location.search).get('pet');
+    const preset = [...radios].find((r) => r.value === wanted);
+    if (preset) {
+      preset.checked = true;
+      update(false);
+    }
+    radios.forEach((r) => r.addEventListener('change', () => update(true)));
+  });
+</script>
+
+<style>
+  .filter {
+    margin: 0 0 var(--space-l);
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .opt {
+    position: relative;
+  }
+  .opt input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .opt span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2.9rem;
+    padding: 0.45rem 1.1rem;
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 900;
+    box-shadow: var(--shadow-s);
+    transition:
+      translate var(--duration-fast) var(--ease-bounce),
+      box-shadow var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .opt:hover span {
+    translate: -1px -2px;
+    box-shadow: 4px 5px 0 var(--color-shadow);
+  }
+  .opt input:checked + span {
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+    translate: 2px 2px;
+    box-shadow: 1px 1px 0 var(--color-shadow);
+  }
+  .opt-cat input:checked + span {
+    background: var(--brand-sky);
+  }
+  .opt-small-pets input:checked + span {
+    background: var(--brand-grass);
+  }
+  .opt-exotics input:checked + span {
+    background: var(--brand-tomato);
+  }
+  .opt input:focus-visible + span {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .grid > li {
+    display: grid;
+  }
+  .service-browser:has(input[value='dog']:checked) li:not([data-species~='dog']),
+  .service-browser:has(input[value='cat']:checked) li:not([data-species~='cat']),
+  .service-browser:has(input[value='small-pets']:checked) li:not([data-species~='small-pets']),
+  .service-browser:has(input[value='exotics']:checked) li:not([data-species~='exotics']) {
+    display: none;
+  }
+</style>

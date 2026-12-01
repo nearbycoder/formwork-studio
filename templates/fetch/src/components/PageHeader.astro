@@ -1,0 +1,114 @@
+---
+/**
+ * Interior page header: a tinted band with a wobbly bottom edge, breadcrumbs,
+ * a kicker, the page title (may contain <span class="pill-word"> words), an
+ * optional lede and an illustrated animal on the right.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import Pet from './Pet.astro';
+import type { PetOptions, TileShape, Bright } from '../lib/pets';
+
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+  wash?: 'sky' | 'sun' | 'grass' | 'tomato';
+  art?: PetOptions & { tile?: Bright; shape?: TileShape };
+  artLabel?: string;
+}
+const { kicker, title, lede, crumbs, wash = 'sky', art, artLabel } = Astro.props;
+---
+
+<header class:list={['page-header band', `wash-${wash}`, { 'has-art': art }]}>
+  <div class="container inner">
+    <div class="copy">
+      <div class="top">
+        {crumbs && <Breadcrumbs items={crumbs} />}
+        <p class="kicker">{kicker}</p>
+      </div>
+      <div class="main">
+        <h1 set:html={title} />
+        {lede && <p class="lede">{lede}</p>}
+        <slot />
+      </div>
+    </div>
+    {
+      art && (
+        <div class="art">
+          <Pet art={art} confetti label={artLabel} />
+        </div>
+      )
+    }
+  </div>
+  <div class="edge edge-bottom" aria-hidden="true"></div>
+</header>
+
+<style>
+  .page-header {
+    padding-block: var(--space-l) var(--space-xl);
+    margin-bottom: var(--space-2xl);
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+  }
+  .has-art .inner {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 17rem);
+  }
+  .top {
+    display: grid;
+    gap: var(--space-l);
+    justify-items: start;
+  }
+  .main {
+    margin-top: var(--space-s);
+  }
+  .main > :global(* + *) {
+    margin-top: var(--space-s);
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
+    max-width: 18ch;
+  }
+  .lede {
+    max-width: 52ch;
+  }
+  .art {
+    justify-self: end;
+    width: 100%;
+    max-width: 17rem;
+  }
+  @media (max-width: 48rem) {
+    .has-art .inner {
+      grid-template-columns: minmax(0, 1fr) 7.5rem;
+      grid-template-areas: 'top art' 'main main';
+      align-items: end;
+      row-gap: var(--space-xs);
+    }
+    .has-art .copy {
+      display: contents;
+    }
+    .has-art .top {
+      grid-area: top;
+      align-self: start;
+    }
+    .has-art .main {
+      grid-area: main;
+      margin-top: 0;
+    }
+    .has-art .art {
+      grid-area: art;
+      margin-top: var(--space-s);
+    }
+  }
+  @media (max-width: 30rem) {
+    .has-art .inner {
+      grid-template-columns: minmax(0, 1fr) 5.75rem;
+    }
+  }
+</style>

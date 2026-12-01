@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const categories = [...new Set(posts.map((p) => p.data.category))];
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Pet health library', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Pet health library" description={`Practical, vet-reviewed advice on dogs, cats, small pets and exotics from the team at ${site.name}.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Pet health library"
+    title="Good advice, <span class='pill-word pill-primary'>no jargon</span>."
+    lede="Practical guides from our vets, nurses and groomers — on teeth, tummies, puppies, seniors and everything in between. Every article is reviewed by a veterinarian."
+    crumbs={[{ label: 'Pet health' }]}
+    wash="tomato"
+    art={{ species: 'cat', breed: 'plain', coat: 'black', accent: 'black', muzzle: 'charcoal', mood: 'curious', prop: 'glasses', tile: 'sun', shape: 'circle' }}
+  >
+    <ul class="chips topics" aria-label="Topics covered">
+      {categories.map((c) => <li class="chip">{c}</li>)}
+    </ul>
+  </PageHeader>
+
+  {
+    lead && (
+      <section class="container" aria-label="Featured article">
+        <JournalCard post={lead} level="h2" lead />
+      </section>
+    )
+  }
+
+  <section class="container section" aria-labelledby="latest-title">
+    <div class="section-head">
+      <div>
+        <h2 id="latest-title">Latest articles</h2>
+      </div>
+      <a class="link-arrow" href={url('/rss.xml')}>Subscribe by RSS <Icon name="arrow" /></a>
+    </div>
+    <ul class="grid">
+      {
+        rest.map((p) => (
+          <li>
+            <JournalCard post={p} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="disclaimer note">{site.legal.medical}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .topics {
+    margin-top: var(--space-m);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-l) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .grid > li {
+    display: grid;
+  }
+  .note {
+    margin-top: var(--space-l);
+  }
+</style>

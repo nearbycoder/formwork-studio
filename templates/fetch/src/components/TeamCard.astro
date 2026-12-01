@@ -1,0 +1,210 @@
+---
+/**
+ * Team member card. Without a photo, the person's first pet is drawn as their
+ * portrait (with a name-badge sticker), which suits a practice full of animal
+ * people. Add `photo:` to a team file to use a real portrait instead.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { url } from '../lib/url';
+import { initials, listJoin } from '../lib/format';
+import Pet from './Pet.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  person: CollectionEntry<'team'>;
+  level?: 'h2' | 'h3';
+  tint?: 'sun' | 'sky' | 'grass' | 'tomato' | 'pink' | 'lilac';
+}
+const { person, level = 'h3', tint } = Astro.props;
+const { name, credentials, role, pets, photo, photoAlt } = person.data;
+const first = pets[0];
+const tile = tint ?? first?.art.tile ?? 'sun';
+const Heading = level;
+---
+
+<article class:list={['team-card card', `tint-${tile}`]}>
+  <div class="portrait">
+    {
+      photo ? (
+        <Picture src={photo} alt={photoAlt ?? ''} widths={[320, 480, 640]} sizes="(max-width: 40rem) 100vw, 22rem" class="photo" />
+      ) : first ? (
+        <div class="pet-portrait">
+          <Pet art={{ ...first.art, tile: first.art.tile ?? 'sun' }} />
+        </div>
+      ) : null
+    }
+    <span class="badge" aria-hidden="true">{initials(name)}</span>
+  </div>
+  <div class="body">
+    <Heading class="name">
+      <a href={url(`/team/${person.id}/`)}>{name}</a>
+    </Heading>
+    <p class="role">
+      {role}
+      {credentials && <span class="creds">{credentials}</span>}
+    </p>
+    {
+      pets.length > 0 && (
+        <p class="pets">
+          <Icon name="paw" size="16" />
+          <span>
+            Human to {listJoin(pets.map((p) => p.name))}
+          </span>
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .team-card {
+    position: relative;
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    transition:
+      translate var(--duration) var(--ease-bounce),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .team-card:hover,
+  .team-card:focus-within {
+    translate: -3px -4px;
+    box-shadow: var(--shadow-l);
+  }
+  .team-card:has(a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .portrait {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    aspect-ratio: 5 / 4;
+    padding-top: var(--space-m);
+    border-bottom: var(--border) solid var(--color-outline);
+    background: var(--wash-sun);
+    overflow: hidden;
+  }
+  .tint-sky .portrait {
+    background: var(--wash-sky);
+  }
+  .tint-grass .portrait {
+    background: var(--wash-grass);
+  }
+  .tint-tomato .portrait,
+  .tint-pink .portrait {
+    background: var(--wash-tomato);
+  }
+  .tint-lilac .portrait {
+    background: color-mix(in srgb, var(--brand-lilac) 30%, var(--color-surface));
+  }
+  .pet-portrait {
+    width: 68%;
+    margin-bottom: -14%;
+    transition: translate var(--duration) var(--ease-bounce);
+  }
+  .team-card:hover .pet-portrait {
+    translate: 0 -6px;
+  }
+  .portrait :global(.photo),
+  .portrait :global(.photo img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .badge {
+    position: absolute;
+    top: var(--space-s);
+    left: var(--space-s);
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-0);
+    box-shadow: var(--shadow-s);
+    rotate: -8deg;
+  }
+  .body {
+    padding: var(--space-m);
+  }
+  .name {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .name a {
+    text-decoration: none;
+  }
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .name a:hover {
+    color: inherit;
+  }
+  .name a:focus-visible {
+    outline: none;
+  }
+  .role {
+    margin-top: 0.35rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-text-soft);
+  }
+  .creds {
+    margin-left: 0.4em;
+    padding: 0.05em 0.45em;
+    border: var(--border-thin) solid var(--color-outline);
+    border-radius: 6px;
+    font-size: 0.85em;
+    font-weight: 900;
+    color: var(--color-text);
+  }
+  .pets {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45em;
+    margin-top: var(--space-xs);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--color-primary-text);
+  }
+  .pets :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+  }
+  /* Narrow cards (two-up on phones) */
+  @container (max-width: 13rem) {
+    .body {
+      padding: var(--space-s);
+    }
+    .name {
+      font-size: var(--step-1);
+    }
+    .role,
+    .pets {
+      font-size: var(--step--2);
+    }
+    .badge {
+      top: var(--space-2xs);
+      left: var(--space-2xs);
+      width: 2.4rem;
+      height: 2.4rem;
+      font-size: var(--step--1);
+    }
+    .creds {
+      margin-left: 0.25em;
+    }
+  }
+</style>

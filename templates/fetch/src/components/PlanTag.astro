@@ -1,0 +1,240 @@
+---
+/**
+ * A wellness plan drawn as a pet-shop price tag, hanging from a punched hole.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { formatPrice } from '../lib/format';
+import Pet from './Pet.astro';
+
+interface Props {
+  plan: CollectionEntry<'plans'>;
+  /** Show the full list of inclusions (plans page) or a short version (home). */
+  full?: boolean;
+  level?: 'h2' | 'h3';
+}
+const { plan, full = true, level = 'h3' } = Astro.props;
+const { name, audience, prices, includes, perks, value, featured, art } = plan.data;
+const Heading = level;
+const colours = { puppy: 'sun', kitten: 'sky', adult: 'tomato', senior: 'grass' } as Record<string, string>;
+const colour = colours[plan.id] ?? art.tile ?? 'sun';
+---
+
+<article class:list={['plan-tag', `tag-${colour}`, { featured, compact: !full }]} id={full ? `plan-${plan.id}` : undefined}>
+  <span class="hole" aria-hidden="true"></span>
+  {featured && <p class="ribbon sticker sticker-plain">Most popular</p>}
+  <div class="art">
+    <Pet art={art} />
+  </div>
+  <Heading class="name">{name}</Heading>
+  <p class="audience">{audience}</p>
+  <ul class="prices">
+    {
+      prices.map((p) => (
+        <li>
+          {prices.length > 1 && <span class="for">{p.label}</span>}
+          <span class="amount tabular">{formatPrice(p.monthly)}</span>
+          <span class="per">/month</span>
+        </li>
+      ))
+    }
+  </ul>
+  {value && <p class="value">{value}</p>}
+  <ul class="ticks includes">
+    {(full ? includes : includes.slice(0, 3)).map((item) => <li>{item}</li>)}
+  </ul>
+  {
+    full && perks.length > 0 && (
+      <ul class="perks">
+        {perks.map((perk) => (
+          <li>{perk}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .plan-tag {
+    --tag: var(--brand-sun);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-xl) var(--space-m) var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-m) var(--radius-m) var(--radius-l) var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-m);
+    clip-path: none;
+    transition:
+      rotate var(--duration) var(--ease-bounce),
+      translate var(--duration) var(--ease-bounce);
+  }
+  .plan-tag::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.6rem;
+    border-bottom: var(--border) solid var(--color-outline);
+    border-radius: calc(var(--radius-m) - 3px) calc(var(--radius-m) - 3px) 0 0;
+    background: var(--tag);
+  }
+  .tag-sky {
+    --tag: var(--brand-sky);
+  }
+  .tag-tomato {
+    --tag: var(--brand-tomato);
+  }
+  .tag-grass {
+    --tag: var(--brand-grass);
+  }
+  .plan-tag:nth-child(odd) {
+    rotate: -1deg;
+  }
+  .plan-tag:nth-child(even) {
+    rotate: 1deg;
+  }
+  .plan-tag:hover {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+  .hole {
+    position: absolute;
+    top: 1.1rem;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 1;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+  .ribbon {
+    position: absolute;
+    top: -1rem;
+    right: 0.5rem;
+    z-index: 2;
+    rotate: 5deg;
+  }
+  .art {
+    position: relative;
+    z-index: 1;
+    width: 7rem;
+    margin: -0.25rem auto var(--space-xs);
+  }
+  .name {
+    font-size: var(--step-3);
+    line-height: 1;
+    text-align: center;
+  }
+  .audience {
+    margin-top: 0.35rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+  .prices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.2rem;
+    margin: var(--space-s) 0 0;
+    padding: var(--space-xs) 0;
+    border-block: var(--border-thin) dashed var(--color-line);
+    list-style: none;
+  }
+  .prices li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+  .for {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 900;
+  }
+  .amount {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1.05;
+  }
+  .per {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 800;
+    color: var(--color-text-muted);
+  }
+  .value {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 800;
+    text-align: center;
+    color: var(--color-primary-text);
+  }
+  .includes {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+  }
+  .perks {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: var(--space-s);
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius-s);
+    background: var(--color-bg-sunken);
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 800;
+  }
+  .perks li::before {
+    content: '★ ';
+    color: var(--color-primary-text);
+  }
+  /* Short version (home page): on phones, keep just the name, audience and price */
+  @media (max-width: 40rem) {
+    .compact {
+      padding: var(--space-l) var(--space-s) var(--space-s);
+    }
+    .compact::before {
+      height: 3rem;
+    }
+    .compact .hole {
+      top: 0.85rem;
+    }
+    .compact .art {
+      width: 5rem;
+    }
+    .compact .name {
+      font-size: var(--step-2);
+    }
+    .compact .audience {
+      font-size: var(--step--2);
+    }
+    .compact .amount {
+      font-size: var(--step-2);
+    }
+    .compact .prices {
+      gap: 0 0.6rem;
+    }
+    .compact .value,
+    .compact .includes {
+      display: none;
+    }
+    .compact .ribbon {
+      right: -0.25rem;
+      font-size: var(--step--2);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plan-tag,
+    .plan-tag:nth-child(odd),
+    .plan-tag:nth-child(even) {
+      rotate: 0deg;
+    }
+  }
+</style>

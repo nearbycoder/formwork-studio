@@ -1,0 +1,338 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Pet from '../components/Pet.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import TeamCard from '../components/TeamCard.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, organizationSchema } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const founder = team[0];
+const petCount = team.reduce((n, t) => n + t.data.pets.length, 0);
+const years = 2026 - site.founded;
+
+const values: { icon: IconName; title: string; text: string; tone: string }[] = [
+  { icon: 'heart', title: 'Low-stress, always', text: 'Floor exams, treats, quiet rooms, no rushing. A calm patient is a safer, happier patient — and so is their human.', tone: 'tomato' },
+  { icon: 'file', title: 'Prices in writing', text: 'Every procedure comes with a written estimate first. If something changes, we call you before we go any further.', tone: 'sun' },
+  { icon: 'paw', title: 'Every species welcome', text: 'Dogs and cats, yes — but also rabbits, guinea pigs, birds, tortoises and the occasional bearded dragon.', tone: 'sky' },
+  { icon: 'home', title: 'Neighbourhood first', text: 'We sponsor the Sunnyside dog show, run free puppy-socialisation evenings and treat shelter animals at cost.', tone: 'grass' },
+];
+const numbers = [
+  { value: String(years), label: 'years on Puddle Lane' },
+  { value: String(team.length), label: 'people on the team' },
+  { value: String(petCount), label: 'pets of our own' },
+  { value: '30', label: 'minutes for every first visit' },
+];
+const timeline = [
+  { year: '2014', text: 'Dr. Imogen Hale opens Puddle Lane in a converted corner bakery, with one exam room and a borrowed X-ray machine.' },
+  { year: '2016', text: 'A second exam room, a dental suite and a cat-only waiting lounge — the first in the neighbourhood.' },
+  { year: '2019', text: 'Dr. Hana Kobayashi joins to build our cats, small pets and exotics service.' },
+  { year: '2021', text: 'The Northside Lodge opens: a grooming studio, boarding lodge and early-hours wellness clinic.' },
+  { year: '2026', text: 'Still on Puddle Lane. Still keeping a jar of treats on the counter.' },
+];
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  organizationSchema(siteUrl, absoluteUrl('/og/index.png', Astro.site)),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'About', url: absoluteUrl('/about/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="About us" description={`${site.legalName} has cared for the pets of Denver’s Sunnyside and Northside neighbourhoods since ${site.founded}.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="About us"
+    title={`A neighbourhood vet since <span class='pill-word pill-grass'>${site.founded}</span>.`}
+    lede="Puddle Lane started with one vet, one exam room and a jar of treats on the counter. The rooms have multiplied. The treat jar has not changed."
+    crumbs={[{ label: 'About' }]}
+    wash="grass"
+    art={{ species: 'tortoise', mood: 'happy', tile: 'sky', shape: 'blob' }}
+  />
+
+  <section class="container story">
+    <div class="prose">
+      <p class="big">
+        We believe vet visits shouldn’t be stressful — for pets or for people. So we built a practice around time: thirty-minute appointments,
+        quiet rooms, honest estimates and a team that loves animals of every shape and size.
+      </p>
+      <p>
+        Today our team of {team.length} looks after thousands of pets across two clinics: the Sunnyside animal hospital on Puddle Lane, and the
+        Northside Lodge, where you’ll find our grooming studio, boarding lodge and an early-hours wellness clinic.
+      </p>
+      <p>
+        We’re independently owned, which means the people making decisions about your pet’s care are the people in the room with them. We
+        don’t have sales targets. We do have a clinic cat.
+      </p>
+    </div>
+    <ul class="numbers">
+      {
+        numbers.map((n, i) => (
+          <li class={`num-${i}`}>
+            <span class="value tabular">{n.value}</span>
+            <span class="label">{n.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="band wash-sun" aria-labelledby="values-title">
+    <div class="edge" aria-hidden="true"></div>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">What we believe</p>
+          <h2 id="values-title">Four promises, every visit.</h2>
+        </div>
+      </div>
+      <ul class="values">
+        {
+          values.map((v) => (
+            <li class={`promise card t-${v.tone}`}>
+              <span class="v-icon">
+                <Icon name={v.icon} size="28" />
+              </span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="edge edge-bottom" aria-hidden="true"></div>
+  </section>
+
+  <section class="container section mascot" aria-labelledby="mascot-title">
+    <div class="mascot-art">
+      <Pet art={{ species: 'cat', breed: 'tabby', coat: 'grey', accent: 'charcoal', muzzle: 'white', mood: 'sleepy', collar: 'tomato' }} shape="scallop" tile="sun" confetti />
+    </div>
+    <div class="mascot-copy">
+      <p class="kicker">Staff profile</p>
+      <h2 id="mascot-title">Mortimer, chief morale officer</h2>
+      <p>
+        Mortimer arrived as a kitten in 2015, in a shoebox, on a rainy Tuesday. He never left. He supervises the front desk, inspects every
+        delivery and naps in the sunniest spot in the waiting room. He is not available for appointments, but he will accept chin scratches.
+      </p>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="history-title">
+    <div class="section-head">
+      <div>
+        <p class="kicker">Our story</p>
+        <h2 id="history-title">From bakery to animal hospital.</h2>
+      </div>
+    </div>
+    <ol class="timeline">
+      {
+        timeline.map((t) => (
+          <li>
+            <span class="year">{t.year}</span>
+            <p>{t.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {
+    founder && (
+      <section class="container section founder" aria-labelledby="founder-title">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Say hello</p>
+            <h2 id="founder-title">The team behind the treat jar</h2>
+          </div>
+          <a class="link-arrow" href={url('/team/')}>
+            Meet everyone <Icon name="arrow" />
+          </a>
+        </div>
+        <ul class="people-grid">
+          {team.slice(0, 4).map((person) => (
+            <li>
+              <TeamCard person={person} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+    margin-bottom: var(--space-2xl);
+  }
+  .big {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .numbers li {
+    display: grid;
+    gap: 0.2rem;
+    padding: var(--space-m);
+    border: var(--border) solid var(--color-outline);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-s);
+  }
+  .numbers .num-0 {
+    rotate: -2deg;
+    background: var(--wash-sun);
+  }
+  .numbers .num-1 {
+    rotate: 1.5deg;
+    background: var(--wash-sky);
+  }
+  .numbers .num-2 {
+    rotate: 1deg;
+    background: var(--wash-grass);
+  }
+  .numbers .num-3 {
+    rotate: -1.5deg;
+    background: var(--wash-tomato);
+  }
+  .value {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .label {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 800;
+    color: var(--color-text-soft);
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .promise {
+    padding: var(--space-m);
+  }
+  .v-icon {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-bottom: var(--space-s);
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--brand-sun);
+    color: var(--color-on-bright);
+  }
+  .t-tomato .v-icon {
+    background: var(--brand-tomato);
+  }
+  .t-sky .v-icon {
+    background: var(--brand-sky);
+  }
+  .t-grass .v-icon {
+    background: var(--brand-grass);
+  }
+  .values h3 {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .values p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .mascot {
+    display: grid;
+    grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .mascot-copy h2 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .mascot-copy p:not(.kicker) {
+    margin-top: var(--space-s);
+    max-width: 60ch;
+    color: var(--color-text-soft);
+  }
+  .timeline {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+    border-left: var(--border) dashed var(--color-line);
+    margin-left: 1.1rem;
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding: 0 0 var(--space-m) var(--space-l);
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -0.8rem;
+    top: 0.3rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: var(--border) solid var(--color-outline);
+    border-radius: 50%;
+    background: var(--color-primary);
+  }
+  .year {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .timeline p {
+    color: var(--color-text-soft);
+    max-width: 60ch;
+  }
+  @media (max-width: 64rem) {
+    .values {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 52rem) {
+    .story,
+    .mascot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mascot-art {
+      max-width: 12rem;
+    }
+  }
+  @media (max-width: 36rem) {
+    .values {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .timeline li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+  }
+</style>

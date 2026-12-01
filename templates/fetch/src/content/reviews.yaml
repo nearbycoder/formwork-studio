@@ -1,0 +1,79 @@
+# Reviews shown on the home page and /reviews/. These are SAMPLE reviews —
+# replace them with genuine reviews shared with your clients' permission,
+# and remove `sample: true` from real ones.
+- id: maya-pickles
+  quote: Pickles hates being picked up, so they examined him on the floor with a mountain of treats. He actually wagged on the way in this time.
+  name: Maya R.
+  pet: Pickles, beagle
+  species: dog
+  service: wellness-exams
+  location: sunnyside
+  sample: true
+  featured: true
+  order: 1
+- id: jun-tofu
+  quote: Dr. Kobayashi spent forty minutes going through Tofu’s diet and hutch setup. We left with a plan written on one sheet of paper. His teeth have been perfect since.
+  name: Jun W.
+  pet: Tofu, lop rabbit
+  species: rabbit
+  service: dental-care
+  location: sunnyside
+  sample: true
+  featured: true
+  order: 2
+- id: priya-duke
+  quote: The estimate for Duke’s surgery was exactly what we paid. They texted me the second he woke up, and again before I collected him. I cried a bit. Good tears.
+  name: Priya S.
+  pet: Duke, labrador
+  species: dog
+  service: surgery
+  location: sunnyside
+  sample: true
+  featured: true
+  order: 3
+- id: sam-biscotti
+  quote: Biscotti came back from her groom looking like a cloud and smelling like a bakery. Theo even spotted a sore ear and booked her in with the vet the same afternoon.
+  name: Sam T.
+  pet: Biscotti, cockapoo
+  species: dog
+  service: grooming
+  location: northside-lodge
+  sample: true
+  featured: true
+  order: 4
+- id: elena-ghost
+  quote: Ghost is a nervous indoor cat. The cat-only waiting room and the quiet morning slot made the whole visit calm. First time he hasn’t hissed at anyone.
+  name: Elena M.
+  pet: Ghost, white cat
+  species: cat
+  service: wellness-exams
+  location: sunnyside
+  sample: true
+  order: 5
+- id: marcus-sheldon
+  quote: Finding a vet who knows tortoises is hard. Sheldon had a full husbandry check and I finally understand his UV lamp.
+  name: Marcus O.
+  pet: Sheldon, tortoise
+  species: tortoise
+  service: wellness-exams
+  location: sunnyside
+  sample: true
+  order: 6
+- id: ana-luna
+  quote: Luna boarded for ten days while we were away. A photo every single day, and she came home with her bandana and her dignity intact.
+  name: Ana G.
+  pet: Luna, border collie
+  species: dog
+  service: boarding
+  location: northside-lodge
+  sample: true
+  order: 7
+- id: tom-mango
+  quote: Mango is a very loud cockatiel and nobody minded. Clear advice on his diet and a nail trim without drama. We’ll be back.
+  name: Tom H.
+  pet: Mango, cockatiel
+  species: bird
+  service: wellness-exams
+  location: sunnyside
+  sample: true
+  order: 8

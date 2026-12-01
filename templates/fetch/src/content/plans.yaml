@@ -1,0 +1,115 @@
+# Wellness plans — preventive care spread into monthly payments.
+# Each plan needs a unique id. Prices are per month in your site currency.
+- id: puppy
+  name: Puppy
+  audience: Puppies from 8 weeks to 12 months
+  order: 1
+  prices:
+    - label: Puppy
+      monthly: 34
+  value: Worth about $610 if paid visit by visit
+  includes:
+    - Unlimited wellness exams for the first year
+    - Full first-year vaccine course
+    - Microchip and registration
+    - Monthly parasite prevention
+    - Puppy nurse clinics and growth checks
+  perks:
+    - 15% off spay or neuter surgery
+    - 10% off food and grooming
+  art:
+    species: dog
+    breed: floppy
+    coat: golden
+    accent: caramel
+    mood: tongue
+    collar: tomato
+    tile: sun
+    shape: circle
+- id: kitten
+  name: Kitten
+  audience: Kittens from 8 weeks to 12 months
+  order: 2
+  prices:
+    - label: Kitten
+      monthly: 29
+  value: Worth about $520 if paid visit by visit
+  includes:
+    - Unlimited wellness exams for the first year
+    - Full first-year vaccine course
+    - Microchip and registration
+    - Monthly parasite prevention
+    - FeLV/FIV test
+  perks:
+    - 15% off spay or neuter surgery
+    - 10% off food and grooming
+  art:
+    species: cat
+    breed: plain
+    coat: grey
+    accent: charcoal
+    muzzle: white
+    mood: curious
+    collar: pink
+    tile: sky
+    shape: circle
+- id: adult
+  name: Adult
+  audience: Dogs and cats from 1 to 7 years
+  order: 3
+  featured: true
+  prices:
+    - label: Dog
+      monthly: 36
+    - label: Cat
+      monthly: 31
+  value: Worth about $560 (dog) or $470 (cat) a year
+  includes:
+    - Two wellness exams a year
+    - All core and lifestyle vaccines
+    - Yearly wellness blood panel
+    - Parasite prevention, every month
+    - Nail trims whenever you like
+  perks:
+    - 10% off dental cleanings
+    - 10% off food, grooming and boarding
+  art:
+    species: dog
+    breed: pointy
+    coat: ginger
+    accent: ginger
+    muzzle: white
+    mood: happy
+    collar: sky
+    tile: tomato
+    shape: circle
+- id: senior
+  name: Senior
+  audience: Dogs over 7 and cats over 10
+  order: 4
+  prices:
+    - label: Dog
+      monthly: 52
+    - label: Cat
+      monthly: 46
+  value: Worth about $890 (dog) or $760 (cat) a year
+  includes:
+    - Two senior wellness exams a year
+    - All vaccines due
+    - Senior blood and urine screen, twice a year
+    - Blood-pressure check at every visit
+    - Arthritis and comfort review
+  perks:
+    - 15% off dental cleanings
+    - 10% off X-rays and ultrasound
+  art:
+    species: dog
+    breed: floppy
+    coat: grey
+    accent: charcoal
+    muzzle: white
+    mood: sleepy
+    prop: glasses
+    collar: grass
+    tile: grass
+    shape: circle

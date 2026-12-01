@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { key: 'general', title: 'General' },
+  { key: 'new-clients', title: 'New clients' },
+  { key: 'appointments', title: 'Appointments' },
+  { key: 'costs', title: 'Costs & payment' },
+  { key: 'emergencies', title: 'Emergencies' },
+  { key: 'grooming-boarding', title: 'Grooming & boarding' },
+] as const;
+const jsonLd = [
+  faqSchema(faqs.map((f) => f.data)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions & answers', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="Questions & answers" description={`Answers to common questions about visiting ${site.name}: new clients, appointments, costs, emergencies, grooming and boarding.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="FAQ"
+    title="Questions? We’ve got <span class='pill-word'>answers</span>."
+    lede="The things people ask us most. If yours isn’t here, call us — a real person picks up."
+    crumbs={[{ label: 'Questions & answers' }]}
+    wash="sun"
+    art={{ species: 'bird', breed: 'cockatiel', coat: 'grey', accent: 'charcoal', muzzle: 'sun', mood: 'curious', tile: 'sky', shape: 'circle' }}
+  />
+
+  <div class="container layout">
+    <nav class="toc card" aria-label="Question topics">
+      <h2>Topics</h2>
+      <ul>
+        {
+          groups.map((g) => (
+            <li>
+              <a href={`#${g.key}`}>{g.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn btn-sm call" href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> <span class="tabular">{site.contact.phone}</span></a>
+    </nav>
+    <div class="groups">
+      {
+        groups.map((g) => {
+          const items = faqs.filter((f) => f.data.category === g.key).map((f) => f.data);
+          return items.length ? (
+            <section id={g.key} class="group" aria-labelledby={`${g.key}-title`}>
+              <h2 id={`${g.key}-title`}>{g.title}</h2>
+              <FaqList faqs={items} />
+            </section>
+          ) : null;
+        })
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: var(--space-m);
+    padding: var(--space-m);
+    box-shadow: var(--shadow-s);
+  }
+  .toc h2 {
+    font-size: var(--step-1);
+    margin-bottom: var(--space-xs);
+  }
+  .toc ul {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-weight: 800;
+  }
+  .toc a {
+    text-decoration: none;
+  }
+  .toc a:hover {
+    text-decoration: underline;
+    text-decoration-style: wavy;
+  }
+  .call {
+    margin-top: var(--space-m);
+  }
+  .group + .group {
+    margin-top: var(--space-xl);
+  }
+  .group h2 {
+    margin-bottom: var(--space-m);
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+    .toc {
+      position: static;
+    }
+    .toc ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+    }
+  }
+</style>

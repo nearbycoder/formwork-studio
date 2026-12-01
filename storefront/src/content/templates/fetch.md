@@ -5,21 +5,22 @@ niche: Veterinary & pet care
 audience: Vet practices, animal hospitals, groomers and pet care businesses
 tagline: "Bold, bright and full of good dogs."
 pitch: "A playful, high-contrast template for vet practices — services by species, the team and their pets, wellness plans, emergency guidance and booking."
-demoBusiness: A neighbourhood vet practice
-room: { bg: '#fff8ee', ink: '#1d1a2e', muted: '#57526b', accent: '#e0452b', accentText: '#b8301a' }
+demoBusiness: Puddle Lane Veterinary Clinic & Grooming (Denver, CO)
+room: { bg: '#fff8ec', ink: '#1c1a3a', muted: '#4f4b6e', accent: '#ff5b3a', accentText: '#b0301a' }
 pages:
-  - Home with booking and emergency guidance
-  - Services by species + service pages
-  - Team + profiles
-  - New clients
-  - Wellness plans
+  - Home with a sticker-sheet hero and emergency bar
+  - Services filtered by species (works without JavaScript) + 8 service pages
+  - Team + profiles, each with their own pets
+  - New clients, wellness plans, emergency
+  - Book a visit with request form
+  - Locations + 2 clinic pages with illustrated maps
   - Pet health library with RSS
-  - Locations & hours
-  - FAQ, privacy, accessibility, 404
-collections: [Services, Team, Plans, Library]
+  - Reviews, FAQ, about, privacy, accessibility, 404
+collections: [Services, Team, Locations, Library, Plans, Reviews, FAQs, Forms]
 features:
-  - Light and dark modes with three colour presets
-  - Original artwork generated in code — no stock licensing
+  - Tomato, bluebird and meadow presets with a navy "night shift" dark mode
+  - Six species, thirteen breeds and fourteen props drawn in code
+  - Sticker tiles, outlined wavy sections and price-tag wellness plans
   - Content in Markdown and MDX collections
   - Generated Open Graph image for every page
   - Structured data, sitemap and RSS
