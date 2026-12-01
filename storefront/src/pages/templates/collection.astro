@@ -58,8 +58,8 @@ const unlimited = collectionSaving('unlimited');
 <style>
   .hero {
     padding-block: var(--space-xl) var(--space-2xl);
-    background: var(--color-invert-bg);
-    color: var(--color-invert-text);
+    background: var(--color-band-bg);
+    color: var(--color-band-text);
     border-bottom: 2px solid var(--color-rule);
   }
   .grid {
@@ -79,6 +79,8 @@ const unlimited = collectionSaving('unlimited');
     --color-text: #141414;
     --color-text-soft: #3b3a37;
     --color-rule-soft: #cfc9bd;
+    --color-selected: color-mix(in srgb, #ffd100 30%, #fbfaf7);
+    --color-focus: #0e0e0e;
     color-scheme: light;
     box-shadow: 10px 10px 0 var(--color-signal);
   }
@@ -103,7 +105,7 @@ const unlimited = collectionSaving('unlimited');
     grid-template-columns: 1fr 1fr;
     gap: var(--grid-gap);
     margin-top: var(--space-l);
-    border-top: 2px solid var(--color-invert-text);
+    border-top: 2px solid var(--color-band-text);
   }
   .savings div {
     padding-top: var(--space-xs);

@@ -11,6 +11,7 @@ export const getStaticPaths = (async () => {
     pricing: { title: 'Pay once', kicker: 'Pricing', subtitle: 'Single-site and Unlimited licences' },
     faq: { title: 'Questions', kicker: 'FAQ', subtitle: 'Buying, licensing, hosting, refunds' },
     downloads: { title: 'Re-download', kicker: 'Your purchases', subtitle: 'Fresh links with your licence ID' },
+    checkout: { title: 'Checkout', kicker: 'Buy', subtitle: 'Pay once, download instantly' },
     'templates/collection': { title: 'All four', kicker: 'The Collection', subtitle: `Every template from ${money(getItem('collection').prices.single)}` },
   };
   for (const t of templates) {

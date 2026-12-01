@@ -17,9 +17,12 @@ async function settle(page: Page) {
       await new Promise((r) => setTimeout(r, 30));
     }
     window.scrollTo(0, 0);
-    await Promise.all(
-      [...document.images].filter((img) => !img.complete).map((img) => new Promise((r) => (img.onload = img.onerror = r))),
-    );
+    // Wait for visible images only (lazy images hidden by CSS never load), at most 5 s.
+    const pending = [...document.images].filter((img) => !img.complete && img.getClientRects().length > 0);
+    await Promise.race([
+      Promise.all(pending.map((img) => new Promise((r) => (img.onload = img.onerror = r)))),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]);
   });
 }
 
@@ -36,7 +39,7 @@ for (const site of builtSites) {
             if (m.type() === 'error' && !(pagePath.includes('missing-page') && m.text().includes('404'))) errors.push(m.text());
           });
           await page.setViewportSize({ width: viewport.width, height: viewport.height });
-          const response = await page.goto(`http://127.0.0.1:${site.port}${pagePath}`, { waitUntil: 'networkidle' });
+          const response = await page.goto(`http://127.0.0.1:${site.port}${site.base}${pagePath.replace(/^\//, '')}`, { waitUntil: 'networkidle' });
           const expectMissing = pagePath.includes('missing-page');
           expect(response?.status(), 'page responds').toBe(expectMissing ? 404 : 200);
           await settle(page);
@@ -62,7 +65,7 @@ for (const site of builtSites) {
     test('dark mode home renders and toggles', async ({ page }) => {
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.goto(`http://127.0.0.1:${site.port}/`, { waitUntil: 'networkidle' });
+      await page.goto(`http://127.0.0.1:${site.port}${site.base}`, { waitUntil: 'networkidle' });
       await settle(page);
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
       await expect(page).toHaveScreenshot(`${site.slug}/home-desktop-dark.png`, { fullPage: true, mask: [page.locator('[data-volatile]')] });

@@ -22,7 +22,7 @@ const t = template.data;
 const item = getItem(template.id);
 const { Content } = await render(template);
 const lh = lighthouseFor(template.id);
-const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent}`;
+const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent};--room-accent-text:${t.room.accentText ?? t.room.accent}`;
 
 const specs: [string, string][] = [
   ['Framework', 'Astro 7 — static output, no UI framework'],
@@ -222,7 +222,7 @@ const jsonLd = {
     margin-top: var(--space-s);
     font-size: var(--step-4);
     line-height: 1;
-    color: var(--room-accent);
+    color: var(--room-accent-text);
   }
   .pitch {
     margin-top: var(--space-s);
@@ -243,6 +243,8 @@ const jsonLd = {
     --color-text: #141414;
     --color-text-soft: #3b3a37;
     --color-rule-soft: #cfc9bd;
+    --color-selected: color-mix(in srgb, #ffd100 30%, #fbfaf7);
+    --color-focus: #0e0e0e;
     color-scheme: light;
   }
 

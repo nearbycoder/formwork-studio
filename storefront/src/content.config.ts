@@ -14,7 +14,8 @@ const templates = defineCollection({
       pitch: z.string(),
       demoBusiness: z.string(),
       /** Colours of the template itself, used for its showcase "room". */
-      room: z.object({ bg: z.string(), ink: z.string(), muted: z.string(), accent: z.string() }),
+      /** accentText: a darker accent for text when the accent itself is too light (WCAG AA). */
+      room: z.object({ bg: z.string(), ink: z.string(), muted: z.string(), accent: z.string(), accentText: z.string().optional() }),
       pages: z.array(z.string()),
       collections: z.array(z.string()),
       features: z.array(z.string()),

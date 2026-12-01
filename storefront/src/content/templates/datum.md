@@ -6,7 +6,7 @@ audience: Architecture studios, interior designers and design-build practices
 tagline: Gallery-grade minimalism, drawn by an architect.
 pitch: A monochrome, image-led portfolio with a project index, spec sheets, drawn axonometrics and plans, and a studio page built like a monograph.
 demoBusiness: An architecture & interiors studio
-room: { bg: '#e4e2de', ink: '#111111', muted: '#4c4a46', accent: '#ff4f00' }
+room: { bg: '#e4e2de', ink: '#111111', muted: '#4c4a46', accent: '#ff4f00', accentText: '#a83300' }
 pages:
   - Home with featured projects
   - Projects index — grid and table views, typology filter

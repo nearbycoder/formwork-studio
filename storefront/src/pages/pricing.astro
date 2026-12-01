@@ -128,6 +128,7 @@ const rights: [string, boolean, boolean][] = [
     font-size: var(--step-1);
   }
   .table-wrap {
+    position: relative; /* contain the absolutely positioned visually-hidden labels */
     overflow-x: auto;
     border: 2px solid var(--color-rule);
   }
@@ -180,7 +181,7 @@ const rights: [string, boolean, boolean][] = [
   }
   .tiers {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--grid-gap);
   }
   .tier {
@@ -197,7 +198,8 @@ const rights: [string, boolean, boolean][] = [
     border-color: var(--color-on-signal);
   }
   .tier h3 {
-    font-size: var(--step-5);
+    font-size: clamp(1.9rem, 0.9rem + 3vw, 4.2rem);
+    overflow-wrap: anywhere;
   }
   .tier ul {
     list-style: none;

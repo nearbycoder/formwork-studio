@@ -9,6 +9,8 @@ export interface SiteUnderTest {
   dir: string;
   pages: string[];
   port: number;
+  /** Base path the build expects (the storefront lives under /formwork/). */
+  base: string;
 }
 
 export const VISUAL_PORT_BASE = 4980;

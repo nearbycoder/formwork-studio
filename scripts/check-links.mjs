@@ -47,7 +47,7 @@ function decode(s) {
   return s.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
 }
 
-export async function checkSite({ dist, site, base = '/', label = dist }) {
+export async function checkSite({ dist, site, base = '/', label = dist, ignore = [] }) {
   const origin = new URL(site).origin;
   const basePath = base.endsWith('/') ? base : `${base}/`;
   const files = (await walk(dist)).filter((f) => f.endsWith('.html'));
@@ -109,6 +109,7 @@ export async function checkSite({ dist, site, base = '/', label = dist }) {
         if (/^https?:$/.test(url.protocol)) external.add(url.href);
         continue;
       }
+      if (ignore.some((prefix) => url.pathname.startsWith(basePath + prefix.replace(/^\//, '')))) continue;
       checked++;
       if (!url.pathname.startsWith(basePath)) {
         broken.push({ page: pageUrl.pathname, ref, reason: `outside base path ${basePath}` });
@@ -161,7 +162,7 @@ if (positional[0]) {
     const home = await readFile(path.join(dist, 'index.html'), 'utf8');
     const canonical = /<link rel="canonical" href="([^"]+)"/.exec(home)?.[1] ?? 'https://example.com/';
     const u = new URL(canonical);
-    const r = await checkSite({ dist, site: u.origin, base: u.pathname, label: s.slug });
+    const r = await checkSite({ dist, site: u.origin, base: u.pathname, label: s.slug, ignore: s.linkIgnore ?? [] });
     allOk &&= r.ok;
   }
 }

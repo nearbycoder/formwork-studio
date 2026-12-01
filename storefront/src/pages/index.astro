@@ -386,8 +386,8 @@ const jsonLd = {
 
   .bundle {
     position: relative;
-    background: var(--color-invert-bg);
-    color: var(--color-invert-text);
+    background: var(--color-band-bg);
+    color: var(--color-band-text);
     padding-block: var(--space-2xl);
     border-top: 2px solid var(--color-rule);
   }
@@ -424,8 +424,8 @@ const jsonLd = {
     margin-top: var(--space-m);
   }
   .bundle-ghost {
-    border-color: var(--color-invert-text);
-    color: var(--color-invert-text);
+    border-color: var(--color-band-text);
+    color: var(--color-band-text);
   }
   .bundle-ghost:hover {
     box-shadow: 4px 4px 0 var(--color-signal);
@@ -464,7 +464,8 @@ const jsonLd = {
     background: var(--color-raised);
   }
   .tier h3 {
-    font-size: var(--step-5);
+    font-size: clamp(1.9rem, 0.9rem + 3vw, 4.2rem);
+    overflow-wrap: anywhere;
   }
   .tier-strong {
     background: var(--color-signal);

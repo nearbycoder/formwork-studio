@@ -21,7 +21,7 @@ const t = template.data;
 const item = getItem(template.id);
 const lh = lighthouseFor(template.id);
 const lhMin = lh ? Math.min(lh.performance, lh.accessibility, lh.bestPractices, lh.seo) : null;
-const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent}`;
+const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent};--room-accent-text:${t.room.accentText ?? t.room.accent}`;
 ---
 
 <section class="room" id={template.id} style={style} aria-labelledby={`room-${template.id}`}>
@@ -109,7 +109,7 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     margin-top: var(--space-s);
     font-size: var(--step-3);
     line-height: 1.05;
-    color: var(--room-accent);
+    color: var(--room-accent-text, var(--room-accent));
   }
   .room-pitch {
     margin-top: var(--space-s);
@@ -260,8 +260,7 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
       }
       @keyframes name-in {
         from {
-          transform: translateX(-6%);
-          opacity: 0.2;
+          transform: translateX(-8%);
         }
       }
       @keyframes phone-in {

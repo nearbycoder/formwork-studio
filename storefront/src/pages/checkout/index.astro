@@ -27,7 +27,7 @@ const clientData = {
 };
 ---
 
-<Base title="Checkout" description="Buy a Formwork template." noindex>
+<Base title="Checkout" description="Buy a Formwork template — choose a template and licence and pay securely with Stripe.">
   <section class="container co" aria-labelledby="co-title">
     <header class="co-head">
       <a class="label back" href={url('/#collection')}>← Templates</a>
@@ -218,7 +218,7 @@ const clientData = {
   .product:has(input:checked),
   .license:has(input:checked) {
     border-color: var(--color-text);
-    background: color-mix(in srgb, var(--color-signal) 30%, var(--color-raised));
+    background: var(--color-selected);
   }
   .product:has(input:focus-visible),
   .license:has(input:focus-visible) {

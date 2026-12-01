@@ -24,9 +24,9 @@ const TEMPLATE_META = [
  */
 function loadQa(slug) {
   const file = path.join(ROOT, 'qa', `${slug}.json`);
-  if (!existsSync(file)) return { pages: ['/'], lighthouse: ['/'] };
+  if (!existsSync(file)) return { pages: ['/'], lighthouse: ['/'], base: '/' };
   const qa = JSON.parse(readFileSync(file, 'utf8'));
-  return { pages: qa.pages ?? ['/'], lighthouse: qa.lighthouse ?? ['/'] };
+  return { pages: qa.pages ?? ['/'], lighthouse: qa.lighthouse ?? ['/'], base: qa.base ?? '/', linkIgnore: qa.linkIgnore ?? [] };
 }
 
 export const templates = TEMPLATE_META.map((t) => ({ ...t, dir: `templates/${t.slug}`, ...loadQa(t.slug) }));

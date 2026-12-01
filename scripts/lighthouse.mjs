@@ -42,7 +42,8 @@ for (const site of sites) {
     continue;
   }
   const port = site.port;
-  const server = await serveStatic({ dir: dist, port, base: '/' });
+  const base = site.base ?? '/';
+  const server = await serveStatic({ dir: dist, port, base });
   const outputDir = path.join(root, '.lighthouseci', 'reports', site.slug);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
@@ -51,7 +52,7 @@ for (const site of sites) {
   const config = {
     ci: {
       collect: {
-        url: site.lighthouse.map((p) => `http://127.0.0.1:${port}${p}`),
+        url: site.lighthouse.map((p) => `http://127.0.0.1:${port}${base}${p.replace(/^\//, '')}`),
         numberOfRuns: runs,
         settings: { chromeFlags: '--headless=new --no-sandbox --disable-gpu' },
       },
@@ -87,7 +88,7 @@ for (const site of sites) {
     for (const entry of manifest.filter((m) => m.isRepresentativeRun)) {
       const s = entry.summary;
       const fmt = (v) => String(Math.round(v * 100)).padStart(3);
-      const pathname = new URL(entry.url).pathname;
+      const pathname = '/' + new URL(entry.url).pathname.slice(base.length);
       console.log(`  ${fmt(s.performance)} perf ${fmt(s.accessibility)} a11y ${fmt(s['best-practices'])} bp ${fmt(s.seo)} seo  ${pathname}`);
       pages.push({
         path: pathname,

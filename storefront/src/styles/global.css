@@ -30,6 +30,10 @@
   --color-focus: var(--ink-950);
   --color-invert-bg: var(--ink-950);
   --color-invert-text: var(--concrete-100);
+  /* Always-dark feature band (bundle) with yellow accents, in both themes. */
+  --color-band-bg: var(--ink-950);
+  --color-band-text: var(--concrete-100);
+  --color-selected: color-mix(in srgb, var(--color-signal) 30%, var(--color-raised));
   color-scheme: light;
 
   --font-display: var(--font-archivo), 'Arial Black', Arial, sans-serif;
@@ -77,6 +81,9 @@
   --color-focus: var(--signal-400);
   --color-invert-bg: var(--concrete-100);
   --color-invert-text: var(--ink-950);
+  --color-band-bg: #1d1d1b;
+  --color-band-text: var(--concrete-100);
+  --color-selected: color-mix(in srgb, var(--color-signal) 13%, var(--color-raised));
   color-scheme: dark;
 }
 
