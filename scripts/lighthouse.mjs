@@ -15,12 +15,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { serveStatic } from './serve-static.mjs';
-import { templates, storefront } from './sites.mjs';
+import { templates, storefront, PAGES_ORIGIN, PAGES_BASE, demoBase } from './sites.mjs';
 
 const args = process.argv.slice(2);
 const runsIdx = args.indexOf('--runs');
 const runs = runsIdx >= 0 ? Number(args[runsIdx + 1]) : 1;
 const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--runs');
+// --live: audit the published GitHub Pages URLs instead of local builds.
+const live = args.includes('--live');
 const MIN = Number(process.env.LHCI_MIN_SCORE ?? 0.95);
 const root = process.cwd();
 
@@ -37,14 +39,15 @@ let failures = 0;
 
 for (const site of sites) {
   const dist = path.join(root, site.dir, 'dist');
-  if (!existsSync(dist)) {
+  if (!live && !existsSync(dist)) {
     console.log(`- ${site.slug}: no dist/ — skipped`);
     continue;
   }
   const port = site.port;
-  const base = site.base ?? '/';
-  const server = await serveStatic({ dir: dist, port, base });
-  const outputDir = path.join(root, '.lighthouseci', 'reports', site.slug);
+  const base = live ? (site.slug === 'storefront' ? PAGES_BASE : demoBase(site.slug)) : (site.base ?? '/');
+  const origin = live ? PAGES_ORIGIN : `http://127.0.0.1:${port}`;
+  const server = live ? { close() {} } : await serveStatic({ dir: dist, port, base });
+  const outputDir = path.join(root, '.lighthouseci', live ? 'reports-live' : 'reports', site.slug);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
   const work = await mkdtemp(path.join(os.tmpdir(), `lhci-${site.slug}-`));
@@ -52,7 +55,7 @@ for (const site of sites) {
   const config = {
     ci: {
       collect: {
-        url: site.lighthouse.map((p) => `http://127.0.0.1:${port}${base}${p.replace(/^\//, '')}`),
+        url: site.lighthouse.map((p) => `${origin}${base}${p.replace(/^\//, '')}`),
         numberOfRuns: runs,
         settings: { chromeFlags: '--headless=new --no-sandbox --disable-gpu' },
       },
@@ -101,8 +104,8 @@ for (const site of sites) {
     if (pages.length) {
       await mkdir(path.join(root, 'qa', 'results'), { recursive: true });
       await writeFile(
-        path.join(root, 'qa', 'results', `${site.slug}.json`),
-        JSON.stringify({ site: site.slug, formFactor: 'mobile', runs, measuredAt: new Date().toISOString(), lighthouse: (await import('lighthouse/package.json', { with: { type: 'json' } }).catch(() => ({ default: {} }))).default.version ?? null, pages }, null, 2) + '\n',
+        path.join(root, 'qa', 'results', `${site.slug}${live ? '-live' : ''}.json`),
+        JSON.stringify({ site: site.slug, formFactor: 'mobile', source: live ? 'live' : 'local', runs, measuredAt: new Date().toISOString(), lighthouse: (await import('lighthouse/package.json', { with: { type: 'json' } }).catch(() => ({ default: {} }))).default.version ?? null, pages }, null, 2) + '\n',
       );
     }
   } catch {

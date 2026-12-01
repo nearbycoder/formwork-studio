@@ -218,6 +218,7 @@ a {
   font-stretch: 125%;
   font-weight: 850;
   letter-spacing: -0.035em;
+  word-spacing: 0.1em;
   line-height: 0.86;
   text-transform: uppercase;
 }

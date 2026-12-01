@@ -81,6 +81,7 @@ test('a declined card shows the error and stays on the buy screen', async ({ pag
 test('successful purchase → receipt, licence ID, signed download of the real zip', async ({ page }) => {
   test.skip(!stack.zips.includes('formwork-precedent-1.0.0.zip'), 'run scripts/package-templates.mjs first');
   await buy(page, 'precedent', 'single');
+  await page.screenshot({ path: path.join(ROOT, 'test-results', 'e2e-buy-screen.png'), fullPage: true });
   await page.getByRole('button', { name: 'Pay $79.00' }).click();
   await page.waitForURL(/\/checkout\/complete\/\?payment_intent=pi_/);
   paymentIntent = new URL(page.url()).searchParams.get('payment_intent')!;
@@ -97,6 +98,7 @@ test('successful purchase → receipt, licence ID, signed download of the real z
   await expect(receipt).toContainText('$79.00');
   await expect(receipt).toContainText('Test mode — no real payment was taken.');
   licenseId = (await receipt.locator('[data-field="licenseId"]').textContent())!;
+  await page.screenshot({ path: path.join(ROOT, 'test-results', 'e2e-receipt.png'), fullPage: true });
   expect(licenseId).toMatch(/^FWL-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
 
   // Receipt email with the same licence.
