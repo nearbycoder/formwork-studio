@@ -63,7 +63,7 @@ node scripts/check-css.mjs                             # CSS constructs browsers
 node scripts/lighthouse.mjs [slug]                     # Lighthouse CI, ≥ 95 ×4
 npx playwright test --project=visual                   # phone/tablet/desktop screenshots, overflow, axe
 SITES=none npx playwright test --project=purchase      # browser E2E purchase & delivery
-(cd services/checkout && npm test)                     # 32 service tests incl. workerd
+(cd services/checkout && npm test)                     # 33 service tests incl. workerd
 
 # release
 node scripts/package-templates.mjs --verify            # buyer zips in release/, each proven to build

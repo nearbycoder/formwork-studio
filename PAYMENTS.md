@@ -244,7 +244,7 @@ With a `pk_test_` key the store shows a striped **TEST MODE** banner on every pa
 ## 7. Testing (no accounts needed)
 
 ```bash
-cd services/checkout && npm test     # 32 tests: unit + integration (stripe-mock) + full flow in workerd
+cd services/checkout && npm test     # 33 tests: unit + integration (stripe-mock) + full flow in workerd
 cd ../.. && SITES=none npx playwright test --project=purchase   # browser E2E against the whole stack
 ```
 
