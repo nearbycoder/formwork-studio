@@ -1,0 +1,66 @@
+---
+/**
+ * <Riso> — a two-colour risograph illustration from src/lib/art.ts.
+ *
+ * Plate A (fluoro ink) is printed slightly off register; where it overlaps
+ * plate B the colours blend into the overprint colour. Decorative by default;
+ * pass `label` to describe it to screen readers.
+ *
+ * Usage: <Riso motif="oyster" backdrop="disc" seed="menu-dinner" />
+ */
+import { art, dominantPlate, misregister, plateMarkup, type Motif } from '../lib/art';
+
+interface Props {
+  motif: Motif;
+  /** Accessible description; omit for decorative art. */
+  label?: string;
+  /** Varies the misregistration (defaults to the motif name). */
+  seed?: string;
+  /** A halftone sun behind the drawing. */
+  backdrop?: 'disc' | 'glow' | 'none';
+  /** Animate plate A sliding into register on first paint. */
+  printIn?: boolean;
+  /** Rotate the drawing (degrees). Done inside the SVG so the inks still overprint what's behind. */
+  tilt?: number;
+  class?: string;
+}
+
+const { motif, label, seed, backdrop = 'none', printIn = false, tilt = 0, class: className } = Astro.props;
+const { dx, dy } = misregister(seed ?? motif);
+const drawing = art[motif];
+// Print the halftone sun in the ink the drawing uses least.
+const backdropInk = dominantPlate[motif] === 'a' ? 'var(--art-b, var(--ink-b))' : 'var(--art-a, var(--ink-a))';
+---
+
+<span class:list={['riso-art', className, backdrop !== 'none' && `has-${backdrop}`, { 'print-in': printIn }]}>
+  {backdrop !== 'none' && <span class:list={['riso-backdrop', `halftone-${backdrop}`]} style={`--ht-ink: ${backdropInk}`} aria-hidden="true" />}
+  <svg
+    class="riso"
+    viewBox="0 0 200 200"
+    role={label ? 'img' : undefined}
+    aria-label={label}
+    aria-hidden={label ? undefined : 'true'}
+    focusable="false"
+  >
+    <g transform={tilt ? `rotate(${tilt} 100 100)` : undefined}>
+      <g class="plate pa" transform={`translate(${dx} ${dy})`}><g set:html={plateMarkup(drawing.a, 'a')} /></g>
+      <g class="plate pb" set:html={plateMarkup(drawing.b, 'b')} />
+    </g>
+  </svg>
+</span>
+
+<style>
+  /* No isolation here: the plates multiply onto whatever is behind them,
+     like ink on coloured paper. Avoid CSS transforms on wrappers for the same
+     reason (use the `tilt` prop instead). */
+  .riso-art {
+    position: relative;
+    display: block;
+  }
+  /* The halftone sun sits up and to the right, like a second plate printed off
+     register, so part of the drawing always prints on bare paper. */
+  .riso-backdrop {
+    position: absolute;
+    inset: -12% -3% 18% 15%;
+  }
+</style>

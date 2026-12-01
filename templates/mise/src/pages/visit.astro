@@ -1,0 +1,296 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import HoursTable from '../components/HoursTable.astro';
+import MapArt from '../components/MapArt.astro';
+import ReserveButton from '../components/ReserveButton.astro';
+import GiftCard from '../components/GiftCard.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, restaurantSchema } from '../lib/schema';
+
+const menus = (await getCollection('menus')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs', ({ data }) => ['Reservations', 'Accessibility', 'Families'].includes(data.category))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+// Getting here — edit to match your own neighbourhood.
+const directions = [
+  { icon: 'walk', title: 'On foot', text: 'Two minutes up Wharf Road from the ferry pier; five from Market Square.' },
+  { icon: 'bus', title: 'By bus', text: 'Routes 3 and 7 stop at Cannery & Wharf, right outside the door.' },
+  { icon: 'car', title: 'By car', text: 'Metered street parking on Cannery Street (free after 6pm) and the Harbour garage on Market Lane.' },
+  { icon: 'bike', title: 'By bike', text: 'Racks for eight bikes by the front door, and a pump if you need one.' },
+] as const;
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  restaurantSchema({
+    siteUrl,
+    image: absoluteUrl('/og/visit.png', Astro.site),
+    menuUrls: menus.map((m) => absoluteUrl(`/menus/${m.id}/`, Astro.site)),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Visit', url: absoluteUrl('/visit/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Visit — hours, directions & reservations"
+  description={`Opening hours, directions, reservations and accessibility at ${site.name}, ${site.address.street}, ${site.address.locality}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="Visit us"
+    stamp={site.address.neighbourhood}
+    lede={`${site.address.street}, ${site.address.locality}. Book a table online, or walk in — the bar and counter are always kept for you.`}
+    motif="cutlery"
+    crumbs={[{ label: 'Visit' }]}
+  >
+    <div class="header-actions">
+      <ReserveButton />
+      <a class="link-arrow" href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+    </div>
+  </PageHeader>
+
+  <section class="container visit-grid" aria-label="Hours and location">
+    <div class="card hours-card">
+      <h2 class="card-title">Opening hours</h2>
+      <HoursTable />
+    </div>
+    <div class="map-col">
+      <MapArt />
+      <address class="address">
+        <strong>{site.name}</strong>
+        <br />
+        {site.address.street}
+        <br />
+        {site.address.locality}, {site.address.region} {site.address.postalCode}
+      </address>
+      <ul class="contact-list">
+        <li>
+          <a href={site.address.mapUrl} rel="noopener"><Icon name="pin" /> Open in maps</a>
+        </li>
+        <li>
+          <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+        </li>
+        <li>
+          <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="getting-title">
+    <h2 id="getting-title" class="block-title">Getting here</h2>
+    <ul class="directions">
+      {
+        directions.map((d) => (
+          <li>
+            <Icon name={d.icon} />
+            <h3>{d.title}</h3>
+            <p>{d.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container booking" aria-labelledby="booking-title">
+    <div class="booking-copy">
+      <h2 id="booking-title" class="block-title">Reservations</h2>
+      <p class="lede">{site.reservations.note}</p>
+      <ul class="rules">
+        <li>Parties of up to {site.reservations.maxPartySize} can book online. For bigger groups, use our <a href={url('/private-dining/')}>private dining enquiry</a>.</li>
+        <li>We hold tables for 15 minutes — call us if you're running late.</li>
+        <li>Brunch is walk-in only; put your name down at the door.</li>
+        <li>Allergies? Note them when you book and tell your server when you arrive.</li>
+      </ul>
+      <ReserveButton />
+    </div>
+    <div class="access card">
+      <h2 class="card-title">Access</h2>
+      <p>
+        Step-free entrance from {site.address.street}, level floors in the dining room and bar, and an accessible, gender-neutral restroom.
+        Large-print menus are at the door and service animals are always welcome.
+      </p>
+      <a class="link-arrow" href={url('/legal/accessibility/')}>Accessibility statement <Icon name="arrow" /></a>
+    </div>
+  </section>
+
+  <section class="section container qa" aria-labelledby="qa-title">
+    <div>
+      <h2 id="qa-title" class="block-title">Before you come</h2>
+      <FaqList items={faqs.map((f) => f.data)} />
+      <a class="link-arrow faq-more" href={url('/faq/')}>All questions &amp; answers <Icon name="arrow" /></a>
+    </div>
+    <GiftCard />
+  </section>
+</BaseLayout>
+
+<style>
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-xs);
+  }
+  .visit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .card {
+    padding: var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 6px 6px 0 var(--ink-a);
+  }
+  .card-title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+  }
+  .map-col {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .address {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+  .contact-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .contact-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2.25rem;
+    color: var(--color-accent);
+  }
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .block-title::after {
+    content: '';
+    flex: 1;
+    height: 10px;
+    background: radial-gradient(circle, var(--ink-a) 2.5px, transparent 3px) left center / 12px 10px repeat-x;
+  }
+  .directions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .directions li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: var(--rule) solid var(--color-text);
+  }
+  .directions :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: var(--color-accent);
+  }
+  .directions h3 {
+    font-size: var(--step-1);
+    font-weight: 700;
+  }
+  .directions p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .booking {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .booking-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  .rules {
+    display: grid;
+    gap: var(--space-xs);
+    padding-left: 1.3em;
+    font-size: var(--step--1);
+  }
+  .rules li::marker {
+    content: '✶  ';
+    color: var(--color-accent);
+  }
+  .rules a {
+    color: var(--color-accent);
+  }
+  .access {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    background: var(--tint-b);
+    box-shadow: 6px 6px 0 var(--ink-b);
+  }
+  .access .card-title {
+    margin: 0;
+  }
+  .access p {
+    font-size: var(--step--1);
+  }
+  .qa {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-top: 0;
+  }
+  .faq-more {
+    margin-top: var(--space-s);
+  }
+  @media (max-width: 62rem) {
+    .visit-grid,
+    .booking,
+    .qa {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .directions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 36rem) {
+    .directions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,288 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Overprint from '../../components/Overprint.astro';
+import Riso from '../../components/Riso.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const author = await getEntry(post.data.author);
+const related = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: post.data.title,
+    description: post.data.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: post.data.date,
+    dateModified: post.data.updated,
+    authorName: author?.data.name ?? site.name,
+    authorUrl: author ? absoluteUrl(`/story/#${author.id}`, Astro.site) : absoluteUrl('/', Astro.site),
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: post.data.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} type="article" publishedTime={post.data.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="article">
+    <header class="container article-head">
+      <div class="article-head-copy">
+        <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label: post.data.tags[0] ?? 'Article' }]} />
+        <Overprint as="h1" text={post.data.title} class="article-title" />
+        <p class="lede">{post.data.description}</p>
+        <div class="byline">
+          {
+            author && (
+              <a class="author" href={url(`/story/#${author.id}`)}>
+                <span class="author-art">
+                  <Riso motif={author.data.motif} seed={`byline-${author.id}`} />
+                </span>
+                <span>
+                  <span class="author-name">{author.data.name}</span>
+                  <span class="author-role">{author.data.role}</span>
+                </span>
+              </a>
+            )
+          }
+          <p class="dateline">
+            <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+            <span>{readingTime(post.body)} min read</span>
+          </p>
+        </div>
+      </div>
+      <div class:list={['article-cover', { photo: post.data.cover }]}>
+        {
+          post.data.cover ? (
+            <Picture src={post.data.cover} alt={post.data.coverAlt ?? ''} widths={[480, 960]} sizes="(min-width: 62rem) 36vw, 90vw" formats={['avif', 'webp']} />
+          ) : (
+            <Riso motif={post.data.motif} backdrop="disc" seed={`article-${post.id}`} printIn />
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container-narrow article-body">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {post.data.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <div class="section-head">
+          <div>
+            <span class="label label-accent">Keep reading</span>
+            <h2 id="related-title">More from the journal</h2>
+          </div>
+          <a class="link-arrow" href={url('/journal/')}>
+            All articles <Icon name="arrow" />
+          </a>
+        </div>
+        <div class="related">
+          {related.map((p, i) => (
+            <JournalCard post={p} index={i} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Reading progress bar driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: var(--ink-a);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 50;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+  .article-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .article-head-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .article-head :global(.article-title) {
+    margin-top: var(--space-xs);
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    width: 100%;
+    margin-top: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: var(--rule) solid var(--color-text);
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+  }
+  .author-art {
+    width: 3.5rem;
+    flex: none;
+    padding: 0.35rem;
+    border: var(--rule) solid var(--color-text);
+    border-radius: 50%;
+    background: var(--tint-a);
+  }
+  .author > span:last-child {
+    display: grid;
+  }
+  .author-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-0);
+  }
+  .author-role {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .author:hover .author-name {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-a);
+  }
+  .dateline {
+    display: flex;
+    gap: 1em;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .article-cover {
+    justify-self: center;
+    width: min(100%, 24rem);
+  }
+  .article-cover.photo {
+    width: 100%;
+    border: var(--rule) solid var(--color-text);
+  }
+  .article-body .prose {
+    max-width: none;
+    font-size: var(--step-1);
+    line-height: 1.6;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 0.3em 0.8em;
+    border: 1.5px solid var(--color-text);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  @media (max-width: 62rem) {
+    .article-head {
+      grid-template-columns: minmax(0, 1fr) 9rem;
+      align-items: start;
+    }
+    .article-cover {
+      margin-top: var(--space-xl);
+    }
+    .related {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .article-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .article-cover {
+      display: none;
+    }
+    .related {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

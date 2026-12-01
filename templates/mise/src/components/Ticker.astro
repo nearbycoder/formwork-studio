@@ -1,0 +1,59 @@
+---
+/**
+ * A strip of words printed on a slanted band of ink — decoration only (the same
+ * information is on the page in full), so it is hidden from screen readers.
+ */
+interface Props {
+  words: string[];
+  tone?: 'a' | 'b';
+  tilt?: number;
+}
+const { words, tone = 'a', tilt = -2 } = Astro.props;
+const line = Array.from({ length: 4 }, () => words).flat();
+---
+
+<div class="ticker-wrap" aria-hidden="true">
+  <div class:list={['ticker', tone === 'a' ? 'flood-a' : 'flood-b']} style={`--tilt: ${tilt}deg`}>
+    <p>
+      {
+        line.map((w) => (
+          <>
+            <span>{w}</span>
+            <span class="star">✶</span>
+          </>
+        ))
+      }
+    </p>
+  </div>
+</div>
+
+<style>
+  .ticker-wrap {
+    overflow: hidden;
+    padding-block: 2.2rem;
+    margin-block: calc(-1 * var(--space-s));
+  }
+  .ticker {
+    width: 110%;
+    margin-left: -5%;
+    transform: rotate(var(--tilt));
+    padding-block: 0.7rem;
+    border-block: var(--rule) solid var(--color-text);
+  }
+  .ticker p {
+    display: flex;
+    gap: 0.9em;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1rem + 1.6vw, 2.3rem);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .star {
+    font-family: var(--font-mono);
+    font-weight: 400;
+  }
+</style>

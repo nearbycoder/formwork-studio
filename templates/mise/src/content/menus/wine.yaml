@@ -1,0 +1,162 @@
+title: Wine list
+summary: Low-intervention wines from small growers — a dozen by the glass, the rest by the bottle, every one chosen by June.
+served: Every service · bottles to take home
+order: 4
+motif: wine-glass
+intro: Natural, low-intervention wine made by people who farm their own grapes. Tell us what you usually like and we'll find its wilder cousin. Any bottle on the list can go home with you at shop price.
+updated: 2026-11-24
+sections:
+  - title: Sparkling & pét-nat
+    priceLabels: [Glass, Bottle]
+    items:
+      - name: Les Bulles Roses
+        producer: Domaine des Pies
+        origin: Loire, France
+        vintage: 2024
+        grapes: Gamay, Grolleau
+        description: Wild strawberry, crunchy, a little funky
+        prices: { Glass: 14, Bottle: 58 }
+        favourite: true
+      - name: Col Fondo
+        producer: Cantina Sasso Rosso
+        origin: Veneto, Italy
+        vintage: 2023
+        grapes: Glera
+        description: Cloudy, bone-dry, sourdough and pear
+        prices: { Glass: 13, Bottle: 54 }
+      - name: Ancestral Cider
+        producer: Two Orchards
+        origin: Hollis, Maine
+        vintage: 2024
+        grapes: Heirloom apples
+        description: Our neighbours' wild-fermented apples, bright and tannic
+        prices: { Bottle: 46 }
+  - title: White
+    priceLabels: [Glass, Bottle]
+    items:
+      - name: Petit Caillou
+        producer: Clos du Tilleul
+        origin: Muscadet, France
+        vintage: 2023
+        grapes: Melon de Bourgogne
+        description: Oyster shells and lemon pith — made for the raw bar
+        prices: { Glass: 13, Bottle: 52 }
+      - name: Halde Grüner
+        producer: Weingut Halde
+        origin: Kamptal, Austria
+        vintage: 2023
+        grapes: Grüner Veltliner
+        description: White pepper, green apple, a litre for the table
+        prices: { Glass: 12, Bottle: 48 }
+      - name: Terra Alta Blanc
+        producer: Celler Vell Roure
+        origin: Catalonia, Spain
+        vintage: 2022
+        grapes: Garnacha Blanca
+        description: Ripe pear, chamomile, a salty finish
+        prices: { Bottle: 62 }
+      - name: Kalkstein
+        producer: Weingut Mira Brandt
+        origin: Pfalz, Germany
+        vintage: 2022
+        grapes: Riesling
+        description: Dry, stony, a squeeze of lime
+        prices: { Bottle: 66 }
+  - title: Skin contact
+    note: White grapes fermented on their skins — amber in the glass, textured and brilliant with food.
+    priceLabels: [Glass, Bottle]
+    items:
+      - name: Amber Hour
+        producer: Bodega Lunares
+        origin: Mendoza, Argentina
+        vintage: 2023
+        grapes: Torrontés
+        description: Apricot, orange blossom, a gentle grip
+        prices: { Glass: 14, Bottle: 56 }
+      - name: Qvevri White
+        producer: Didi Mindori Cellar
+        origin: Kakheti, Georgia
+        vintage: 2021
+        grapes: Rkatsiteli
+        description: Walnut, black tea, dried apricot — a big one
+        prices: { Glass: 15, Bottle: 64 }
+      - name: Macerato
+        producer: Cantina Sasso Rosso
+        origin: Friuli, Italy
+        vintage: 2022
+        grapes: Ribolla Gialla
+        description: Blood orange, honey, a little tannin
+        prices: { Bottle: 72 }
+  - title: Rosé & chillable reds
+    priceLabels: [Glass, Bottle]
+    items:
+      - name: Glou Glou
+        producer: Domaine des Pies
+        origin: Beaujolais, France
+        vintage: 2024
+        grapes: Gamay
+        description: Served cold, gone fast
+        prices: { Glass: 13, Bottle: 50 }
+        favourite: true
+      - name: Rosado de Lágrima
+        producer: Celler Vell Roure
+        origin: Catalonia, Spain
+        vintage: 2024
+        grapes: Garnacha
+        description: Watermelon, rose hip, salt
+        prices: { Glass: 12, Bottle: 48 }
+      - name: Frizzante Rosso
+        producer: Cantina Sasso Rosso
+        origin: Emilia-Romagna, Italy
+        vintage: 2024
+        grapes: Lambrusco
+        description: Fizzy and dark-cherried, made for the beef tartare
+        prices: { Bottle: 46 }
+  - title: Red
+    priceLabels: [Glass, Bottle]
+    items:
+      - name: Les Cailloux
+        producer: Clos du Tilleul
+        origin: Loire, France
+        vintage: 2022
+        grapes: Cabernet Franc
+        description: Crunchy red fruit, graphite, pencil shavings
+        prices: { Glass: 14, Bottle: 58 }
+      - name: Lava Rossa
+        producer: Tenuta Lava Bianca
+        origin: Sicily, Italy
+        vintage: 2021
+        grapes: Nerello Mascalese
+        description: Smoke, sour cherry, volcanic dust
+        prices: { Glass: 16, Bottle: 68 }
+      - name: Vieilles Vignes
+        producer: Domaine Roche Grise
+        origin: Rhône, France
+        vintage: 2020
+        grapes: Grenache, Syrah
+        description: Garrigue and blackberry, soft and warm
+        prices: { Bottle: 74 }
+      - name: Field Blend
+        producer: Hollow Pine Vineyard
+        origin: Finger Lakes, New York
+        vintage: 2022
+        grapes: Blaufränkisch, Pinot Noir
+        description: Bright and peppery, from a two-person winery
+        prices: { Bottle: 64 }
+  - title: Sweet & fortified
+    priceLabels: [Glass, Bottle]
+    items:
+      - name: Oloroso Dulce
+        producer: Bodegas Marisma
+        origin: Jerez, Spain
+        grapes: Palomino, Pedro Ximénez
+        description: Fig, walnut, toffee — order it with the cheese
+        prices: { Glass: 11 }
+      - name: Vin de Paille
+        producer: Domaine Roche Grise
+        origin: Jura, France
+        vintage: 2019
+        grapes: Chardonnay, Savagnin
+        description: Straw-dried grapes, apricot jam, honey (375 ml)
+        prices: { Glass: 14, Bottle: 62 }
+footnote: Corkage is $25 per 750 ml bottle, waived for every bottle you also buy from our list. We serve alcohol to guests aged 21 and over.

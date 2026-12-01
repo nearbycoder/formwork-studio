@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MenuCard from '../../components/MenuCard.astro';
+import AllergenLegend from '../../components/AllergenLegend.astro';
+import ReserveButton from '../../components/ReserveButton.astro';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const menus = (await getCollection('menus')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Menus', url: absoluteUrl('/menus/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Menus"
+  description={`Dinner, brunch, drinks and the natural-wine list at ${site.name}, with dietary labels on every dish and print-friendly versions.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="Menus"
+    stamp="Reprinted weekly"
+    lede="Everything we're cooking and pouring right now. Every dish is labelled for vegetarian, vegan, gluten-free and nuts, and every menu prints neatly on one or two pages."
+    motif="tomato"
+    crumbs={[{ label: 'Menus' }]}
+  >
+    <div class="header-actions">
+      <ReserveButton />
+    </div>
+  </PageHeader>
+
+  <section class="container menus" aria-label="All menus">
+    <div class="menu-grid">
+      {menus.map((m, i) => <MenuCard menu={m} index={i} headingLevel="h2" showSummary />)}
+    </div>
+  </section>
+
+  <section class="container legend-wrap" aria-label="Dietary information">
+    <AllergenLegend />
+  </section>
+</BaseLayout>
+
+<style>
+  .header-actions {
+    margin-top: var(--space-xs);
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  .legend-wrap {
+    margin-top: var(--space-2xl);
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+  @media (max-width: 75rem) {
+    .menu-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xl) var(--space-l);
+    }
+  }
+  @media (max-width: 40rem) {
+    .menu-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

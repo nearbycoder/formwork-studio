@@ -1,0 +1,365 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Overprint from '../../components/Overprint.astro';
+import DateStamp from '../../components/DateStamp.astro';
+import Riso from '../../components/Riso.astro';
+import Icon from '../../components/Icon.astro';
+import EventCard from '../../components/EventCard.astro';
+import ReserveButton from '../../components/ReserveButton.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatMoney, formatTimeRange } from '../../lib/format';
+import { isUpcoming, splitEvents, statusLabel } from '../../lib/events';
+import { breadcrumbSchema, eventSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events', ({ data }) => import.meta.env.DEV || !data.draft);
+  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+const { event } = Astro.props;
+const { data } = event;
+const { Content } = await render(event);
+const host = data.host ? await getEntry(data.host) : undefined;
+const all = await getCollection('events', ({ data: d }) => import.meta.env.DEV || !d.draft);
+const more = splitEvents(all).upcoming.filter((e) => e.id !== event.id).slice(0, 2);
+const isPast = !!data.date && !isUpcoming(event);
+const time = data.start && data.end ? formatTimeRange(data.start, data.end) : undefined;
+const bookable = !isPast && data.status !== 'sold-out' && data.status !== 'cancelled';
+
+const pageUrl = absoluteUrl(`/events/${event.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const ld = eventSchema(event, { url: pageUrl, siteUrl, image: absoluteUrl(`/og/events/${event.id}.png`, Astro.site) });
+const jsonLd = [
+  ...(ld ? [ld] : []),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Events', url: absoluteUrl('/events/', Astro.site) },
+    { name: data.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={data.title} description={data.summary} jsonLd={jsonLd}>
+  <article class="container event">
+    <header class="ev-head">
+      <Breadcrumbs items={[{ label: 'Events', href: '/events/' }, { label: data.title }]} />
+      <p class="stamp stamp-double">{data.kind}</p>
+      <Overprint as="h1" text={data.title} class="event-title" />
+      <p class="lede">{data.summary}</p>
+    </header>
+
+    <aside class="ev-ticket" aria-label="Event details">
+      <div class="event-ticket">
+        <div class="ticket-top">
+          {data.date ? <DateStamp date={data.date} size="large" /> : <p class="ticket-recurring">{data.recurring}</p>}
+          <div class="ticket-art"><Riso motif={data.motif} seed={`event-page-${event.id}`} printIn /></div>
+        </div>
+        <dl class="ticket-facts">
+          {
+            time && (
+              <div>
+                <dt>Time</dt>
+                <dd>{time}</dd>
+              </div>
+            )
+          }
+          {
+            data.price !== undefined && (
+              <div>
+                <dt>Price</dt>
+                <dd>
+                  {formatMoney(data.price)} per person
+                  {data.priceNote && <span class="fact-note">{data.priceNote}</span>}
+                </dd>
+              </div>
+            )
+          }
+          {
+            data.seats && (
+              <div>
+                <dt>Seats</dt>
+                <dd>{data.seats}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Where</dt>
+            <dd>
+              {site.name}, {site.address.street}
+            </dd>
+          </div>
+          {
+            data.date && (
+              <div>
+                <dt>Status</dt>
+                <dd class:list={['status', isPast ? 'finished' : data.status]}>{isPast ? 'This event has finished' : statusLabel[data.status]}</dd>
+              </div>
+            )
+          }
+        </dl>
+        <div class="ticket-actions">
+          {
+            bookable && data.ticketUrl ? (
+              <a class="button button-primary" href={data.ticketUrl} rel="noopener">
+                <Icon name="ticket" />
+                <span>Get tickets</span>
+                <span class="visually-hidden">(ticketing site)</span>
+                <Icon name="arrow-up-right" />
+              </a>
+            ) : bookable && data.date ? (
+              <a class="button button-primary" href={`mailto:${site.contact.eventsEmail}?subject=${encodeURIComponent(data.title)}`}>
+                <Icon name="mail" />
+                <span>Email to reserve</span>
+              </a>
+            ) : !data.date ? (
+              <ReserveButton />
+            ) : (
+              <a class="button" href={url('/events/')}>
+                <span>See what's coming up</span>
+                <Icon name="arrow" />
+              </a>
+            )
+          }
+          {
+            data.date && !isPast && (
+              <a class="cal-link" href={url(`/events/${event.id}.ics`)} download>
+                <Icon name="calendar" /> Add to calendar
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </aside>
+
+    <div class="ev-body">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        host && (
+          <aside class="host" aria-label="Your host">
+            <div class="host-art">
+              <Riso motif={host.data.motif} seed={`host-${host.id}`} />
+            </div>
+            <div>
+              <p class="label">Your host</p>
+              <p class="host-name">
+                <a href={url(`/story/#${host.id}`)}>{host.data.name}</a>
+              </p>
+              <p class="host-role">{host.data.role}</p>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="section container" aria-labelledby="more-title">
+        <div class="section-head">
+          <div>
+            <span class="label label-accent">Also coming up</span>
+            <h2 id="more-title">More nights out</h2>
+          </div>
+          <a class="link-arrow" href={url('/events/')}>
+            All events <Icon name="arrow" />
+          </a>
+        </div>
+        <div class="more">
+          {more.map((e) => (
+            <EventCard event={e} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .event {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head ticket'
+      'body ticket';
+    grid-template-rows: auto 1fr;
+    gap: var(--space-l) var(--space-2xl);
+    padding-block: var(--space-l) var(--space-l);
+  }
+  .ev-head {
+    grid-area: head;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .ev-head .stamp {
+    margin-top: var(--space-xs);
+  }
+  .ev-head :global(.event-title) {
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    max-width: 15ch;
+  }
+  .ev-ticket {
+    grid-area: ticket;
+  }
+  .event-ticket {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 8px 8px 0 var(--ink-a);
+  }
+  .ticket-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border-bottom: var(--rule) dashed var(--color-text);
+    color: var(--ink-b);
+  }
+  .ticket-recurring {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.95;
+    max-width: 10ch;
+  }
+  .ticket-art {
+    width: 8.5rem;
+    flex: none;
+  }
+  .ticket-facts {
+    display: grid;
+    padding: var(--space-s) var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .ticket-facts div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding-block: 0.5rem;
+    border-bottom: 1.5px dashed var(--color-rule-soft);
+  }
+  .ticket-facts div:last-child {
+    border-bottom: 0;
+  }
+  .ticket-facts dt {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  .fact-note {
+    display: block;
+    color: var(--color-text-muted);
+  }
+  .status {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .status.sold-out,
+  .status.cancelled {
+    color: var(--color-error);
+  }
+  .status.finished {
+    color: var(--color-text-muted);
+  }
+  .ticket-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    padding: 0 var(--space-m) var(--space-m);
+  }
+  .cal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 2.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .ev-body {
+    grid-area: body;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xl);
+  }
+  .ev-body .prose {
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+  .host {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--space-s);
+    align-items: center;
+    max-width: 26rem;
+    padding: var(--space-s);
+    border: var(--rule) solid var(--color-text);
+    background: var(--tint-b);
+  }
+  .host-name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+    font-stretch: var(--wdth-semi);
+  }
+  .host-name a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+  .host-role {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+  .more {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+    gap: var(--space-l);
+  }
+  @media (max-width: 62rem) {
+    .event {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'ticket' 'body';
+      grid-template-rows: auto;
+      gap: var(--space-l);
+    }
+    .event-ticket {
+      position: static;
+      max-width: 34rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .ticket-art {
+      width: 6rem;
+    }
+    .ticket-facts div {
+      grid-template-columns: 5rem minmax(0, 1fr);
+    }
+  }
+</style>

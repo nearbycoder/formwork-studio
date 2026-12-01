@@ -1,0 +1,36 @@
+# "Who we buy from", on the story page.
+- id: hollis-point
+  name: Hollis Point Oyster Farm
+  what: Oysters, grown in floating bags in the bay
+  where: Hollis Point, ME
+  order: 1
+- id: day-boats
+  name: The Larkport day boats
+  what: Scallops, hake, mussels and whatever else comes up
+  where: Larkport harbour
+  order: 2
+- id: fernbrook
+  name: Fernbrook Farm
+  what: Chicories, leeks, squash, herbs and flowers
+  where: Wells Mill, ME
+  order: 3
+- id: two-orchards
+  name: Two Orchards
+  what: Heirloom apples, cider and vinegar
+  where: Hollis, ME
+  order: 4
+- id: greyledge
+  name: Greyledge Dairy
+  what: Cultured butter, ricotta and an aged gouda
+  where: Corrin, ME
+  order: 5
+- id: millstone
+  name: Millstone Grain Co.
+  what: Heritage wheat and rye for Kit's bread
+  where: Aroostook County, ME
+  order: 6
+- id: wren
+  name: Wren Ferments
+  what: Kombucha, miso and hot sauce
+  where: Larkport, ME
+  order: 7

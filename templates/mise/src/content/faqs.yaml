@@ -1,0 +1,85 @@
+# Questions & answers. `featured: true` also shows a question on the home and visit pages.
+- id: walk-ins
+  category: Reservations
+  q: Do you take walk-ins?
+  a: Yes, every night. We keep the bar, the counter and a few tables for walk-ins, so it's always worth stopping by. On Friday and Saturday evenings the wait can be 30–45 minutes after 7pm — we'll text you when a seat opens up.
+  order: 1
+  featured: true
+- id: how-far-ahead
+  category: Reservations
+  q: How far ahead can I book?
+  a: Tables for up to six people release 30 days in advance at 10am through our online booking page. For seven or more, please use the private dining enquiry form and Sam will plan it with you.
+  order: 2
+- id: cancellations
+  category: Reservations
+  q: What's your cancellation policy?
+  a: Please give us 24 hours' notice if your plans change. For tables of five or more we hold a card and charge $25 per person for no-shows or late cancellations — it helps us keep prices fair for everyone.
+  order: 3
+- id: late-arrival
+  category: Reservations
+  q: What if I'm running late?
+  a: Give us a call and we'll do our best. We hold tables for 15 minutes, then we may need to offer them to guests who are waiting.
+  order: 4
+- id: allergies
+  category: Dietary needs
+  q: Can you cater for allergies?
+  a: Yes. Tell us about any allergy when you book and again when you sit down, and your server will talk you through the menu with the kitchen. We keep a full allergen list for every dish. Our kitchen handles nuts, gluten, shellfish and sesame, so we can't guarantee any dish is completely free of traces.
+  order: 5
+  featured: true
+- id: vegetarian-vegan
+  category: Dietary needs
+  q: Are there vegetarian and vegan options?
+  a: Plenty. Dishes are marked V (vegetarian) and VG (vegan) on every menu, and the kitchen can usually adapt others — just ask. Sunday Supper and the supper clubs have a vegetarian version if you mention it when you book.
+  order: 6
+- id: gluten-free
+  category: Dietary needs
+  q: Is the menu gluten-free friendly?
+  a: Around half the dinner menu is marked GF and made without gluten-containing ingredients, and we bake a gluten-free seeded loaf every day. Our fryer is shared, so tell us if you have coeliac disease and we'll steer you to the safest dishes.
+  order: 7
+- id: kids
+  category: Families
+  q: Are children welcome?
+  a: Absolutely — especially at brunch and early dinner. We have high chairs, crayons and a kids' plate of pasta, chicken or fish and crispy potatoes for $9. After 8pm the dining room gets loud and busy, so earlier tables work best for little ones.
+  order: 8
+  featured: true
+- id: strollers
+  category: Families
+  q: Is there room for a stroller?
+  a: Yes. Ask for a table by the window when you book and we'll keep space for it. There's a baby-changing table in the accessible restroom.
+  order: 9
+- id: step-free
+  category: Accessibility
+  q: Is the restaurant wheelchair accessible?
+  a: The main dining room, bar and restroom are step-free from the Cannery Street entrance, with level floors throughout. The Cellar Room is downstairs and only reachable by stairs, so for accessible private dining we'll set up the back of the main room instead.
+  order: 10
+  featured: true
+- id: access-extras
+  category: Accessibility
+  q: Do you have large-print menus or a quieter table?
+  a: Yes. We have large-print and high-contrast menus at the door, and every menu on this site can be printed or zoomed. Ask for a booth along the back wall if you'd like a quieter spot, and let us know about anything else that would help — service dogs are always welcome.
+  order: 11
+- id: corkage
+  category: Wine & drinks
+  q: Can I bring my own wine?
+  a: Yes, corkage is $25 per 750 ml bottle, and we waive it for every bottle you also buy from our list. We don't allow outside bottles that are already on our list.
+  order: 12
+- id: take-home
+  category: Wine & drinks
+  q: Can I buy a bottle to take home?
+  a: Any bottle on the wine list can go home with you at shop price — about a third less than the restaurant price. Ask your server or stop by the bar.
+  order: 13
+- id: what-is-natural-wine
+  category: Wine & drinks
+  q: What do you mean by natural wine?
+  a: Wine made from organically or biodynamically farmed grapes, fermented with wild yeast and very little added — a touch of sulphur at most. It tends to be lively, fresh and food-friendly. June wrote a longer guide in our journal.
+  order: 14
+- id: private-minimum
+  category: Private dining
+  q: How does private dining work?
+  a: Send us an enquiry with your date and numbers and Sam will reply within one working day with availability, menus and the minimum spend for your space. A 25% deposit confirms the booking.
+  order: 15
+- id: gift-cards
+  category: Gift cards
+  q: Do you sell gift cards?
+  a: Yes — digital gift cards from $25, sent by email in minutes. They never expire and can be used for dinner, brunch, bottles to take home and supper-club tickets.
+  order: 16

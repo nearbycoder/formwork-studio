@@ -1,0 +1,350 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Riso from '../components/Riso.astro';
+import Icon from '../components/Icon.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { formatMoney } from '../lib/format';
+import { breadcrumbSchema } from '../lib/schema';
+
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs', ({ id, data }) => data.category === 'Private dining' || id === 'allergies')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+// Menus for groups — edit the names, prices and descriptions here.
+const packages = [
+  { name: 'The Snack Table', price: 45, unit: 'per guest', text: 'Oysters, Gildas, cod’s roe, sourdough and a parade of small plates, passed or on long boards. Great for standing parties.' },
+  { name: 'The Long Table', price: 75, unit: 'per guest', text: 'Our most popular: snacks, four sharing plates, a whole roasted fish or shin ragù, and two desserts, family-style.' },
+  { name: 'The Feast', price: 110, unit: 'per guest', text: 'The works: a raw bar, six courses from Rafa, cheese and petits fours. Pairings from June from $45.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Private dining', url: absoluteUrl('/private-dining/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Private dining & events"
+  description={`Private dining at ${site.name}: the Cellar Room for 14, the chef's counter for 8 or the whole restaurant for up to 90. Send an enquiry and we'll reply within a day.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="Private dining & parties"
+    stamp="Groups of 7 to 90"
+    lede="Birthdays, rehearsal dinners, team nights and launches — with a set menu from Rafa, wine chosen by June and Sam taking care of everything else."
+    motif="bottle"
+    crumbs={[{ label: 'Private dining' }]}
+  >
+    <div class="header-actions">
+      <a class="button button-primary" href="#enquire">Send an enquiry <Icon name="arrow" /></a>
+      <a class="link-arrow" href={`mailto:${site.contact.eventsEmail}`}><Icon name="mail" /> {site.contact.eventsEmail}</a>
+    </div>
+  </PageHeader>
+
+  <section class="container" aria-labelledby="spaces-title">
+    <h2 id="spaces-title" class="block-title">The spaces</h2>
+    <div class="spaces">
+      {
+        spaces.map((s, i) => (
+          <article class="space">
+            <div class:list={['space-art', i % 2 ? 'tint-b' : 'tint-a']}>
+              <Riso motif={s.data.motif} backdrop="glow" seed={`space-${s.id}`} />
+            </div>
+            <div class="space-body">
+              <h3 class="space-name">{s.data.name}</h3>
+              <p class="space-cap">
+                <span class="cap-num">{s.data.seated}</span> seated
+                {s.data.standing && (
+                  <>
+                    {' · '}
+                    <span class="cap-num">{s.data.standing}</span> standing
+                  </>
+                )}
+              </p>
+              <p class="space-summary">{s.data.summary}</p>
+              {s.data.features.length > 0 && (
+                <ul class="space-features">
+                  {s.data.features.map((f) => (
+                    <li>{f}</li>
+                  ))}
+                </ul>
+              )}
+              {s.data.minimumSpend !== undefined && (
+                <p class="space-min">
+                  <strong>From {formatMoney(s.data.minimumSpend)}</strong> {s.data.minimumNote}
+                </p>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="packages-title">
+    <h2 id="packages-title" class="block-title">Menus for groups</h2>
+    <ul class="packages">
+      {
+        packages.map((p, i) => (
+          <li class:list={['package', { featured: i === 1 }]}>
+            {i === 1 && <p class="stamp stamp-round package-stamp">Most booked</p>}
+            <h3 class="package-name">{p.name}</h3>
+            <p class="package-price">
+              <span class="price-num">{formatMoney(p.price)}</span> {p.unit}
+            </p>
+            <p class="package-text">{p.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="small-print packages-note">
+      Prices before tax and a 20% service charge. Every menu can be made vegetarian, vegan or gluten-free — tell us about your group's needs.
+    </p>
+  </section>
+
+  <section class="section container enquire" id="enquire" aria-labelledby="enquire-title">
+    <div class="enquire-intro">
+      <h2 id="enquire-title" class="block-title">Make an enquiry</h2>
+      <p>
+        Tell us about your event and Sam will reply within one working day with availability, menus and the minimum spend for your date. A
+        25% deposit secures the booking.
+      </p>
+      <p class="mono direct">
+        Rather talk? Call <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a> or email <a href={`mailto:${site.contact.eventsEmail}`}
+          >{site.contact.eventsEmail}</a
+        >.
+      </p>
+      <div class="enquire-faq">
+        <FaqList items={faqs.map((f) => f.data)} />
+      </div>
+    </div>
+    <div class="form-card">
+      <EnquiryForm />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-xs);
+  }
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .block-title::after {
+    content: '';
+    flex: 1;
+    height: 10px;
+    background: radial-gradient(circle, var(--ink-a) 2.5px, transparent 3px) left center / 12px 10px repeat-x;
+  }
+  .spaces {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .space {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 7px 7px 0 var(--ink-b);
+  }
+  .space:nth-child(even) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+  }
+  .space:nth-child(even) .space-art {
+    order: 2;
+    border-right: 0;
+    border-left: var(--rule) solid var(--color-text);
+  }
+  .space-art {
+    display: grid;
+    place-items: center;
+    padding: var(--space-l);
+    border-right: var(--rule) solid var(--color-text);
+  }
+  .space-art.tint-a {
+    background: var(--tint-a);
+  }
+  .space-art.tint-b {
+    background: var(--tint-b);
+  }
+  .space-art :global(.riso-art) {
+    width: min(100%, 14rem);
+  }
+  .space-body {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+  }
+  .space-name {
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--ink-b);
+  }
+  .space-cap {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .cap-num {
+    font-size: var(--step-1);
+  }
+  .space-summary {
+    max-width: 52ch;
+    color: var(--color-text-soft);
+  }
+  .space-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .space-features li {
+    padding: 0.25em 0.7em;
+    border: 1.5px solid var(--color-text);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+  }
+  .space-min {
+    padding-top: var(--space-xs);
+    border-top: 1.5px dashed var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .space-min strong {
+    color: var(--color-text);
+  }
+  .packages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .package {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-l) var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+  }
+  .package.featured {
+    background: var(--ink-a);
+    color: var(--color-on-pop);
+    box-shadow: 7px 7px 0 var(--color-text);
+  }
+  .package-stamp {
+    position: absolute;
+    top: -1.1rem;
+    right: var(--space-m);
+    background: var(--color-bg);
+    --stamp-tilt: 6deg;
+  }
+  .package-name {
+    font-size: var(--step-2);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+  }
+  .package-price {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .price-num {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+  }
+  .package-text {
+    font-size: var(--step--1);
+  }
+  .packages-note {
+    margin-top: var(--space-m);
+  }
+  .enquire {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .enquire-intro {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .enquire-intro .block-title {
+    margin-bottom: var(--space-2xs);
+  }
+  .direct a {
+    color: var(--color-accent);
+  }
+  .enquire-faq {
+    margin-top: var(--space-m);
+  }
+  .form-card {
+    padding: var(--space-l);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 8px 8px 0 var(--ink-a);
+  }
+  @media (max-width: 62rem) {
+    .space,
+    .space:nth-child(even) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .space-art,
+    .space:nth-child(even) .space-art {
+      order: 0;
+      border: 0;
+      border-bottom: var(--rule) solid var(--color-text);
+    }
+    .space-art :global(.riso-art) {
+      width: min(60%, 12rem);
+    }
+    .packages {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 36rem;
+    }
+    .enquire {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+  }
+  @media (max-width: 30rem) {
+    .space-body,
+    .form-card {
+      padding: var(--space-m) var(--space-s);
+    }
+  }
+</style>

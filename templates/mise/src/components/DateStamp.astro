@@ -1,0 +1,51 @@
+---
+/** A big printed date: weekday, day number and month (for event cards and pages). */
+import { dateParts, isoDate } from '../lib/format';
+
+interface Props {
+  date: Date;
+  size?: 'normal' | 'large';
+}
+const { date, size = 'normal' } = Astro.props;
+const p = dateParts(date);
+---
+
+<time class:list={['date-stamp', size]} datetime={isoDate(date)}>
+  <span class="ds-weekday">{p.weekday}</span>
+  <span class="ds-day overprint" data-plate={p.day}><span>{p.day}</span></span>
+  <span class="ds-month">{p.month} {p.year}</span>
+</time>
+
+<style>
+  .date-stamp {
+    display: inline-grid;
+    justify-items: start;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .ds-weekday,
+  .ds-month {
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  .ds-day {
+    --plate-x: 0.05em;
+    --plate-y: 0.04em;
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 2.6rem + 3vw, 5rem);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    letter-spacing: -0.02em;
+    line-height: 0.86;
+    margin-block: 0.1em;
+  }
+  .large .ds-day {
+    font-size: clamp(5rem, 3rem + 7vw, 9rem);
+  }
+  .large .ds-weekday,
+  .large .ds-month {
+    font-size: var(--step--1);
+  }
+</style>

@@ -1,0 +1,277 @@
+---
+/**
+ * Footer: a cobalt flood with pinking-shear edge, the big overprinted wordmark,
+ * address, hours, links and the small print.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { compactSchedule } from '../lib/hours';
+import Icon from './Icon.astro';
+import ReserveButton from './ReserveButton.astro';
+
+const hours = compactSchedule();
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-flood flood-b zigzag-top">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="footer-name" href={url('/')} aria-label={`${site.name} — home`}>
+            <span class="overprint" data-plate={site.name}><span>{site.name}</span></span>
+          </a>
+          <p class="footer-tagline">{site.tagline}</p>
+          <div class="footer-cta">
+            <ReserveButton variant="pop" />
+            {
+              site.giftCards.url && (
+                <a class="footer-link-arrow" href={site.giftCards.url} rel="noopener">
+                  <Icon name="gift" /> {site.giftCards.label}
+                  <span class="visually-hidden">(gift card shop)</span>
+                </a>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-head">Find us</h2>
+          <address>
+            {site.address.street}
+            <br />
+            {site.address.locality}, {site.address.region} {site.address.postalCode}
+          </address>
+          <ul class="footer-list">
+            <li>
+              <a href={site.address.mapUrl} rel="noopener"><Icon name="pin" /> Open in maps</a>
+            </li>
+            <li>
+              <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+            </li>
+            <li>
+              <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2 class="footer-head">Hours</h2>
+          <dl class="footer-hours">
+            {
+              hours.map((row) => (
+                <div>
+                  <dt>{row.days}</dt>
+                  <dd>
+                    {row.lines.map((line) => (
+                      <span>{line}</span>
+                    ))}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="footer-note">{site.hoursNote}</p>
+        </div>
+
+        <nav class="footer-col" aria-label="Footer">
+          <h2 class="footer-head">Explore</h2>
+          <ul class="footer-list">
+            {
+              site.nav.map((item) => (
+                <li>
+                  <a href={url(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+            {
+              site.footerLinks.slice(0, 1).map((item) => (
+                <li>
+                  <a href={url(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-legal">
+        <p>© <span data-volatile>{year}</span> {site.legalName}</p>
+        <ul>
+          {
+            site.footerLinks.slice(1).map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))
+          }
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-2xl);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .footer-flood {
+    --zz: 22px;
+    padding-top: calc(var(--space-2xl) + 11px);
+    padding-bottom: var(--space-l);
+    color: var(--color-on-accent);
+  }
+  .footer-flood a {
+    color: inherit;
+  }
+  .footer-flood a:hover {
+    color: inherit;
+    text-decoration-thickness: 3px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 0.8fr;
+    gap: var(--space-xl) var(--space-l);
+    padding-bottom: var(--space-xl);
+    border-bottom: var(--rule) dashed var(--tint-b);
+  }
+  .footer-name {
+    display: inline-block;
+    text-decoration: none;
+  }
+  .footer-name .overprint {
+    --plate-x: 0.05em;
+    --plate-y: 0.045em;
+    display: block;
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 1.6rem + 5.5vw, 6.5rem);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+  }
+  .footer-name .overprint > span {
+    mix-blend-mode: normal;
+  }
+  .footer-tagline {
+    margin-block: var(--space-s) var(--space-m);
+    max-width: 30ch;
+    color: var(--tint-b);
+  }
+  .footer-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+  .footer-link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .footer-head {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--tint-b);
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-0);
+    line-height: 1.4;
+    margin-bottom: var(--space-xs);
+  }
+  .footer-list {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2rem;
+    text-decoration: none;
+  }
+  .footer-list a:hover {
+    text-decoration: underline;
+  }
+  .footer-hours {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .footer-hours div {
+    display: grid;
+    grid-template-columns: 5.2em 1fr;
+    gap: 0.5em;
+  }
+  .footer-hours dt {
+    font-weight: 700;
+  }
+  .footer-hours dd span {
+    display: block;
+    white-space: nowrap;
+  }
+  .footer-note {
+    margin-top: var(--space-xs);
+    color: var(--tint-b);
+    font-size: var(--step--2);
+  }
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+    padding-top: var(--space-m);
+    font-size: var(--step--2);
+  }
+  .footer-legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-legal a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+  }
+  @media (max-width: 68rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 44rem) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

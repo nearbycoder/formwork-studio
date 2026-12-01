@@ -1,0 +1,98 @@
+---
+/**
+ * Interior page header: breadcrumbs, a rubber-stamp label, the overprinted title
+ * and a riso illustration on a halftone sun.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import Overprint from './Overprint.astro';
+import Riso from './Riso.astro';
+import type { Motif } from '../lib/art';
+
+interface Props {
+  title: string;
+  stamp?: string;
+  lede?: string;
+  motif?: Motif;
+  crumbs?: { label: string; href?: string }[];
+}
+const { title, stamp, lede, motif, crumbs } = Astro.props;
+---
+
+<header class:list={['page-header container', { 'has-art': motif }]}>
+  <div class="page-header-copy">
+    {crumbs && <Breadcrumbs items={crumbs} />}
+    {stamp && <p class="stamp page-stamp">{stamp}</p>}
+    <Overprint as="h1" text={title} class="page-title" />
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  {
+    motif && (
+      <div class="page-header-art">
+        <Riso motif={motif} backdrop="disc" seed={`header-${title}`} printIn />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .page-header.has-art {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .page-header-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .page-stamp {
+    margin-top: var(--space-xs);
+  }
+  .page-header :global(.page-title) {
+    font-size: var(--step-6);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: var(--leading-crush);
+    letter-spacing: -0.02em;
+    max-width: 13ch;
+  }
+  .page-header .lede {
+    margin-top: var(--space-2xs);
+  }
+  .page-header-art {
+    justify-self: center;
+    width: min(100%, 22rem);
+  }
+  /* Small screens: the art floats top-right so the lede can use the full width. */
+  @media (max-width: 48rem) {
+    .page-header.has-art {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .page-header-art {
+      position: absolute;
+      top: calc(var(--space-l) + 1.5rem);
+      right: 0;
+      width: 7rem;
+    }
+    .page-header.has-art :global(.page-title),
+    .page-header.has-art .page-stamp {
+      margin-right: 7.25rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .page-header-art {
+      width: 5.5rem;
+    }
+    .page-header.has-art :global(.page-title),
+    .page-header.has-art .page-stamp {
+      margin-right: 5.75rem;
+    }
+  }
+</style>

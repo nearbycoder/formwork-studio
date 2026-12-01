@@ -1,0 +1,67 @@
+---
+/** The dietary key and allergen statement printed under every menu. */
+import { site } from '../site.config';
+
+interface Props {
+  footnote?: string;
+}
+const { footnote } = Astro.props;
+const labels = Object.values(site.dietary);
+---
+
+<aside class="legend" aria-labelledby="legend-title">
+  <h2 id="legend-title" class="legend-title">Dietary key &amp; allergens</h2>
+  <dl class="legend-key">
+    {
+      labels.map((l) => (
+        <div>
+          <dt>
+            <span class="diet-tag">{l.abbr}</span>
+          </dt>
+          <dd>{l.label}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="legend-notice">{site.allergenNotice}</p>
+  {footnote && <p class="legend-foot">{footnote}</p>}
+  <p class="legend-foot">{site.menuFootnote}</p>
+</aside>
+
+<style>
+  .legend {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    break-inside: avoid;
+  }
+  .legend-title {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    font-stretch: normal;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  .legend-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+  }
+  .legend-key div {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+  .legend-notice {
+    line-height: 1.5;
+  }
+  .legend-foot {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+</style>

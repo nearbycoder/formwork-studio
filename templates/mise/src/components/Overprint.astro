@@ -1,0 +1,18 @@
+---
+/**
+ * A heading printed in two inks: the text in ink B with a misregistered ink-A
+ * plate underneath (see `.overprint` in global.css). The plate is generated
+ * content with an empty text alternative, so the heading is only read once.
+ *
+ * Usage: <Overprint as="h1" text="Wine list" class="title" />
+ */
+interface Props {
+  as?: 'h1' | 'h2' | 'h3' | 'p' | 'span';
+  text: string;
+  id?: string;
+  class?: string;
+}
+const { as: Tag = 'h2', text, id, class: className } = Astro.props;
+---
+
+<Tag class:list={['overprint', className]} data-plate={text} id={id}><span>{text}</span></Tag>

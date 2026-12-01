@@ -1,0 +1,77 @@
+title: Drinks
+summary: Spritzes, short stirred cocktails, low- and no-alcohol drinks, and beer and cider from just up the road.
+served: Every service
+order: 3
+motif: cocktail
+intro: Our bar runs on vermouth, local cider and things we've pickled, so the cocktails are bright and on the lighter side. Ask the bartender for something off-list.
+updated: 2026-11-24
+sections:
+  - title: Spritzes & aperitivo
+    items:
+      - name: Pink grapefruit spritz
+        description: Rosé vermouth, grapefruit, pét-nat
+        price: 13
+      - name: Cannery spritz
+        description: House bitter aperitivo, soda, green olive
+        price: 13
+        favourite: true
+      - name: Sherry & tonic
+        description: Fino, tonic, lemon peel
+        price: 12
+      - name: Vermouth on ice
+        description: Ask what's open — we keep four, from blanc to rosso
+        price: 10
+  - title: Cocktails
+    items:
+      - name: Dirty Martini
+        description: Gin, dry vermouth, olive brine, two Gildas on the side
+        price: 16
+      - name: Pickle Gibson
+        description: Vodka, blanc vermouth, pickled shallot
+        price: 15
+      - name: Late Harvest Negroni
+        description: Gin, apple-infused bitter, sweet vermouth
+        price: 15
+      - name: Mezcal Paloma
+        description: Mezcal, grapefruit, lime, salt
+        price: 15
+      - name: Espresso Martini
+        description: Vodka, cold brew, coffee liqueur
+        price: 15
+  - title: Low & no
+    items:
+      - name: Shrub & soda
+        description: Rhubarb and pink peppercorn shrub
+        price: 7
+        tags: [vg, gf]
+      - name: Zero spritz
+        description: Alcohol-free aperitivo, verjus, soda
+        price: 9
+        tags: [vg, gf]
+      - name: Kombucha on tap
+        description: From our friends at Wren Ferments
+        price: 7
+        tags: [vg, gf]
+      - name: Sparkling tea
+        description: Single-estate, bottle-fermented, served like wine
+        prices: { Glass: 9, Bottle: 38 }
+        tags: [vg, gf]
+  - title: Beer & cider
+    items:
+      - name: Tidewater Pils
+        producer: Saltyard Brewing
+        origin: Larkport, Maine
+        description: Crisp, a little grassy
+        price: 8
+      - name: Farmhouse saison
+        producer: Ironleaf Farm Brewery
+        origin: Hollis, Maine
+        description: Dry, peppery, cloudy
+        price: 9
+      - name: Wild apple cider
+        producer: Two Orchards
+        origin: Hollis, Maine
+        description: Dry, tannic, a little funky
+        prices: { Glass: 9, Bottle: 34 }
+        tags: [gf]
+footnote: We serve alcohol to guests aged 21 and over and may ask for ID.

@@ -1,0 +1,23 @@
+---
+/** Dietary labels for a menu item: visible abbreviations, full words for screen readers. */
+import { site, type DietaryKey } from '../site.config';
+
+interface Props {
+  tags: DietaryKey[];
+}
+const { tags } = Astro.props;
+const labels = tags.map((t) => site.dietary[t]);
+---
+
+{
+  labels.length > 0 && (
+    <span class="mi-tags">
+      <span class="diet-tags" aria-hidden="true">
+        {labels.map((l) => (
+          <span class="diet-tag">{l.abbr}</span>
+        ))}
+      </span>
+      <span class="visually-hidden">({labels.map((l) => l.label.toLowerCase()).join(', ')})</span>
+    </span>
+  )
+}

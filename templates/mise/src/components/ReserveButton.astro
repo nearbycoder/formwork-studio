@@ -1,0 +1,50 @@
+---
+/**
+ * "Book a table" — links to your reservations platform (site.config.ts → reservations.url).
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  variant?: 'primary' | 'pop' | 'plain';
+  size?: 'small' | 'normal';
+  /** Show the short label ("Book") on narrow screens. */
+  responsive?: boolean;
+  class?: string;
+}
+const { variant = 'primary', size = 'normal', responsive = false, class: className } = Astro.props;
+const { label, shortLabel, url } = site.reservations;
+---
+
+<a
+  class:list={['button', variant !== 'plain' && `button-${variant}`, size === 'small' && 'button-small', { responsive }, className]}
+  href={url}
+  rel="noopener"
+  aria-label={`${label} (reservations site)`}
+>
+  {
+    responsive ? (
+      <>
+        <span class="label-long">{label}</span>
+        <span class="label-short">{shortLabel}</span>
+      </>
+    ) : (
+      <span>{label}</span>
+    )
+  }
+  <Icon name="arrow-up-right" />
+</a>
+
+<style>
+  .label-short {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .responsive .label-long {
+      display: none;
+    }
+    .responsive .label-short {
+      display: inline;
+    }
+  }
+</style>

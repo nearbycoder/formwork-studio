@@ -1,0 +1,25 @@
+# Press quotes shown on the home and story pages.
+- id: larkport-ledger
+  quote: The best Tuesday-night oysters in Larkport, and a wine list that reads like a zine.
+  outlet: The Larkport Ledger
+  author: Dana Whitlock
+  date: 2026-03-14
+  order: 1
+- id: coastal-table
+  quote: Rafa Mendieta cooks the kind of food you want to eat three times a week — bright, salty and quietly brilliant.
+  outlet: Coastal Table
+  date: 2025-10-02
+  order: 2
+- id: pour-weekly
+  quote: June Oduya's list is short, fearless and fun. Let her pick.
+  outlet: Pour Weekly
+  order: 3
+- id: northeast-eats
+  quote: A neighbourhood restaurant that happens to be one of the best places to eat on this stretch of coast.
+  outlet: Northeast Eats Guide
+  date: 2026-01-20
+  order: 4
+- id: weekend-food-show
+  quote: Go for the mussels. Stay for the third glass of pét-nat.
+  outlet: The Weekend Food Show, WLKP
+  order: 5

@@ -1,0 +1,39 @@
+# Private dining spaces, shown on the private dining page and in the enquiry form.
+- id: cellar-room
+  name: The Cellar Room
+  summary: Our private room downstairs, lined with wine racks and lit by candles. A long oak table for birthdays, rehearsal dinners and team nights.
+  seated: 14
+  standing: 22
+  minimumSpend: 900
+  minimumNote: Minimum spend $900 Sun–Thu, $1,400 Fri–Sat, before tax and gratuity.
+  features:
+    - Your own playlist and lighting
+    - Screen and speaker for toasts
+    - Set menu or sharing feast
+  motif: bottle
+  order: 1
+- id: the-counter
+  name: The Counter
+  summary: Eight stools along the pass. Rafa cooks a set menu in front of you and June pours a glass with every course.
+  seated: 8
+  minimumSpend: 680
+  minimumNote: Set menu $85 per guest, pairing $45. Book the whole counter for parties of six to eight.
+  features:
+    - Chef's choice set menu
+    - Wine pairing from June
+    - Early (5pm) or late (8:30pm) seating
+  motif: fish
+  order: 2
+- id: whole-house
+  name: The Whole Place
+  summary: Take over the restaurant, bar and terrace for a wedding party, launch or celebration. We'll move the tables however you like.
+  seated: 60
+  standing: 90
+  minimumSpend: 6500
+  minimumNote: Minimum spend from $6,500 on Sundays and Mondays; ask about other nights.
+  features:
+    - Oyster bar and shuckers
+    - Custom menus and cocktails
+    - Flowers and cake by our favourite local makers
+  motif: tin
+  order: 3

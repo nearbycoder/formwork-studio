@@ -1,0 +1,233 @@
+/* ==========================================================================
+   Mise — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --ink-*,
+   --font-*, --step-*, --space-*), so re-theming the site means editing this file.
+
+   The look is a two-colour risograph print: a fluorescent ink (A) and a second
+   ink (B) on off-white paper. Where they overlap they "overprint" into a third
+   colour (AB). Plate A is decorative only — it never carries text on paper.
+
+   1. Primitives        paper, ink and the three ink sets
+   2. Semantic tokens   light mode (default)
+   3. Dark mode         "late service": ink-black paper, glowing inks
+   4. Colour presets    [data-preset="green-orange" | "yellow-violet"]
+   5. Type, space, layout, texture, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --paper-50: #fbf8f2;
+  --paper-100: #f6f1e7;
+  --paper-200: #ede6d8;
+  --paper-300: #d8cfbd;
+  --ink-900: #17162e;
+  --ink-700: #34324f;
+  --ink-600: #4f4c68;
+
+  --night-950: #0d0c12;
+  --night-900: #131119;
+  --night-800: #1c1924;
+  --night-700: #282433;
+  --night-600: #3d3749;
+  --night-300: #b0a9c0;
+  --night-200: #d6cfe0;
+  --night-100: #f3ede2;
+
+  /* Pink + cobalt (default preset) */
+  --pink: #ff48b0;
+  --cobalt: #1f4bc9;
+  --pink-cobalt: #1f158b; /* overprint: pink × cobalt */
+  --pink-tint: #f8ccdf;
+  --cobalt-tint: #d9e0f7;
+  --pink-night: #ff5fbe;
+  --cobalt-night: #8a9fff;
+  --pink-cobalt-night: #c9b2ff;
+  --pink-tint-night: #3a1d34;
+  --cobalt-tint-night: #1f2240;
+
+  /* Fluoro orange + deep green */
+  --orange: #ff6b2c;
+  --green: #0b6b45;
+  --orange-green: #0b2d0c;
+  --orange-tint: #f9d5bf;
+  --green-tint: #d3e5d8;
+  --orange-night: #ff7a3d;
+  --green-night: #3fd68e;
+  --orange-green-night: #f2d46b;
+  --orange-tint-night: #3a221d;
+  --green-tint-night: #16302a;
+
+  /* Yellow + violet */
+  --yellow: #ffd60a;
+  --violet: #5235b8;
+  --yellow-violet: #522c07;
+  --yellow-tint: #f8ebb6;
+  --violet-tint: #e3dcf3;
+  --yellow-night: #ffe14d;
+  --violet-night: #b7a2ff;
+  --yellow-violet-night: #ffc98c;
+  --yellow-tint-night: #383120;
+  --violet-tint-night: #252040;
+
+  /* 2. Semantic tokens (light) --------------------------------------------- */
+  --color-bg: var(--paper-100);
+  --color-bg-raised: var(--paper-50);
+  --color-bg-sunken: var(--paper-200);
+  --color-text: var(--ink-900);
+  --color-text-soft: var(--ink-700);
+  --color-text-muted: var(--ink-600);
+  --color-rule: var(--ink-900);
+  --color-rule-soft: var(--paper-300);
+
+  /* The two inks and their overprint. */
+  --ink-a: var(--pink); /* fluorescent: fills, plates, highlights — never text on paper */
+  --ink-b: var(--cobalt); /* second ink: headings, links, buttons */
+  --ink-ab: var(--pink-cobalt); /* overprint: hover states, small accents */
+  --tint-a: var(--pink-tint);
+  --tint-b: var(--cobalt-tint);
+
+  --color-accent: var(--ink-b);
+  --color-accent-hover: var(--ink-ab);
+  --color-on-accent: var(--paper-50);
+  --color-pop: var(--ink-a);
+  --color-on-pop: var(--ink-900);
+  --color-focus: var(--ink-ab);
+  --color-selection: var(--tint-a);
+  --color-ok: #136a3c;
+  --color-error: #b3123f;
+
+  /* How plates combine: ink on paper darkens (multiply). */
+  --blend: multiply;
+  
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-bricolage), 'Arial Narrow', Arial, sans-serif;
+  --font-text: var(--font-bricolage), Arial, sans-serif;
+  --font-mono: var(--font-courier), 'Courier New', Courier, monospace;
+
+  /* Bricolage Grotesque's width axis: 75% (condensed) → 100% (normal). */
+  --wdth-condensed: 80%;
+  --wdth-semi: 90%;
+  --wdth-normal: 100%;
+  /* Display weight for the condensed headlines (Bricolage runs 200–800). */
+  --weight-display: 740;
+
+  --step--2: clamp(0.78rem, 0.76rem + 0.08vw, 0.84rem);
+  --step--1: clamp(0.875rem, 0.85rem + 0.11vw, 0.95rem);
+  --step-0: clamp(1.0625rem, 1.02rem + 0.19vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.17rem + 0.37vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.35rem + 0.67vw, 1.95rem);
+  --step-3: clamp(1.85rem, 1.56rem + 1.3vw, 2.75rem);
+  --step-4: clamp(2.3rem, 1.76rem + 2.4vw, 4rem);
+  --step-5: clamp(2.8rem, 1.92rem + 3.9vw, 5.5rem);
+  --step-6: clamp(3.2rem, 1.8rem + 6.2vw, 7.5rem);
+  --step-hero: clamp(3.4rem, 1.2rem + 9.6vw, 10.5rem);
+
+  --leading-crush: 0.86;
+  --leading-tight: 0.95;
+  --leading-snug: 1.15;
+  --leading-normal: 1.55;
+  --tracking-caps: 0.12em;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.23rem + 0.07vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.47rem + 0.15vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.22vw, 0.9rem);
+  --space-s: clamp(1rem, 0.93rem + 0.3vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.44vw, 1.8rem);
+  --space-l: clamp(2rem, 1.87rem + 0.59vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.89vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.22vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.83rem + 5.19vw, 8.5rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 86rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.75rem);
+  --measure: 64ch;
+  --rule: 2px;
+  --rule-thin: 1px;
+  --radius: 3px;
+  --shadow-offset: 5px;
+
+  /* Texture ---------------------------------------------------------------- */
+  /* Paper fibre: a sparse speckle tile generated by an SVG noise filter. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.086 0 0 0 0 0.18 0 0 0 3.1 -2.12'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Uneven ink coverage on solid floods: paper-coloured flecks. */
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.98 0 0 0 0 0.97 0 0 0 0 0.94 0 0 0 3.6 -2.45'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Rubber-stamp ink: an opaque mask with tiny gaps where the stamp missed. */
+  --stamp-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -11 7.9'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23s)'/%3E%3C/svg%3E");
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 160ms;
+  --duration: 320ms;
+}
+
+/* 3. Dark mode — "late service" ---------------------------------------------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-900);
+  --color-bg-raised: var(--night-800);
+  --color-bg-sunken: var(--night-950);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: var(--night-300);
+  --color-rule: var(--night-100);
+  --color-rule-soft: var(--night-600);
+
+  --ink-a: var(--pink-night);
+  --ink-b: var(--cobalt-night);
+  --ink-ab: var(--pink-cobalt-night);
+  --tint-a: var(--pink-tint-night);
+  --tint-b: var(--cobalt-tint-night);
+
+  --color-on-accent: var(--night-900);
+  --color-on-pop: var(--night-900);
+  --color-focus: var(--ink-a);
+  --color-selection: var(--pink-tint-night);
+  --color-ok: #7fe0a8;
+  --color-error: #ff8fb0;
+
+  /* Light, not ink: fluoro plates glow where they overlap. */
+  --blend: screen;
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ---------------------------------------------------------- */
+:root[data-preset='green-orange'] {
+  --ink-a: var(--orange);
+  --ink-b: var(--green);
+  --ink-ab: var(--orange-green);
+  --tint-a: var(--orange-tint);
+  --tint-b: var(--green-tint);
+  --color-selection: var(--orange-tint);
+}
+:root[data-preset='green-orange'][data-theme='dark'] {
+  --ink-a: var(--orange-night);
+  --ink-b: var(--green-night);
+  --ink-ab: var(--orange-green-night);
+  --tint-a: var(--orange-tint-night);
+  --tint-b: var(--green-tint-night);
+  --color-selection: var(--orange-tint-night);
+}
+:root[data-preset='yellow-violet'] {
+  --ink-a: var(--yellow);
+  --ink-b: var(--violet);
+  --ink-ab: var(--yellow-violet);
+  --tint-a: var(--yellow-tint);
+  --tint-b: var(--violet-tint);
+  --color-selection: var(--yellow-tint);
+}
+:root[data-preset='yellow-violet'][data-theme='dark'] {
+  --ink-a: var(--yellow-night);
+  --ink-b: var(--violet-night);
+  --ink-ab: var(--yellow-violet-night);
+  --tint-a: var(--yellow-tint-night);
+  --tint-b: var(--violet-tint-night);
+  --color-selection: var(--yellow-tint-night);
+}

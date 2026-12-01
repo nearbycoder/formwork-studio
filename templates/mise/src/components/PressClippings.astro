@@ -1,0 +1,77 @@
+---
+/** Press quotes as taped-in newspaper clippings. */
+import { getCollection } from 'astro:content';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  limit?: number;
+}
+const { limit = 3 } = Astro.props;
+const quotes = (await getCollection('press')).sort((a, b) => a.data.order - b.data.order).slice(0, limit);
+const tilts = [-2, 1.5, -1, 2.2, -1.6];
+---
+
+<ul class="clippings">
+  {
+    quotes.map((q, i) => (
+      <li class="clipping taped" style={`--tilt: ${tilts[i % tilts.length]}deg; --tape-tilt: ${-tilts[i % tilts.length] * 1.5}deg`}>
+        <figure>
+          <blockquote>
+            <p>“{q.data.quote}”</p>
+          </blockquote>
+          <figcaption>
+            <cite>{q.data.url ? <a href={q.data.url} rel="noopener">{q.data.outlet}</a> : q.data.outlet}</cite>
+            {q.data.author && <span>{q.data.author}</span>}
+            {q.data.date && <span>{formatDate(q.data.date)}</span>}
+          </figcaption>
+        </figure>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .clippings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    padding: var(--space-s) 0 0;
+    list-style: none;
+  }
+  .clipping {
+    padding: var(--space-m) var(--space-m) var(--space-s);
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-rule-soft);
+    box-shadow: 0 1px 0 var(--color-rule-soft), 3px 4px 0 rgb(23 22 46 / 0.08);
+    transform: rotate(var(--tilt));
+  }
+  blockquote p {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+    font-stretch: var(--wdth-semi);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    margin-top: var(--space-s);
+    padding-top: var(--space-2xs);
+    border-top: 1.5px dashed var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  cite {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  cite a {
+    color: inherit;
+  }
+</style>

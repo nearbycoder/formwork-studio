@@ -1,0 +1,131 @@
+---
+/** A journal post: riso cover (or photo), date, title and author. */
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { url } from '../lib/url';
+import { formatDate, isoDate, readingTime } from '../lib/format';
+import Riso from './Riso.astro';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  headingLevel?: 'h2' | 'h3';
+  index?: number;
+}
+const { post, headingLevel = 'h3', index = 0 } = Astro.props;
+const Heading = headingLevel;
+const author = await getEntry(post.data.author);
+const tones = ['tint-a', 'tint-b', 'paper'];
+---
+
+<article class="journal-card">
+  <div class:list={['jc-cover', tones[index % tones.length]]}>
+    {
+      post.data.cover ? (
+        <Picture src={post.data.cover} alt={post.data.coverAlt ?? ''} widths={[400, 800]} sizes="(min-width: 60rem) 30vw, 90vw" formats={['avif', 'webp']} />
+      ) : (
+        <>
+          <span class="halftone-corner jc-corner" aria-hidden="true" />
+          <Riso motif={post.data.motif} seed={`journal-${post.id}`} class="jc-art" />
+        </>
+      )
+    }
+  </div>
+  <p class="jc-meta">
+    <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+    <span>{readingTime(post.body)} min read</span>
+  </p>
+  <Heading class="jc-title">
+    <a href={url(`/journal/${post.id}/`)}>{post.data.title}</a>
+  </Heading>
+  {author && <p class="jc-author">By {author.data.name}</p>}
+</article>
+
+<style>
+  .journal-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .jc-cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin-bottom: var(--space-2xs);
+    overflow: hidden;
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    isolation: isolate;
+  }
+  .jc-cover.tint-a {
+    background: var(--tint-a);
+  }
+  .jc-cover.tint-b {
+    background: var(--tint-b);
+  }
+  .jc-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .jc-corner {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 70%;
+    height: 90%;
+    z-index: -1;
+  }
+  .jc-cover :global(.jc-art) {
+    width: 58%;
+    transition: transform var(--duration) var(--ease-bounce);
+  }
+  .journal-card:hover :global(.jc-art) {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  .jc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .jc-title {
+    font-size: var(--step-2);
+    font-weight: 720;
+    font-stretch: var(--wdth-semi);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .jc-title a {
+    text-decoration: none;
+  }
+  .jc-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .journal-card:hover .jc-title a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 3px;
+  }
+  .jc-title a:focus-visible {
+    outline: none;
+  }
+  .journal-card:focus-within {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+  .jc-author {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+</style>

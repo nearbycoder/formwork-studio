@@ -1,0 +1,676 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Overprint from '../components/Overprint.astro';
+import Riso from '../components/Riso.astro';
+import Icon from '../components/Icon.astro';
+import ReserveButton from '../components/ReserveButton.astro';
+import Ticker from '../components/Ticker.astro';
+import MenuCard from '../components/MenuCard.astro';
+import EventCard from '../components/EventCard.astro';
+import PressClippings from '../components/PressClippings.astro';
+import JournalCard from '../components/JournalCard.astro';
+import FaqList from '../components/FaqList.astro';
+import HoursTable from '../components/HoursTable.astro';
+import MapArt from '../components/MapArt.astro';
+import GiftCard from '../components/GiftCard.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { splitEvents } from '../lib/events';
+import { restaurantSchema } from '../lib/schema';
+
+const menus = (await getCollection('menus')).sort((a, b) => a.data.order - b.data.order);
+const events = await getCollection('events', ({ data }) => import.meta.env.DEV || !data.draft);
+const { upcoming, recurring } = splitEvents(events);
+const nextEvents = upcoming.slice(0, 3);
+const oysterHour = recurring[0];
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const faqs = (await getCollection('faqs', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = restaurantSchema({
+  siteUrl,
+  image: absoluteUrl('/og/index.png', Astro.site),
+  menuUrls: menus.map((m) => absoluteUrl(`/menus/${m.id}/`, Astro.site)),
+});
+
+const headline = 'Small plates, wild wine & oysters till late.';
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- Hero ------------------------------------------------------------- -->
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="stamp stamp-double hero-stamp">Est. {site.founded} · {site.address.neighbourhood}</p>
+      <h1 id="hero-title" class="hero-title overprint" data-plate={headline}><span>{headline}</span></h1>
+      <p class="lede">
+        {site.name} is a neighbourhood restaurant and natural-wine bar on {site.address.street} in {site.address.locality}. Walk-ins are
+        always welcome at the bar.
+      </p>
+      <div class="hero-actions">
+        <ReserveButton />
+        <a class="link-arrow" href={url('/menus/')}>See tonight's menus <Icon name="arrow" /></a>
+      </div>
+      <ul class="hero-facts">
+        <li><Icon name="clock" /> Dinner Tue–Sun from 5pm</li>
+        <li><Icon name="utensils" /> Brunch Sat &amp; Sun, 10am</li>
+        <li><Icon name="glass" /> Bar &amp; counter kept for walk-ins</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <span class="halftone-disc hero-sun"></span>
+      <div class="hero-main"><Riso motif="oyster" seed="hero-oyster" tilt={-6} printIn /></div>
+      <div class="hero-glass"><Riso motif="wine-glass" seed="hero-glass" tilt={10} printIn /></div>
+      <div class="hero-tomato"><Riso motif="tomato" seed="hero-tomato" tilt={-10} printIn /></div>
+      <div class="hero-lemon"><Riso motif="lemon" seed="hero-lemon" tilt={-16} /></div>
+    </div>
+    {
+      oysterHour && (
+        <a class="hero-sticker" href={url(`/events/${oysterHour.id}/`)}>
+          <span class="sticker-top">{oysterHour.data.title}</span>
+          <span class="sticker-big">$2</span>
+          <span class="sticker-bottom">{oysterHour.data.recurring}</span>
+        </a>
+      )
+    }
+  </section>
+
+  <Ticker words={['Oysters', 'Pét-nat', 'Sourdough', 'Gildas', 'Skin contact', 'Supper clubs', 'Brunch', 'Mussels in cider']} />
+
+  <!-- Menus -------------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="menus-title">
+    <div class="section-head">
+      <div>
+        <span class="label label-accent">The menus</span>
+        <h2 id="menus-title">Four little zines, reprinted every week</h2>
+      </div>
+      <a class="link-arrow" href={url('/menus/')}>All menus &amp; dietary key <Icon name="arrow" /></a>
+    </div>
+    <div class="menu-grid">
+      {menus.map((m, i) => <MenuCard menu={m} index={i} />)}
+    </div>
+  </section>
+
+  <!-- Events -------------------------------------------------------------- -->
+  {
+    nextEvents.length > 0 && (
+      <section class="section events container" aria-labelledby="events-title">
+        <div class="section-head">
+          <div>
+            <span class="label label-accent">On the calendar</span>
+            <h2 id="events-title">Supper clubs, tastings &amp; nights out</h2>
+          </div>
+          <a class="link-arrow" href={url('/events/')}>
+            Every event &amp; weekly special <Icon name="arrow" />
+          </a>
+        </div>
+        <div class="event-list">
+          {nextEvents.map((e) => (
+            <EventCard event={e} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Private dining --------------------------------------------------------- -->
+  <section class="private flood-a zigzag-top zigzag-bottom" aria-labelledby="private-title">
+    <div class="container private-inner">
+      <div class="private-copy">
+        <span class="label">Private dining &amp; parties</span>
+        <h2 id="private-title">The Cellar Room, the counter or the whole place</h2>
+        <p>
+          Birthdays, rehearsal dinners, team nights and launches for {spaces[1]?.data.seated ?? 8} to {spaces.at(-1)?.data.standing ?? 90} guests,
+          with a set menu from Rafa and wine chosen by June. Sam will plan every detail with you.
+        </p>
+        <div class="private-actions">
+          <a class="button button-primary" href={url('/private-dining/')}>Plan a private event <Icon name="arrow" /></a>
+          <a class="private-mail" href={`mailto:${site.contact.eventsEmail}`}>{site.contact.eventsEmail}</a>
+        </div>
+      </div>
+      <ul class="private-spaces">
+        {
+          spaces.map((s) => (
+            <li>
+              <span class="ps-num">{s.data.seated}</span>
+              <span class="ps-name">{s.data.name}</span>
+              <span class="ps-cap">seated{s.data.standing ? ` · ${s.data.standing} standing` : ''}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Story ------------------------------------------------------------------ -->
+  <section class="section container story" aria-labelledby="story-title">
+    <div class="story-art">
+      {
+        team.slice(0, 2).map((p, i) => (
+          <figure class:list={['story-portrait', `sp-${i}`]}>
+            <Riso motif={p.data.motif} backdrop="glow" seed={`story-${p.id}`} />
+            <figcaption class="stamp stamp-double">
+              {p.data.name.split(' ')[0]} · {p.data.role.split(' & ')[0]}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="story-copy">
+      <span class="label label-accent">Our story</span>
+      <Overprint as="h2" id="story-title" text="A net loft, a wood grill and a lot of wine" class="story-title" />
+      <p class="lede">
+        Rafa and June opened {site.name} in {site.founded} in a former net-mending loft on {site.address.street}, with twelve stools, one
+        oyster knife and a wine list written on a chalkboard.
+      </p>
+      <p>
+        The room has grown, the list has not got any more serious, and most of what we cook still comes off the boats and farms within
+        forty miles of the harbour.
+      </p>
+      <a class="link-arrow" href={url('/story/')}>Meet the team <Icon name="arrow" /></a>
+    </div>
+  </section>
+
+  <section class="section container press" aria-labelledby="press-title">
+    <h2 id="press-title" class="label label-accent">What people are saying</h2>
+    <PressClippings limit={3} />
+  </section>
+
+  <!-- Journal ---------------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="journal-title">
+    <div class="section-head">
+      <div>
+        <span class="label label-accent">The journal</span>
+        <h2 id="journal-title">Notes from the pass, the oven &amp; the cellar</h2>
+      </div>
+      <a class="link-arrow" href={url('/journal/')}>Read the journal <Icon name="arrow" /></a>
+    </div>
+    <div class="journal-grid">
+      {posts.map((p, i) => <JournalCard post={p} index={i} />)}
+    </div>
+  </section>
+
+  <!-- Visit -------------------------------------------------------------------- -->
+  <section class="section container visit" aria-labelledby="visit-title">
+    <div class="visit-info">
+      <span class="label label-accent">Visit</span>
+      <Overprint as="h2" id="visit-title" text="Come hungry, come thirsty" class="visit-title" />
+      <address class="visit-address">
+        {site.address.street}, {site.address.locality}, {site.address.region} {site.address.postalCode}
+      </address>
+      <HoursTable />
+      <div class="visit-actions">
+        <ReserveButton />
+        <a class="link-arrow" href={url('/visit/')}>Directions &amp; access <Icon name="arrow" /></a>
+      </div>
+      <p class="small-print">{site.reservations.note}</p>
+    </div>
+    <div class="visit-map">
+      <MapArt />
+    </div>
+  </section>
+
+  <section class="section container faq-gift" aria-labelledby="faq-title">
+    <div>
+      <div class="section-head">
+        <div>
+          <span class="label label-accent">Good to know</span>
+          <h2 id="faq-title">Questions we hear a lot</h2>
+        </div>
+      </div>
+      <FaqList items={faqs.map((f) => f.data)} />
+      <a class="link-arrow faq-more" href={url('/faq/')}>All questions &amp; answers <Icon name="arrow" /></a>
+    </div>
+    <GiftCard />
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero ---------------------------------------------------------------------- */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  .hero-stamp {
+    --stamp-tilt: -4deg;
+  }
+  .hero-title {
+    font-size: clamp(3.3rem, 1rem + 8.6vw, 9.4rem);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: var(--leading-crush);
+    letter-spacing: -0.02em;
+    max-width: 9.5ch;
+  }
+  .hero .lede {
+    max-width: 40ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+  }
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .hero-facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+  .hero-facts :global(svg) {
+    color: var(--color-accent);
+  }
+
+  .hero-art {
+    position: relative;
+    aspect-ratio: 1 / 1.05;
+    width: 100%;
+    max-width: 38rem;
+    justify-self: center;
+  }
+  .hero-sun {
+    position: absolute;
+    inset: 0 -2% 4% 4%;
+  }
+  .hero-art > div {
+    position: absolute;
+  }
+  .hero-main {
+    width: 78%;
+    left: 10%;
+    top: 16%;
+  }
+  .hero-glass {
+    width: 46%;
+    right: -4%;
+    top: -4%;
+  }
+  .hero-tomato {
+    width: 42%;
+    left: -6%;
+    bottom: -2%;
+  }
+  .hero-lemon {
+    width: 28%;
+    left: 2%;
+    top: 2%;
+  }
+  .hero-sticker {
+    position: absolute;
+    right: calc(var(--gutter) + 2%);
+    bottom: var(--space-xl);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 9.5rem;
+    aspect-ratio: 1;
+    padding: 1rem;
+    border: var(--rule) solid var(--color-text);
+    border-radius: 50%;
+    background: var(--ink-b);
+    color: var(--color-on-accent);
+    text-align: center;
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    box-shadow: 5px 5px 0 var(--ink-a);
+    transform: rotate(12deg);
+    transition: transform var(--duration) var(--ease-bounce);
+  }
+  .hero-sticker:hover {
+    color: var(--color-on-accent);
+    transform: rotate(0deg) scale(1.06);
+  }
+  .sticker-big {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+
+  /* Menus --------------------------------------------------------------------- */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding-top: var(--space-xs);
+  }
+
+  /* Events -------------------------------------------------------------------- */
+  .event-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-l);
+  }
+
+  /* Private dining -------------------------------------------------------------- */
+  .private {
+    --zz: 22px;
+    margin-block: var(--space-xl);
+    padding-block: calc(var(--space-2xl) + 11px);
+  }
+  .private-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .private-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .private .label {
+    color: inherit;
+  }
+  .private h2 {
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+  }
+  .private-copy p {
+    max-width: 48ch;
+  }
+  .private-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+  .private .button-primary {
+    --btn-plate: var(--color-text);
+  }
+  .private-mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: inherit;
+  }
+  .private-mail:hover {
+    color: inherit;
+  }
+  .private-spaces {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .private-spaces li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-s);
+    align-items: baseline;
+    padding: var(--space-s) var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    color: var(--color-text);
+  }
+  .private-spaces li:nth-child(2) {
+    transform: rotate(-1.2deg) translateX(-0.75rem);
+  }
+  .ps-num {
+    grid-row: span 2;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.85;
+    color: var(--ink-b);
+  }
+  .ps-name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 720;
+    font-stretch: var(--wdth-semi);
+  }
+  .ps-cap {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+
+  /* Story --------------------------------------------------------------------- */
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .story-art {
+    position: relative;
+    min-height: 30rem;
+  }
+  .story-portrait {
+    position: absolute;
+    width: 58%;
+    padding: var(--space-m) var(--space-m) var(--space-xl);
+    border: var(--rule) solid var(--color-text);
+    background: var(--tint-a);
+    box-shadow: 7px 7px 0 var(--ink-b);
+  }
+  .story-portrait figcaption {
+    position: absolute;
+    left: var(--space-s);
+    bottom: var(--space-s);
+    background: var(--color-bg);
+  }
+  .sp-0 {
+    left: 0;
+    top: 0;
+    padding: var(--space-xl) var(--space-m) var(--space-m);
+    transform: rotate(-3deg);
+  }
+  .sp-0 figcaption {
+    top: var(--space-s);
+    bottom: auto;
+  }
+  .sp-1 {
+    right: 0;
+    bottom: 0;
+    background: var(--tint-b);
+    transform: rotate(2.5deg);
+  }
+  .story-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .story-copy :global(.story-title) {
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    max-width: 13ch;
+  }
+  .story-copy p:not(.lede) {
+    max-width: 50ch;
+    color: var(--color-text-soft);
+  }
+  .press {
+    padding-top: 0;
+  }
+  .press h2 {
+    margin-bottom: var(--space-l);
+  }
+
+  /* Journal -------------------------------------------------------------------- */
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+
+  /* Visit ---------------------------------------------------------------------- */
+  .visit {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .visit-info {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .visit-info :global(.visit-title) {
+    font-size: var(--step-5);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  .visit-address {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    margin-bottom: var(--space-2xs);
+  }
+  .visit-info :global(table),
+  .visit-info :global(.hours-note) {
+    width: 100%;
+  }
+  .visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-xs);
+  }
+  .visit-map {
+    position: sticky;
+    top: var(--space-l);
+  }
+
+  .faq-gift {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-top: 0;
+  }
+  .faq-more {
+    margin-top: var(--space-s);
+  }
+
+  /* Responsive ------------------------------------------------------------------ */
+  @media (max-width: 75rem) {
+    .menu-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xl) var(--space-l);
+    }
+  }
+  @media (max-width: 62rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
+      gap: var(--space-s);
+      padding-block: var(--space-l) var(--space-xl);
+    }
+    .hero-art {
+      align-self: start;
+      margin-top: var(--space-2xl);
+    }
+    .hero-sticker {
+      bottom: var(--space-l);
+      width: 8.25rem;
+    }
+    .private-inner,
+    .story,
+    .visit,
+    .faq-gift {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .story-art {
+      min-height: 26rem;
+      max-width: 36rem;
+    }
+    .journal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .visit-map {
+      position: static;
+    }
+  }
+  @media (max-width: 48rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-art {
+      max-width: 30rem;
+      width: 88%;
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 40rem) {
+    .menu-grid,
+    .journal-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .menu-grid {
+      gap: var(--space-l);
+    }
+    .hero-art {
+      width: 100%;
+    }
+    .hero-sticker {
+      right: var(--gutter);
+      bottom: var(--space-m);
+      width: 7rem;
+      font-size: 0.62rem;
+    }
+    .sticker-big {
+      font-size: 2.3rem;
+    }
+    .story-art {
+      min-height: 21rem;
+    }
+    .story-portrait {
+      width: 64%;
+      padding: var(--space-s) var(--space-s) var(--space-xl);
+    }
+  }
+</style>

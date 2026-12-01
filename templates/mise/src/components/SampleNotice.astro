@@ -1,0 +1,28 @@
+---
+/** "Sample text" note shown on policy pages while site.showSampleNotices is true. */
+import { site } from '../site.config';
+interface Props {
+  show?: boolean;
+}
+const { show = true } = Astro.props;
+---
+
+{
+  site.showSampleNotices && show && (
+    <p class="sample-notice">
+      <strong>Sample text.</strong> This page is placeholder wording for the template demo. Replace it with your own policy and have it reviewed
+      before launch.
+    </p>
+  )
+}
+
+<style>
+  .sample-notice {
+    margin-bottom: var(--space-l);
+    padding: var(--space-xs) var(--space-s);
+    border: var(--rule) dashed var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    max-width: var(--measure);
+  }
+</style>

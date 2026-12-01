@@ -1,0 +1,112 @@
+# Dinner menu. Each section lists items with a name, description, price and
+# dietary tags (keys from site.config.ts → dietary: v, vg, gf, n).
+title: Dinner
+summary: Snacks, oysters, small plates for the table and a few bigger things — built around what Larkport's boats and farms bring in.
+served: Tue–Sun · from 5pm
+order: 1
+motif: tomato
+intro: Order a few snacks and small plates to share, then something bigger if you're still hungry. Most tables of two order four or five plates. Everything comes out as soon as it's ready.
+updated: 2026-11-24
+sections:
+  - title: Snacks
+    items:
+      - name: Sourdough & cultured butter
+        description: Kit's 36-hour loaf, still warm, smoked salt
+        price: 7
+        tags: [v]
+      - name: Gilda
+        description: Anchovy, guindilla pepper, gordal olive — one perfect bite
+        price: 6
+        tags: [gf]
+        favourite: true
+      - name: Warm olives
+        description: Castelvetrano and Kalamata, orange peel, fennel seed
+        price: 7
+        tags: [vg, gf]
+      - name: Fried chickpeas
+        description: Smoked paprika, lime, sea salt
+        price: 6
+        tags: [vg, gf]
+      - name: Whipped cod's roe
+        description: Grilled flatbread, breakfast radishes, dill oil
+        price: 12
+      - name: Pickled things
+        description: Whatever's in the jars this week — carrots, beets, chilli
+        price: 6
+        tags: [vg, gf]
+  - title: Oysters & raw
+    note: Oysters from Hollis Point, shucked to order, with shallot mignonette, lemon and our fermented hot sauce.
+    items:
+      - name: Hollis Point oysters
+        description: Cold-water, briny, a clean cucumber finish
+        prices: { Each: 3.5, Half dozen: 19, Dozen: 36 }
+        tags: [gf]
+        favourite: true
+      - name: Scallop crudo
+        description: Day-boat scallops, blood orange, Fresno chilli, brown-butter crumbs
+        price: 18
+      - name: Beef tartare
+        description: Cornichon, shallot, cured egg yolk, potato crisps
+        price: 17
+        tags: [gf]
+  - title: Small plates
+    items:
+      - name: Burnt leeks
+        description: Romesco, toasted hazelnuts, parsley
+        price: 14
+        tags: [vg, gf, n]
+      - name: Chicories & anchovy
+        description: Radicchio, treviso, anchovy-lemon dressing, breadcrumbs
+        price: 13
+      - name: Delicata squash
+        description: Brown butter, sage, ricotta salata, pumpkin seeds
+        price: 15
+        tags: [v, gf]
+      - name: Crispy potatoes
+        description: Garlic aioli, chilli salt
+        price: 10
+        tags: [v, gf]
+      - name: Mussels in cider
+        description: Leeks, crème fraîche, grilled bread for the broth
+        price: 19
+        favourite: true
+      - name: Tomato toast
+        description: Slow-roasted winter tomatoes, whipped feta, oregano
+        price: 12
+        tags: [v]
+  - title: Bigger plates
+    items:
+      - name: Whole grilled hake
+        description: Salsa verde, charred lemon — for two to share
+        price: 54
+        tags: [gf]
+      - name: Pappardelle & beef shin
+        description: Slow-braised shin ragù, parmesan, gremolata
+        price: 28
+      - name: Half chicken
+        description: Brined and roasted, schmaltz potatoes, jus
+        price: 32
+        tags: [gf]
+      - name: Mushrooms & barley
+        description: Wild mushrooms, pearl barley, aged gouda, thyme
+        price: 24
+        tags: [v]
+  - title: Sweets
+    items:
+      - name: Olive oil cake
+        description: Candied kumquat, crème fraîche
+        price: 10
+        tags: [v]
+      - name: Burnt honey custard
+        description: Sesame tuile
+        price: 10
+        tags: [v]
+      - name: Chocolate & rye cookie
+        description: Warm, with flaky salt
+        price: 5
+        tags: [v]
+      - name: Cheese
+        description: One Maine cheese, quince paste, oatcakes
+        price: 14
+        tags: [v]
+footnote: Corkage is $25 per 750 ml bottle, waived when you also buy a bottle from our list.

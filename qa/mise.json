@@ -1,0 +1,28 @@
+{
+  "pages": [
+    "/",
+    "/menus/",
+    "/menus/dinner/",
+    "/menus/wine/",
+    "/events/",
+    "/events/supper-club-winter-citrus/",
+    "/events/oyster-hour/",
+    "/private-dining/",
+    "/story/",
+    "/journal/",
+    "/journal/what-we-mean-by-natural-wine/",
+    "/visit/",
+    "/faq/",
+    "/legal/accessibility/",
+    "/missing-page/"
+  ],
+  "lighthouse": [
+    "/",
+    "/menus/dinner/",
+    "/menus/wine/",
+    "/events/supper-club-winter-citrus/",
+    "/private-dining/",
+    "/journal/what-we-mean-by-natural-wine/",
+    "/visit/"
+  ]
+}

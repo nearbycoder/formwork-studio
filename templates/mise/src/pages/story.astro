@@ -1,0 +1,310 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TeamCard from '../components/TeamCard.astro';
+import PressClippings from '../components/PressClippings.astro';
+import Riso from '../components/Riso.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const bios = await Promise.all(team.map(async (p) => ({ person: p, Content: (await render(p)).Content })));
+const suppliers = (await getCollection('suppliers')).sort((a, b) => a.data.order - b.data.order);
+
+// The story timeline — edit freely.
+const timeline = [
+  { year: site.founded, text: 'Rafa and June sign the lease on a former net-mending loft with twelve stools and a two-burner stove.' },
+  { year: site.founded + 1, text: 'The wood grill goes in, Kit joins with a starter called Gerald, and brunch begins.' },
+  { year: site.founded + 3, text: 'The Cellar Room opens downstairs for private dinners. The first supper club sells out in an afternoon.' },
+  { year: site.founded + 6, text: 'Still twelve stools at the bar. Now forty-four seats, sixty natural wines and a lot more oysters.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Our story', url: absoluteUrl('/story/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Our story"
+  description={`How ${site.name} began, who cooks and pours, and the farms and boats we buy from.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="Our story"
+    stamp={`Since ${site.founded}`}
+    lede={`A neighbourhood restaurant in a net loft on ${site.address.street}: oysters from the bay, vegetables from up the road, bread from our own oven and wine from people who farm their own grapes.`}
+    motif="fish"
+    crumbs={[{ label: 'Our story' }]}
+  />
+
+  <section class="container intro" aria-labelledby="intro-title">
+    <h2 id="intro-title" class="visually-hidden">How it started</h2>
+    <div class="intro-copy prose">
+      <p class="drop">
+        When Rafa came home to Larkport after six years of cooking in other people's kitchens, he had a knife roll, a list of every fisherman
+        he'd ever bought from and a strong opinion about Gildas. June had a car full of wine from growers she'd met on the road and nowhere to
+        pour it.
+      </p>
+      <p>
+        They found a net-mending loft on {site.address.street} with crooked floors, enormous windows and a landlord who liked oysters. Six
+        months, one wood grill and a lot of paint later, {site.name} opened with twelve stools and a menu written on brown paper.
+      </p>
+      <p>
+        We still write the menu every week, after Rafa's morning call with the day boats. We still pour wine we'd want to drink on our night
+        off. And we still keep the bar for walk-ins, because a neighbourhood place should always have room for one more.
+      </p>
+    </div>
+    <ol class="timeline">
+      {
+        timeline.map((t) => (
+          <li>
+            <span class="tl-year">{t.year}</span>
+            <span class="tl-text">{t.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container" aria-labelledby="team-title">
+    <div class="section-head">
+      <div>
+        <span class="label label-accent">The team</span>
+        <h2 id="team-title">The people in the kitchen &amp; on the floor</h2>
+      </div>
+    </div>
+    <div class="team-grid">
+      {
+        bios.map(({ person, Content }, i) => (
+          <TeamCard person={person} index={i}>
+            <details class="bio">
+              <summary>More about {person.data.name.split(' ')[0]}</summary>
+              <div class="bio-body">
+                <Content />
+              </div>
+            </details>
+          </TeamCard>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container suppliers" aria-labelledby="suppliers-title">
+    <div class="suppliers-art" aria-hidden="true">
+      <Riso motif="tomato" backdrop="disc" seed="suppliers" />
+    </div>
+    <div>
+      <span class="label label-accent">Who we buy from</span>
+      <h2 id="suppliers-title" class="suppliers-title">Most of it comes from within forty miles</h2>
+      <ul class="supplier-list">
+        {
+          suppliers.map((s) => (
+            <li>
+              <span class="sup-name">{s.data.name}</span>
+              <span class="sup-what">{s.data.what}</span>
+              <span class="sup-where">{s.data.where}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="press-title">
+    <div class="section-head">
+      <div>
+        <span class="label label-accent">Press</span>
+        <h2 id="press-title">Kind words, cut out &amp; kept</h2>
+      </div>
+    </div>
+    <PressClippings limit={5} />
+  </section>
+
+  <section class="container join" aria-labelledby="join-title">
+    <h2 id="join-title">Want to work with us?</h2>
+    <p>
+      We're always happy to hear from cooks, bakers, servers and people who love wine. Send a short note to <a
+        href={`mailto:${site.contact.email}?subject=Jobs`}>{site.contact.email}</a
+      >.
+    </p>
+    <a class="link-arrow" href={url('/visit/')}>Come and say hello <Icon name="arrow" /></a>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .intro-copy {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .drop::first-letter {
+    float: left;
+    margin: 0.06em 0.1em 0 0;
+    padding: 0.08em 0.12em 0;
+    background: var(--ink-a);
+    color: var(--color-on-pop);
+    font-family: var(--font-display);
+    font-size: 3.6em;
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.82;
+  }
+  .timeline {
+    display: grid;
+    padding: var(--space-m);
+    list-style: none;
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 6px 6px 0 var(--ink-b);
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding-block: var(--space-xs);
+    border-bottom: 1.5px dashed var(--color-rule-soft);
+  }
+  .timeline li:last-child {
+    border-bottom: 0;
+  }
+  .tl-year {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    color: var(--ink-b);
+  }
+  .tl-text {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .bio {
+    margin-top: var(--space-2xs);
+    border-top: var(--rule) solid var(--color-text);
+  }
+  .bio summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+  .bio-body {
+    display: grid;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .suppliers {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .suppliers-art {
+    width: min(100%, 22rem);
+    justify-self: center;
+  }
+  .suppliers-title {
+    margin-block: var(--space-xs) var(--space-l);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 16ch;
+  }
+  .supplier-list {
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule) solid var(--color-text);
+  }
+  .supplier-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+    gap: var(--space-s);
+    align-items: baseline;
+    padding-block: 0.7rem;
+    border-bottom: 1.5px dashed var(--color-rule-soft);
+  }
+  .sup-name {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 700;
+    font-stretch: var(--wdth-semi);
+  }
+  .sup-what {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .sup-where {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+  .join {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    border: var(--rule) dashed var(--color-text);
+    max-width: 46rem;
+  }
+  .join h2 {
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+  }
+  .join a:not(.link-arrow) {
+    color: var(--color-accent);
+  }
+  @media (max-width: 75rem) {
+    .team-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 62rem) {
+    .intro,
+    .suppliers {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .suppliers-art {
+      width: min(60%, 16rem);
+      justify-self: start;
+    }
+  }
+  @media (max-width: 40rem) {
+    .team-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .supplier-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.15rem;
+    }
+  }
+</style>

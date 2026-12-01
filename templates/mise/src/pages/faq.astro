@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import ReserveButton from '../components/ReserveButton.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const categories = [...new Set(faqs.map((f) => f.data.category))];
+const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const jsonLd = [
+  faqSchema(faqs.map((f) => f.data)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions & answers', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout
+  title="Questions & answers"
+  description={`Reservations, allergies and dietary needs, children, accessibility, corkage and gift cards at ${site.name}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="Questions & answers"
+    stamp="Good to know"
+    lede="Everything people ask us at the door and on the phone. Can't find your answer? Call or email — a real person will reply."
+    motif="olives"
+    crumbs={[{ label: 'Questions & answers' }]}
+  />
+
+  <div class="container faq-layout">
+    <nav class="faq-nav" aria-labelledby="faq-nav-title">
+      <h2 id="faq-nav-title" class="label">Topics</h2>
+      <ul>
+        {
+          categories.map((c) => (
+            <li>
+              <a href={`#${slug(c)}`}>{c}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="faq-contact">
+        <p class="mono">
+          <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+          <br />
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+        <ReserveButton size="small" />
+      </div>
+    </nav>
+    <div class="faq-groups">
+      {
+        categories.map((c) => (
+          <section class="faq-group" id={slug(c)} aria-labelledby={`${slug(c)}-title`}>
+            <h2 id={`${slug(c)}-title`} class="group-title">
+              {c}
+            </h2>
+            <FaqList items={faqs.filter((f) => f.data.category === c).map((f) => f.data)} />
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .faq-layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .faq-nav {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-s) var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 5px 5px 0 var(--ink-a);
+  }
+  .faq-nav ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+  .faq-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: var(--wdth-semi);
+    text-decoration: none;
+  }
+  .faq-nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 3px;
+  }
+  .faq-contact {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: 1.5px dashed var(--color-rule-soft);
+    font-size: var(--step--1);
+  }
+  .faq-contact a {
+    display: inline-block;
+    padding-block: 0.2rem;
+  }
+  .faq-groups {
+    display: grid;
+    gap: var(--space-2xl);
+    max-width: 52rem;
+  }
+  .group-title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink-b);
+  }
+  @media (max-width: 62rem) {
+    .faq-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .faq-nav {
+      position: static;
+    }
+    .faq-nav ul {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const [lead, ...rest] = posts;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Journal"
+  description={`Notes from the kitchen, the bakery and the wine cellar at ${site.name}: recipes, growers, natural wine and how we work.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="The journal"
+    stamp="Notes & recipes"
+    lede="Short pieces from the kitchen, the bakery and the cellar — about the people we buy from, the wine we pour and the way we cook."
+    motif="bread"
+    crumbs={[{ label: 'Journal' }]}
+  >
+    <a class="link-arrow" href={url('/rss.xml')}><Icon name="rss" /> Subscribe via RSS</a>
+  </PageHeader>
+
+  <section class="container" aria-label="Articles">
+    {
+      lead && (
+        <div class="lead">
+          <JournalCard post={lead} headingLevel="h2" index={0} />
+          <p class="lead-desc">{lead.data.description}</p>
+        </div>
+      )
+    }
+    <div class="archive">
+      {rest.map((p, i) => <JournalCard post={p} headingLevel="h2" index={i + 1} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: end;
+    padding-bottom: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    border-bottom: var(--rule) solid var(--color-text);
+  }
+  .lead :global(.jc-title) {
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.95;
+  }
+  .lead-desc {
+    font-size: var(--step-1);
+    color: var(--color-text-soft);
+    padding-bottom: var(--space-s);
+  }
+  .archive {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  @media (max-width: 62rem) {
+    .lead {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+    .archive {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .archive {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,191 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import EventCard from '../../components/EventCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/format';
+import { splitEvents } from '../../lib/events';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const events = await getCollection('events', ({ data }) => import.meta.env.DEV || !data.draft);
+const { upcoming, recurring, past } = splitEvents(events);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Events', url: absoluteUrl('/events/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Events & specials"
+  description={`Supper clubs, natural-wine tastings, winemaker dinners, bread classes and weekly specials at ${site.name}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    title="Events & specials"
+    stamp="Tickets sell fast"
+    lede="Supper clubs at one long table, tastings at the bar, classes at the bakery bench — and a couple of weekly rituals you don't need to book for."
+    motif="lemon"
+    crumbs={[{ label: 'Events' }]}
+  />
+
+  <section class="container block" aria-labelledby="upcoming-title">
+    <h2 id="upcoming-title" class="block-title">Coming up</h2>
+    {
+      upcoming.length > 0 ? (
+        <div class="event-grid">
+          {upcoming.map((e) => (
+            <EventCard event={e} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">
+          Nothing on the calendar right now — new dates are announced on Instagram first. For private events,{' '}
+          <a href={url('/private-dining/')}>send us an enquiry</a>.
+        </p>
+      )
+    }
+  </section>
+
+  {
+    recurring.length > 0 && (
+      <section class="container block" aria-labelledby="weekly-title">
+        <h2 id="weekly-title" class="block-title">Every week</h2>
+        <div class="event-grid weekly">
+          {recurring.map((e) => (
+            <EventCard event={e} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container block notes" aria-labelledby="how-title">
+    <h2 id="how-title" class="block-title">How tickets work</h2>
+    <ul class="how">
+      <li>
+        <Icon name="ticket" />
+        <p><strong>Tickets are prepaid</strong> through our ticketing page and include food (and wine where it says so). Gratuity is added at checkout.</p>
+      </li>
+      <li>
+        <Icon name="users" />
+        <p><strong>Supper clubs are communal</strong> — you'll share a long table. Buy tickets together to sit together.</p>
+      </li>
+      <li>
+        <Icon name="utensils" />
+        <p><strong>Dietary needs?</strong> Tell us when you book and the kitchen will plan around them. Vegetarian menus are always available.</p>
+      </li>
+      <li>
+        <Icon name="calendar" />
+        <p><strong>Can't make it?</strong> Tickets can be transferred to a friend, or refunded up to 72 hours before the event.</p>
+      </li>
+    </ul>
+  </section>
+
+  {
+    past.length > 0 && (
+      <section class="container block" aria-labelledby="past-title">
+        <h2 id="past-title" class="block-title">Recently</h2>
+        <ul class="past-list">
+          {past.slice(0, 6).map((e) => (
+            <li>
+              {e.data.date && <time datetime={isoDate(e.data.date)}>{formatDate(e.data.date)}</time>}
+              <a href={url(`/events/${e.id}/`)}>{e.data.title}</a>
+              <span class="past-kind">{e.data.kind}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .block {
+    margin-bottom: var(--space-2xl);
+  }
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+    font-size: var(--step-4);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .block-title::after {
+    content: '';
+    flex: 1;
+    height: 10px;
+    background: radial-gradient(circle, var(--ink-a) 2.5px, transparent 3px) left center / 12px 10px repeat-x;
+  }
+  .event-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+    gap: var(--space-l);
+  }
+  .empty {
+    font-family: var(--font-mono);
+    max-width: 60ch;
+  }
+  .how {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .how li {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: var(--rule) solid var(--color-text);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .how :global(svg) {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-accent);
+  }
+  .how strong {
+    color: var(--color-text);
+  }
+  .past-list {
+    display: grid;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule) solid var(--color-text);
+  }
+  .past-list li {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    gap: var(--space-s);
+    align-items: baseline;
+    padding-block: var(--space-xs);
+    border-bottom: 1.5px dashed var(--color-rule-soft);
+  }
+  .past-list time,
+  .past-kind {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .past-list a {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 700;
+    font-stretch: var(--wdth-semi);
+    text-decoration-color: var(--ink-a);
+  }
+  @media (max-width: 40rem) {
+    .past-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+  }
+</style>

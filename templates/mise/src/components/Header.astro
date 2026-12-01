@@ -1,0 +1,338 @@
+---
+/**
+ * Site header: an ink strip with today's essentials, the overprinted wordmark,
+ * the main navigation and the "Book a table" button. On small screens the
+ * navigation moves into a full-screen pink menu (Popover API — no JavaScript).
+ */
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import { pad } from '../lib/format';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import ReserveButton from './ReserveButton.astro';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="strip">
+    <div class="container strip-inner">
+      <p class="strip-hours">
+        <Icon name="clock" />
+        <span>{site.hoursSummary}</span>
+      </p>
+      <p class="strip-contact">
+        <a href={site.address.mapUrl} rel="noopener">{site.address.street}, {site.address.locality}</a>
+        <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="container bar">
+    <a class="brand" href={url('/')} aria-label={`${site.name} — home`}>
+      <span class="brand-mark overprint" data-plate={site.name}><span>{site.name}</span></span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="bar-actions">
+      <ThemeToggle />
+      <ReserveButton size="small" responsive class="bar-book" />
+      <button class="button button-small menu-button" type="button" popovertarget="mobile-menu">
+        <Icon name="menu" />
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu flood-a" popover>
+    <div class="mobile-menu-head">
+      <span class="label">Pip &amp; Brine — contents</span>
+      <button class="button button-small menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+        <Icon name="close" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile">
+      <ol>
+        <li>
+          <a href={url('/')} aria-current={path === url('/') ? 'page' : undefined}>
+            <span class="num" aria-hidden="true">00</span>
+            Home
+          </a>
+        </li>
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                <span class="num" aria-hidden="true">{pad(i + 1)}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="mobile-menu-foot">
+      <div class="mobile-menu-actions">
+        <ReserveButton />
+        <ThemeToggle />
+      </div>
+      <p class="mono">{site.hoursSummary}</p>
+      <p class="mono">
+        <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+      </p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Strip ------------------------------------------------------------------ */
+  .strip {
+    background: var(--ink-b);
+    color: var(--color-on-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.02em;
+  }
+  .strip-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.2rem var(--space-m);
+    min-height: 2.5rem;
+    padding-block: 0.3rem;
+  }
+  .strip p {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .strip-contact {
+    gap: var(--space-s) !important;
+  }
+  .strip a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+    color: inherit;
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 2px;
+  }
+  .strip a:hover {
+    color: inherit;
+    text-decoration-color: currentColor;
+  }
+
+  /* Bar -------------------------------------------------------------------- */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-bottom: var(--rule) solid var(--color-rule);
+  }
+  .brand {
+    flex: none;
+    text-decoration: none;
+  }
+  .brand-mark {
+    display: block;
+    --plate-x: 0.06em;
+    --plate-y: 0.05em;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 1.3rem + 1.3vw, 2.35rem);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand:hover .brand-mark {
+    --plate-x: -0.05em;
+    --plate-y: 0.07em;
+  }
+  .brand-mark::before {
+    transition: transform var(--duration) var(--ease-bounce);
+  }
+
+  .primary-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .primary-nav a {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius);
+    background: linear-gradient(var(--tint-a), var(--tint-a)) left 88% / 0% 0.45em no-repeat;
+    transition: background-size var(--duration) var(--ease-out);
+  }
+  .primary-nav a:hover {
+    color: var(--color-text);
+    background-size: 100% 0.45em;
+  }
+  .primary-nav a[aria-current='page'] {
+    color: var(--color-text);
+    background-size: 100% 0.45em;
+    background-image: linear-gradient(var(--ink-a), var(--ink-a));
+  }
+
+  .bar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex: none;
+  }
+  .menu-button {
+    display: none;
+  }
+
+  /* Mobile menu ------------------------------------------------------------- */
+  .mobile-menu {
+    display: none;
+  }
+  .mobile-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-s) var(--gutter) var(--space-l);
+    border: 0;
+    color: var(--color-on-pop);
+    overflow-y: auto;
+  }
+  .mobile-menu::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+  .mobile-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-2xs);
+    border-bottom: var(--rule) solid currentColor;
+  }
+  .mobile-menu .label {
+    color: inherit;
+  }
+  .menu-close {
+    min-width: 2.75rem;
+    padding: 0.5rem;
+  }
+  .mobile-menu ol {
+    list-style: none;
+    padding: 0;
+  }
+  .mobile-menu li + li {
+    border-top: 1.5px dashed currentColor;
+  }
+  .mobile-menu ol a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding-block: 0.55rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: inherit;
+  }
+  .mobile-menu ol a:hover,
+  .mobile-menu ol a[aria-current='page'] {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.12em;
+  }
+  .mobile-menu .num {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .mobile-menu-foot {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    margin-top: auto;
+    font-size: var(--step--1);
+  }
+  .mobile-menu-foot a {
+    color: inherit;
+  }
+  .mobile-menu-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  @media (max-width: 75rem) {
+    .primary-nav a {
+      padding-inline: 0.45rem;
+      letter-spacing: 0.03em;
+    }
+  }
+  @media (max-width: 66rem) {
+    .primary-nav {
+      display: none;
+    }
+    .menu-button {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 40rem) {
+    .strip-hours {
+      display: none !important;
+    }
+    .strip-inner {
+      justify-content: center;
+    }
+    .bar {
+      gap: var(--space-2xs);
+    }
+    .bar-actions {
+      gap: 0.4rem;
+    }
+    .bar-actions :global(.theme-toggle) {
+      display: none;
+    }
+  }
+
+</style>

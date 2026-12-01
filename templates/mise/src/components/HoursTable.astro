@@ -1,0 +1,89 @@
+---
+/** Opening hours for every day of the week, built from site.config.ts → services. */
+import { site } from '../site.config';
+import { weekSchedule } from '../lib/hours';
+
+interface Props {
+  caption?: string;
+}
+const { caption = 'Opening hours' } = Astro.props;
+const week = weekSchedule();
+---
+
+<table class="hours">
+  <caption class="visually-hidden">{caption}</caption>
+  <tbody>
+    {
+      week.map((d) => (
+        <tr class:list={{ closed: d.services.length === 0 }}>
+          <th scope="row">{d.day}</th>
+          <td>
+            {d.services.length === 0 ? (
+              'Closed'
+            ) : (
+              <ul>
+                {d.services.map((s) => (
+                  <li>
+                    <span class="service">{s.label}</span> <span class="time">{s.time}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+<p class="hours-note">{site.hoursNote}</p>
+
+<style>
+  .hours {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  tr {
+    border-bottom: 1.5px dashed var(--color-rule-soft);
+  }
+  tr:first-child {
+    border-top: var(--rule) solid var(--color-text);
+  }
+  tr:last-child {
+    border-bottom: var(--rule) solid var(--color-text);
+  }
+  th,
+  td {
+    padding: 0.6rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    width: 38%;
+    font-weight: 700;
+  }
+  td ul {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .service {
+    display: inline-block;
+    min-width: 4.4em;
+    color: var(--color-text-muted);
+  }
+  .time {
+    font-weight: 700;
+  }
+  .closed td {
+    color: var(--color-text-muted);
+  }
+  .hours-note {
+    margin-top: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+</style>

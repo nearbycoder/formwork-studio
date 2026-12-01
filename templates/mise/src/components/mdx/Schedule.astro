@@ -1,0 +1,47 @@
+---
+/** A typed timetable for journal posts. Usage in MDX: <Schedule items={[{ time: 'Day 1 · 8am', text: '…' }]} /> */
+interface Props {
+  items: { time: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ol class="schedule">
+  {
+    items.map((item) => (
+      <li>
+        <span class="time">{item.time}</span>
+        <span class="text">{item.text}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .schedule {
+    margin-block: var(--space-l);
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule) solid var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .schedule li {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: var(--space-s);
+    padding: 0.7rem 0;
+    border-bottom: 1.5px dashed var(--color-rule-soft);
+    margin: 0 !important;
+  }
+  .time {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  @media (max-width: 30rem) {
+    .schedule li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+  }
+</style>

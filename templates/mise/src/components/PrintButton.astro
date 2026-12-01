@@ -1,0 +1,29 @@
+---
+/** "Print this menu" — needs JavaScript, so it stays invisible until the script runs. */
+import Icon from './Icon.astro';
+interface Props {
+  label?: string;
+}
+const { label = 'Print this menu' } = Astro.props;
+---
+
+<button class="button button-small print-button no-print" type="button" data-print>
+  <Icon name="print" />
+  <span>{label}</span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-print]').forEach((button) => {
+    button.classList.add('is-ready');
+    button.addEventListener('click', () => window.print());
+  });
+</script>
+
+<style>
+  .print-button {
+    visibility: hidden;
+  }
+  .print-button:global(.is-ready) {
+    visibility: visible;
+  }
+</style>

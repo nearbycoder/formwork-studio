@@ -1,0 +1,86 @@
+title: Brunch
+summary: Weekend mornings of pastry from our own oven, eggs every which way and the best coffee on Cannery Street.
+served: Sat & Sun · 10am–2:30pm
+order: 2
+motif: egg
+intro: Brunch is walk-in only. Put your name down at the door and we'll text you when your table is ready — the harbour is a two-minute stroll if you'd like to wait outside.
+updated: 2026-11-24
+sections:
+  - title: From the oven
+    note: Baked every morning by Kit. When they're gone, they're gone.
+    items:
+      - name: Cardamom knot
+        price: 5.5
+        tags: [v]
+        favourite: true
+      - name: Morning bun
+        description: Orange sugar, laminated dough
+        price: 5.5
+        tags: [v]
+      - name: Seeded rye toast
+        description: Cultured butter and house marmalade
+        price: 7
+        tags: [v]
+      - name: Croissant
+        description: Plain, or ham & gruyère +4
+        price: 5
+        tags: [v]
+  - title: Plates
+    items:
+      - name: Turkish eggs
+        description: Poached eggs, garlic yogurt, Aleppo chilli butter, flatbread
+        price: 16
+        tags: [v]
+        favourite: true
+      - name: Green shakshuka
+        description: Chard, leeks and herbs, baked eggs, feta, toast
+        price: 17
+        tags: [v]
+      - name: Smoked trout hash
+        description: Crispy potatoes, horseradish cream, soft egg, dill
+        price: 19
+        tags: [gf]
+      - name: Buckwheat pancakes
+        description: Roasted pear, maple, brown-butter cream
+        price: 15
+        tags: [v, gf]
+      - name: Rice porridge
+        description: Ginger, soy-cured egg, chilli crisp, spring onion
+        price: 14
+        tags: [gf, n]
+      - name: Breakfast sandwich
+        description: Fried egg, cheddar, bacon or mushroom, pickled-chilli mayo on a milk bun
+        price: 14
+  - title: On the side
+    items:
+      - name: Bacon
+        price: 6
+        tags: [gf]
+      - name: Crispy potatoes
+        price: 7
+        tags: [vg, gf]
+      - name: Yogurt & fruit
+        description: Poached quince, honeyed walnut granola
+        price: 9
+        tags: [v, n]
+      - name: Two eggs, any style
+        price: 6
+        tags: [v, gf]
+  - title: Coffee & tea
+    items:
+      - name: Espresso or macchiato
+        price: 3.5
+        tags: [vg, gf]
+      - name: Flat white, cappuccino or latte
+        description: Oat milk at no extra charge
+        price: 5
+        tags: [v, gf]
+      - name: Batch brew
+        description: Free refills before noon
+        price: 3.5
+        tags: [vg, gf]
+      - name: Loose-leaf tea
+        description: Assam, sencha, chamomile or fresh mint
+        price: 4
+        tags: [vg, gf]
+footnote: Brunch spritzes and wine by the glass are on the drinks and wine lists.

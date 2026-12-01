@@ -1,0 +1,119 @@
+---
+/**
+ * A team member: photo (if provided) or a riso illustration of their motif,
+ * name, role stamp, short bio and a one-line favourite.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Riso from './Riso.astro';
+
+interface Props {
+  person: CollectionEntry<'team'>;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+}
+const { person, index = 0, headingLevel = 'h3' } = Astro.props;
+const { data } = person;
+const Heading = headingLevel;
+const tilt = [-2, 1.6, -1.2, 2][index % 4];
+const tones = ['tint-a', 'tint-b', 'paper', 'tint-a'];
+---
+
+<article class="team-card" id={person.id}>
+  <div class:list={['tc-portrait', tones[index % tones.length]]} style={`--tilt: ${tilt}deg`}>
+    {
+      data.photo ? (
+        <Picture src={data.photo} alt={data.photoAlt ?? data.name} widths={[320, 640]} sizes="(min-width: 60rem) 22vw, 70vw" formats={['avif', 'webp']} />
+      ) : (
+        <Riso motif={data.motif} backdrop="glow" seed={`team-${person.id}`} class="tc-art" />
+      )
+    }
+    <p class="stamp stamp-double tc-role">{data.role}</p>
+  </div>
+  <Heading class="tc-name">{data.name}</Heading>
+  {data.pronouns && <p class="tc-pronouns">{data.pronouns}</p>}
+  <p class="tc-summary">{data.summary}</p>
+  {
+    data.favourite && (
+      <p class="tc-fav">
+        <span class="label">{data.favourite.q}</span>
+        <span>{data.favourite.a}</span>
+      </p>
+    )
+  }
+  <slot />
+</article>
+
+<style>
+  .team-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .tc-portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    margin-bottom: var(--space-s);
+    padding: var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    transform: rotate(var(--tilt));
+    box-shadow: 6px 6px 0 var(--ink-b);
+    isolation: isolate;
+  }
+  .tc-portrait.tint-a {
+    background: var(--tint-a);
+  }
+  .tc-portrait.tint-b {
+    background: var(--tint-b);
+  }
+  .tc-portrait :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.1);
+    mix-blend-mode: var(--blend);
+  }
+  .tc-portrait :global(.tc-art) {
+    width: 82%;
+  }
+  .tc-role {
+    position: absolute;
+    left: var(--space-s);
+    bottom: calc(-1 * var(--space-s));
+    background: var(--color-bg);
+    --stamp-tilt: -4deg;
+  }
+  .tc-name {
+    margin-top: var(--space-xs);
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .tc-pronouns {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .tc-summary {
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--color-text-soft);
+  }
+  .tc-fav {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: var(--space-2xs);
+    padding: var(--space-xs) var(--space-s);
+    border-left: 4px solid var(--ink-a);
+    background: var(--color-bg-raised);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+</style>

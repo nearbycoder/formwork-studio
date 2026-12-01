@@ -1,0 +1,86 @@
+---
+/**
+ * A riso-printed street map of the neighbourhood. Edit the street names and the
+ * marker position below to match your own corner. The address is always given
+ * in text next to the map, so the drawing itself is a supporting image.
+ */
+import { site } from '../site.config';
+import { plateMarkup } from '../lib/art';
+
+const streets = {
+  main: 'Cannery St',
+  cross: 'Wharf Rd',
+  east: 'Market Ln',
+  north: 'Net Loft Row',
+  water: 'Harbour',
+  ferry: 'Ferry',
+};
+
+const plateA = `
+  <path d="M0 196 C58 184 112 200 150 228 C176 248 188 276 184 300 L0 300 Z" mask="H2"/>
+  <path d="M322 0 H400 V64 L318 76 Z" mask="H3"/>
+  <path d="M80 226 C108 196 146 172 170 152 C190 136 210 128 234 122" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round"/>
+  <circle cx="240" cy="118" r="20"/>
+`;
+const plateB = `
+  <path d="M0 136 C120 128 262 118 400 104" fill="none" stroke="currentColor" stroke-width="15"/>
+  <path d="M174 0 L158 236" fill="none" stroke="currentColor" stroke-width="10"/>
+  <path d="M300 0 L320 300" fill="none" stroke="currentColor" stroke-width="10"/>
+  <path d="M0 56 L400 32" fill="none" stroke="currentColor" stroke-width="7"/>
+  <path d="M232 126 L262 300" fill="none" stroke="currentColor" stroke-width="7"/>
+  <path d="M10 68 H160 V122 H10 Z M188 60 H292 V110 H188 Z M330 50 H392 V96 H330 Z M184 146 H226 V220 H184 Z M270 144 H306 V290 H270 Z M332 120 H392 V210 H332 Z M332 226 H392 V292 H332 Z M10 0 H162 V42 H10 Z M190 0 H290 V36 H190 Z" mask="H1"/>
+  <path d="M62 204 L86 200 L98 272 L74 276 Z"/>
+  <path d="M240 92 C228 92 220 101 220 111 C220 126 240 144 240 144 C240 144 260 126 260 111 C260 101 252 92 240 92 Z M233 111 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z" fill-rule="evenodd"/>
+  <path d="M364 256 v-22 l14 22 v-22" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M371 212 l-6 11 h12 Z"/>
+`;
+---
+
+<figure class="map-art">
+  <svg class="riso" viewBox="0 0 400 300" role="img" aria-labelledby="map-title" focusable="false">
+    <title id="map-title">Map: {site.name} is on {site.address.street}, a short walk from the ferry pier.</title>
+    <g class="plate pa" transform="translate(2 -1.5)" set:html={plateMarkup(plateA, 'a')} />
+    <g class="plate pb">
+      <g set:html={plateMarkup(plateB, 'b')} />
+      <g class="map-labels" aria-hidden="true">
+        <g class="map-tag"><rect x="16" y="140" width="84" height="18" /><text x="22" y="153">{streets.main.toUpperCase()}</text></g>
+        <g class="map-tag"><rect x="112" y="16" width="70" height="18" transform="rotate(-3 112 16)" /><text x="118" y="29" transform="rotate(-3 112 16)">{streets.north.toUpperCase()}</text></g>
+        <g class="map-tag"><rect x="122" y="236" width="76" height="18" /><text x="128" y="249">{streets.water.toUpperCase()}</text></g>
+        <g class="map-tag"><rect x="20" y="276" width="46" height="18" /><text x="26" y="289">{streets.ferry.toUpperCase()}</text></g>
+        <g class="map-tag"><rect x="176" y="72" width="62" height="18" transform="rotate(-86 176 72)" /><text x="182" y="85" transform="rotate(-86 176 72)">{streets.cross.toUpperCase()}</text></g>
+        <g class="map-tag"><rect x="316" y="250" width="66" height="18" transform="rotate(-86 316 250)" /><text x="322" y="263" transform="rotate(-86 316 250)">{streets.east.toUpperCase()}</text></g>
+        <g class="map-pin-label"><rect x="266" y="128" width="96" height="24" rx="3" /><text x="274" y="144">{site.name.toUpperCase()}</text></g>
+      </g>
+    </g>
+  </svg>
+  <figcaption class="small-print">Not to scale. {site.address.street}, {site.address.locality}.</figcaption>
+</figure>
+
+<style>
+  .map-art {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .map-art svg {
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+  }
+  .map-labels text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    fill: currentColor;
+  }
+  .map-tag rect {
+    fill: var(--color-bg-raised);
+  }
+  .map-pin-label rect {
+    fill: var(--color-bg-raised);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .map-pin-label text {
+    font-size: 11px;
+  }
+</style>

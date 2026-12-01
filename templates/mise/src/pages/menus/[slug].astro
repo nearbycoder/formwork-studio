@@ -1,0 +1,375 @@
+---
+import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Overprint from '../../components/Overprint.astro';
+import Riso from '../../components/Riso.astro';
+import MenuSection from '../../components/MenuSection.astro';
+import AllergenLegend from '../../components/AllergenLegend.astro';
+import PrintButton from '../../components/PrintButton.astro';
+import ReserveButton from '../../components/ReserveButton.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/format';
+import { breadcrumbSchema, menuSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const menus = await getCollection('menus');
+  return menus.map((menu) => ({ params: { slug: menu.id }, props: { menu } }));
+}
+
+interface Props {
+  menu: CollectionEntry<'menus'>;
+}
+const { menu } = Astro.props;
+const all = (await getCollection('menus')).sort((a, b) => a.data.order - b.data.order);
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+const sections = menu.data.sections.map((s) => ({ ...s, id: slugify(s.title) }));
+
+const pageUrl = absoluteUrl(`/menus/${menu.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  menuSchema(menu, { url: pageUrl, siteUrl }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Menus', url: absoluteUrl('/menus/', Astro.site) },
+    { name: menu.data.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={`${menu.data.title} menu`} description={menu.data.summary} jsonLd={jsonLd}>
+  <article class="menu-page">
+    <header class="container menu-head">
+      <div class="menu-head-copy">
+        <Breadcrumbs items={[{ label: 'Menus', href: '/menus/' }, { label: menu.data.title }]} />
+        <p class="stamp served">{menu.data.served}</p>
+        <Overprint as="h1" text={menu.data.title} class="menu-title" />
+        {menu.data.intro && <p class="lede">{menu.data.intro}</p>}
+        {
+          menu.data.updated && (
+            <p class="meta">
+              Menu of <time datetime={isoDate(menu.data.updated)}>{formatDate(menu.data.updated)}</time>
+            </p>
+          )
+        }
+        <div class="menu-actions no-print">
+          <ReserveButton />
+          <PrintButton />
+        </div>
+      </div>
+      <div class="menu-head-art">
+        <Riso motif={menu.data.motif} backdrop="disc" seed={`menu-page-${menu.id}`} printIn />
+      </div>
+      <!-- Print-only masthead -->
+      <div class="print-only print-masthead">
+        <p class="print-name">{site.name}</p>
+        <p>{site.address.street}, {site.address.locality} · {site.contact.phone} · {new URL(siteUrl).host}</p>
+      </div>
+    </header>
+
+    <nav class="container menu-switch no-print" aria-label="Menus">
+      <ul>
+        {
+          all.map((m) => (
+            <li>
+              <a href={url(`/menus/${m.id}/`)} aria-current={m.id === menu.id ? 'page' : undefined}>
+                {m.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="container menu-body">
+      <aside class="menu-index no-print" aria-labelledby="menu-index-title">
+        <div class="menu-index-inner">
+          <h2 id="menu-index-title" class="label">On this menu</h2>
+          <ol>
+            {
+              sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`}>{s.title}</a>
+                </li>
+              ))
+            }
+          </ol>
+          <ul class="index-key small-print" aria-label="Dietary key">
+            {
+              Object.values(site.dietary).map((d) => (
+                <li>
+                  <span class="diet-tag" aria-hidden="true">{d.abbr}</span> {d.label}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+
+      <div class="menu-sections">
+        {sections.map((section, i) => <MenuSection section={section} index={i} id={section.id} />)}
+        <AllergenLegend footnote={menu.data.footnote} />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .menu-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .menu-head-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .served {
+    margin-top: var(--space-xs);
+  }
+  .menu-head :global(.menu-title) {
+    font-size: var(--step-6);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: var(--leading-crush);
+    letter-spacing: -0.02em;
+  }
+  .menu-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+  .menu-head-art {
+    justify-self: center;
+    width: min(100%, 21rem);
+  }
+
+  .menu-switch {
+    margin-bottom: var(--space-xl);
+  }
+  .menu-switch ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    border-bottom: var(--rule) solid var(--color-text);
+  }
+  .menu-switch a {
+    display: block;
+    padding: 0.6rem 1.1rem 0.5rem;
+    border: var(--rule) solid var(--color-text);
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--color-bg-raised);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transform: translateY(var(--rule));
+  }
+  .menu-switch a:hover {
+    background: var(--tint-a);
+    color: var(--color-text);
+  }
+  .menu-switch a[aria-current='page'] {
+    background: var(--ink-b);
+    border-color: var(--ink-b);
+    color: var(--color-on-accent);
+  }
+
+  .menu-body {
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .menu-index {
+    position: sticky;
+    top: var(--space-m);
+  }
+  .menu-index-inner {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-s) var(--space-s) var(--space-m);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 5px 5px 0 var(--ink-a);
+  }
+  .menu-index ol {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: idx;
+  }
+  .menu-index li {
+    counter-increment: idx;
+  }
+  .menu-index a {
+    display: flex;
+    gap: 0.6em;
+    align-items: baseline;
+    min-height: 2rem;
+    padding-block: 0.2rem;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 700;
+    font-stretch: var(--wdth-semi);
+    text-decoration: none;
+  }
+  .menu-index a::before {
+    content: counter(idx, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-accent);
+  }
+  .menu-index a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 3px;
+  }
+  .index-key {
+    display: grid;
+    gap: 0.35rem;
+    padding: var(--space-xs) 0 0;
+    list-style: none;
+    border-top: 1.5px dashed var(--color-rule-soft);
+  }
+  .index-key li {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .menu-sections {
+    display: grid;
+    gap: var(--space-2xl);
+    max-width: 56rem;
+  }
+
+  @media (max-width: 62rem) {
+    .menu-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+    .menu-index {
+      position: static;
+    }
+    .menu-index ol {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    }
+  }
+  @media (max-width: 48rem) {
+    .menu-head {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .menu-head-art {
+      position: absolute;
+      top: calc(var(--space-l) + 1.5rem);
+      right: var(--gutter);
+      width: 7rem;
+    }
+    .menu-head .served,
+    .menu-head :global(.menu-title) {
+      margin-right: 7.25rem;
+    }
+    .menu-switch ul {
+      gap: 0.3rem;
+    }
+    .menu-switch a {
+      padding: 0.5rem 0.6rem 0.45rem;
+      font-size: var(--step--2);
+      letter-spacing: 0.02em;
+    }
+  }
+  @media (max-width: 30rem) {
+    .menu-head-art {
+      width: 5.5rem;
+    }
+    .menu-head .served,
+    .menu-head :global(.menu-title) {
+      margin-right: 5.75rem;
+    }
+  }
+
+  /* Print: one clean, black-on-white menu ----------------------------------- */
+  @media print {
+    .menu-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2mm;
+      padding: 0 0 5mm;
+      border-bottom: 2px solid #000;
+      margin-bottom: 6mm;
+    }
+    .print-masthead {
+      order: -1;
+    }
+    .menu-head :global(.breadcrumbs),
+    .menu-head-art,
+    .served,
+    .menu-head :global(.lede) {
+      display: none;
+    }
+    .print-masthead {
+      font-family: var(--font-mono);
+      font-size: 9pt;
+    }
+    .print-name {
+      font-family: var(--font-display);
+      font-size: 14pt;
+      font-weight: 800;
+    }
+    .menu-head :global(.menu-title) {
+      font-size: 30pt;
+      color: #000;
+    }
+    .menu-body {
+      display: block;
+    }
+    .menu-sections {
+      display: block;
+      max-width: none;
+      columns: 2;
+      column-gap: 10mm;
+    }
+    .menu-sections > :global(*) {
+      margin-bottom: 7mm;
+    }
+    .menu-sections :global(.ms-title) {
+      font-size: 17pt;
+      color: #000;
+    }
+    .menu-sections :global(.ms-head) {
+      break-after: avoid;
+    }
+    .menu-sections :global(.mi-fav) {
+      background: none;
+      border: 1px solid #000;
+      color: #000;
+    }
+    .menu-sections :global(.legend) {
+      column-span: all;
+      border: 1px solid #000;
+      padding: 4mm;
+    }
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+/**
+ * An event as a ticket stub: big printed date, kind stamp, title and details.
+ * Weekly specials (no date) show their schedule instead.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatMoney, formatTimeRange } from '../lib/format';
+import { statusLabel } from '../lib/events';
+import DateStamp from './DateStamp.astro';
+import Riso from './Riso.astro';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  headingLevel?: 'h2' | 'h3';
+  past?: boolean;
+}
+const { event, headingLevel = 'h3', past = false } = Astro.props;
+const { data } = event;
+const Heading = headingLevel;
+const time = data.start && data.end ? formatTimeRange(data.start, data.end) : undefined;
+---
+
+<article class:list={['event-card', { past, special: !data.date }]}>
+  <div class="ec-stub">
+    {data.date ? <DateStamp date={data.date} /> : <p class="ec-recurring">{data.recurring}</p>}
+    <div class="ec-art">
+      <Riso motif={data.motif} seed={`event-${event.id}`} />
+    </div>
+  </div>
+  <div class="ec-body">
+    <p class="stamp ec-kind">{data.kind}</p>
+    <Heading class="ec-title">
+      <a href={url(`/events/${event.id}/`)}>{data.title}</a>
+    </Heading>
+    <p class="ec-summary">{data.summary}</p>
+    <ul class="ec-meta">
+      {time && <li>{time}</li>}
+      {data.price !== undefined && <li>{formatMoney(data.price)} pp</li>}
+      {data.seats && <li>{data.seats} seats</li>}
+      {data.date && !past && <li class:list={['ec-status', data.status]}>{statusLabel[data.status]}</li>}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .event-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(7.5rem, auto) minmax(0, 1fr);
+    border: var(--rule) solid var(--color-text);
+    background: var(--color-bg-raised);
+    box-shadow: 6px 6px 0 0 var(--ink-a);
+    transition:
+      transform var(--duration) var(--ease-bounce),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .event-card:hover,
+  .event-card:focus-within {
+    transform: translate(-3px, -3px);
+    box-shadow: 10px 10px 0 0 var(--ink-a);
+  }
+  .event-card:focus-within {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .ec-stub {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: var(--space-s);
+    border-right: var(--rule) dashed var(--color-text);
+    color: var(--ink-b);
+  }
+  .ec-recurring {
+    max-width: 9ch;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: var(--weight-display);
+    font-stretch: var(--wdth-condensed);
+    line-height: 0.95;
+  }
+  .ec-art {
+    width: 5.5rem;
+  }
+  .ec-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+  }
+  .ec-kind {
+    --stamp-tilt: -2deg;
+    font-size: 0.7rem;
+  }
+  .ec-title {
+    font-size: var(--step-2);
+    font-weight: 720;
+    font-stretch: var(--wdth-semi);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .ec-title a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .ec-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .ec-title a:focus-visible {
+    outline: none;
+  }
+  .event-card:hover .ec-title a {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-a);
+    text-decoration-thickness: 3px;
+  }
+  .ec-summary {
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+  .ec-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: auto;
+    padding: var(--space-2xs) 0 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .ec-status {
+    color: var(--color-accent);
+  }
+  .ec-status.sold-out,
+  .ec-status.cancelled {
+    color: var(--color-error);
+  }
+  .past {
+    box-shadow: none;
+  }
+  @media (max-width: 30rem) {
+    .event-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ec-stub {
+      flex-direction: row;
+      align-items: flex-end;
+      border-right: 0;
+      border-bottom: var(--rule) dashed var(--color-text);
+    }
+    .ec-art {
+      width: 4.5rem;
+    }
+  }
+</style>

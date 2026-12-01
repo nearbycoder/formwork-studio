@@ -1,0 +1,38 @@
+---
+/**
+ * Shown only on the public demo (when PUBLIC_DEMO_STORE_URL is set at build time).
+ * It renders nothing in your own builds — you can delete this file safely.
+ */
+const storeUrl = import.meta.env.PUBLIC_DEMO_STORE_URL as string | undefined;
+---
+
+{
+  storeUrl && (
+    <aside class="demo-banner" aria-label="Template demo">
+      <p>
+        You're viewing a live demo of <strong>Mise</strong>, a restaurant template by Formwork.{' '}
+        <a href={storeUrl}>Get the template</a>
+      </p>
+    </aside>
+  )
+}
+
+<style>
+  .demo-banner {
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    text-align: center;
+    padding: 0.55rem var(--gutter);
+  }
+  .demo-banner a {
+    color: inherit;
+    font-weight: 700;
+    margin-left: 0.4em;
+  }
+  .demo-banner a:hover {
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
+</style>
