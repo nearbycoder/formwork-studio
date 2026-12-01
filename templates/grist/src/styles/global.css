@@ -1,0 +1,661 @@
+/* ==========================================================================
+   Grist — global styles
+   Reset, base typography, layout primitives and the shared "label & letterpress"
+   vocabulary: buttons, kickers, ribbons, stamps, frames, leaders and prose.
+   Component-specific styles live inside each .astro component.
+   ========================================================================== */
+
+@import './tokens.css';
+
+/* Reset ------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--space-l);
+}
+body {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  background-image: var(--texture-page);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 420;
+  line-height: var(--leading-normal);
+  font-kerning: normal;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+p,
+li,
+dd,
+dt,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+/* Victorian type mixing: an elegant italic inside the wood-type headline. */
+h1 em,
+h2 em,
+h3 em {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.08em;
+  letter-spacing: 0;
+  color: var(--color-accent-2);
+}
+p {
+  text-wrap: pretty;
+}
+strong,
+b {
+  font-weight: 680;
+}
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text);
+}
+
+/* Links & focus ------------------------------------------------------------ */
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--color-accent);
+}
+:focus-visible {
+  outline: 2.5px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+/* View transitions between pages (progressive enhancement) */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Accessibility helpers ---------------------------------------------------- */
+[hidden] {
+  display: none !important;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 200;
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 650;
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: var(--space-2xs);
+  color: var(--color-bg);
+}
+
+/* Layout primitives -------------------------------------------------------- */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+.container-narrow {
+  width: min(100% - 2 * var(--gutter), var(--container-narrow));
+  margin-inline: auto;
+}
+.section {
+  padding-block: var(--space-2xl);
+}
+.stack > * + * {
+  margin-top: var(--space-s);
+}
+
+/* Surfaces ------------------------------------------------------------------ */
+/* Kraft paper in the light theme, dark wood in the cellar. */
+.panel-kraft {
+  background-color: var(--color-kraft);
+  background-image: var(--texture-page);
+}
+:root[data-theme='dark'] .panel-kraft {
+  background-image: var(--texture-wood);
+}
+/* Bottle-green (or preset) band with fine grain. */
+.band {
+  background-color: var(--color-band);
+  background-image: var(--texture-cellar);
+  color: var(--color-on-band);
+}
+:root[data-theme='dark'] .band {
+  background-image: var(--texture-wood);
+}
+
+/* Labels & meta text --------------------------------------------------------- */
+.kicker {
+  font-family: var(--font-text);
+  font-size: var(--step--2);
+  font-weight: 680;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-accent-2);
+}
+.kicker-muted {
+  color: var(--color-text-muted);
+}
+.meta {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.4;
+  color: var(--color-text-soft);
+}
+.italic {
+  font-style: italic;
+}
+.tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.lining {
+  font-variant-numeric: lining-nums;
+}
+.debossed {
+  text-shadow: var(--deboss);
+}
+
+/* Buttons — letterpress: a double rule, small caps, a press on click ---------- */
+.button {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-text);
+  --btn-ring: var(--color-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 2.9rem;
+  padding: 0.6em 1.4em 0.62em;
+  border: 1.5px solid var(--btn-fg);
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow:
+    inset 0 0 0 3px var(--btn-ring),
+    inset 0 0 0 4px var(--btn-fg);
+  font-family: var(--font-text);
+  font-size: var(--step--1);
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-press);
+}
+.button:hover {
+  --btn-bg: var(--color-text);
+  --btn-fg: var(--color-bg);
+  --btn-ring: var(--color-text);
+  color: var(--btn-fg);
+  border-color: var(--color-text);
+  box-shadow:
+    inset 0 0 0 3px var(--btn-ring),
+    inset 0 0 0 4px var(--color-bg);
+}
+.button:active {
+  transform: translateY(1px);
+}
+.button-primary {
+  --btn-bg: var(--color-accent);
+  --btn-fg: var(--color-on-accent);
+  --btn-ring: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.button-primary:hover {
+  --btn-bg: var(--color-accent-hover);
+  --btn-fg: var(--color-on-accent);
+  --btn-ring: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  box-shadow:
+    inset 0 0 0 3px var(--btn-ring),
+    inset 0 0 0 4px var(--btn-fg);
+}
+/* Buttons placed on a bottle-green band */
+.band .button {
+  --btn-fg: var(--color-on-band);
+  --btn-ring: var(--color-band);
+}
+.band .button:hover {
+  --btn-bg: var(--color-on-band);
+  --btn-fg: var(--color-band);
+  --btn-ring: var(--color-on-band);
+  border-color: var(--color-on-band);
+}
+.band .button-foil {
+  --btn-bg: var(--color-band-foil);
+  --btn-fg: var(--color-band-deep);
+  --btn-ring: var(--color-band-foil);
+  border-color: var(--color-band-foil);
+}
+.band .button-foil:hover {
+  --btn-bg: var(--color-on-band);
+  --btn-fg: var(--color-band-deep);
+  --btn-ring: var(--color-on-band);
+  border-color: var(--color-on-band);
+  box-shadow:
+    inset 0 0 0 3px var(--btn-ring),
+    inset 0 0 0 4px var(--btn-fg);
+}
+.button svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+.button-small {
+  min-height: 2.5rem;
+  padding: 0.45em 1em 0.5em;
+  font-size: var(--step--2);
+}
+
+/* A text link with a printer's manicule or arrow */
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 680;
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-accent);
+}
+.link-arrow:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.link-arrow svg {
+  width: 1.4em;
+  height: 1.4em;
+  flex: none;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.link-arrow:hover svg {
+  transform: translateX(3px);
+}
+
+/* Section headings — centred, with flanking rules like a label's title line --- */
+.section-head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  margin-bottom: var(--space-xl);
+}
+.section-head .kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  width: min(100%, 34rem);
+}
+.section-head .kicker::before,
+.section-head .kicker::after {
+  content: '';
+  flex: 1;
+  height: 5px;
+  border-block: 1px solid currentColor;
+  opacity: 0.7;
+}
+.section-head h2 {
+  font-size: var(--step-5);
+  line-height: 1.02;
+  max-width: 20ch;
+}
+.section-head .dek {
+  max-width: 44rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+  color: var(--color-text-soft);
+}
+.section-head-left {
+  justify-items: start;
+  text-align: left;
+}
+.section-head-left .kicker {
+  width: auto;
+}
+.section-head-left .kicker::before {
+  display: none;
+}
+.section-head-left .kicker::after {
+  flex: none;
+  width: 3.5rem;
+}
+
+/* Ornamental rules ------------------------------------------------------------ */
+.rule {
+  border: 0;
+  border-top: var(--rule-thin) solid var(--color-rule-soft);
+}
+.rule-double {
+  border: 0;
+  height: 5px;
+  border-block: var(--rule-thin) solid var(--color-rule);
+}
+
+/* Ribbons — the banner with folded tails (see Ribbon.astro) ------------------ */
+.ribbon {
+  --ribbon: var(--color-accent);
+  --ribbon-fold: color-mix(in srgb, var(--ribbon) 62%, #000);
+  --ribbon-tail: color-mix(in srgb, var(--ribbon) 82%, #000);
+  --ribbon-text: var(--color-on-accent);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.ribbon-band {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+  padding: 0.42em 1.1em 0.46em;
+  background: var(--ribbon);
+  color: var(--ribbon-text);
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.14);
+}
+.ribbon-tail {
+  position: relative;
+  flex: none;
+  width: 1.9em;
+  height: auto;
+  margin-block: 0.38em -0.38em;
+  font-size: var(--step--1);
+}
+.ribbon-tail.l {
+  margin-right: -0.55em;
+}
+.ribbon-tail.r {
+  margin-left: -0.55em;
+  transform: scaleX(-1);
+}
+.ribbon-tail .tail {
+  fill: var(--ribbon-tail);
+}
+.ribbon-tail .fold {
+  fill: var(--ribbon-fold);
+}
+.ribbon-foil {
+  --ribbon: var(--color-band-foil);
+  --ribbon-text: var(--color-band-deep);
+}
+.ribbon-rust {
+  --ribbon: var(--rust-700);
+  --ribbon-text: var(--cream-50);
+}
+:root[data-theme='dark'] .ribbon-rust {
+  --ribbon: var(--rust-300);
+  --ribbon-text: var(--cellar-950);
+}
+
+/* Rubber stamps (availability, awards) --------------------------------------- */
+.stamp {
+  --stamp: var(--color-accent-2);
+  display: inline-block;
+  padding: 0.5em 0.8em 0.52em;
+  border: 2px solid var(--stamp);
+  border-radius: 2px;
+  outline: 1px solid var(--stamp);
+  outline-offset: -5px;
+  color: var(--stamp);
+  font-family: var(--font-text);
+  font-size: var(--step--2);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-2.5deg);
+  -webkit-mask-image: var(--texture-distress);
+  mask-image: var(--texture-distress);
+}
+.stamp-green {
+  --stamp: var(--color-accent);
+}
+.stamp-ink {
+  --stamp: var(--color-text-soft);
+}
+:root {
+  --texture-distress: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+}
+
+/* Frames — a double rule like the border of a printed label ------------------ */
+.frame {
+  border: 1.5px solid var(--color-rule);
+  outline: 1px solid var(--color-rule);
+  outline-offset: -6px;
+}
+/* Die-cut "ticket" corners */
+.notched {
+  --n: var(--notch);
+  -webkit-mask:
+    radial-gradient(circle at 0 0, #0000 var(--n), #000 calc(var(--n) + 0.5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--n), #000 calc(var(--n) + 0.5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--n), #000 calc(var(--n) + 0.5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--n), #000 calc(var(--n) + 0.5px)) bottom right / 51% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, #0000 var(--n), #000 calc(var(--n) + 0.5px)) top left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--n), #000 calc(var(--n) + 0.5px)) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--n), #000 calc(var(--n) + 0.5px)) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--n), #000 calc(var(--n) + 0.5px)) bottom right / 51% 51% no-repeat;
+}
+
+/* Dotted leaders, as on a printed bill of fare -------------------------------- */
+.leader {
+  flex: 1;
+  min-width: 1.5rem;
+  align-self: end;
+  margin-bottom: 0.32em;
+  border-bottom: 2px dotted color-mix(in srgb, var(--color-text) 40%, transparent);
+}
+
+/* Engravings — the generated art (src/lib/art) is drawn with <use> from SVG
+   files; these custom properties colour it and inherit into the drawing. ------ */
+/* Without JavaScript, the <noscript> copy of each drawing is shown instead. */
+@media (scripting: none) {
+  .art-lazy {
+    display: none !important;
+  }
+}
+.art {
+  --art-ink: var(--color-art-ink);
+  --art-paper: var(--color-art-paper);
+  --art-accent: var(--color-art-accent);
+  --art-tint: var(--color-art-tint);
+  --art-foil: var(--color-art-foil);
+  overflow: visible;
+}
+
+/* Prose (journal, drink stories, legal pages) ----------------------------------- */
+.prose {
+  max-width: var(--measure);
+}
+.prose > * + * {
+  margin-top: 1.05em;
+}
+.prose h2 {
+  font-size: var(--step-3);
+  margin-top: 1.7em;
+  line-height: 1.1;
+}
+.prose h3 {
+  font-size: var(--step-2);
+  margin-top: 1.5em;
+  line-height: 1.15;
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.55em;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose ul {
+  list-style: none;
+}
+.prose ul > li {
+  position: relative;
+}
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  left: -1.1em;
+  top: 0.62em;
+  width: 0.42em;
+  height: 0.42em;
+  background: var(--color-accent-2);
+  transform: rotate(45deg);
+}
+.prose ol > li::marker {
+  color: var(--color-accent-2);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.prose blockquote {
+  position: relative;
+  padding: var(--space-s) 0 var(--space-s) var(--space-l);
+  border-left: var(--rule-thick) double var(--color-accent-2);
+  font-size: var(--step-1);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--color-text-soft);
+}
+.prose a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1.5px;
+}
+.prose hr {
+  border: 0;
+  height: 5px;
+  border-block: var(--rule-thin) solid var(--color-rule-soft);
+  margin-block: 2em;
+}
+.prose code {
+  font-size: 0.88em;
+  background: var(--color-bg-sunken);
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.prose th,
+.prose td {
+  padding: 0.55em 0.5em;
+  border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+  text-align: left;
+}
+.prose th {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: var(--step--2);
+}
+.prose-dropcap > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 3.9em;
+  line-height: 0.8;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--color-accent);
+}
+
+/* Small print ------------------------------------------------------------------- */
+.fineprint {
+  font-size: var(--step--2);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}

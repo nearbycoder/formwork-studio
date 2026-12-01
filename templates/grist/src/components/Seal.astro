@@ -1,0 +1,120 @@
+---
+/**
+ * <Seal> — the brand mark: a rope-bordered roundel with a waterwheel.
+ * `full` adds the curved lettering (name, place, year); `mark` is the small
+ * version used in the header and favicon.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  variant?: 'mark' | 'full';
+  class?: string;
+  /** Unique id prefix when several full seals share a page. */
+  id?: string;
+}
+const { variant = 'mark', class: className, id = 'seal' } = Astro.props;
+const full = variant === 'full';
+const f = (v: number) => v.toFixed(1);
+
+// Rope border: short diagonal strokes between two rings.
+let rope = '';
+for (let i = 0; i < 64; i++) {
+  const a = (i / 64) * Math.PI * 2;
+  const b = a + 0.07;
+  rope += `M${f(100 + Math.cos(a) * 85)} ${f(100 + Math.sin(a) * 85)}L${f(100 + Math.cos(b) * 93)} ${f(100 + Math.sin(b) * 93)}`;
+}
+// The waterwheel in the middle.
+const R = full ? 44 : 56;
+const r1 = R - 7;
+let wheel = '';
+for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2 + 0.2;
+  wheel += `M${f(100 + Math.cos(a) * 8)} ${f(100 + Math.sin(a) * 8)}L${f(100 + Math.cos(a) * r1)} ${f(100 + Math.sin(a) * r1)}`;
+}
+let buckets = '';
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2;
+  buckets += `M${f(100 + Math.cos(a) * r1)} ${f(100 + Math.sin(a) * r1)}L${f(100 + Math.cos(a + 0.18) * R)} ${f(100 + Math.sin(a + 0.18) * R)}`;
+}
+const name = site.name.toUpperCase();
+const place = `${site.address.locality} · ${site.address.regionName}`.toUpperCase();
+---
+
+<svg class:list={['seal', `seal-${variant}`, className]} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+  <circle cx="100" cy="100" r="97" class="s-paper"></circle>
+  <circle cx="100" cy="100" r="96" class="s-line" stroke-width="3"></circle>
+  <path d={rope} class="s-line" stroke-width="2.2"></path>
+  <circle cx="100" cy="100" r="82" class="s-line" stroke-width="1.4"></circle>
+  {
+    full && (
+      <>
+        <defs>
+          <path id={`${id}-top`} d="M34 100A66 66 0 0 1 166 100" />
+          <path id={`${id}-bot`} d="M28 100A72 72 0 0 0 172 100" />
+        </defs>
+        <text class="s-type" font-size="17" letter-spacing="3.2" text-anchor="middle">
+          <textPath href={`#${id}-top`} startOffset="50%">{name}</textPath>
+        </text>
+        <text class="s-small" font-size="9.5" letter-spacing="2.6" text-anchor="middle">
+          <textPath href={`#${id}-bot`} startOffset="50%">{place}</textPath>
+        </text>
+        <path d="M22 100l4-3 4 3-4 3zM170 100l4-3 4 3-4 3z" class="s-fill" />
+      </>
+    )
+  }
+  <circle cx="100" cy="100" r={R} class="s-accent-soft"></circle>
+  <circle cx="100" cy="100" r={R} class="s-line" stroke-width="2.4"></circle>
+  <circle cx="100" cy="100" r={r1} class="s-line" stroke-width="1.4"></circle>
+  <path d={buckets} class="s-line" stroke-width="1.6"></path>
+  <path d={wheel} class="s-line" stroke-width={full ? 2.6 : 3.4}></path>
+  <circle cx="100" cy="100" r="9" class="s-fill"></circle>
+  {
+    full && (
+      <>
+        <rect x="64" y="128" width="72" height="17" rx="2" class="s-band" />
+        <text x="100" y="140.5" class="s-band-text" font-size="10.5" letter-spacing="2.4" text-anchor="middle">
+          EST. {site.founded}
+        </text>
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .seal {
+    --seal-ink: currentColor;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .seal :global(.s-paper) {
+    fill: var(--seal-paper, transparent);
+  }
+  .seal :global(.s-line) {
+    fill: none;
+    stroke: var(--seal-ink);
+  }
+  .seal :global(.s-fill) {
+    fill: var(--seal-ink);
+  }
+  .seal :global(.s-accent-soft) {
+    fill: var(--seal-tint, transparent);
+  }
+  .seal :global(.s-type) {
+    fill: var(--seal-ink);
+    font-family: var(--font-display);
+  }
+  .seal :global(.s-small) {
+    fill: var(--seal-ink);
+    font-family: var(--font-text);
+    font-weight: 700;
+  }
+  .seal :global(.s-band) {
+    fill: var(--seal-band, var(--color-accent));
+  }
+  .seal :global(.s-band-text) {
+    fill: var(--seal-band-text, var(--color-on-accent));
+    font-family: var(--font-text);
+    font-weight: 700;
+  }
+</style>

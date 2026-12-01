@@ -30,7 +30,7 @@ service behind it.
 | **Mise** | Restaurants, wine bars & cafés | Risograph zine | $59 / $149 | [`templates/mise`](templates/mise) |
 | **Kernel** | Developer tools & AI startups | Dark terminal | $79 / $199 | [`templates/kernel`](templates/kernel) |
 | **Gilded** | Wedding & event venues | Art deco | $69 / $179 | [`templates/gilded`](templates/gilded) |
-| **Cask** | Breweries, distilleries & wineries | Vintage label & letterpress | $59 / $149 | [`templates/cask`](templates/cask) |
+| **Grist** | Breweries, distilleries & wineries | Vintage label & letterpress | $59 / $149 | [`templates/grist`](templates/grist) |
 | **The Collection** | All twelve | — | $299 / $799 | — |
 
 Prices live in one place: [`catalog/catalog.json`](catalog/catalog.json), read by both the

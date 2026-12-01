@@ -1,0 +1,288 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Medallion from '../../components/Medallion.astro';
+import DrinkCard from '../../components/DrinkCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { eventDate, eventTimeRange, eventDay, eventMonth, formatPrice } from '../../lib/format';
+import { isPast } from '../../lib/events';
+import { eventSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events');
+  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+const { event } = Astro.props;
+const e = event.data;
+const { Content } = await render(event);
+const drinks = (await Promise.all(e.drinks.map((ref) => getEntry(ref)))).filter((d): d is CollectionEntry<'drinks'> => Boolean(d));
+const past = isPast(event);
+const pageUrl = absoluteUrl(`/events/${event.id}/`, Astro.site);
+const jsonLd = [
+  eventSchema({
+    name: e.title,
+    description: e.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/events/${event.id}.png`, Astro.site),
+    start: e.start,
+    end: e.end,
+    category: e.category,
+    location: e.location,
+    price: e.price,
+    ticketUrl: e.ticketUrl,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Events', url: absoluteUrl('/events/', Astro.site) },
+    { name: e.title, url: pageUrl },
+  ]),
+];
+const a = site.address;
+---
+
+<BaseLayout title={e.title} description={`${eventDate(e.start)}, ${eventTimeRange(e.start, e.end)} at ${site.name}. ${e.summary}`} jsonLd={jsonLd}>
+  <article class="container event">
+    <Breadcrumbs items={[{ label: 'Events', href: '/events/' }, { label: e.title }]} />
+
+    <header class="event-head">
+      <div class="stamp-date" aria-hidden="true">
+        <span class="sd-month">{eventMonth(e.start)}</span>
+        <span class="sd-day">{eventDay(e.start)}</span>
+      </div>
+      <div class="head-copy">
+        <p class="kicker">{e.category}</p>
+        <h1>{e.title}</h1>
+        <p class="lede">{e.summary}</p>
+      </div>
+    </header>
+
+    <div class="event-grid">
+      <div class="event-main">
+        {
+          e.image && (
+            <Picture src={e.image} alt={e.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 60rem) 100vw, 60vw" formats={['avif', 'webp']} class="event-photo" />
+          )
+        }
+        <div class="prose prose-dropcap">
+          <Content />
+        </div>
+        {
+          drinks.length > 0 && (
+            <section class="pouring" aria-labelledby="pouring-title">
+              <h2 id="pouring-title">Pouring on the night</h2>
+              <div class="pouring-shelf">
+                {drinks.map((d) => (
+                  <DrinkCard drink={d} />
+                ))}
+              </div>
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="event-side" aria-label="Event details">
+        <div class="ticket-card">
+          <div class="tc-art"><Medallion motif={e.motif} tone="paper" /></div>
+          <dl>
+            <div>
+              <dt><Icon name="calendar" /> Date</dt>
+              <dd>{eventDate(e.start)}</dd>
+            </div>
+            <div>
+              <dt><Icon name="clock" /> Time</dt>
+              <dd class="tabular">{eventTimeRange(e.start, e.end)}</dd>
+            </div>
+            <div>
+              <dt><Icon name="pin" /> Where</dt>
+              <dd>
+                {e.location}
+                <br />
+                <span class="muted">
+                  {a.street}, {a.locality}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt><Icon name="ticket" /> Price</dt>
+              <dd>
+                {e.price === 0 ? 'Free' : formatPrice(e.price)}
+                {e.priceNote && (
+                  <>
+                    <br />
+                    <span class="muted">{e.priceNote}</span>
+                  </>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt><Icon name="id" /> Ages</dt>
+              <dd>{e.ages}</dd>
+            </div>
+          </dl>
+          <div class="volatile-note" data-volatile>
+            {past ? <p class="held">This event has already taken place.</p> : <p class="held is-upcoming">Mark your calendar</p>}
+          </div>
+          <div class="tc-actions">
+            {
+              e.ticketUrl ? (
+                <a class="button button-primary" href={e.ticketUrl}>
+                  Get tickets
+                </a>
+              ) : (
+                <p class="free-note">No tickets needed — just come along.</p>
+              )
+            }
+            <a class="button" href={url(`/events/${event.id}.ics`)} download>
+              <Icon name="download" /> Add to calendar
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .event {
+    padding-block: var(--space-xl);
+  }
+  .event-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+    margin-block: var(--space-l) var(--space-xl);
+  }
+  .stamp-date {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: clamp(6.5rem, 12vw, 9rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid var(--color-accent-2);
+    outline: 1.5px solid var(--color-accent-2);
+    outline-offset: -9px;
+    color: var(--color-accent-2);
+    transform: rotate(-6deg);
+  }
+  .sd-month {
+    font-weight: 750;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-size: var(--step--1);
+  }
+  .sd-day {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 0.9;
+    font-variant-numeric: lining-nums;
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-6);
+    line-height: 1;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 46ch;
+  }
+  .event-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(17rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .event-photo {
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--space-l);
+  }
+  .pouring {
+    margin-top: var(--space-2xl);
+  }
+  .pouring h2 {
+    margin-bottom: var(--space-l);
+    font-size: var(--step-3);
+  }
+  .pouring-shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-l);
+  }
+  .ticket-card {
+    position: sticky;
+    top: var(--space-l);
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+    box-shadow: var(--shadow-label);
+  }
+  .tc-art {
+    width: 7rem;
+  }
+  dl {
+    display: grid;
+    gap: 0.75rem;
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-2);
+  }
+  dd {
+    margin-top: 0.1rem;
+    font-variant-numeric: lining-nums;
+  }
+  .muted {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+  .held {
+    padding: 0.4rem 0.7rem;
+    border: 1.5px dashed var(--color-rule-soft);
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  .tc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+  .free-note {
+    font-weight: 700;
+  }
+  @media (max-width: 60rem) {
+    .event-grid {
+      grid-template-columns: 1fr;
+    }
+    .ticket-card {
+      position: static;
+    }
+  }
+  @media (max-width: 34rem) {
+    .event-head {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

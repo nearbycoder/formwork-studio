@@ -1,0 +1,278 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import HoursTable from '../components/HoursTable.astro';
+import TourCard from '../components/TourCard.astro';
+import VisitNotes from '../components/VisitNotes.astro';
+import Scene from '../components/Scene.astro';
+import Icon from '../components/Icon.astro';
+import Medallion from '../components/Medallion.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, businessSchema } from '../lib/schema';
+
+const tours = (await getCollection('tours')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs')).filter((f) => f.data.category === 'Visiting').sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const jsonLd = [
+  businessSchema(absoluteUrl('/', Astro.site), absoluteUrl('/og/visit.png', Astro.site)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Visit', url: absoluteUrl('/visit/', Astro.site) },
+  ]),
+];
+const a = site.address;
+---
+
+<BaseLayout
+  title="Tasting room & tours"
+  description={`Visit ${site.name} in ${a.locality}, ${a.regionName}: taproom hours, brewhouse and distillery tours, directions, parking and what to know before you go.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Visit the mill"
+    title="Tasting room <em>&amp; tours</em>"
+    lede="Pull up a stool by the brewhouse window, take a tour of the still house, or sit by the waterwheel with a pint and a pretzel."
+    motif="kettle"
+    crumbs={[{ label: 'Visit' }]}
+  />
+
+  <section class="container visit-top" aria-label="Hours and directions">
+    <div class="hours-card">
+      <h2 class="card-title">Opening hours</h2>
+      <HoursTable />
+      <p class="note">{site.hoursNote}</p>
+      <div class="hours-actions">
+        <a class="button button-primary" href={site.booking.url}>{site.booking.label}</a>
+        <a class="button" href={url('/on-tap/')}>What’s on tap</a>
+      </div>
+    </div>
+    <div class="find-card">
+      <figure class="map">
+        <Scene scene="map" label={`A map of the valley: the ${a.locality} village, the river, the covered bridge, Route 9 and ${site.name} marked beside the orchard.`} />
+      </figure>
+      <div class="find-grid">
+        <div>
+          <h2 class="card-title">Find us</h2>
+          <address>
+            {site.legalName}
+            <br />
+            {a.street}
+            <br />
+            {a.locality}, {a.region} {a.postalCode}
+          </address>
+          <p class="contact">
+            <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+            <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+          </p>
+          <a class="link-arrow" href={a.mapUrl} rel="noopener">Open in maps <Icon name="external" /></a>
+        </div>
+        <div>
+          <h3 class="sub">Getting here</h3>
+          <p>{a.directions}</p>
+          <h3 class="sub">Parking</h3>
+          <p>{a.parking}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="tours-title">
+    <div class="section-head">
+      <p class="kicker">Book ahead</p>
+      <h2 id="tours-title">Tours <em>&amp; tastings</em></h2>
+      <p class="dek">{site.booking.note}</p>
+    </div>
+    <div class="tours">
+      {tours.map((t) => <TourCard tour={t} />)}
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="know-title">
+    <div class="section-head section-head-left">
+      <p class="kicker">Before you come</p>
+      <h2 id="know-title">Know before <em>you go</em></h2>
+    </div>
+    <VisitNotes />
+    <div class="faq-teaser">
+      {
+        faqs.map((f) => (
+          <div>
+            <h3 class="sub">{f.data.question}</h3>
+            <p>{f.data.answer}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="more"><a class="link-arrow" href={url('/faq/')}>All questions — kids, dogs, access &amp; more <Icon name="manicule" /></a></p>
+  </section>
+
+  <section class="container private" aria-labelledby="private-title">
+    <div class="private-card band">
+      <div class="private-art"><Medallion motif="barrel" /></div>
+      <div>
+        <p class="private-kicker">Gather at the mill</p>
+        <h2 id="private-title">Private events in the Grain Loft, the Barrel Room or by the river</h2>
+        <p>Rehearsal dinners, birthdays, company outings and long suppers for 8 to 120 guests.</p>
+        <a class="button button-foil" href={url('/private-events/')}>Plan a private event</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .visit-top {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .hours-card,
+  .find-card {
+    padding: var(--space-l);
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+    box-shadow: var(--shadow-label);
+  }
+  .card-title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .note {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .hours-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+  .map {
+    margin-bottom: var(--space-l);
+  }
+  .map :global(.scene) {
+    --art-paper: var(--color-bg-raised);
+  }
+  .find-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    font-variant-numeric: lining-nums;
+  }
+  .contact {
+    display: grid;
+    gap: 0.3rem;
+    margin-block: var(--space-s);
+    font-variant-numeric: lining-nums;
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .contact a:hover {
+    text-decoration: underline;
+  }
+  .sub {
+    font-family: var(--font-text);
+    font-weight: 700;
+    font-size: var(--step-0);
+    letter-spacing: 0.02em;
+  }
+  .sub + p {
+    margin-top: 0.25rem;
+    color: var(--color-text-soft);
+  }
+  p + .sub {
+    margin-top: var(--space-s);
+  }
+  .tours {
+    display: grid;
+    gap: var(--space-m);
+    max-width: 62rem;
+    margin-inline: auto;
+  }
+  .faq-teaser {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-l);
+    border-top: 5px double var(--color-rule);
+  }
+  .more {
+    margin-top: var(--space-l);
+  }
+  .private-card {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+    padding: var(--space-xl);
+    border: 6px double var(--color-band-foil);
+  }
+  .private-art :global(.medallion) {
+    --color-rule: var(--color-band-foil);
+    background-color: var(--color-band-deep);
+    background-image: none;
+  }
+  .private-art :global(.engraving) {
+    --art-ink: var(--color-on-band);
+    --art-paper: var(--color-band-deep);
+    --art-accent: var(--color-band-foil);
+    --art-tint: var(--color-band);
+  }
+  .private-kicker {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-band-foil);
+  }
+  .private h2 {
+    margin-block: 0.3rem var(--space-xs);
+    font-size: var(--step-3);
+    line-height: 1.08;
+    max-width: 26ch;
+  }
+  .private p {
+    color: var(--color-on-band-soft);
+    margin-bottom: var(--space-m);
+  }
+  @media (max-width: 64rem) {
+    .visit-top {
+      grid-template-columns: 1fr;
+    }
+    .faq-teaser {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .find-grid {
+      grid-template-columns: 1fr;
+    }
+    .private-card {
+      grid-template-columns: 1fr;
+      padding: var(--space-l) var(--space-m);
+    }
+    .private-art {
+      width: 8rem;
+    }
+    .hours-card,
+    .find-card {
+      padding: var(--space-m);
+    }
+  }
+</style>

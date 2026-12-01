@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Grist — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --font-*,
+   --step-*, --space-*), so re-theming the site is a matter of editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode — "kraft & cream" (default)
+   3. Dark mode         [data-theme="dark"] — "the cellar"
+   4. Colour presets    [data-preset="stout" | "rose"] accent overrides
+   5. Type, space, layout, motion, textures
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  /* Paper: cream label stock and brown kraft */
+  --cream-50: #fbf6ea;
+  --cream-100: #f4ecda;
+  --kraft-100: #ecdfc4;
+  --kraft-200: #e2cfab;
+  --kraft-300: #cdb58b;
+  --kraft-400: #b39a6e;
+
+  /* Ink: letterpress brown-black */
+  --ink-950: #1b150f;
+  --ink-900: #241c14;
+  --ink-700: #43372a;
+  --ink-600: #5c4d3c;
+
+  /* Bottle green */
+  --green-950: #0c2219;
+  --green-900: #11301f;
+  --green-800: #173d29;
+  --green-700: #1e4d35;
+  --green-600: #2a6146;
+  --green-300: #8fbf9f;
+  --green-200: #b9d8c2;
+  --green-100: #dbe7d8;
+
+  /* Burnished gold (foil) */
+  --gold-700: #7d5a17;
+  --gold-600: #9b7224;
+  --gold-500: #b98c35;
+  --gold-400: #cfa550;
+  --gold-300: #ddbb6a;
+  --gold-200: #ead19a;
+
+  /* Rust */
+  --rust-800: #6f2c12;
+  --rust-700: #8b3a19;
+  --rust-600: #a64a22;
+  --rust-300: #e3936a;
+  --rust-200: #efb796;
+
+  /* The cellar: charcoal and dark wood */
+  --cellar-950: #0f0c09;
+  --cellar-900: #16120e;
+  --cellar-850: #1c1712;
+  --wood-800: #241b13;
+  --wood-700: #33261a;
+  --wood-600: #47372a;
+  --cellar-100: #f0e5cc;
+  --cellar-200: #d9cba9;
+  --cellar-300: #b3a283;
+
+  /* Stout preset */
+  --stout-900: #24170f;
+  --stout-800: #3a2418;
+  --stout-100: #eadfd3;
+  --tan-300: #d9b98a;
+  --tan-200: #e8d2ae;
+
+  /* Rosé preset */
+  --rose-900: #5c1d31;
+  --rose-800: #74233d;
+  --rose-700: #8e2f4c;
+  --rose-300: #e8a3b4;
+  --rose-200: #f2c6d0;
+  --rose-100: #f3dde3;
+  --vine-700: #4f5e27;
+  --vine-300: #b9c97f;
+
+  /* 2. Semantic tokens (light — kraft & cream) ------------------------------ */
+  --color-bg: var(--cream-100);
+  --color-bg-raised: var(--cream-50);
+  --color-bg-sunken: var(--kraft-100);
+  --color-kraft: var(--kraft-200);
+  --color-text: var(--ink-900);
+  --color-text-soft: var(--ink-700);
+  --color-text-muted: var(--ink-600);
+  --color-rule: var(--ink-900);
+  --color-rule-soft: var(--kraft-300);
+  /* Primary accent: buttons, links, ribbons */
+  --color-accent: var(--green-700);
+  --color-accent-hover: var(--green-800);
+  --color-accent-soft: var(--green-100);
+  --color-on-accent: var(--cream-50);
+  /* Secondary accent: kickers, stamps, numerals */
+  --color-accent-2: var(--rust-700);
+  /* Foil: decorative rules, ornaments and medals (not for small text) */
+  --color-foil: var(--gold-500);
+  --color-foil-text: var(--gold-700);
+  /* Bands: the bottle-green strips (top bar, footer, feature panels) */
+  --color-band: var(--green-800);
+  --color-band-deep: var(--green-900);
+  --color-on-band: var(--cream-100);
+  --color-on-band-soft: var(--green-200);
+  --color-band-foil: var(--gold-300);
+  --color-focus: var(--rust-600);
+  --color-selection: var(--gold-200);
+  --color-ok: #1f5c35;
+  --color-error: var(--rust-700);
+  /* Engravings: line colour, paper and tint used by the generated art */
+  --color-art-ink: var(--ink-900);
+  --color-art-paper: var(--cream-100);
+  /* Spot colour inside engravings: a mid-tone, so hatching still reads over it. */
+  --color-art-accent: var(--gold-400);
+  --color-art-tint: var(--kraft-200);
+  --color-art-foil: var(--gold-500);
+  --shadow-label: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 12px 24px -14px rgb(60 40 15 / 0.45), 0 2px 4px -2px rgb(60 40 15 / 0.3);
+  --deboss: 0 1px 0 rgb(255 255 255 / 0.55);
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-alfa), Rockwell, 'Roboto Slab', Georgia, serif;
+  --font-text: var(--font-crimson), Georgia, 'Times New Roman', serif;
+
+  --step--2: clamp(0.875rem, 0.8583rem + 0.0741vw, 0.925rem);
+  --step--1: clamp(1rem, 0.975rem + 0.1111vw, 1.075rem);
+  --step-0: clamp(1.1875rem, 1.1458rem + 0.1852vw, 1.3125rem);
+  --step-1: clamp(1.375rem, 1.2917rem + 0.3704vw, 1.625rem);
+  --step-2: clamp(1.625rem, 1.4833rem + 0.6296vw, 2.05rem);
+  --step-3: clamp(1.9rem, 1.6667rem + 1.037vw, 2.6rem);
+  --step-4: clamp(2.2rem, 1.8rem + 1.7778vw, 3.4rem);
+  --step-5: clamp(2.5rem, 1.9333rem + 2.5185vw, 4.2rem);
+  --step-6: clamp(2.85rem, 1.9833rem + 3.8519vw, 5.45rem);
+  --step-7: clamp(3.1rem, 1.6667rem + 6.3704vw, 7.4rem);
+
+  --leading-tight: 1.02;
+  --leading-snug: 1.15;
+  --leading-normal: 1.5;
+  --tracking-caps: 0.16em;
+  --tracking-display: 0.01em;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.2333rem + 0.0741vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.4667rem + 0.1481vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.2222vw, 0.9rem);
+  --space-s: clamp(1rem, 0.9333rem + 0.2963vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.4444vw, 1.8rem);
+  --space-l: clamp(2rem, 1.8667rem + 0.5926vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.8889vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.2222vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.8333rem + 5.1852vw, 8.5rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 82rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.75rem);
+  --measure: 62ch;
+  --rule-thin: 1px;
+  --rule-thick: 3px;
+  --radius: 3px;
+  --notch: 12px;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration: 280ms;
+
+  /* Textures (inline SVG, generated in code — no image requests) ----------- */
+  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.07'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.11'/%3E%3Cpath d='M30 22Q28 29 25 35M69 164Q70 154 77 148M227 67Q230 69 233 66M151 237Q148 237 146 239M315 68Q319 76 317 85M251 50Q245 56 240 61M303 245Q311 241 318 236M260 227Q258 230 257 234M287 305Q281 299 277 292M290 65Q290 59 294 55M218 287Q226 288 233 287M170 240Q171 246 167 250M4 65Q9 69 16 72M300 222Q300 226 303 229M176 98Q179 96 179 93M269 226Q269 229 271 231M202 70Q204 75 202 81M178 318Q177 316 176 313M36 309Q36 302 30 297M254 270Q257 273 261 273M199 188Q197 181 195 174M190 72Q189 80 194 86M230 28Q232 25 236 25M141 20Q145 23 150 21M176 82Q181 76 188 75M76 171Q73 171 70 171M193 145Q194 147 197 148M132 159Q135 164 141 167M292 79Q284 78 277 75M81 148Q75 148 70 145M39 48Q35 56 34 64M250 246Q250 242 246 241M212 316Q209 313 211 310M252 258Q247 257 242 256' fill='none' stroke='%236b5232' stroke-opacity='0.13' stroke-width='.55' stroke-linecap='round'/%3E%3C/svg%3E");
+  --texture-cellar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.06'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.13'/%3E%3Cpath d='M30 22Q28 29 25 35M69 164Q70 154 77 148M227 67Q230 69 233 66M151 237Q148 237 146 239M315 68Q319 76 317 85M251 50Q245 56 240 61M303 245Q311 241 318 236M260 227Q258 230 257 234M287 305Q281 299 277 292M290 65Q290 59 294 55M218 287Q226 288 233 287M170 240Q171 246 167 250M4 65Q9 69 16 72M300 222Q300 226 303 229M176 98Q179 96 179 93M269 226Q269 229 271 231M202 70Q204 75 202 81M178 318Q177 316 176 313M36 309Q36 302 30 297M254 270Q257 273 261 273M199 188Q197 181 195 174M190 72Q189 80 194 86M230 28Q232 25 236 25M141 20Q145 23 150 21M176 82Q181 76 188 75M76 171Q73 171 70 171M193 145Q194 147 197 148M132 159Q135 164 141 167M292 79Q284 78 277 75M81 148Q75 148 70 145M39 48Q35 56 34 64M250 246Q250 242 246 241M212 316Q209 313 211 310M252 258Q247 257 242 256' fill='none' stroke='%23e8d5aa' stroke-opacity='0.07' stroke-width='.55' stroke-linecap='round'/%3E%3C/svg%3E");
+  --texture-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .13' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .36 0 0 0 0 .18 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.24'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E");
+  --texture-page: var(--texture-paper);
+}
+
+/* 3. Dark mode — "the cellar": charcoal, dark wood and gold foil ---------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--cellar-900);
+  --color-bg-raised: var(--wood-800);
+  --color-bg-sunken: var(--cellar-950);
+  --color-kraft: var(--wood-700);
+  --color-text: var(--cellar-100);
+  --color-text-soft: var(--cellar-200);
+  --color-text-muted: var(--cellar-300);
+  --color-rule: var(--cellar-200);
+  --color-rule-soft: var(--wood-600);
+  --color-accent: var(--gold-300);
+  --color-accent-hover: var(--gold-200);
+  --color-accent-soft: #2b2316;
+  --color-on-accent: var(--cellar-950);
+  --color-accent-2: var(--rust-300);
+  --color-foil: var(--gold-400);
+  --color-foil-text: var(--gold-300);
+  --color-band: var(--cellar-950);
+  --color-band-deep: #0a0806;
+  --color-on-band: var(--cellar-100);
+  --color-on-band-soft: var(--cellar-200);
+  --color-band-foil: var(--gold-300);
+  --color-focus: var(--gold-200);
+  --color-selection: #4a3a1c;
+  --color-ok: #9fd3a8;
+  --color-error: var(--rust-300);
+  --color-art-ink: var(--cellar-200);
+  --color-art-paper: var(--cellar-900);
+  --color-art-accent: var(--gold-600);
+  --color-art-tint: var(--wood-700);
+  --color-art-foil: var(--gold-300);
+  --shadow-label: 0 1px 0 rgb(255 240 200 / 0.06) inset, 0 14px 28px -14px rgb(0 0 0 / 0.8), 0 2px 4px -2px rgb(0 0 0 / 0.6);
+  --deboss: 0 -1px 0 rgb(0 0 0 / 0.7);
+  --texture-page: var(--texture-cellar);
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ---------------------------------------------------------- */
+/* "stout" — espresso-black labels, tan foam and toffee */
+:root[data-preset='stout'] {
+  --color-accent: var(--stout-800);
+  --color-accent-hover: var(--stout-900);
+  --color-accent-soft: var(--stout-100);
+  --color-accent-2: var(--gold-700);
+  --color-band: var(--stout-900);
+  --color-band-deep: #170e09;
+  --color-on-band-soft: var(--tan-200);
+  --color-art-accent: #c08a55;
+}
+:root[data-preset='stout'][data-theme='dark'] {
+  --color-accent: var(--tan-300);
+  --color-accent-hover: var(--tan-200);
+  --color-accent-soft: #2a2017;
+  --color-accent-2: var(--gold-300);
+  --color-band: var(--cellar-950);
+  --color-band-deep: #0a0806;
+  --color-on-band-soft: var(--cellar-200);
+  --color-art-accent: #9c6a3c;
+}
+/* "rose" — rosé wine and cider, with a vine-green second accent */
+:root[data-preset='rose'] {
+  --color-accent: var(--rose-700);
+  --color-accent-hover: var(--rose-800);
+  --color-accent-soft: var(--rose-100);
+  --color-accent-2: var(--vine-700);
+  --color-band: var(--rose-900);
+  --color-band-deep: #461524;
+  --color-on-band-soft: var(--rose-200);
+  --color-focus: var(--rose-700);
+  --color-art-accent: #cf8c9c;
+}
+:root[data-preset='rose'][data-theme='dark'] {
+  --color-accent: var(--rose-300);
+  --color-accent-hover: var(--rose-200);
+  --color-accent-soft: #33191f;
+  --color-accent-2: var(--vine-300);
+  --color-band: var(--cellar-950);
+  --color-band-deep: #0a0806;
+  --color-on-band-soft: var(--cellar-200);
+  --color-focus: var(--rose-200);
+  --color-art-accent: #a0566a;
+}

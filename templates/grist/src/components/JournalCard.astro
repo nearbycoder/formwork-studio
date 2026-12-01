@@ -1,0 +1,140 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Engraving from './Engraving.astro';
+import { url } from '../lib/url';
+import { formatDate, isoDate, readingTime } from '../lib/format';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  headingLevel?: 'h2' | 'h3';
+  variant?: 'default' | 'lead';
+}
+const { post, headingLevel = 'h3', variant = 'default' } = Astro.props;
+const p = post.data;
+const author = await getEntry(p.author);
+const Heading = headingLevel;
+---
+
+<article class:list={['journal-card', `jc-${variant}`]}>
+  <div class="jc-cover">
+    {
+      p.cover ? (
+        <Picture src={p.cover} alt={p.coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(max-width: 50rem) 100vw, 40vw" formats={['avif', 'webp']} />
+      ) : (
+        <Engraving motif={p.motif} />
+      )
+    }
+  </div>
+  <div class="jc-body">
+    <p class="jc-kind">{p.category}</p>
+    <Heading class="jc-title"><a href={url(`/journal/${post.id}/`)}>{p.title}</a></Heading>
+    {variant === 'lead' && <p class="jc-desc">{p.description}</p>}
+    <p class="jc-meta">
+      <time datetime={isoDate(p.date)}>{formatDate(p.date)}</time>
+      <span>{readingTime(post.body)} min read</span>
+    </p>
+    {variant === 'lead' && author && <p class="jc-author">By {author.data.name}, {author.data.role.toLowerCase()}</p>}
+  </div>
+</article>
+
+<style>
+  .journal-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .jc-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    padding: 9%;
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+    overflow: hidden;
+  }
+  .jc-cover :global(.engraving) {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    --art-paper: var(--color-kraft);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .jc-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .journal-card:hover .jc-cover :global(.engraving) {
+    transform: scale(1.04) rotate(-1deg);
+  }
+  .jc-kind {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-2);
+  }
+  .jc-title {
+    margin-top: 0.25rem;
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .jc-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .jc-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .journal-card:hover .jc-title a {
+    color: var(--color-accent);
+  }
+  .jc-desc {
+    margin-top: 0.5rem;
+    color: var(--color-text-soft);
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .jc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+    font-variant-numeric: lining-nums;
+  }
+  .jc-meta > * + *::before {
+    content: '·';
+    margin-inline: 0.5em;
+  }
+  .jc-author {
+    margin-top: 0.2rem;
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  .jc-lead {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+  }
+  .jc-lead .jc-title {
+    font-size: var(--step-4);
+  }
+  @media (max-width: 50rem) {
+    .jc-lead {
+      grid-template-columns: 1fr;
+    }
+    .jc-lead .jc-title {
+      font-size: var(--step-3);
+    }
+  }
+</style>

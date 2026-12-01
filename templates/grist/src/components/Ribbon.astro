@@ -1,0 +1,22 @@
+---
+/**
+ * <Ribbon> — a banner with folded swallowtail ends. The text is real HTML;
+ * the tails are small inline SVGs coloured from the theme.
+ *
+ * <Ribbon>On tap now</Ribbon>  ·  <Ribbon variant="foil" as="p">Est. 2013</Ribbon>
+ */
+interface Props {
+  as?: 'span' | 'p' | 'div' | 'h2' | 'h3';
+  variant?: 'accent' | 'foil' | 'rust';
+  class?: string;
+  id?: string;
+}
+const { as: Tag = 'span', variant = 'accent', class: className, id } = Astro.props;
+const tail = '<path class="tail" d="M30 0H0l9 20-9 20h30z"/><path class="fold" d="M21 31.6h9V40z"/>';
+---
+
+<Tag class:list={['ribbon', variant !== 'accent' && `ribbon-${variant}`, className]} id={id}>
+  <svg class="ribbon-tail l" viewBox="0 0 30 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" set:html={tail} />
+  <span class="ribbon-band"><slot /></span>
+  <svg class="ribbon-tail r" viewBox="0 0 30 40" preserveAspectRatio="none" aria-hidden="true" focusable="false" set:html={tail} />
+</Tag>

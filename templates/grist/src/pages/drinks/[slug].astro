@@ -1,0 +1,467 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DrinkLabel from '../../components/DrinkLabel.astro';
+import DrinkCard from '../../components/DrinkCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatAbv, formatPrice } from '../../lib/format';
+import { typeLabels, availabilityLabels, labelAlt } from '../../lib/drinks';
+import { productSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const drinks = await getCollection('drinks');
+  return drinks.map((drink) => ({ params: { slug: drink.id }, props: { drink } }));
+}
+
+interface Props {
+  drink: CollectionEntry<'drinks'>;
+}
+const { drink } = Astro.props;
+const d = drink.data;
+const { Content } = await render(drink);
+
+// Is it on the board right now?
+const taps = await getCollection('tapList');
+const onTap = taps.find((t) => t.data.drink?.id === drink.id);
+const stockists = (await getCollection('stockists')).filter((s) => s.data.carries.includes(d.type));
+const related = (await getCollection('drinks', (x) => x.id !== drink.id && x.data.type === d.type))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+const fillers = related.length < 3 ? (await getCollection('drinks', (x) => x.id !== drink.id && x.data.type !== d.type)).slice(0, 4 - related.length) : [];
+const more = [...related, ...fillers].slice(0, 4);
+
+const specs: [string, string][] = [
+  ['Style', d.style],
+  ['Strength', `${formatAbv(d.abv)} ABV`],
+  ...(d.ibu !== undefined ? ([['Bitterness', `${d.ibu} IBU`]] as [string, string][]) : []),
+  ...(d.age ? ([['Age', d.age]] as [string, string][]) : []),
+  ['Availability', d.season ? `${availabilityLabels[d.availability]} · ${d.season}` : availabilityLabels[d.availability]],
+  ['Served as', d.formats.map((f) => f[0].toUpperCase() + f.slice(1)).join(', ')],
+  ...(d.sizes.length ? ([['Sizes', d.sizes.join(' · ')]] as [string, string][]) : []),
+  ...(d.since ? ([['First made', String(d.since)]] as [string, string][]) : []),
+  ...(d.price ? ([['Bottle shop', `${formatPrice(d.price.amount)} · ${d.price.unit}`]] as [string, string][]) : []),
+];
+const notes = [
+  { k: 'Nose', v: d.tasting.nose },
+  { k: 'Palate', v: d.tasting.palate },
+  { k: 'Finish', v: d.tasting.finish },
+];
+
+const pageUrl = absoluteUrl(`/drinks/${drink.id}/`, Astro.site);
+const jsonLd = [
+  productSchema({
+    name: d.name,
+    description: d.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/drinks/${drink.id}.png`, Astro.site),
+    category: `${typeLabels[d.type].one} › ${d.style}`,
+    abv: d.abv,
+    ibu: d.ibu,
+    awards: d.awards.map((a) => `${a.title} (${a.year})`),
+    price: d.price,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Drinks', url: absoluteUrl('/drinks/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+const medalLabel = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', honour: 'Honour' } as const;
+---
+
+<BaseLayout title={d.name} description={`${d.name}: ${d.summary}`} type="product" jsonLd={jsonLd}>
+  <article class="drink">
+    <div class="container drink-grid">
+      <div class="drink-art">
+        <div class="art-sticky">
+          {
+            d.photo ? (
+              <Picture src={d.photo} alt={d.photoAlt ?? ''} widths={[480, 800, 1100]} sizes="(max-width: 56rem) 90vw, 40vw" formats={['avif', 'webp']} class="drink-photo" loading="eager" />
+            ) : (
+              <DrinkLabel drink={drink} eager />
+            )
+          }
+          <p class="art-caption">{d.photo ? labelAlt(drink) : `Label No. ${String(d.label.number ?? d.order).padStart(2, '0')} · printed at the mill`}</p>
+        </div>
+      </div>
+
+      <div class="drink-info">
+        <Breadcrumbs items={[{ label: 'Drinks', href: '/drinks/' }, { label: d.name }]} />
+        <p class="kicker drink-kicker">{typeLabels[d.type].one} · {d.family ?? d.style}</p>
+        <h1>{d.name}</h1>
+        <p class="lede">{d.summary}</p>
+
+        <div class="badges">
+          <span class:list={['stamp', d.availability === 'year-round' ? 'stamp-green' : '']}>{d.season && d.availability !== 'year-round' ? d.season : availabilityLabels[d.availability]}</span>
+          {
+            onTap && (
+              <a class="on-tap" href={url('/on-tap/')}>
+                <Icon name="glass" /> On tap now · tap {onTap.data.tap}
+              </a>
+            )
+          }
+        </div>
+
+        <dl class="specs">
+          {
+            specs.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <section class="tasting" aria-labelledby="tasting-title">
+          <h2 id="tasting-title">Tasting notes</h2>
+          <div class="notes">
+            {
+              notes.map((note, i) => (
+                <div class="note">
+                  <p class="note-k">
+                    <span class="note-n" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    {note.k}
+                  </p>
+                  <p class="note-v">{note.v}</p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        {
+          d.pairing.length > 0 && (
+            <section class="pairing" aria-labelledby="pairing-title">
+              <h2 id="pairing-title">Good with</h2>
+              <ul>
+                {d.pairing.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          d.awards.length > 0 && (
+            <section class="awards" aria-labelledby="awards-title">
+              <h2 id="awards-title">Awards</h2>
+              <ul>
+                {d.awards.map((a) => (
+                  <li class={`medal-${a.medal}`}>
+                    <span class="medal" aria-hidden="true">
+                      <span>{a.year}</span>
+                    </span>
+                    <span>
+                      <strong>{medalLabel[a.medal]}</strong> · {a.title}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <section class="story" aria-labelledby="story-title">
+          <h2 id="story-title">Behind the label</h2>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+
+        <section class="find" aria-labelledby="find-title">
+          <h2 id="find-title">Where to find it</h2>
+          <ul>
+            {
+              onTap ? (
+                <li>
+                  <Icon name="glass" /> <span>Pouring now in the taproom on tap {onTap.data.tap}.</span> <a href={url('/on-tap/')}>See the board</a>
+                </li>
+              ) : (
+                <li>
+                  <Icon name="glass" /> <span>Not on draught today — check the board before you visit.</span> <a href={url('/on-tap/')}>See what’s pouring</a>
+                </li>
+              )
+            }
+            <li>
+              <Icon name="pin" /> <span>Our bottle shop at the mill{d.type === 'spirit' ? ' (the only place we sell spirits)' : ''}.</span> <a href={url('/visit/')}>Hours & directions</a>
+            </li>
+            {d.type !== 'spirit' && stockists.length > 1 && (
+              <li>
+                <Icon name="star" /> <span>{stockists.length - 1} stockists across {site.address.regionName} and beyond.</span> <a href={url(`/where-to-buy/`)}>Where to buy</a>
+              </li>
+            )}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="section container more" aria-labelledby="more-title">
+        <div class="section-head">
+          <p class="kicker">From the same cellar</p>
+          <h2 id="more-title">
+            You might <em>also like</em>
+          </h2>
+        </div>
+        <div class="shelf">
+          {more.map((x) => (
+            <DrinkCard drink={x} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .drink {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .drink-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .art-sticky {
+    position: sticky;
+    top: var(--space-l);
+    display: grid;
+    justify-items: center;
+    padding: var(--space-xl) var(--space-l) var(--space-l);
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+  }
+  :root[data-theme='dark'] .art-sticky {
+    background-image: var(--texture-wood);
+  }
+  .art-sticky :global(.drink-label),
+  .art-sticky :global(.drink-photo) {
+    width: min(100%, 24rem);
+  }
+  .art-caption {
+    margin-top: var(--space-m);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    text-align: center;
+    font-variant-numeric: lining-nums;
+  }
+  .drink-kicker {
+    margin-top: var(--space-m);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-6);
+    line-height: 0.98;
+  }
+  .lede {
+    margin-top: var(--space-s);
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .on-tap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .on-tap:hover {
+    text-decoration: underline;
+  }
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0 var(--space-l);
+    margin-top: var(--space-l);
+    border-top: 5px double var(--color-rule);
+  }
+  .specs div {
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .specs dt {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-2);
+  }
+  .specs dd {
+    font-variant-numeric: lining-nums;
+  }
+  .drink-info section {
+    margin-top: var(--space-xl);
+  }
+  .drink-info section > h2 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .note {
+    padding-top: var(--space-xs);
+    border-top: 2px solid var(--color-rule);
+  }
+  .note-k {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: var(--step--1);
+  }
+  .note-n {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-accent-2);
+    color: var(--color-accent-2);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0;
+  }
+  .note-v {
+    margin-top: 0.4rem;
+    color: var(--color-text-soft);
+    line-height: 1.45;
+  }
+  .pairing ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .pairing li {
+    padding: 0.35rem 0.9rem;
+    border: 1.5px solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-bg-raised);
+  }
+  .awards ul {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .awards li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .medal {
+    --medal: var(--gold-400);
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--medal) 55%, #fff), var(--medal) 55%, color-mix(in srgb, var(--medal) 70%, #000));
+    border: 2px solid color-mix(in srgb, var(--medal) 60%, #000);
+    outline: 1px dashed color-mix(in srgb, var(--medal) 50%, #000);
+    outline-offset: -7px;
+    color: #241c14;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-variant-numeric: lining-nums;
+  }
+  .medal-silver .medal {
+    --medal: #b9b9b2;
+  }
+  .medal-bronze .medal {
+    --medal: #c48a5a;
+  }
+  .medal-honour .medal {
+    --medal: #9fb7a2;
+  }
+  .find ul {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+  .find li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  .find li :global(svg) {
+    color: var(--color-accent-2);
+  }
+  .find a {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .more .shelf {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  @media (max-width: 62rem) {
+    .notes {
+      grid-template-columns: 1fr;
+    }
+    .more .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 56rem) {
+    /* Title first, then the label, then the details. */
+    .drink-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .drink-info {
+      display: contents;
+    }
+    .drink-art {
+      order: 1;
+      margin-top: var(--space-l);
+    }
+    .specs,
+    .drink-info section {
+      order: 2;
+    }
+    .art-sticky {
+      position: static;
+      padding: var(--space-l) var(--space-m) var(--space-m);
+    }
+    .art-sticky :global(.drink-label) {
+      width: min(100%, 19rem);
+    }
+  }
+</style>

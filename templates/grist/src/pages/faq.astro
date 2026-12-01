@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { slugify } from '../lib/format';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['Visiting', 'Accessibility', 'Tours & events', 'Drinks & shop'] as const;
+const groups = categories
+  .map((category) => ({
+    category,
+    id: slugify(category),
+    items: faqs.filter((f) => f.data.category === category).map((f) => ({ q: f.data.question, a: f.data.answer })),
+  }))
+  .filter((g) => g.items.length > 0);
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+  faqSchema(groups.flatMap((g) => g.items)),
+];
+---
+
+<BaseLayout title="Questions & answers" description="Kids, dogs, food, parking, accessibility, tours, shipping and gluten-free drinks — answers to the questions we hear most at the bar." jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Before you visit"
+    title="Questions <em>&amp; answers</em>"
+    lede="Kids, dogs, food, access, shipping — the things people ask at the bar, answered here."
+    motif="oak"
+    crumbs={[{ label: 'Questions' }]}
+  >
+    <nav class="jump" aria-label="Question categories">
+      <ul>
+        {
+          groups.map((g) => (
+            <li>
+              <a href={`#${g.id}`}>{g.category}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="container groups">
+    {
+      groups.map((g) => (
+        <section id={g.id} class="group" aria-labelledby={`${g.id}-title`}>
+          <h2 id={`${g.id}-title`}>{g.category}</h2>
+          <FaqList items={g.items} />
+        </section>
+      ))
+    }
+    <aside class="still">
+      <Icon name="manicule" size="32" />
+      <div>
+        <h2>Still wondering?</h2>
+        <p>
+          Call us on <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>, email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> or
+          just ask at the bar. For groups and celebrations, see <a href={url('/private-events/')}>private events</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1.5px solid var(--color-text);
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .jump a:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .groups {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--space-l);
+    align-items: start;
+    scroll-margin-top: var(--space-l);
+  }
+  .group h2 {
+    position: sticky;
+    top: var(--space-l);
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .still {
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-start;
+    padding: var(--space-l);
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .still :global(svg) {
+    flex: none;
+    color: var(--color-accent-2);
+  }
+  .still h2 {
+    font-size: var(--step-2);
+  }
+  .still p {
+    margin-top: 0.4rem;
+  }
+  .still a {
+    color: var(--color-accent);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 52rem) {
+    .group {
+      grid-template-columns: 1fr;
+      gap: var(--space-s);
+    }
+    .group h2 {
+      position: static;
+    }
+  }
+</style>

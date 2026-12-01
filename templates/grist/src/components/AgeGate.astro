@@ -1,0 +1,270 @@
+---
+/**
+ * The age notice ("Are you of legal drinking age?").
+ *
+ * A courtesy notice, not age verification. Configure it in src/site.config.ts →
+ * `ageGate`. How it behaves:
+ *
+ *  - Every page is complete in the HTML; the notice never hides or removes
+ *    content, so search engines, link previews and visitors without JavaScript
+ *    see the whole site.
+ *  - On a first visit a native <dialog> opens and takes keyboard focus. Tab and
+ *    Shift+Tab stay inside it until the visitor answers; Escape doesn't dismiss it.
+ *  - "Yes" is remembered in localStorage for `rememberDays` (0 = this browser
+ *    session only). "No" follows `redirectUrl`.
+ *  - style 'banner' (default) pins the notice to the top of the screen like a
+ *    neck label: it sits above the header and never covers the page.
+ *    style 'modal' covers the page with a centred dialog until answered.
+ *  - Paths in `exemptPaths` (e.g. the privacy policy) never show it.
+ *  - Add ?age-gate to any URL to preview it again after you've answered.
+ */
+import { site } from '../site.config';
+import Seal from './Seal.astro';
+
+const gate = site.ageGate;
+const base = import.meta.env.BASE_URL;
+---
+
+{
+  gate.enabled && (
+    <dialog
+      id="age-gate"
+      class:list={['age-gate', `age-gate-${gate.style}`]}
+      aria-labelledby="age-gate-title"
+      aria-describedby="age-gate-message"
+      tabindex="-1"
+      data-age-gate
+      data-style={gate.style}
+      data-days={gate.rememberDays}
+      data-base={base}
+      data-exempt={gate.exemptPaths.join(',')}
+    >
+      <div class="age-card">
+        <div class="age-inner">
+          <div class="age-seal">
+            <Seal variant="mark" />
+          </div>
+          <div class="age-copy">
+            <p class="age-title" id="age-gate-title">
+              {gate.title}
+            </p>
+            <p class="age-message" id="age-gate-message">
+              {gate.message}
+            </p>
+          </div>
+          <div class="age-actions">
+            <button type="button" class="button button-primary" data-age-yes>
+              {gate.yesLabel}
+            </button>
+            <a class="button" href={gate.redirectUrl} rel="nofollow noopener" data-age-no>
+              {gate.noLabel}
+            </a>
+          </div>
+          <p class="age-fineprint">{gate.fineprint}</p>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+{
+  gate.enabled && (
+    <script is:inline>
+      (() => {
+        const gate = document.getElementById('age-gate');
+        if (!gate || typeof gate.showModal !== 'function') return;
+        const KEY = 'grist-age-ok';
+        const days = Number(gate.dataset.days) || 0;
+        const preview = /[?&]age-gate\b/.test(location.search);
+        const base = gate.dataset.base || '/';
+        const path = '/' + location.pathname.slice(base.length).replace(/^\/+/, '');
+        const exempt = (gate.dataset.exempt || '').split(',').filter(Boolean).some((p) => path.startsWith(p));
+        const store = () => (days > 0 ? localStorage : sessionStorage);
+        let answered = false;
+        try {
+          const value = Number(store().getItem(KEY));
+          answered = value > 0 && (days === 0 || Date.now() - value < days * 864e5);
+        } catch (e) {}
+        if ((answered || exempt) && !preview) return;
+
+        // Open before the rest of the page is painted, so nothing shifts.
+        // (show() would also scroll the page to move focus, so the banner is opened in place.)
+        if (gate.dataset.style === 'modal') gate.showModal();
+        else gate.setAttribute('open', '');
+
+        const ready = () => {
+          gate.focus({ preventScroll: true });
+          const controls = () => [...gate.querySelectorAll('button, a[href]')];
+          gate.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = controls();
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+            if (event.shiftKey && (active === first || active === gate)) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && active === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          });
+          gate.addEventListener('cancel', (event) => event.preventDefault());
+          gate.querySelector('[data-age-yes]').addEventListener('click', () => {
+            try {
+              store().setItem(KEY, String(Date.now()));
+            } catch (e) {}
+            gate.close();
+            const main = document.getElementById('main');
+            if (main) main.focus({ preventScroll: true });
+          });
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
+        else ready();
+      })();
+    </script>
+  )
+}
+
+<style>
+  .age-gate {
+    z-index: 150;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    overflow: visible;
+  }
+  /* The dialog container takes focus so screen readers announce it; the
+     buttons inside carry the visible focus ring. */
+  .age-gate:focus {
+    outline: none;
+  }
+  .age-card {
+    background-color: var(--color-bg-raised);
+    background-image: var(--texture-page);
+    border-bottom: 5px double var(--color-rule);
+    box-shadow: 0 6px 14px -10px rgb(30 20 8 / 0.45);
+  }
+  .age-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'seal copy actions'
+      'seal copy fine';
+    align-items: center;
+    gap: 0.35rem var(--space-l);
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin-inline: auto;
+    padding-block: var(--space-s);
+  }
+  .age-seal {
+    grid-area: seal;
+    width: 3.75rem;
+    color: var(--color-accent);
+    --seal-tint: var(--color-accent-soft);
+  }
+  .age-copy {
+    grid-area: copy;
+  }
+  .age-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.08;
+  }
+  .age-message {
+    margin-top: 0.3em;
+    max-width: 52ch;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .age-actions {
+    grid-area: actions;
+    display: flex;
+    gap: 0.55rem;
+  }
+  .age-fineprint {
+    grid-area: fine;
+    font-size: var(--step--2);
+    line-height: 1.35;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* Banner: pinned to the top of the screen until answered. */
+  .age-gate-banner {
+    position: sticky;
+    top: 0;
+    width: 100%;
+  }
+
+  /* Modal: centred over the page, which is dimmed with the cellar texture. */
+  .age-gate-modal {
+    position: fixed;
+    inset: 0;
+    width: min(100% - 2 * var(--gutter), 40rem);
+    margin: auto;
+  }
+  .age-gate-modal .age-card {
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -8px;
+  }
+  .age-gate-modal .age-inner {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'seal' 'copy' 'actions' 'fine';
+    justify-items: center;
+    gap: var(--space-s);
+    text-align: center;
+    padding: var(--space-xl) var(--space-l);
+    width: auto;
+  }
+  .age-gate-modal .age-seal {
+    width: 6rem;
+  }
+  .age-gate-modal .age-message {
+    margin-inline: auto;
+  }
+  .age-gate-modal::backdrop {
+    background-color: rgb(16 12 9 / 0.93);
+    background-image: var(--texture-wood);
+  }
+
+  @media (max-width: 60rem) {
+    .age-inner {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        'seal copy'
+        'actions actions'
+        'fine fine';
+      gap: var(--space-xs) var(--space-s);
+    }
+    .age-seal {
+      width: 3rem;
+      align-self: start;
+    }
+    .age-title {
+      font-size: var(--step-1);
+    }
+    .age-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .age-actions .button {
+      padding-inline: 0.5em;
+      font-size: var(--step--2);
+      letter-spacing: 0.07em;
+    }
+    .age-fineprint {
+      text-align: left;
+    }
+  }
+</style>

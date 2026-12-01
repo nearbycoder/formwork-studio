@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import EventTicket from '../../components/EventTicket.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { eventMonthLong } from '../../lib/format';
+import { getEvents } from '../../lib/events';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const { upcoming, past } = await getEvents();
+// Group upcoming events by month.
+const months: { label: string; events: typeof upcoming }[] = [];
+for (const e of upcoming) {
+  const label = eventMonthLong(e.data.start);
+  const last = months[months.length - 1];
+  if (last && last.label === label) last.events.push(e);
+  else months.push({ label, events: [e] });
+}
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Events', url: absoluteUrl('/events/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Events" description="Releases, suppers, music, classes and the midwinter wassail — what's happening at the mill this season." jsonLd={jsonLd}>
+  <PageHeader
+    kicker="The almanac"
+    title="Events <em>at the mill</em>"
+    lede="Release days, long suppers, music in the barrel room and a few old customs we keep alive. Most are free; ticketed events sell out, so book early."
+    motif="apple"
+    crumbs={[{ label: 'Events' }]}
+  />
+
+  <div class="container almanac" data-volatile>
+    {
+      months.length === 0 && (
+        <p class="nothing">New dates are on their way — check back soon, or ask at the bar.</p>
+      )
+    }
+    {
+      months.map((m) => (
+        <section class="month" aria-label={m.label}>
+          <h2 class="month-title">{m.label}</h2>
+          <div class="month-events">
+            {m.events.map((e) => (
+              <EventTicket event={e} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    {
+      past.length > 0 && (
+        <details class="past">
+          <summary>
+            <span>Past events</span>
+            <span class="past-n">{past.length}</span>
+          </summary>
+          <div class="month-events">
+            {past.map((e) => (
+              <EventTicket event={e} past />
+            ))}
+          </div>
+        </details>
+      )
+    }
+  </div>
+
+  <section class="container private-note">
+    <p><Icon name="calendar" /> Planning something of your own? <a href={url('/private-events/')}>Book the mill for a private event</a>.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .almanac {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .month {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .month-title {
+    position: sticky;
+    top: var(--space-m);
+    padding-top: var(--space-xs);
+    border-top: 5px double var(--color-rule);
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .month-events {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-m);
+  }
+  .past {
+    border-top: 5px double var(--color-rule);
+    padding-top: var(--space-s);
+  }
+  .past summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: var(--space-m);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    list-style: none;
+  }
+  .past summary::-webkit-details-marker {
+    display: none;
+  }
+  .past summary::after {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    margin-left: 0.2em;
+    border-right: 3px solid var(--color-accent-2);
+    border-bottom: 3px solid var(--color-accent-2);
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .past[open] summary::after {
+    transform: translateY(0.1em) rotate(-135deg);
+  }
+  .past-n {
+    display: grid;
+    place-items: center;
+    min-width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    font-family: var(--font-text);
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  .nothing {
+    font-size: var(--step-1);
+    font-style: italic;
+  }
+  .private-note {
+    margin-top: var(--space-2xl);
+  }
+  .private-note p {
+    padding: var(--space-m);
+    border: 1.5px dashed var(--color-rule-soft);
+    font-size: var(--step-1);
+  }
+  .private-note a {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .private-note :global(svg) {
+    display: inline-block;
+    margin-right: 0.4rem;
+    vertical-align: -0.1em;
+    color: var(--color-accent-2);
+  }
+  @media (max-width: 52rem) {
+    .month {
+      grid-template-columns: 1fr;
+      gap: var(--space-s);
+    }
+    .month-title {
+      position: static;
+    }
+  }
+</style>

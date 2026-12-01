@@ -23,7 +23,7 @@ design, content and niche features should differ.
 | 9 | Mise | Restaurants | Risograph zine, fluoro two-colour overprint | Bricolage Grotesque + Courier Prime |
 | 10 | Kernel | Dev tools / AI | Dark terminal, neon glow, code-first | Geist + Geist Mono |
 | 11 | Gilded | Event venues | Art deco, black/gold/emerald, geometric ornament | Limelight or Poiret One (display) + Josefin Sans |
-| 12 | Cask | Breweries & wineries | Vintage label & letterpress, kraft paper, engraving | Rye or Alfa Slab One + Crimson Pro |
+| 12 | Grist | Breweries & wineries | Vintage label & letterpress, kraft paper, engraving | Rye or Alfa Slab One + Crimson Pro |
 
 No two templates may share a typeface, palette family or layout language. The
 storefront itself uses Archivo, Instrument Serif and JetBrains Mono.

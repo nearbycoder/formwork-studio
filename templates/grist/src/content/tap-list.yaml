@@ -1,0 +1,95 @@
+# The tap list — edit this file whenever a keg changes.
+#
+# Each tap needs an `id` (any unique word), the tap number, either a `drink`
+# (a file name from src/content/drinks/) or a `guest` pour, and the date it was
+# tapped. Leave out `pours` to use the default sizes and prices in
+# src/site.config.ts (tapList.defaultPours).
+
+- id: tap-1
+  tap: 1
+  drink: headrace-pilsner
+  tapped: 2026-11-18
+
+- id: tap-2
+  tap: 2
+  drink: overshot-ipa
+  tapped: 2026-11-24
+
+- id: tap-3
+  tap: 3
+  drink: burrstone-porter
+  tapped: 2026-11-10
+
+- id: tap-4
+  tap: 4
+  drink: tailrace-imperial-stout
+  tapped: 2026-11-27
+  note: 2026 vintage — a sneak preview before the December bottle release.
+  pours:
+    - { size: 5 oz, price: 6 }
+    - { size: 10 oz, price: 11 }
+
+- id: tap-5
+  tap: 5
+  guest:
+    name: Lantern Hollow
+    maker: Two Lanterns Farm Brewery
+    style: Hazy IPA
+    abv: 6.4
+  tapped: 2026-11-21
+
+- id: tap-6
+  tap: 6
+  guest:
+    name: Foghorn Gose
+    maker: Saltmarsh Brewing
+    style: Sea-salt Gose
+    abv: 4.6
+  tapped: 2026-11-03
+  status: last-call
+
+- id: tap-7
+  tap: 7
+  drink: wassail-dry-cider
+  tapped: 2026-11-14
+
+- id: tap-8
+  tap: 8
+  drink: stillwater-perry
+  tapped: 2026-11-06
+  status: last-call
+
+- id: tap-9
+  tap: 9
+  guest:
+    name: Northern Spy Single Varietal
+    maker: Cobble Hill Cider Co.
+    style: Dry Cider
+    abv: 7.2
+    type: cider
+  tapped: 2026-11-25
+
+- id: tap-10
+  tap: 10
+  drink: millstone-rye
+  tapped: 2026-11-01
+  pours:
+    - { size: 1 oz, price: 7 }
+    - { size: 2 oz, price: 13 }
+
+- id: tap-11
+  tap: 11
+  drink: flume-gin
+  tapped: 2026-11-01
+  note: Or as a gin and tonic with grapefruit, $11.
+  pours:
+    - { size: 1 oz, price: 6 }
+    - { size: 2 oz, price: 11 }
+
+- id: tap-12
+  tap: 12
+  drink: orchard-reserve-apple-brandy
+  tapped: 2026-11-01
+  pours:
+    - { size: 1 oz, price: 8 }
+    - { size: 2 oz, price: 15 }

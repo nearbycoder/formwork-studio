@@ -1,0 +1,249 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Medallion from '../components/Medallion.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Private events', url: absoluteUrl('/private-events/', Astro.site) },
+]);
+const steps = [
+  { title: 'Tell us your plans', text: 'Send the form below or call us. We reply within two working days.' },
+  { title: 'Come and see', text: 'Walk the spaces with our events manager and taste through the options.' },
+  { title: 'Raise a glass', text: 'We handle the bar, the food and the tour — you look after your guests.' },
+];
+---
+
+<BaseLayout
+  title="Private events"
+  description={`Host a rehearsal dinner, birthday, company outing or supper at ${site.name}: the Grain Loft, the Barrel Room and the riverside patio for 8 to 120 guests.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Gather at the mill"
+    title="Private <em>events</em>"
+    lede="Three spaces under one old roof, our own beer, cider and spirits behind the bar, and a team that has hosted everything from Burns suppers to riverbank weddings."
+    motif="barrel"
+    crumbs={[{ label: 'Visit', href: '/visit/' }, { label: 'Private events' }]}
+  />
+
+  <section class="container spaces" aria-label="Our spaces">
+    {
+      spaces.map((s) => (
+        <article class="space">
+          <div class="space-art">
+            <Medallion motif={s.data.motif} tone="paper" />
+          </div>
+          <h2 class="space-name">{s.data.name}</h2>
+          <p class="space-cap tabular">
+            Seats {s.data.seated} · Stands {s.data.standing}
+          </p>
+          <p class="space-summary">{s.data.summary}</p>
+          <ul class="space-features">
+            {s.data.features.map((f) => (
+              <li>{f}</li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="section container" aria-labelledby="how-title">
+    <div class="section-head">
+      <p class="kicker">How it works</p>
+      <h2 id="how-title">Three steps <em>to the toast</em></h2>
+    </div>
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="step-n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container enquiry" aria-labelledby="form-title">
+    <div class="enquiry-form-wrap">
+      <h2 id="form-title">Make an enquiry</h2>
+      <p class="form-lede">A few details are all we need to check dates and come back with ideas and prices.</p>
+      <EnquiryForm />
+    </div>
+    <aside class="enquiry-side" aria-label="Events contact">
+      <div class="side-card">
+        <h2 class="side-title">Talk to Mateo</h2>
+        <p>Our taproom and events manager answers every enquiry personally.</p>
+        <p class="side-links">
+          <a href={`mailto:${site.contact.eventsEmail}`}><Icon name="mail" /> {site.contact.eventsEmail}</a>
+          <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+        </p>
+      </div>
+      <div class="side-card">
+        <h2 class="side-title">Good to know</h2>
+        <ul>
+          <li>Minimum spend applies on Friday and Saturday evenings.</li>
+          <li>Our kitchen caters every event; outside caterers by arrangement.</li>
+          <li>Every space is step-free.</li>
+          <li>Guests must be {site.ageGate.minimumAge}+ with ID to be served alcohol.</li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .spaces {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  .space {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0.3rem;
+    padding: var(--space-l) var(--space-m);
+    text-align: center;
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+    box-shadow: var(--shadow-label);
+  }
+  .space-art {
+    width: 9rem;
+    margin-bottom: var(--space-s);
+  }
+  .space-name {
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .space-cap {
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: var(--step--2);
+    color: var(--color-accent-2);
+  }
+  .space-summary {
+    margin-top: 0.4rem;
+    color: var(--color-text-soft);
+  }
+  .space-features {
+    margin-top: var(--space-s);
+    padding: var(--space-s) 0 0;
+    border-top: 1px solid var(--color-rule-soft);
+    list-style: none;
+    display: grid;
+    gap: 0.3rem;
+    font-size: var(--step--1);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .steps li {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+    padding-top: var(--space-s);
+    border-top: 5px double var(--color-rule);
+  }
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent-2);
+    outline: 1px solid var(--color-accent-2);
+    outline-offset: -6px;
+    color: var(--color-accent-2);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+  .steps h3 {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .steps p {
+    color: var(--color-text-soft);
+  }
+  .enquiry {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .enquiry-form-wrap h2 {
+    font-size: var(--step-4);
+    line-height: 1.05;
+  }
+  .form-lede {
+    margin-block: var(--space-xs) var(--space-l);
+    color: var(--color-text-soft);
+  }
+  .enquiry-side {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .side-card {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .side-title {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .side-links {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .side-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .side-card ul {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  @media (max-width: 62rem) {
+    .spaces,
+    .steps {
+      grid-template-columns: 1fr;
+    }
+    .space {
+      grid-template-columns: auto;
+    }
+    .enquiry {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

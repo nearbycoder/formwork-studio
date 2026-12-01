@@ -1,0 +1,153 @@
+---
+/**
+ * An event set as a ticket stub: a date stamp, a perforation and the details.
+ * Past events get an "Event held" mark (decided at build time).
+ */
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import { eventDay, eventMonth, eventWeekday, eventTimeRange, formatPrice } from '../lib/format';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  headingLevel?: 'h2' | 'h3';
+  past?: boolean;
+}
+const { event, headingLevel = 'h3', past = false } = Astro.props;
+const e = event.data;
+const Heading = headingLevel;
+---
+
+<article class:list={['ticket', { past }]}>
+  <div class="ticket-stub">
+    <span class="t-month">{eventMonth(e.start)}</span>
+    <span class="t-day">{eventDay(e.start)}</span>
+    <span class="t-weekday">{eventWeekday(e.start)}</span>
+  </div>
+  <div class="ticket-body">
+    <p class="t-kind">
+      {e.category}
+      {past && <span class="t-held">Event held</span>}
+    </p>
+    <Heading class="t-title"><a href={url(`/events/${event.id}/`)}>{e.title}</a></Heading>
+    <ul class="t-meta tabular">
+      <li><Icon name="clock" /> {eventTimeRange(e.start, e.end)}</li>
+      <li><Icon name="pin" /> {e.location}</li>
+      <li><Icon name="ticket" /> {e.price === 0 ? 'Free' : formatPrice(e.price)}</li>
+    </ul>
+  </div>
+</article>
+
+<style>
+  .ticket {
+    --perf: 6.25rem;
+    --hole: 0.7rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--perf) minmax(0, 1fr);
+    min-height: 8.5rem;
+    background-color: var(--color-bg-raised);
+    border: 1.5px solid var(--color-rule);
+    box-shadow: var(--shadow-label);
+    -webkit-mask:
+      radial-gradient(circle at var(--perf) 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) top / 100% 51% no-repeat,
+      radial-gradient(circle at var(--perf) 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle at var(--perf) 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) top / 100% 51% no-repeat,
+      radial-gradient(circle at var(--perf) 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px)) bottom / 100% 51% no-repeat;
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .ticket:hover {
+    transform: rotate(-0.6deg) translateY(-2px);
+  }
+  .ticket-stub {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: var(--space-s) 0.5rem;
+    border-right: 2px dashed var(--color-rule-soft);
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    text-align: center;
+  }
+  .t-month {
+    font-weight: 750;
+    font-size: var(--step--2);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent-2);
+  }
+  .t-day {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+  .t-weekday {
+    font-style: italic;
+    font-size: var(--step--2);
+    color: var(--color-text-soft);
+  }
+  .ticket-body {
+    display: grid;
+    align-content: center;
+    gap: 0.25rem;
+    padding: var(--space-s) var(--space-m);
+  }
+  .t-kind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .t-held {
+    padding: 0.1em 0.45em;
+    border: 1.5px solid currentColor;
+    color: var(--color-text-soft);
+    transform: rotate(-3deg);
+  }
+  .t-title {
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  .t-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .t-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .ticket:hover .t-title a {
+    color: var(--color-accent);
+  }
+  .t-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+    margin-top: 0.2rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .t-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .t-meta :global(svg) {
+    flex: none;
+    color: var(--color-accent-2);
+  }
+  .past .ticket-stub {
+    filter: grayscale(0.6);
+  }
+</style>

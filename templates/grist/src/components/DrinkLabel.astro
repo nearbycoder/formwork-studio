@@ -1,0 +1,58 @@
+---
+/**
+ * <DrinkLabel> — the generated bottle label for a drink. The label is
+ * composed from the drink's frontmatter (see `label:` in the drink file and
+ * src/lib/art/label.ts), saved as /art/labels/<drink>.svg at build time and
+ * drawn here with <use>. It keeps its own printed colours in both themes;
+ * only the lettering uses the site's fonts.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { labelAlt } from '../lib/drinks';
+import { url } from '../lib/url';
+
+interface Props {
+  drink: CollectionEntry<'drinks'>;
+  class?: string;
+  /** Hide from assistive technology when the drink is named right next to it. */
+  decorative?: boolean;
+  /** Load with the page (for a label above the fold); otherwise it loads just after. */
+  eager?: boolean;
+}
+const { drink, class: className, decorative = false, eager = false } = Astro.props;
+const href = url(`/art/labels/${drink.id}.svg#label`);
+---
+
+<svg
+  class:list={['drink-label', `shape-${drink.data.label.shape}`, className, { 'art-lazy': !eager }]}
+  viewBox="0 0 300 400"
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : labelAlt(drink)}
+  aria-hidden={decorative ? 'true' : undefined}
+  focusable="false"><use href={eager ? href : undefined} data-href={eager ? undefined : href}></use></svg
+>{
+  !eager && (
+    <noscript>
+      <svg
+        class:list={['drink-label', `shape-${drink.data.label.shape}`, className]}
+        viewBox="0 0 300 400"
+        role={decorative ? undefined : 'img'}
+        aria-label={decorative ? undefined : labelAlt(drink)}
+        aria-hidden={decorative ? 'true' : undefined}
+      >
+        <use href={href} />
+      </svg>
+    </noscript>
+  )
+}
+
+<style>
+  .drink-label {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.08)) drop-shadow(0 10px 14px rgb(40 25 10 / 0.18));
+  }
+  :global([data-theme='dark']) .drink-label {
+    filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.55));
+  }
+</style>

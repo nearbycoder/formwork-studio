@@ -1,0 +1,261 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Medallion from '../../components/Medallion.astro';
+import Engraving from '../../components/Engraving.astro';
+import Ornament from '../../components/Ornament.astro';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const p = post.data;
+const { Content } = await render(post);
+const author = await getEntry(p.author);
+const related = (await getCollection('journal', (x) => x.id !== post.id && (import.meta.env.DEV || !x.data.draft)))
+  .sort((a, b) => Number(b.data.category === p.category) - Number(a.data.category === p.category) || b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: p.title,
+    description: p.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: p.date,
+    dateModified: p.updated,
+    authorName: author?.data.name ?? site.name,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: p.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={p.title} description={p.description} type="article" publishedTime={p.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="article">
+    <header class="container-narrow article-head">
+      <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label: p.category }]} />
+      <p class="kicker">{p.category}</p>
+      <h1>{p.title}</h1>
+      <p class="lede">{p.description}</p>
+      <div class="byline">
+        {
+          author && (
+            <div class="author">
+              <div class="author-mark">
+                <Medallion motif={author.data.emblem} tone="paper" />
+              </div>
+              <span>
+                <span class="author-name">{author.data.name}</span>
+                <span class="author-role">{author.data.role}</span>
+              </span>
+            </div>
+          )
+        }
+        <p class="dateline">
+          <time datetime={isoDate(p.date)}>{formatDate(p.date)}</time>
+          <span>{readingTime(post.body)} min read</span>
+        </p>
+      </div>
+    </header>
+
+    <figure class="container-narrow cover">
+      {
+        p.cover ? (
+          <Picture src={p.cover} alt={p.coverAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 46rem) 100vw, 46rem" formats={['avif', 'webp']} loading="eager" />
+        ) : (
+          <div class="cover-art">
+            <Engraving motif={p.motif} />
+          </div>
+        )
+      }
+    </figure>
+
+    <div class="container-narrow">
+      <div class="prose prose-dropcap article-body">
+        <Content />
+      </div>
+      {
+        p.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {p.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        )
+      }
+      <Ornament kind="stars" class="end-ornament" />
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <div class="section-head">
+          <p class="kicker">Keep reading</p>
+          <h2 id="related-title">
+            More from <em>the journal</em>
+          </h2>
+        </div>
+        <div class="related">
+          {related.map((r) => (
+            <JournalCard post={r} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Reading progress, driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--color-accent-2);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 160;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+  .article-head {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .article-head .kicker {
+    margin-top: var(--space-m);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-5);
+    line-height: 1.02;
+  }
+  .article-head .lede {
+    margin-top: var(--space-s);
+    font-style: italic;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: 5px double var(--color-rule);
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .author-mark {
+    width: 3.5rem;
+    flex: none;
+  }
+  .author > span:last-child {
+    display: grid;
+  }
+  .author-name {
+    font-weight: 700;
+  }
+  .author-role {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    font-style: italic;
+  }
+  .dateline {
+    display: flex;
+    gap: 1em;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+    font-variant-numeric: lining-nums;
+  }
+  .cover {
+    margin-bottom: var(--space-xl);
+  }
+  .cover-art {
+    display: grid;
+    place-items: center;
+    padding: var(--space-l);
+    aspect-ratio: 16 / 9;
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+  }
+  .cover-art :global(.engraving) {
+    height: 100%;
+    width: auto;
+    --art-paper: var(--color-kraft);
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .article-body {
+    max-width: none;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 0.2em 0.8em;
+    border: 1.5px solid var(--color-rule);
+    border-radius: 999px;
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+  .container-narrow :global(.end-ornament) {
+    margin-top: var(--space-xl);
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+  }
+</style>

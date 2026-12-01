@@ -1,0 +1,126 @@
+---
+/**
+ * "From grain to glass" — an engraved plate of numbered figures joined by a
+ * copper pipe. Steps come from src/content/process.yaml.
+ */
+import { getCollection } from 'astro:content';
+import Medallion from './Medallion.astro';
+
+interface Props {
+  line: 'brewing' | 'distilling' | 'cider';
+  headingLevel?: 'h3' | 'h4';
+  /** Continue figure numbering from an earlier plate. */
+  start?: number;
+}
+const { line, headingLevel = 'h3', start = 1 } = Astro.props;
+const Heading = headingLevel;
+const steps = (await getCollection('process', ({ data }) => data.line === line)).sort((a, b) => a.data.order - b.data.order);
+---
+
+<ol class="process" style={`--steps: ${steps.length}`}>
+  {
+    steps.map((step, i) => (
+      <li class="step">
+        <div class="step-art">
+          <Medallion motif={step.data.motif} tone="paper" />
+        </div>
+        <p class="fig">Fig. {start + i}</p>
+        <Heading class="step-title">{step.data.title}</Heading>
+        <p class="step-text">{step.data.text}</p>
+        {step.data.detail && <p class="step-detail">{step.data.detail}</p>}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .process {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  /* The copper pipe joining the figures. */
+  .process::before {
+    content: '';
+    position: absolute;
+    top: calc(4.75rem - 4.5px);
+    left: 6%;
+    right: 6%;
+    height: 9px;
+    border-block: 1.5px solid var(--color-rule);
+    background: linear-gradient(var(--color-art-accent), color-mix(in srgb, var(--color-art-accent) 70%, #000));
+  }
+  .step {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    text-align: center;
+  }
+  .step-art {
+    width: min(100%, 9.5rem);
+  }
+  .fig {
+    margin-top: var(--space-xs);
+    font-style: italic;
+    font-weight: 600;
+    color: var(--color-accent-2);
+    font-variant-numeric: lining-nums;
+  }
+  .step-title {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .step-text {
+    margin-top: 0.4rem;
+    max-width: 28ch;
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+  .step-detail {
+    margin-top: 0.6rem;
+    padding: 0.2em 0.7em;
+    border: 1px solid var(--color-rule-soft);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    font-variant-numeric: lining-nums;
+  }
+  @media (max-width: 60rem) {
+    .process {
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+      padding-left: 0;
+    }
+    .process::before {
+      top: 2rem;
+      bottom: 2rem;
+      left: calc(3.75rem - 4.5px);
+      right: auto;
+      width: 9px;
+      height: auto;
+      border-block: 0;
+      border-inline: 1.5px solid var(--color-rule);
+      background: linear-gradient(90deg, var(--color-art-accent), color-mix(in srgb, var(--color-art-accent) 70%, #000));
+    }
+    .step {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      justify-items: start;
+      text-align: left;
+      column-gap: var(--space-m);
+    }
+    .step-art {
+      grid-row: 1 / span 5;
+      width: 7.5rem;
+    }
+    .fig {
+      margin-top: 0.4rem;
+    }
+  }
+</style>

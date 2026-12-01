@@ -35,6 +35,14 @@ for (const t of templates.filter((t) => only.length === 0 || only.includes(t.slu
   let defaultTheme;
   for (const shot of shots) {
     const context = await browser.newContext({ viewport: { width: shot.width, height: shot.height }, colorScheme: shot.scheme, deviceScaleFactor: 1 });
+    // Show the site as a returning visitor sees it (Grist's legal-age notice already answered).
+    await context.addInitScript(() => {
+      try {
+        localStorage.setItem('grist-age-ok', String(Date.now()));
+      } catch {
+        /* ignore */
+      }
+    });
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
     const theme = await page.evaluate(() => document.documentElement.dataset.theme);

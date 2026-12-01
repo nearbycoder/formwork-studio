@@ -1,0 +1,30 @@
+- id: brewhouse
+  name: Brewhouse tour
+  summary: Follow the barley from the grain loft to the cold room, then taste four beers with the brewer who made them.
+  duration: 45
+  price: 18
+  schedule: Saturday & Sunday at 1pm and 3pm
+  includes: [A guided walk through the brewhouse, Four 5 oz tasters, A Millrace tasting glass to keep]
+  ages: All ages welcome; tasters are 21+
+  motif: kettle
+  order: 1
+- id: still
+  name: Still & barrel room tour
+  summary: Watch the copper pot still at work, walk the stone cellar by lantern light and taste from the barrel.
+  duration: 60
+  price: 28
+  schedule: Saturday at 2pm and 4pm
+  includes: [The still house and stone barrel cellar, Three spirits tasted neat, One cask sample from the barrel]
+  ages: 21+ only, with valid ID
+  motif: still
+  order: 2
+- id: orchard
+  name: Cider & orchard walk
+  summary: Walk the young orchard and the old trees along the river road, then press apples and taste four ciders.
+  duration: 75
+  price: 24
+  schedule: Saturdays at 11am, September to October
+  includes: [An orchard walk with the cider maker, A pressing demonstration, Four cider tastings]
+  ages: All ages welcome; tastings are 21+
+  motif: apple
+  order: 3

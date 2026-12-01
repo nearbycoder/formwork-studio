@@ -1,0 +1,126 @@
+---
+/**
+ * Opening hours. Today's row is marked in the visitor's browser (using the
+ * business's own time zone), so the static page never shows a stale "today".
+ */
+import { site } from '../site.config';
+import { hoursRows } from '../lib/hours';
+
+interface Props {
+  caption?: string;
+}
+const { caption = 'Tasting room hours' } = Astro.props;
+// Day names are abbreviated automatically when the table sits in a narrow column.
+const abbreviate = (days: string) => days.replace(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*day/g, '$1');
+const rows = hoursRows().map((r) => ({ ...r, short: abbreviate(r.days) }));
+---
+
+<div class="hours" data-hours data-tz={site.timeZone} data-volatile>
+  <table>
+    <caption class="visually-hidden">{caption}</caption>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr class:list={{ closed: row.closed }} data-days={row.jsDays}>
+            <th scope="row">
+              <span class="long">{row.days}</span>
+              <abbr class="short" title={row.days}>
+                {row.short}
+              </abbr>
+              <span class="today" aria-hidden="true">
+                Today
+              </span>
+            </th>
+            <td class="tabular">{row.value}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hours]').forEach((el) => {
+    let day: number;
+    try {
+      const name = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: el.dataset.tz }).format(new Date());
+      day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name);
+    } catch {
+      day = new Date().getDay();
+    }
+    el.querySelectorAll<HTMLTableRowElement>('tr[data-days]').forEach((row) => {
+      const days = (row.dataset.days ?? '').split(',').filter(Boolean).map(Number);
+      if (days.includes(day)) {
+        row.classList.add('is-today');
+        const label = row.querySelector('.today');
+        label?.removeAttribute('aria-hidden');
+      }
+    });
+  });
+</script>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step-0);
+  }
+  th,
+  td {
+    padding: 0.55rem 0;
+    border-bottom: 1px dotted var(--color-rule-soft);
+    vertical-align: baseline;
+  }
+  th {
+    font-weight: 500;
+    text-align: left;
+  }
+  td {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .hours {
+    container-type: inline-size;
+  }
+  abbr {
+    text-decoration: none;
+  }
+  .short {
+    display: none;
+  }
+  @container (max-width: 22rem) {
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+  }
+  .closed td {
+    color: var(--color-text-muted);
+    font-weight: 500;
+    font-style: italic;
+  }
+  .today {
+    visibility: hidden;
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1em 0.45em;
+    border: 1.5px solid currentColor;
+    color: var(--color-accent-2);
+    font-size: var(--step--2);
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    vertical-align: 0.1em;
+  }
+  .is-today th,
+  .is-today td {
+    color: var(--color-text);
+  }
+  .is-today .today {
+    visibility: visible;
+  }
+</style>

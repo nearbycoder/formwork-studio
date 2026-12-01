@@ -1,0 +1,577 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Ribbon from '../components/Ribbon.astro';
+import Scene from '../components/Scene.astro';
+import Ornament from '../components/Ornament.astro';
+import TapBoard from '../components/TapBoard.astro';
+import DrinkCard from '../components/DrinkCard.astro';
+import ProcessStrip from '../components/ProcessStrip.astro';
+import HoursTable from '../components/HoursTable.astro';
+import VisitNotes from '../components/VisitNotes.astro';
+import EventTicket from '../components/EventTicket.astro';
+import JournalCard from '../components/JournalCard.astro';
+import Engraving from '../components/Engraving.astro';
+import Medallion from '../components/Medallion.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { getDrinks } from '../lib/drinks';
+import { getEvents } from '../lib/events';
+import { formatDate, formatPrice } from '../lib/format';
+import { openDaysLong } from '../lib/hours';
+import { businessSchema } from '../lib/schema';
+
+const drinks = await getDrinks();
+const featured = drinks.filter((d) => d.data.featured).slice(0, 6);
+const { upcoming } = await getEvents();
+const nextEvents = upcoming.slice(0, 3);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const taps = await getCollection('tapList');
+const lastTapped = new Date(Math.max(...taps.map((t) => t.data.tapped.getTime())));
+const stockists = await getCollection('stockists');
+const towns = [...new Set(stockists.filter((s) => s.data.kind !== 'Online' && s.data.kind !== 'Our shop').map((s) => s.data.town))];
+const regions = [...new Set(stockists.filter((s) => s.data.region !== 'Online').map((s) => s.data.region))];
+const tours = await getCollection('tours');
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = businessSchema(siteUrl, absoluteUrl('/og/index.png', Astro.site), absoluteUrl('/favicon.svg', Astro.site));
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- Broadside hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <Ribbon variant="rust" class="hero-ribbon">Brewery · Cider house · Distillery</Ribbon>
+      <h1 id="hero-title">
+        <span class="h-line h-big">Brewed slow.</span>
+        <span class="h-line h-italic"><em>Distilled by hand.</em></span>
+      </h1>
+      <p class="hero-lede">
+        Small-batch ales, farmhouse cider and copper-pot spirits from an 1887 grist mill on the Alder River — poured fresh in our tasting room, {openDaysLong()}.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={url('/on-tap/')}>See what’s on tap</a>
+        <a class="button" href={url('/visit/')}>Plan your visit</a>
+      </div>
+      <figure class="hero-art">
+        <div class="hero-frame">
+          <Scene eager scene="mill" label={`An engraving of the stone mill at ${site.address.locality}: a slate roof, a chimney, the waterwheel turning in the race and the river in front.`} />
+        </div>
+        <figcaption>
+          <span>The mill at {site.address.locality}</span>
+          <span>Built 1887</span>
+          <span>Restored {site.founded}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- On tap now -->
+  <section class="section taps" aria-labelledby="taps-title">
+    <div class="container taps-inner">
+      <div class="bill panel-kraft">
+        <div class="bill-head">
+          <div>
+            <p class="kicker">The bill of fare</p>
+            <h2 id="taps-title">On tap now</h2>
+          </div>
+          <p class="bill-updated">Last tapped {formatDate(lastTapped)}</p>
+        </div>
+        <TapBoard preview limit={6} />
+        <div class="bill-foot">
+          <p class="fineprint">{site.tapList.notes[0]}</p>
+          <a class="link-arrow" href={url('/on-tap/')}>See all {taps.length} taps <Icon name="manicule" /></a>
+        </div>
+      </div>
+      <aside class="taps-aside" aria-label="Flights">
+        <Medallion motif="glass" />
+        <p class="aside-title">Can’t choose?</p>
+        <p>Order a flight of any four 5 oz pours and work your way from pilsner to porter.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Featured drinks on the shelf -->
+  <section class="section" aria-labelledby="shelf-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">From the cellar</p>
+        <h2 id="shelf-title">Beer, cider <em>&amp;</em> spirits</h2>
+        <p class="dek">Every drink we make is named for a part of the mill — and wears a label we still design by hand.</p>
+      </div>
+      <div class="shelf">
+        {featured.map((d) => <DrinkCard drink={d} />)}
+      </div>
+      <p class="center-link"><a class="link-arrow" href={url('/drinks/')}>All {drinks.length} drinks <Icon name="manicule" /></a></p>
+    </div>
+  </section>
+
+  <!-- Grain to glass -->
+  <section class="section plate-section" aria-labelledby="plate-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">Plate I · The brewhouse</p>
+        <h2 id="plate-title">From grain <em>to glass</em></h2>
+        <p class="dek">Five steps, one building, about twenty feet from the brewhouse to your glass.</p>
+      </div>
+      <ProcessStrip line="brewing" />
+      <p class="center-link"><a class="link-arrow" href={url('/our-story/')}>Our story &amp; the still house <Icon name="manicule" /></a></p>
+    </div>
+  </section>
+
+  <!-- Visit -->
+  <section class="section visit" aria-labelledby="visit-title">
+    <div class="container visit-grid">
+      <div class="visit-card">
+        <p class="kicker">The tasting room</p>
+        <h2 id="visit-title">Pull up a stool</h2>
+        <HoursTable />
+        <p class="visit-note">{site.hoursNote}</p>
+        <address>
+          <Icon name="pin" />
+          <span>{site.address.street}, {site.address.locality}, {site.address.region} {site.address.postalCode}</span>
+        </address>
+        <div class="visit-actions">
+          <a class="button button-primary" href={site.booking.url}>{site.booking.label}</a>
+          <a class="button" href={url('/visit/')}>Directions &amp; more</a>
+        </div>
+      </div>
+      <div class="visit-side">
+        <h3 class="visit-sub">Tours every weekend</h3>
+        <ul class="tour-list">
+          {
+            tours
+              .sort((a, b) => a.data.order - b.data.order)
+              .map((t) => (
+                <li>
+                  <span class="tl-name">{t.data.name}</span>
+                  <span class="leader" aria-hidden="true" />
+                  <span class="tl-meta tabular">
+                    {t.data.duration} min · {formatPrice(t.data.price)}
+                  </span>
+                  <span class="tl-when">{t.data.schedule}</span>
+                </li>
+              ))
+          }
+        </ul>
+        <h3 class="visit-sub">Know before you go</h3>
+        <VisitNotes />
+      </div>
+    </div>
+  </section>
+
+  <!-- Events -->
+  {
+    nextEvents.length > 0 && (
+      <section class="section" aria-labelledby="events-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">The almanac</p>
+            <h2 id="events-title">
+              Coming up <em>at the mill</em>
+            </h2>
+          </div>
+          <div class="tickets" data-volatile>
+            {nextEvents.map((e) => (
+              <EventTicket event={e} />
+            ))}
+          </div>
+          <p class="center-link">
+            <a class="link-arrow" href={url('/events/')}>
+              All events <Icon name="manicule" />
+            </a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Where to buy -->
+  <section class="stock band" aria-labelledby="stock-title">
+    <div class="container stock-inner">
+      <div class="stock-art" aria-hidden="true"><Engraving motif="bottle" /></div>
+      <div class="stock-copy">
+        <p class="stock-kicker">Stockists</p>
+        <h2 id="stock-title">Take a bottle home</h2>
+        <p>
+          Our bottle shop sells every release, and you’ll find our beer and cider in good shops, bars and restaurants across {regions.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
+        </p>
+        <ul class="towns">
+          {towns.map((t) => <li>{t}</li>)}
+        </ul>
+        <a class="button button-foil" href={url('/where-to-buy/')}>Where to buy</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Journal -->
+  <section class="section" aria-labelledby="journal-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">The mill journal</p>
+        <h2 id="journal-title">Notes from <em>the cellar</em></h2>
+      </div>
+      <div class="journal-grid">
+        {posts.map((p) => <JournalCard post={p} />)}
+      </div>
+      <p class="center-link"><a class="link-arrow" href={url('/journal/')}>Read the journal <Icon name="manicule" /></a></p>
+    </div>
+  </section>
+
+  <div class="closing-ornament"><Ornament kind="fleuron" /></div>
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Hero — a centred broadside. */
+  .hero {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .hero-inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  h1 {
+    display: grid;
+    margin-top: var(--space-m);
+    line-height: 0.95;
+  }
+  .h-big {
+    font-size: var(--step-7);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-shadow: var(--deboss);
+  }
+  .h-italic {
+    margin-top: 0.12em;
+    font-size: var(--step-6);
+  }
+  .h-italic em {
+    font-size: 1em;
+    font-weight: 500;
+    color: var(--color-accent-2);
+  }
+  .hero-lede {
+    margin-top: var(--space-m);
+    max-width: 48ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+  .hero-art {
+    width: 100%;
+    margin-top: var(--space-xl);
+  }
+  .hero-frame {
+    position: relative;
+    padding: clamp(0.5rem, 1.4vw, 1rem);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -8px;
+    background: var(--color-bg-raised);
+  }
+  .hero-frame :global(.scene) {
+    --art-paper: var(--color-bg-raised);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 0;
+    margin-top: var(--space-xs);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  figcaption span + span::before {
+    content: '';
+    display: inline-block;
+    width: 0.36em;
+    height: 0.36em;
+    margin-inline: 0.9em;
+    vertical-align: 0.15em;
+    background: var(--color-foil);
+    transform: rotate(45deg);
+  }
+
+  /* On tap now */
+  .taps-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 20vw, 17rem);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .bill {
+    padding: var(--space-l) clamp(1.25rem, 3vw, 2.75rem);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+    box-shadow: var(--shadow-label);
+  }
+  .bill-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-xs) var(--space-m);
+    padding-bottom: var(--space-xs);
+    border-bottom: 5px double var(--color-rule);
+  }
+  .bill-head h2 {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .bill-updated {
+    font-style: italic;
+    color: var(--color-text-soft);
+    font-variant-numeric: lining-nums;
+  }
+  .bill-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+    margin-top: var(--space-m);
+  }
+  .taps-aside {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xs);
+    text-align: center;
+  }
+  .taps-aside :global(.medallion) {
+    width: 100%;
+    max-width: 15rem;
+    margin-bottom: var(--space-xs);
+  }
+  .aside-title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .taps-aside p:last-child {
+    color: var(--color-text-soft);
+    max-width: 24ch;
+  }
+
+  /* Shelf */
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-m);
+  }
+  .center-link {
+    margin-top: var(--space-xl);
+    text-align: center;
+  }
+
+  /* Visit */
+  .visit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .visit-card {
+    padding: var(--space-l);
+    background-color: var(--color-bg-raised);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+    box-shadow: var(--shadow-label);
+  }
+  .visit-card h2 {
+    margin-block: 0.2rem var(--space-s);
+    font-size: var(--step-4);
+    line-height: 1.05;
+  }
+  .visit-note {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .visit-card address {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-top: var(--space-s);
+    font-style: normal;
+    font-variant-numeric: lining-nums;
+  }
+  .visit-card address :global(svg) {
+    flex: none;
+    align-self: center;
+    color: var(--color-accent-2);
+  }
+  .visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+  .visit-sub {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .visit-sub + * + .visit-sub,
+  .tour-list + .visit-sub {
+    margin-top: var(--space-xl);
+  }
+  .tour-list {
+    list-style: none;
+    padding: 0;
+  }
+  .tour-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .tl-name {
+    font-weight: 700;
+    font-size: var(--step-0);
+  }
+  .tl-meta {
+    font-weight: 700;
+    color: var(--color-accent-2);
+  }
+  .tl-when {
+    flex-basis: 100%;
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+
+  /* Events */
+  .tickets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+
+  /* Stockists band */
+  .stock {
+    margin-block: var(--space-2xl) 0;
+    padding-block: var(--space-2xl);
+  }
+  .stock-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .stock-art :global(.engraving) {
+    --art-ink: var(--color-on-band);
+    --art-paper: var(--color-band);
+    --art-accent: var(--color-band-foil);
+    --art-tint: var(--color-band-deep);
+    width: 100%;
+    max-width: 20rem;
+    margin-inline: auto;
+  }
+  .stock-kicker {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-band-foil);
+  }
+  .stock h2 {
+    margin-block: 0.2rem var(--space-s);
+    font-size: var(--step-5);
+    line-height: 1.02;
+  }
+  .stock p {
+    max-width: 48ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--color-on-band-soft);
+  }
+  .towns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin-block: var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+  }
+  .towns li::before {
+    content: '';
+    display: inline-block;
+    width: 0.34em;
+    height: 0.34em;
+    margin-right: 0.6em;
+    vertical-align: 0.2em;
+    background: var(--color-band-foil);
+    transform: rotate(45deg);
+  }
+
+  /* Journal */
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+
+  .closing-ornament {
+    margin-top: var(--space-2xl);
+  }
+
+  @media (max-width: 72rem) {
+    .shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .tickets {
+      grid-template-columns: 1fr;
+      max-width: 40rem;
+      margin-inline: auto;
+    }
+  }
+  @media (max-width: 60rem) {
+    .taps-inner,
+    .visit-grid,
+    .stock-inner {
+      grid-template-columns: 1fr;
+    }
+    .taps-aside {
+      display: none;
+    }
+    .stock-art {
+      display: none;
+    }
+  }
+  @media (max-width: 46rem) {
+    .journal-grid {
+      grid-template-columns: 1fr;
+      max-width: 34rem;
+      margin-inline: auto;
+    }
+  }
+  @media (max-width: 36rem) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-s);
+    }
+    .bill {
+      padding-inline: var(--space-s);
+    }
+  }
+</style>

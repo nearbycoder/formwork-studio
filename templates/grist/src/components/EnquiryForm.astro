@@ -1,0 +1,272 @@
+---
+/**
+ * Private-event enquiry form.
+ *
+ * Configure delivery in src/site.config.ts → `forms`:
+ *  - endpoint: any form backend URL that accepts POST (Formspree, Basin, your API...)
+ *  - netlify: true to use Netlify Forms
+ * With neither set, the form runs in demo mode and submits nothing.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+const { endpoint, netlify } = site.forms;
+const mode = endpoint ? 'endpoint' : netlify ? 'netlify' : 'demo';
+const occasions = ['Rehearsal dinner', 'Birthday or anniversary', 'Company outing', 'Celebration of life', 'Tasting for a club or group', 'Something else'];
+---
+
+<form
+  class="enquiry-form"
+  method="post"
+  action={endpoint || undefined}
+  name={netlify ? 'private-event' : undefined}
+  data-netlify={netlify ? 'true' : undefined}
+  netlify-honeypot={netlify ? 'company_website' : undefined}
+  data-mode={mode}
+  data-enquiry-form
+  novalidate
+>
+  {netlify && <input type="hidden" name="form-name" value="private-event" />}
+
+  <div class="row two">
+    <div class="field">
+      <label for="ef-name">Your name <span aria-hidden="true">*</span></label>
+      <input id="ef-name" name="name" type="text" autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label for="ef-email">Email <span aria-hidden="true">*</span></label>
+      <input id="ef-email" name="email" type="email" autocomplete="email" required />
+    </div>
+  </div>
+
+  <div class="row two">
+    <div class="field">
+      <label for="ef-phone">Phone <span class="optional">(optional)</span></label>
+      <input id="ef-phone" name="phone" type="tel" autocomplete="tel" />
+    </div>
+    <div class="field">
+      <label for="ef-occasion">Occasion</label>
+      <select id="ef-occasion" name="occasion">
+        {occasions.map((o) => <option value={o}>{o}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="row three">
+    <div class="field">
+      <label for="ef-date">Preferred date</label>
+      <input id="ef-date" name="date" type="date" />
+    </div>
+    <div class="field">
+      <label for="ef-guests">Guests <span aria-hidden="true">*</span></label>
+      <input id="ef-guests" name="guests" type="number" min="8" max="200" inputmode="numeric" required aria-describedby="ef-guests-hint" />
+      <p id="ef-guests-hint" class="hint">From 8 to 200.</p>
+    </div>
+    <div class="field">
+      <label for="ef-space">Space</label>
+      <select id="ef-space" name="space">
+        {spaces.map((s) => <option value={s.data.name}>{s.data.name}</option>)}
+        <option value="Not sure yet">Not sure yet</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="ef-message">Tell us about your event <span aria-hidden="true">*</span></label>
+    <textarea id="ef-message" name="message" rows="6" maxlength="2000" required aria-describedby="ef-message-hint"></textarea>
+    <p id="ef-message-hint" class="hint">Time of day, food, a tour or tasting, accessibility needs — anything that helps us plan.</p>
+  </div>
+
+  <div class="honeypot" aria-hidden="true">
+    <label for="ef-company">Company website</label>
+    <input id="ef-company" name="company_website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field check">
+    <input id="ef-ack" name="acknowledgement" type="checkbox" value="yes" required />
+    <label for="ef-ack">
+      I understand that guests must be {site.ageGate.minimumAge} or older, with valid photo ID, to be served alcohol. <span aria-hidden="true">*</span>
+    </label>
+  </div>
+
+  <div class="actions">
+    <button class="button button-primary" type="submit" disabled={mode === 'demo'} data-submit>Send enquiry</button>
+    <p class="hint"><span aria-hidden="true">*</span> Required</p>
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-status></p>
+  {
+    mode === 'demo' && (
+      <noscript>
+        <p class="status is-info">This form is in demo mode. Configure a form endpoint in site.config.ts to receive enquiries.</p>
+      </noscript>
+    )
+  }
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry-form]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    submit.disabled = false;
+
+    const setStatus = (message: string, tone: 'ok' | 'error' | 'info') => {
+      status.textContent = message;
+      status.className = `status is-${tone}`;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        const firstInvalid = form.querySelector<HTMLElement>(':invalid');
+        firstInvalid?.focus();
+        setStatus('Please complete the required fields marked with an asterisk.', 'error');
+        form.classList.add('was-validated');
+        return;
+      }
+      const mode = form.dataset.mode;
+      if (mode === 'netlify') return; // let Netlify handle the POST natively
+      event.preventDefault();
+
+      if (mode === 'demo') {
+        setStatus('Demo mode: this form is not connected yet, so nothing was sent. See CUSTOMIZING.md → Forms.', 'info');
+        return;
+      }
+
+      submit.disabled = true;
+      setStatus('Sending…', 'info');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        setStatus('Thank you! Our events team will reply within two working days.', 'ok');
+      } catch {
+        setStatus('Sorry — your enquiry could not be sent. Please call or email us instead.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .enquiry-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .row {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .row.two {
+    grid-template-columns: 1fr 1fr;
+  }
+  .row.three {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  label {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  input[type='date'],
+  input[type='number'],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--color-text-muted);
+    border-radius: var(--radius);
+    background: var(--color-bg-raised);
+    color: var(--color-text);
+    font-size: var(--step-0);
+    font-variant-numeric: lining-nums;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-focus);
+  }
+  .was-validated :invalid {
+    border-color: var(--color-error);
+    border-width: 2px;
+  }
+  .hint {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .check {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.7rem;
+  }
+  .check input {
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-top: 0.2rem;
+    accent-color: var(--color-accent);
+  }
+  .check label {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    padding: 0.8rem 1rem;
+    border-left: var(--rule-thick) solid currentColor;
+    background: var(--color-bg-sunken);
+    font-size: var(--step--1);
+  }
+  .status.is-ok {
+    color: var(--color-ok);
+  }
+  .status.is-error {
+    color: var(--color-error);
+  }
+  .status.is-info {
+    color: var(--color-text);
+  }
+  @media (max-width: 44rem) {
+    .row.two,
+    .row.three {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

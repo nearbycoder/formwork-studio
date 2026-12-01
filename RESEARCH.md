@@ -63,7 +63,7 @@ design + niche-specific features + code ownership*. With twelve templates the
 | 9 | **Mise** | Restaurants & wine bars | Huge market; free Astro options exist, so priced lowest and differentiated hard | Menus with dietary tags and allergen legend that print cleanly, Restaurant JSON-LD, private dining | $59 / $149 |
 | 10 | **Kernel** | Dev tools & AI startups | Crowded, but the most technical buyers; differentiated by built-in docs | Docs with sidebar + TOC, changelog with RSS, build-time code highlighting, pricing toggle | $79 / $199 |
 | 11 | **Gilded** | Wedding & event venues | Events worth $10K+; very few venue-specific templates anywhere | Spaces with capacities and floor plans, seasonal packages, qualifying enquiry form | $69 / $179 |
-| 12 | **Cask** | Breweries, distilleries & wineries | Destination tasting rooms; no template found with an age gate | Accessible legal-age notice, drinks with ABV/IBU/notes, editable tap list | $59 / $149 |
+| 12 | **Grist** | Breweries, distilleries & wineries | Destination tasting rooms; no template found with an age gate | Accessible legal-age notice, drinks with ABV/IBU/notes, editable tap list | $59 / $149 |
 
 **The Collection** bundles all twelve for **$299 single-site / $799 unlimited**
 (vs $878 / $2,238 separately — about two thirds off).
@@ -91,8 +91,8 @@ vintage letterpress).
 
 ## Naming note
 
-A Framer template called "Cask" already targets distilleries, so the brewery template
-is renamed before launch to avoid confusing buyers. Run a trademark search on
+A Framer template called "Cask" already targets distilleries, so our brewery template
+was renamed **Grist** (milled grain for the mash) before launch to avoid confusing buyers. Run a trademark search on
 "Formwork" and the template names before investing in the brand.
 
 ## Sources

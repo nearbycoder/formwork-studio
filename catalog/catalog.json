@@ -135,9 +135,9 @@
       }
     },
     {
-      "id": "cask",
+      "id": "grist",
       "kind": "template",
-      "name": "Cask",
+      "name": "Grist",
       "niche": "Breweries, distilleries & wineries",
       "version": "1.0.0",
       "prices": {
@@ -163,7 +163,7 @@
         "mise",
         "kernel",
         "gilded",
-        "cask"
+        "grist"
       ],
       "prices": {
         "single": 29900,

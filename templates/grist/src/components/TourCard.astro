@@ -1,0 +1,140 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import { formatPrice } from '../lib/format';
+import Medallion from './Medallion.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  tour: CollectionEntry<'tours'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { tour, headingLevel = 'h3' } = Astro.props;
+const t = tour.data;
+const Heading = headingLevel;
+---
+
+<div class="tour-wrap">
+  <article class="tour">
+    <div class="tour-art"><Medallion motif={t.motif} tone="paper" /></div>
+    <div class="tour-body">
+      <Heading class="tour-name">{t.name}</Heading>
+      <p class="tour-summary">{t.summary}</p>
+      {
+        t.includes.length > 0 && (
+          <ul class="tour-includes">
+            {t.includes.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <div class="tour-aside">
+      <p class="tour-facts tabular">
+        <span><Icon name="clock" /> {t.duration} minutes</span>
+        <span><Icon name="ticket" /> {formatPrice(t.price)} per person</span>
+      </p>
+      <p class="tour-when"><strong>{t.schedule}</strong><br />{t.ages}</p>
+      <a class="button button-primary button-small" href={t.bookingUrl ?? site.booking.url}>
+        Book this tour<span class="visually-hidden"> — {t.name}</span>
+      </a>
+    </div>
+  </article>
+</div>
+
+<style>
+  .tour-wrap {
+    container-type: inline-size;
+  }
+  .tour {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-s) var(--space-m);
+    align-items: start;
+    padding: var(--space-m);
+    background-color: var(--color-bg-raised);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .tour-aside {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-rule-soft);
+  }
+  @container (max-width: 30rem) {
+    .tour {
+      grid-template-columns: 1fr;
+    }
+    .tour-art {
+      width: 5rem;
+    }
+  }
+  @container (min-width: 46rem) {
+    .tour {
+      grid-template-columns: 8rem minmax(0, 1fr) minmax(13rem, 16rem);
+      gap: var(--space-l);
+      padding: var(--space-l);
+    }
+    .tour-aside {
+      grid-column: auto;
+      padding-top: 0;
+      padding-left: var(--space-l);
+      border-top: 0;
+      border-left: 1px solid var(--color-rule-soft);
+    }
+  }
+  .tour-name {
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .tour-facts {
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-accent-2);
+  }
+  .tour-facts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tour-summary {
+    margin-top: 0.5rem;
+  }
+  .tour-includes {
+    margin-top: 0.6rem;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .tour-includes li {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+  .tour-includes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.38em;
+    height: 0.38em;
+    background: var(--color-accent-2);
+    transform: rotate(45deg);
+  }
+  .tour-when {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .tour-when strong {
+    color: var(--color-text);
+  }
+</style>

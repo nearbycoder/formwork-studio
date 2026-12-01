@@ -1,0 +1,337 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProcessStrip from '../components/ProcessStrip.astro';
+import Medallion from '../components/Medallion.astro';
+import Seal from '../components/Seal.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const timeline = [
+  { year: '1887', title: 'The mill is built', text: 'The Pruett family raise a three-storey stone grist mill on the Alder, with an overshot wheel and a pair of French burrstones.' },
+  { year: '1952', title: 'The wheel stops', text: 'Roller mills in the cities win. The building becomes a hay barn, a furniture shop and, briefly, a roller rink.' },
+  { year: `${site.founded}`, title: 'We brew our first batch', text: 'Hattie and Ezra buy the mill, rebuild the floors and brew Overshot IPA on a ten-barrel brewhouse in the old grinding room.' },
+  { year: '2016', title: 'The still arrives', text: 'A 600-gallon copper pot still is craned through the roof. Millstone Rye goes into barrel that winter.' },
+  { year: '2019', title: 'A cider house & orchard', text: 'Roz plants the first trees and presses our first Wassail from wild apples along the river road.' },
+  { year: '2024', title: 'The wheel turns again', text: 'Rebuilt to the original drawings, the waterwheel now pumps river water to cool the fermenters.' },
+];
+const values = [
+  { motif: 'barley', title: 'Grain within a day’s drive', text: 'Our malt and rye come from farms we can visit, and we pay a fair price for them.' },
+  { motif: 'mashtun', title: 'Nothing goes to waste', text: 'Spent grain feeds two local dairy herds; spent apples go back to the orchard as compost.' },
+  { motif: 'waterwheel', title: 'Cooled by the river', text: 'The wheel and the stone cellar do much of the work refrigeration would.' },
+  { motif: 'oak', title: 'Patience over shortcuts', text: 'Six-week lagers, four-year whiskey, cider that waits for spring.' },
+] as const;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Our story', url: absoluteUrl('/our-story/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Our story" description={`How ${site.name} put an 1887 grist mill back to work — and how we brew, distil and press everything under one roof.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Our story"
+    title="An old mill, <em>put back to work</em>"
+    lede="For sixty-five years this building turned grain into flour. Now it turns grain into beer and whiskey, and apples into cider — using the same river."
+    motif="millstone"
+    crumbs={[{ label: 'Our story' }]}
+  />
+
+  <section class="container intro" aria-label="The founders">
+    <div class="intro-seal"><Seal variant="full" id="story-seal" /></div>
+    <div class="intro-copy prose prose-dropcap">
+      <p>
+        We found the mill in 2012 with a hole in the roof, a ring of rotten timber where the wheel had been and a family of swallows in the grinding room.
+        It took a year to make it safe and another to make it a brewery. We've been restoring it a little at a time ever since.
+      </p>
+      <p>
+        Everything we make is made here: brewed in the old grinding room, distilled in the still house we built on the footings of the miller's barn, pressed on
+        the lawn and aged in the stone cellar the river keeps cool. Most of it is drunk here too, twenty feet from where it was made.
+      </p>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="timeline-title">
+    <div class="section-head">
+      <p class="kicker">Since 1887</p>
+      <h2 id="timeline-title">A short <em>history</em></h2>
+    </div>
+    <ol class="timeline">
+      {
+        timeline.map((t) => (
+          <li>
+            <span class="year">{t.year}</span>
+            <div>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container plates" aria-labelledby="plates-title">
+    <div class="section-head">
+      <p class="kicker">How we make it</p>
+      <h2 id="plates-title">From grain <em>to glass</em></h2>
+      <p class="dek">Three crafts, one building. Each plate follows a drink from the field to the glass.</p>
+    </div>
+    <div class="plate">
+      <h3 class="plate-title"><span>Plate I</span> The brewhouse</h3>
+      <ProcessStrip line="brewing" headingLevel="h4" />
+    </div>
+    <div class="plate">
+      <h3 class="plate-title"><span>Plate II</span> The still house</h3>
+      <ProcessStrip line="distilling" headingLevel="h4" start={6} />
+    </div>
+    <div class="plate">
+      <h3 class="plate-title"><span>Plate III</span> The cider house</h3>
+      <ProcessStrip line="cider" headingLevel="h4" start={11} />
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="people-title">
+    <div class="section-head">
+      <p class="kicker">The crew</p>
+      <h2 id="people-title">Who makes <em>it</em></h2>
+    </div>
+    <div class="people">
+      {
+        team.map((p) => (
+          <article class="person">
+            <div class="person-art">
+              {p.data.photo ? (
+                <Picture src={p.data.photo} alt={p.data.photoAlt ?? p.data.name} widths={[240, 480]} sizes="12rem" formats={['avif', 'webp']} class="person-photo" />
+              ) : (
+                <Medallion motif={p.data.emblem} tone="paper" />
+              )}
+            </div>
+            <h3>{p.data.name}</h3>
+            <p class="role">
+              {p.data.role}
+              {p.data.since && <span> · since {p.data.since}</span>}
+            </p>
+            <p class="bio">{p.data.bio}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="values-title">
+    <div class="section-head">
+      <p class="kicker">What we believe</p>
+      <h2 id="values-title">House <em>rules</em></h2>
+    </div>
+    <ul class="values">
+      {
+        values.map((v) => (
+          <li>
+            <Medallion motif={v.motif} />
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .intro-seal {
+    color: var(--color-accent);
+    --seal-tint: var(--color-accent-soft);
+  }
+  .intro-copy {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: var(--space-l);
+    max-width: 52rem;
+    margin-inline: auto;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 3.4rem;
+    width: 5px;
+    border-inline: 1px solid var(--color-rule);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.8rem minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: start;
+  }
+  .year {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 6.8rem;
+    padding: 0.35rem 0;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    letter-spacing: 0.06em;
+    font-variant-numeric: lining-nums;
+    border: 2px solid var(--color-rule);
+  }
+  .timeline h3 {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .timeline p {
+    margin-top: 0.3rem;
+    color: var(--color-text-soft);
+  }
+  .plate {
+    padding: var(--space-xl) var(--space-l);
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+  }
+  .plate + .plate {
+    margin-top: var(--space-l);
+  }
+  .plate :global(.medallion) {
+    --color-kraft: var(--color-bg-raised);
+  }
+  .plate-title {
+    margin-bottom: var(--space-l);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    text-align: center;
+  }
+  .plate-title span {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-family: var(--font-text);
+    font-size: var(--step--1);
+    font-style: italic;
+    font-weight: 600;
+    color: var(--color-accent-2);
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  .person {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.3rem;
+    text-align: center;
+  }
+  .person-art {
+    width: min(100%, 11rem);
+    margin-bottom: var(--space-s);
+  }
+  .person-photo {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    filter: sepia(0.35);
+  }
+  .person h3 {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .role {
+    font-weight: 700;
+    font-size: var(--step--1);
+    color: var(--color-accent-2);
+  }
+  .bio {
+    margin-top: 0.4rem;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .values li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.4rem;
+    text-align: center;
+  }
+  .values :global(.medallion) {
+    width: 10rem;
+    margin-bottom: var(--space-xs);
+  }
+  .values h3 {
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  .values p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 64rem) {
+    .people,
+    .values {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 44rem) {
+    .intro {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+    }
+    .intro-seal {
+      width: 11rem;
+      margin-inline: auto;
+    }
+    .plate {
+      padding: var(--space-l) var(--space-s);
+    }
+    .timeline::before {
+      left: 2.7rem;
+    }
+    .timeline li {
+      grid-template-columns: 5.4rem minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+    .year {
+      width: 5.4rem;
+      font-size: var(--step-0);
+    }
+  }
+  @media (max-width: 30rem) {
+    .people,
+    .values {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

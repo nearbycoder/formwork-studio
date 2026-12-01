@@ -1,0 +1,102 @@
+# The illustrated steps on the "Our story" page. `line` is brewing, distilling or cider.
+
+- id: brew-1
+  line: brewing
+  order: 1
+  title: Mill
+  text: We crack local barley on a two-roller mill in the old grain loft — the same floor where flour was once bagged for half the valley.
+  detail: Malt from farms within 60 miles
+  motif: millstone
+- id: brew-2
+  line: brewing
+  order: 2
+  title: Mash
+  text: Grist and hot river-filtered water meet in the mash tun, where the barley's own enzymes turn starch into sugar.
+  detail: 152 °F · 60 minutes
+  motif: mashtun
+- id: brew-3
+  line: brewing
+  order: 3
+  title: Boil & hop
+  text: The sweet wort boils hard in our copper-domed kettle while whole-cone hops go in by hand at every stage.
+  detail: 90-minute boil
+  motif: kettle
+- id: brew-4
+  line: brewing
+  order: 4
+  title: Ferment
+  text: Cooled wort meets our house yeast in the fermenters. Ales take about ten days; lagers rest cold for six weeks.
+  detail: 52–68 °F
+  motif: fermenter
+- id: brew-5
+  line: brewing
+  order: 5
+  title: Pour
+  text: The beer travels twenty feet from the cold room to the taps — the freshest pint it will ever be.
+  detail: Served at 38–46 °F
+  motif: glass
+
+- id: still-1
+  line: distilling
+  order: 1
+  title: Grain & wash
+  text: Rye and malted barley are mashed and fermented for five days into a rich, beer-like wash.
+  detail: 80% rye · 20% malted barley
+  motif: rye
+- id: still-2
+  line: distilling
+  order: 2
+  title: Distil
+  text: Our 600-gallon copper pot still runs twice, slowly, concentrating the flavour of the grain.
+  detail: Two runs, eight hours each
+  motif: still
+- id: still-3
+  line: distilling
+  order: 3
+  title: The cut
+  text: By nose and by glass, the distiller keeps only the "hearts" of each run and sets the rest aside.
+  detail: Hearts only
+  motif: glass
+- id: still-4
+  line: distilling
+  order: 4
+  title: Barrel
+  text: The new spirit rests in charred new oak in the stone cellar, where the river keeps it cool all year.
+  detail: Four years and up
+  motif: barrel
+- id: still-5
+  line: distilling
+  order: 5
+  title: Bottle
+  text: We bottle by hand at strength, without chill-filtering, and number every batch.
+  detail: Hand-filled & labelled
+  motif: bottle
+
+- id: cider-1
+  line: cider
+  order: 1
+  title: Pick
+  text: Heirloom, cider and wild apples from our orchard and five farms along the river road.
+  detail: 20+ varieties
+  motif: apple
+- id: cider-2
+  line: cider
+  order: 2
+  title: Press
+  text: The fruit is milled and built into a "cheese" of cloths and racks, then pressed slowly on a screw press.
+  detail: Rack-and-cloth press
+  motif: press
+- id: cider-3
+  line: cider
+  order: 3
+  title: Ferment
+  text: Wild yeast, a cold cellar and old oak barrels — then months of patience.
+  detail: Four to six months
+  motif: oak
+- id: cider-4
+  line: cider
+  order: 4
+  title: Bottle
+  text: We blend by taste, bottle in spring and let the cider settle before it ever leaves the mill.
+  detail: Released when ready
+  motif: bottle

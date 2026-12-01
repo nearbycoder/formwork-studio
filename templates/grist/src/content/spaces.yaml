@@ -1,0 +1,24 @@
+- id: grain-loft
+  name: The Grain Loft
+  summary: The mill's top floor — hand-hewn beams, river views on three sides and a private bar.
+  seated: 60
+  standing: 90
+  features: [Private bar and dedicated server, Projector and sound system, Step-free via the freight lift]
+  motif: millstone
+  order: 1
+- id: barrel-room
+  name: The Barrel Room
+  summary: A candle-lit stone cellar among the whiskey casks, for long dinners and small tastings.
+  seated: 24
+  standing: 36
+  features: [Guided spirits flight on request, Long harvest table, Cool all year round]
+  motif: barrel
+  order: 2
+- id: patio
+  name: The Millrace Patio
+  summary: Our riverside patio beside the waterwheel, with string lights and a fire pit. May to October.
+  seated: 80
+  standing: 120
+  features: [Covered pavilion for rain, Fire pit and lawn games, Food trucks by arrangement]
+  motif: waterwheel
+  order: 3

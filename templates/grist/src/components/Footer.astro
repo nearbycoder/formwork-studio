@@ -1,0 +1,281 @@
+---
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Seal from './Seal.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer band">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-seal"><Seal variant="full" id="footer-seal" /></div>
+        <div>
+          <a class="footer-name" href={url('/')}>{site.name}</a>
+          <p class="footer-desc">{site.descriptor}</p>
+          <p class="footer-tagline">{site.tagline}</p>
+          <a class="button button-foil" href={site.booking.url}>{site.booking.label}</a>
+        </div>
+      </div>
+
+      <nav class="footer-col" aria-label="The mill">
+        <h2 class="footer-head">The mill</h2>
+        <ul>
+          {
+            site.footerNav.map((item) => (
+              <li>
+                <a href={url(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="footer-head">Taproom hours</h2>
+        <dl class="footer-hours">
+          {
+            site.hours.map((h) => (
+              <div>
+                <dt>{h.days}</dt>
+                <dd>{h.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-head">Find us</h2>
+        <address>
+          {site.address.street}
+          <br />
+          {site.address.locality}, {site.address.region} {site.address.postalCode}
+        </address>
+        <p class="footer-contact">
+          <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+          <br />
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+        <ul class="footer-social">
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <aside class="responsible" aria-label="Drink responsibly">
+      <Icon name="info" size="22" />
+      <p>
+        <strong>Drink responsibly.</strong>
+        {site.responsible.text}
+        {
+          site.responsible.link && (
+            <>
+              {' '}
+              <a href={site.responsible.link.href} rel="noopener">
+                {site.responsible.link.label}
+              </a>
+            </>
+          )
+        }
+      </p>
+    </aside>
+
+    <div class="footer-meta">
+      <p>
+        © <span data-volatile>{year}</span>
+        {site.legalName}. Please be {site.ageGate.minimumAge} or older to enjoy our drinks.
+      </p>
+      <ul>
+        {
+          site.footerLinks.map((l) => (
+            <li>
+              <a href={url(l.href)}>{l.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    margin-top: var(--space-3xl);
+    padding-block: var(--space-2xl) var(--space-l);
+    font-size: var(--step--1);
+  }
+  /* Scalloped top edge, like the deckle of a printed label. */
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -9px;
+    height: 10px;
+    background: radial-gradient(circle at 50% 100%, var(--color-band) 6.5px, transparent 7px) 0 0 / 16px 10px repeat-x;
+  }
+  .site-footer a {
+    color: var(--color-on-band);
+  }
+  .site-footer a:hover {
+    color: var(--color-band-foil);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-xl) var(--space-l);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-on-band) 28%, transparent);
+  }
+  .footer-brand {
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-start;
+  }
+  .footer-seal {
+    flex: none;
+    width: 7.5rem;
+    color: var(--color-band-foil);
+    --seal-band: var(--color-band-foil);
+    --seal-band-text: var(--color-band-deep);
+  }
+  .footer-name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .footer-desc {
+    margin-top: 0.35rem;
+    font-style: italic;
+    color: var(--color-on-band-soft);
+  }
+  .footer-tagline {
+    margin-block: var(--space-s) var(--space-m);
+    max-width: 30ch;
+    font-size: var(--step-0);
+    line-height: 1.4;
+  }
+  .footer-head {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-text);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-band-foil);
+  }
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .footer-col a {
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    text-decoration: underline;
+  }
+  .footer-hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: 0.3rem;
+    border-bottom: 1px dotted color-mix(in srgb, var(--color-on-band) 35%, transparent);
+  }
+  .footer-hours dt {
+    color: var(--color-on-band-soft);
+  }
+  .footer-hours dd {
+    font-variant-numeric: lining-nums;
+    text-align: right;
+  }
+  address {
+    font-style: normal;
+    line-height: 1.5;
+  }
+  .footer-contact {
+    margin-top: var(--space-xs);
+    font-variant-numeric: lining-nums;
+    overflow-wrap: anywhere;
+  }
+  .footer-social {
+    margin-top: var(--space-s);
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 0 1.1rem !important;
+  }
+  .responsible {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+    margin-block: var(--space-l);
+    padding: var(--space-s) var(--space-m);
+    border: 1.5px solid color-mix(in srgb, var(--color-band-foil) 70%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--color-band-foil) 45%, transparent);
+    outline-offset: -6px;
+    color: var(--color-on-band);
+  }
+  .responsible :global(svg) {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--color-band-foil);
+  }
+  .responsible strong {
+    color: var(--color-band-foil);
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    color: var(--color-on-band-soft);
+    font-size: var(--step--2);
+  }
+  .footer-meta ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    padding: 0;
+  }
+  @media (max-width: 68rem) {
+    .footer-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 44rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand {
+      flex-direction: column;
+    }
+    .footer-seal {
+      width: 7rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Medallion from '../components/Medallion.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found">
+    <div class="nf-art"><Medallion motif="barrel" /></div>
+    <div class="nf-copy">
+      <p class="kicker">Error 404</p>
+      <h1>This barrel’s <em>run dry.</em></h1>
+      <p class="lede">The page you’re after may have moved, or the link may be out of date. Plenty more in the cellar, though.</p>
+      <div class="actions">
+        <a class="button button-primary" href={url('/')}>Back to the mill</a>
+        <a class="button" href={url('/on-tap/')}>See what’s on tap</a>
+        <a class="link-arrow" href={url('/drinks/')}>Browse our drinks <Icon name="manicule" /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    grid-template-columns: minmax(10rem, 18rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-block: var(--space-3xl);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    line-height: 1;
+    max-width: 14ch;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 40ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  @media (max-width: 46rem) {
+    .not-found {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+      padding-block: var(--space-xl);
+    }
+    .nf-art {
+      width: 10rem;
+    }
+  }
+</style>

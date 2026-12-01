@@ -1,0 +1,31 @@
+- id: hattie-brennan
+  name: Hattie Brennan
+  role: Co-founder & head brewer
+  since: 2013
+  bio: Hattie learned to brew lager in Bamberg and to fix pumps in her father's dairy barn. She runs the brewhouse, writes most of the recipes and still cleans the mash tun herself on Mondays.
+  emblem: hops
+  order: 1
+
+- id: ezra-calloway
+  name: Ezra Calloway
+  role: Co-founder & head distiller
+  since: 2013
+  bio: A former cabinetmaker, Ezra rebuilt the mill's floors before he ever ran the still. He makes the cuts on every spirit run and keeps a tasting note for every barrel in the cellar.
+  emblem: still
+  order: 2
+
+- id: roz-pike
+  name: Rosalind Pike
+  role: Cider maker & orchard keeper
+  since: 2018
+  bio: Roz grafted the mill's first orchard from wild trees she found along the river road. She presses, ferments and blends every cider and perry, and leads the January wassail.
+  emblem: apple
+  order: 3
+
+- id: mateo-alvarado
+  name: Mateo Alvarado
+  role: Taproom & events manager
+  since: 2019
+  bio: Mateo runs the taproom, the tours and every event from Burns Night to the riverbank clean-up. Ask him for a flight recommendation — he has strong opinions.
+  emblem: glass
+  order: 4

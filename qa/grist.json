@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "/",
+    "/drinks/",
+    "/drinks/overshot-ipa/",
+    "/on-tap/",
+    "/visit/",
+    "/private-events/",
+    "/events/",
+    "/events/orchard-wassail/",
+    "/where-to-buy/",
+    "/our-story/",
+    "/journal/",
+    "/journal/notes-from-the-cut/",
+    "/faq/",
+    "/legal/privacy/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/drinks/", "/drinks/overshot-ipa/", "/on-tap/", "/visit/", "/events/orchard-wassail/", "/journal/notes-from-the-cut/"]
+}

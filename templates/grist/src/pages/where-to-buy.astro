@@ -1,0 +1,346 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import HoursTable from '../components/HoursTable.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { typeLabels } from '../lib/drinks';
+import { breadcrumbSchema } from '../lib/schema';
+
+const all = await getCollection('stockists');
+const ours = all.filter((s) => s.data.kind === 'Our shop' || s.data.kind === 'Online').sort((a, b) => Number(b.data.kind === 'Our shop') - Number(a.data.kind === 'Our shop'));
+const others = all.filter((s) => !ours.includes(s));
+const regions = [...new Set(others.map((s) => s.data.region))];
+const byRegion = regions.map((region) => {
+  const list = others.filter((s) => s.data.region === region);
+  const towns = [...new Set(list.map((s) => s.data.town))].sort();
+  return { region, towns: towns.map((town) => ({ town, stockists: list.filter((s) => s.data.town === town) })) };
+});
+const order = ['beer', 'cider', 'wine', 'spirit'] as const;
+const types = order.filter((t) => all.some((s) => s.data.carries.includes(t)));
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Where to buy', url: absoluteUrl('/where-to-buy/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Where to buy" description={`Find ${site.name} beer, cider, wine and spirits: our bottle shop, our online shop and stockists across New England.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Stockists"
+    title="Where <em>to buy</em>"
+    lede="Every release is in our bottle shop at the mill. You'll also find our beer and cider in these shops, bars and restaurants — call ahead for limited releases."
+    motif="bottle"
+    crumbs={[{ label: 'Where to buy' }]}
+  />
+
+  <section class="container ours" aria-label="Buy from us">
+    {
+      ours.map((s) => (
+        <article class="our-card">
+          <p class="kicker">{s.data.kind === 'Online' ? 'Delivered' : 'At the mill'}</p>
+          <h2>{s.data.name}</h2>
+          {s.data.note && <p>{s.data.note}</p>}
+          {s.data.kind === 'Our shop' ? (
+            <>
+              <HoursTable caption="Bottle shop hours" />
+              <a class="button button-primary" href={url('/visit/')}>
+                Hours & directions
+              </a>
+            </>
+          ) : (
+            s.data.url && (
+              <a class="button button-primary" href={s.data.url}>
+                Shop online <Icon name="external" />
+              </a>
+            )
+          )}
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="section container" aria-labelledby="directory-title">
+    <div class="directory-head">
+      <h2 id="directory-title">The directory</h2>
+      <form class="carries" data-carries aria-label="Filter stockists">
+        <fieldset>
+          <legend>Show stockists with</legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="carries" value="all" checked /><span>Everything</span></label>
+            {
+              types.map((t) => (
+                <label class="pill">
+                  <input type="radio" name="carries" value={t} />
+                  <span>{typeLabels[t].many}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <p class="count" role="status" aria-live="polite" data-count>{others.length} stockists</p>
+      </form>
+    </div>
+
+    {
+      byRegion.map((r) => (
+        <section class="region" data-region aria-labelledby={`region-${r.region.replace(/\W+/g, '-').toLowerCase()}`}>
+          <h3 class="region-title" id={`region-${r.region.replace(/\W+/g, '-').toLowerCase()}`}>
+            {r.region}
+          </h3>
+          <div class="towns">
+            {r.towns.map((t) => (
+              <div class="town" data-town>
+                <h4 class="town-name">{t.town}</h4>
+                <ul>
+                  {t.stockists.map((s) => (
+                    <li class="stockist" data-carries={s.data.carries.join(' ')}>
+                      <p class="s-name">{s.data.url ? <a href={s.data.url}>{s.data.name}</a> : s.data.name}</p>
+                      <p class="s-meta">
+                        <span class="s-kind">{s.data.kind}</span>
+                        {s.data.street && <span>{s.data.street}</span>}
+                      </p>
+                      <p class="s-carries">{order.filter((c) => s.data.carries.includes(c)).map((c) => typeLabels[c].one).join(' · ')}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </section>
+
+  <section class="container trade">
+    <div class="trade-card panel-kraft">
+      <Icon name="manicule" size="34" />
+      <div>
+        <h2>Stock our drinks</h2>
+        <p>
+          Run a shop, bar or restaurant? We self-distribute in {site.address.regionName} and work with distributors in neighbouring states. Email
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> for a trade list.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-carries]');
+  if (form) {
+    const count = form.querySelector<HTMLElement>('[data-count]')!;
+    form.addEventListener('change', () => {
+      const value = String(new FormData(form).get('carries') ?? 'all');
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>('.stockist').forEach((el) => {
+        const match = value === 'all' || (el.dataset.carries ?? '').split(' ').includes(value);
+        el.hidden = !match;
+        if (match) shown++;
+      });
+      document.querySelectorAll<HTMLElement>('[data-town]').forEach((el) => (el.hidden = !el.querySelector('.stockist:not([hidden])')));
+      document.querySelectorAll<HTMLElement>('[data-region]').forEach((el) => (el.hidden = !el.querySelector('[data-town]:not([hidden])')));
+      count.textContent = `${shown} stockist${shown === 1 ? '' : 's'}`;
+    });
+  }
+</script>
+
+<style>
+  .ours {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l);
+    align-items: stretch;
+  }
+  .our-card {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    justify-items: start;
+    padding: var(--space-l);
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -9px;
+    box-shadow: var(--shadow-label);
+  }
+  .our-card :global(.hours) {
+    width: 100%;
+  }
+  .our-card h2 {
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .our-card p:not(.kicker) {
+    color: var(--color-text-soft);
+  }
+  .directory-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-bottom: var(--space-s);
+    margin-bottom: var(--space-l);
+    border-bottom: 5px double var(--color-rule);
+  }
+  .directory-head h2 {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .carries {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: end;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: 0.4rem;
+    padding: 0;
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .pill {
+    position: relative;
+  }
+  .pill input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .pill span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1.5px solid var(--color-text);
+    border-radius: 999px;
+    background: var(--color-bg-raised);
+    font-weight: 700;
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .pill input:checked + span {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .pill input:focus-visible + span {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .count {
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  .region + .region {
+    margin-top: var(--space-xl);
+  }
+  .region-title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-3);
+    line-height: 1.05;
+  }
+  .towns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-m) var(--space-l);
+  }
+  .town {
+    padding-top: var(--space-xs);
+    border-top: 2px solid var(--color-rule);
+  }
+  .town-name {
+    font-family: var(--font-text);
+    font-size: var(--step--1);
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-2);
+  }
+  .town ul {
+    list-style: none;
+    padding: 0;
+  }
+  .stockist {
+    padding-block: 0.6rem;
+    border-bottom: 1px dotted color-mix(in srgb, var(--color-text) 35%, transparent);
+  }
+  .s-name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  .s-name a {
+    color: inherit;
+  }
+  .s-name a:hover {
+    color: var(--color-accent);
+  }
+  .s-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .s-kind {
+    font-style: italic;
+  }
+  .s-carries {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .trade-card {
+    display: flex;
+    gap: var(--space-m);
+    align-items: flex-start;
+    padding: var(--space-l);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .trade-card :global(svg) {
+    flex: none;
+    color: var(--color-accent-2);
+  }
+  .trade-card h2 {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .trade-card p {
+    margin-top: 0.4rem;
+  }
+  .trade-card a {
+    color: var(--color-accent);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 56rem) {
+    .ours {
+      grid-template-columns: 1fr;
+    }
+    .carries {
+      justify-items: start;
+    }
+  }
+</style>

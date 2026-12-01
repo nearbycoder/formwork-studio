@@ -1,0 +1,75 @@
+- id: kids
+  category: Visiting
+  order: 1
+  question: Can I bring my kids?
+  answer: Yes — families are welcome in the taproom and on the patio until 7pm. Guests under 21 can't sit at the bar, and everyone who orders a drink must show valid photo ID. We keep house root beer and sparkling apple juice on tap for younger visitors.
+- id: dogs
+  category: Visiting
+  order: 2
+  question: Are dogs allowed?
+  answer: Well-behaved dogs on a leash are welcome on the patio and the riverside lawn all year, with water bowls by the door. Inside the taproom and on tours we can only admit service animals.
+- id: food
+  category: Visiting
+  order: 3
+  question: Do you serve food?
+  answer: Our small kitchen serves soft pretzels, a cheese and charcuterie board and a seasonal plate from Thursday to Sunday. Food trucks park by the orchard most weekends (see the events page), and you're welcome to bring your own food.
+- id: reservations
+  category: Visiting
+  order: 4
+  question: Do I need a reservation?
+  answer: Not for the taproom — it's first come, first served. Tours and tastings must be booked in advance. For groups of ten or more, please get in touch so we can save you a table.
+- id: parking
+  category: Visiting
+  order: 5
+  question: Where do I park?
+  answer: There's free parking in the lower lot, with two accessible spaces right by the taproom door and two EV chargers by the orchard. Overflow parking is in the field across the river road on busy weekends.
+- id: wheelchair
+  category: Accessibility
+  order: 1
+  question: Is the mill wheelchair accessible?
+  answer: The taproom, patio, bottle shop and restrooms are all step-free, with a gently ramped path from the accessible parking. The brewhouse tour includes a short flight of stairs to the grain loft; we run a step-free version of every tour — just tell us when you book.
+- id: restrooms
+  category: Accessibility
+  order: 2
+  question: Do you have accessible restrooms?
+  answer: Yes. There's a step-free, gender-neutral restroom with grab rails and a baby-changing table on the taproom floor.
+- id: quiet
+  category: Accessibility
+  order: 3
+  question: Is there a quieter time to visit?
+  answer: Wednesday and Thursday afternoons are our calmest hours, with the music turned down. Large-print and high-contrast tap lists are available at the bar, and staff are happy to read the menu aloud.
+- id: tour-length
+  category: Tours & events
+  order: 1
+  question: How long are the tours?
+  answer: The brewhouse tour takes about 45 minutes, the still and barrel room tour about an hour, and the orchard walk about 75 minutes. Wear closed-toe shoes — brewery floors are wet.
+- id: private
+  category: Tours & events
+  order: 2
+  question: Can I book the mill for a private event?
+  answer: Yes. The Grain Loft, the Barrel Room and the riverside patio can each be reserved for rehearsal dinners, birthdays, company outings and memorials. Send us a few details through the private events page.
+- id: winter
+  category: Tours & events
+  order: 3
+  question: Do tours run in winter?
+  answer: The brewhouse and distillery tours run every weekend all year. The orchard walk runs from September to October, when the fruit is on the trees.
+- id: shipping
+  category: Drinks & shop
+  order: 1
+  question: Can you ship to me?
+  answer: We ship beer, cider and wine to addresses in Vermont, New Hampshire and Maine, and an adult 21 or over must sign for every delivery. Our spirits are sold only in person at the bottle shop.
+- id: gluten
+  category: Drinks & shop
+  order: 2
+  question: Do you have anything gluten-free?
+  answer: Our ciders, perry and pét-nat are naturally gluten-free. Our beers and whiskey are made from barley and rye.
+- id: na
+  category: Drinks & shop
+  order: 3
+  question: Do you have non-alcoholic drinks?
+  answer: Always — house root beer, sparkling apple juice, a hop water and good coffee. Designated drivers get their soft drinks on the house.
+- id: growlers
+  category: Drinks & shop
+  order: 4
+  question: Do you fill growlers?
+  answer: Yes, we fill clean 32 oz and 64 oz growlers with most of our own beers and ciders. Ours are sanitised for you; we may decline a fill if a growler isn't clean.

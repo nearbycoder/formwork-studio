@@ -1,0 +1,51 @@
+---
+/**
+ * <Callout title="…">…</Callout> — an aside for MDX articles, set like a
+ * printed notice with a double rule and a manicule.
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<aside class="callout">
+  <Icon name="manicule" size="30" class="callout-hand" />
+  <div>
+    {title && <p class="callout-title">{title}</p>}
+    <div class="callout-body"><slot /></div>
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+    margin-block: var(--space-l);
+    padding: var(--space-m);
+    background-color: var(--color-kraft);
+    background-image: var(--texture-page);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .callout :global(.callout-hand) {
+    flex: none;
+    color: var(--color-accent-2);
+  }
+  .callout-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.15;
+  }
+  .callout-body {
+    margin-top: 0.35em;
+    color: var(--color-text-soft);
+  }
+  .callout-body :global(p + p) {
+    margin-top: 0.8em;
+  }
+</style>

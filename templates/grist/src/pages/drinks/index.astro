@@ -1,0 +1,319 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import DrinkCard from '../../components/DrinkCard.astro';
+import { getDrinks, typeLabels, typeOrder, availabilityLabels } from '../../lib/drinks';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const drinks = await getDrinks();
+const groups = typeOrder
+  .map((type) => ({ type, label: typeLabels[type].many, items: drinks.filter((d) => d.data.type === type) }))
+  .filter((g) => g.items.length);
+const families = groups.map((g) => ({ label: g.label, options: [...new Set(g.items.map((d) => d.data.family ?? d.data.style))] }));
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Drinks', url: absoluteUrl('/drinks/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Our drinks"
+  description="Every beer, cider, wine and spirit made at the mill — with tasting notes, food pairings, strength and where to find them."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Our drinks"
+    title="Beer, cider <em>&amp;</em> spirits"
+    lede="Brewed, pressed and distilled under one roof. Filter the cellar list by type, style or season — every drink has its own label and tasting notes."
+    motif="hops"
+    crumbs={[{ label: 'Drinks' }]}
+  />
+
+  <div class="container">
+    <form class="filters panel-kraft" data-filters aria-label="Filter drinks">
+      <fieldset class="types">
+        <legend class="filter-label">Type</legend>
+        <div class="pills">
+          <label class="pill">
+            <input type="radio" name="type" value="all" checked />
+            <span>All <span class="n">{drinks.length}</span></span>
+          </label>
+          {
+            groups.map((g) => (
+              <label class="pill">
+                <input type="radio" name="type" value={g.type} />
+                <span>
+                  {g.label} <span class="n">{g.items.length}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="selects">
+        <div class="field">
+          <label class="filter-label" for="f-style">Style</label>
+          <select id="f-style" name="style">
+            <option value="all">All styles</option>
+            {
+              families.map((f) => (
+                <optgroup label={f.label}>
+                  {f.options.map((o) => (
+                    <option value={o}>{o}</option>
+                  ))}
+                </optgroup>
+              ))
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label class="filter-label" for="f-availability">Availability</label>
+          <select id="f-availability" name="availability">
+            <option value="all">Any time</option>
+            {Object.entries(availabilityLabels).map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </div>
+      </div>
+      <p class="count" role="status" aria-live="polite" data-count>Showing all {drinks.length} drinks</p>
+    </form>
+
+    {
+      groups.map((g) => (
+        <section class="group" data-group={g.type} aria-labelledby={`group-${g.type}`}>
+          <h2 id={`group-${g.type}`} class="group-title">
+            {g.label}
+          </h2>
+          <div class="shelf">
+            {g.items.map((d) => (
+              <DrinkCard drink={d} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+    <div class="empty" data-empty hidden>
+      <p>Nothing in the cellar matches that combination.</p>
+      <button type="button" class="button" data-reset>Show every drink</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  if (form) {
+    const cards = [...document.querySelectorAll<HTMLElement>('.drink-card')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    const count = form.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const total = cards.length;
+
+    const apply = (updateUrl: boolean) => {
+      const data = new FormData(form);
+      const type = String(data.get('type') ?? 'all');
+      const style = String(data.get('style') ?? 'all');
+      const availability = String(data.get('availability') ?? 'all');
+      let shown = 0;
+      for (const card of cards) {
+        const match =
+          (type === 'all' || card.dataset.type === type) &&
+          (style === 'all' || card.dataset.family === style) &&
+          (availability === 'all' || card.dataset.availability === availability);
+        card.hidden = !match;
+        if (match) shown++;
+      }
+      for (const group of groups) group.hidden = !group.querySelector('.drink-card:not([hidden])');
+      empty.hidden = shown > 0;
+      count.textContent = shown === total ? `Showing all ${total} drinks` : `Showing ${shown} of ${total} drinks`;
+      if (updateUrl) {
+        const params = new URLSearchParams();
+        if (type !== 'all') params.set('type', type);
+        if (style !== 'all') params.set('style', style);
+        if (availability !== 'all') params.set('availability', availability);
+        const query = params.toString();
+        history.replaceState(null, '', query ? `?${query}` : location.pathname);
+      }
+    };
+
+    // Restore a shared link such as /drinks/?type=spirit
+    const params = new URLSearchParams(location.search);
+    for (const [key, value] of params) {
+      const field = form.elements.namedItem(key);
+      if (field instanceof RadioNodeList) field.value = value;
+      else if (field instanceof HTMLSelectElement) field.value = value;
+    }
+    if ([...params].length) apply(false);
+
+    form.addEventListener('change', () => apply(true));
+    form.addEventListener('submit', (event) => event.preventDefault());
+    document.querySelector('[data-reset]')?.addEventListener('click', () => {
+      form.reset();
+      apply(true);
+      form.querySelector<HTMLInputElement>('input[name="type"]')?.focus();
+    });
+  }
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'types selects'
+      'count count';
+    gap: var(--space-s) var(--space-l);
+    align-items: end;
+    padding: var(--space-m);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .types {
+    grid-area: types;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .filter-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pill {
+    position: relative;
+    cursor: pointer;
+  }
+  .pill input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .pill > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.45rem 1rem;
+    border: 1.5px solid var(--color-text);
+    border-radius: 999px;
+    background: var(--color-bg-raised);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: var(--step--1);
+  }
+  .pill .n {
+    min-width: 1.6rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 999px;
+    background: var(--color-bg-sunken);
+    font-size: var(--step--2);
+    text-align: center;
+    font-variant-numeric: lining-nums;
+  }
+  .pill input:checked + span {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .pill input:checked + span .n {
+    background: color-mix(in srgb, var(--color-on-accent) 22%, transparent);
+  }
+  .pill input:focus-visible + span {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .pill:hover > span {
+    border-color: var(--color-accent);
+  }
+  .selects {
+    grid-area: selects;
+    display: flex;
+    gap: var(--space-s);
+  }
+  select {
+    min-height: 2.75rem;
+    min-width: 12rem;
+    padding: 0.45rem 0.7rem;
+    border: 1.5px solid var(--color-text);
+    border-radius: var(--radius);
+    background: var(--color-bg-raised);
+    color: var(--color-text);
+    font-size: var(--step--1);
+  }
+  select:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .count {
+    grid-area: count;
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  .group {
+    margin-top: var(--space-2xl);
+  }
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .group-title::after {
+    content: '';
+    flex: 1;
+    height: 5px;
+    border-block: 1px solid var(--color-rule);
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-xl) var(--space-m);
+  }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-2xl);
+    padding: var(--space-xl);
+    border: 1.5px dashed var(--color-rule-soft);
+    text-align: center;
+    font-size: var(--step-1);
+  }
+  .empty[hidden],
+  [data-group][hidden] {
+    display: none;
+  }
+  @media (max-width: 62rem) {
+    .filters {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'types' 'selects' 'count';
+    }
+  }
+  @media (max-width: 36rem) {
+    .selects {
+      flex-direction: column;
+    }
+    select {
+      width: 100%;
+    }
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-s);
+    }
+  }
+</style>

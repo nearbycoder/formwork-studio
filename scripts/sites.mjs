@@ -23,7 +23,7 @@ const TEMPLATE_META = [
   { slug: 'mise', name: 'Mise', niche: 'Restaurants, wine bars & cafés' },
   { slug: 'kernel', name: 'Kernel', niche: 'Developer tools & AI startups' },
   { slug: 'gilded', name: 'Gilded', niche: 'Wedding & event venues' },
-  { slug: 'cask', name: 'Cask', niche: 'Breweries, distilleries & wineries' },
+  { slug: 'grist', name: 'Grist', niche: 'Breweries, distilleries & wineries' },
 ];
 
 /**

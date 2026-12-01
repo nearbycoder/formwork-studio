@@ -1,0 +1,43 @@
+---
+/**
+ * <Engraving> — one of the template's generated line engravings (see src/lib/art).
+ *
+ * The drawing lives in its own SVG file (/art/<motif>.svg, generated at build
+ * time) and is drawn here with <use>, so it downloads once and is cached. It
+ * is coloured from the theme tokens (--art-ink, --art-paper, --art-accent,
+ * --art-tint), so it follows the colour preset and dark mode. Unless it is
+ * `eager`, it loads just after the page itself (see ArtLoader.astro).
+ * Decorative by default; pass `label` to describe it.
+ *
+ * Usage: <Engraving motif="hops" />  ·  <Engraving motif="still" label="A copper pot still" />
+ */
+import type { Motif } from '../lib/art';
+import { url } from '../lib/url';
+
+interface Props {
+  motif: Motif;
+  label?: string;
+  class?: string;
+  /** Load with the page (for art above the fold); otherwise it loads just after. */
+  eager?: boolean;
+}
+const { motif, label, class: className, eager = false } = Astro.props;
+const href = url(`/art/${motif}.svg#art`);
+---
+
+<svg
+  class:list={['art', 'engraving', className, { 'art-lazy': !eager }]}
+  viewBox="0 0 200 200"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"><use href={eager ? href : undefined} data-href={eager ? undefined : href}></use></svg
+>{
+  !eager && (
+    <noscript>
+      <svg class:list={['art', 'engraving', className]} viewBox="0 0 200 200" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+        <use href={href} />
+      </svg>
+    </noscript>
+  )
+}

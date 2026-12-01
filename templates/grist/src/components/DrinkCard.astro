@@ -1,0 +1,130 @@
+---
+/**
+ * A drink on the "shelf": its generated label (or photo), name, style and
+ * numbers. The whole card is clickable; the link itself is the drink's name.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import DrinkLabel from './DrinkLabel.astro';
+import { url } from '../lib/url';
+import { formatAbv } from '../lib/format';
+import { typeLabels, availabilityLabels } from '../lib/drinks';
+
+interface Props {
+  drink: CollectionEntry<'drinks'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { drink, headingLevel = 'h3' } = Astro.props;
+const d = drink.data;
+const Heading = headingLevel;
+const family = d.family ?? d.style;
+---
+
+<article class="drink-card" data-type={d.type} data-family={family} data-availability={d.availability}>
+  <div class="dc-art">
+    {
+      d.photo ? (
+        <Picture src={d.photo} alt={d.photoAlt ?? ''} widths={[320, 560]} sizes="(max-width: 40rem) 60vw, 18rem" formats={['avif', 'webp']} class="dc-photo" />
+      ) : (
+        <DrinkLabel drink={drink} decorative />
+      )
+    }
+  </div>
+  <div class="dc-shelf" aria-hidden="true"></div>
+  <div class="dc-body">
+    <p class="dc-kind">{typeLabels[d.type].one}</p>
+    <Heading class="dc-name"><a href={url(`/drinks/${drink.id}/`)}>{d.name}</a></Heading>
+    <p class="dc-style">{d.style}</p>
+    <p class="dc-stats tabular">
+      {formatAbv(d.abv)} ABV{d.ibu !== undefined && <> · {d.ibu} IBU</>}{d.age && <> · Aged {d.age}</>}
+    </p>
+    <span class:list={['stamp', d.availability === 'year-round' ? 'stamp-green' : '']}>{d.availability === 'seasonal' && d.season && d.season.length <= 12 ? d.season : availabilityLabels[d.availability]}</span>
+  </div>
+</article>
+
+<style>
+  .drink-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+  }
+  .dc-art {
+    width: min(82%, 15rem);
+    aspect-ratio: 3 / 4;
+    display: grid;
+    align-items: end;
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .dc-photo,
+  .dc-art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .dc-shelf {
+    width: 100%;
+    height: 12px;
+    margin-top: 0.6rem;
+    border-radius: 2px;
+    background-color: var(--wood-700);
+    background-image: var(--texture-wood);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.15),
+      0 6px 10px -6px rgb(0 0 0 / 0.5);
+  }
+  :root[data-theme='dark'] .dc-shelf {
+    background-color: var(--wood-600);
+  }
+  .dc-body {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding-top: var(--space-s);
+  }
+  .dc-kind {
+    font-size: var(--step--2);
+    font-weight: 680;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-2);
+  }
+  .dc-name {
+    font-size: var(--step-2);
+    line-height: 1.08;
+  }
+  .dc-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* Make the whole card clickable. */
+  .dc-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .drink-card:hover .dc-name a {
+    color: var(--color-accent);
+  }
+  .drink-card:hover .dc-art,
+  .drink-card:focus-within .dc-art {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+  .dc-style {
+    font-style: italic;
+    color: var(--color-text-soft);
+    line-height: 1.3;
+  }
+  .dc-stats {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .stamp {
+    margin-top: 0.45rem;
+    max-width: 100%;
+    white-space: normal;
+  }
+</style>

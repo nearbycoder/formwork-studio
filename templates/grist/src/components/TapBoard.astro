@@ -1,0 +1,267 @@
+---
+/**
+ * The "On tap now" board, set like a printed bill of fare: tap numbers,
+ * names, styles, dotted leaders, strength and prices. Data comes from
+ * src/content/tap-list.yaml (see CUSTOMIZING.md → "The tap list").
+ *
+ *   <TapBoard />                       every tap, grouped by section
+ *   <TapBoard preview limit={6} />     the first house taps, for the home page
+ */
+import { getCollection, getEntry } from 'astro:content';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { formatAbv, formatPrice, pad2 } from '../lib/format';
+
+interface Props {
+  preview?: boolean;
+  limit?: number;
+  headingLevel?: 'h2' | 'h3';
+}
+const { preview = false, limit = 6, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+
+const taps = (await getCollection('tapList')).sort((a, b) => a.data.tap - b.data.tap);
+const newest = Math.max(...taps.map((t) => t.data.tapped.getTime()));
+const freshMs = site.tapList.freshDays * 24 * 3600 * 1000;
+
+type Row = {
+  tap: number;
+  name: string;
+  href?: string;
+  detail: string;
+  abv: number;
+  section: 'brewhouse' | 'cider' | 'guest' | 'still';
+  pours: { size: string; price: number }[];
+  fresh: boolean;
+  lastCall: boolean;
+  note?: string;
+};
+
+const rows: Row[] = [];
+for (const t of taps) {
+  const d = t.data;
+  const pours = d.pours ?? [...site.tapList.defaultPours];
+  const fresh = newest - d.tapped.getTime() < freshMs && d.status !== 'last-call';
+  if (d.drink) {
+    const drink = await getEntry(d.drink);
+    if (!drink) continue;
+    const type = drink.data.type;
+    rows.push({
+      tap: d.tap,
+      name: drink.data.name,
+      href: url(`/drinks/${drink.id}/`),
+      detail: drink.data.style,
+      abv: drink.data.abv,
+      section: type === 'spirit' ? 'still' : type === 'beer' ? 'brewhouse' : 'cider',
+      pours,
+      fresh,
+      lastCall: d.status === 'last-call',
+      note: d.note,
+    });
+  } else if (d.guest) {
+    rows.push({
+      tap: d.tap,
+      name: d.guest.name,
+      detail: `${d.guest.style} — ${d.guest.maker}`,
+      abv: d.guest.abv,
+      section: 'guest',
+      pours,
+      fresh,
+      lastCall: d.status === 'last-call',
+      note: d.note,
+    });
+  }
+}
+
+const sections = [
+  { key: 'brewhouse', title: 'From the brewhouse' },
+  { key: 'cider', title: 'From the cider house' },
+  { key: 'guest', title: 'Guest taps' },
+  { key: 'still', title: 'From the still', note: 'Neat pours, or ask for a cocktail.' },
+] as const;
+
+const groups = preview
+  ? [{ key: 'preview', title: '', note: undefined, rows: rows.filter((r) => r.section !== 'still').slice(0, limit) }]
+  : sections.map((s) => ({ ...s, note: 'note' in s ? s.note : undefined, rows: rows.filter((r) => r.section === s.key) })).filter((g) => g.rows.length);
+---
+
+<div class:list={['tap-board', { 'is-preview': preview }]}>
+  {
+    groups.map((group) => (
+      <section class="tap-group" aria-label={group.title || 'On tap now'}>
+        {group.title && (
+          <div class="tap-group-head">
+            <Heading class="tap-group-title">{group.title}</Heading>
+            {group.note && <p class="tap-group-note">{group.note}</p>}
+          </div>
+        )}
+        <ol class="taps">
+          {group.rows.map((r) => (
+            <li class="tap">
+              <span class="tap-no">
+                <span class="visually-hidden">Tap </span>
+                {pad2(r.tap)}
+              </span>
+              <div class="tap-main">
+                <p class="tap-line">
+                  <span class="tap-name">{r.href ? <a href={r.href}>{r.name}</a> : r.name}</span>
+                  <span class="leader" aria-hidden="true" />
+                  <span class="tap-abv tabular">{formatAbv(r.abv)}</span>
+                </p>
+                <p class="tap-detail">
+                  {r.fresh && <span class="tap-mark">Fresh</span>}
+                  {r.lastCall && <span class="tap-mark tap-mark-last">Last call</span>}
+                  {r.detail}
+                </p>
+                {r.note && <p class="tap-note">{r.note}</p>}
+                <ul class="pours tabular" aria-label="Pours">
+                  {r.pours.map((p) => (
+                    <li>
+                      <span class="pour-size">{p.size}</span> <span class="pour-price">{formatPrice(p.price)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .tap-board {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .tap-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem var(--space-s);
+    padding-bottom: 0.5rem;
+    margin-bottom: var(--space-2xs);
+    border-bottom: 5px double var(--color-rule);
+  }
+  .tap-group-title {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .tap-group-note {
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  .taps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    column-gap: var(--space-xl);
+  }
+  .tap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-s);
+    align-items: start;
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .tap-no {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent);
+    outline: 1px solid var(--color-accent);
+    outline-offset: -5px;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    line-height: 1;
+  }
+  .tap-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .tap-name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .tap-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .tap-name a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .tap-mark {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0.12em 0.45em;
+    border: 1.5px solid currentColor;
+    color: var(--color-accent-2);
+    font-size: var(--step--2);
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    font-style: normal;
+    vertical-align: 0.1em;
+    transform: rotate(-3deg);
+  }
+  .tap-mark-last {
+    color: var(--color-text-soft);
+  }
+  .tap-abv {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+  }
+  .tap-detail {
+    font-style: italic;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+  .tap-note {
+    margin-top: 0.15rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .pours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    margin-top: 0.4rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .pour-size {
+    color: var(--color-text-muted);
+  }
+  .pour-price {
+    font-weight: 700;
+  }
+  .is-preview .taps {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  }
+  @media (max-width: 30rem) {
+    .tap-name {
+      font-size: var(--step-0);
+    }
+    .tap-line .leader {
+      min-width: 0.75rem;
+    }
+  }
+</style>

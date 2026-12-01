@@ -1,0 +1,100 @@
+# Where to buy. `kind` is one of: Our shop, Bottle shop, Grocer, Bar, Restaurant, Online.
+# `carries` lists drink types: beer, cider, wine, spirit.
+
+- id: millrace-shop
+  name: The Millrace bottle shop
+  kind: Our shop
+  street: 4 Wheelhouse Lane
+  town: Alder Ford
+  region: Vermont
+  carries: [beer, cider, wine, spirit]
+  note: Every release, growler fills and gift boxes. Spirits are sold here only.
+
+- id: millrace-online
+  name: Millrace online shop
+  kind: Online
+  town: Delivered to your door
+  region: Online
+  url: https://shop.millrace.example/
+  carries: [beer, cider, wine]
+  note: Beer, cider and wine shipped to Vermont, New Hampshire and Maine. An adult 21+ must sign.
+
+- id: grist-and-gristle
+  name: The Grist & Gristle
+  kind: Restaurant
+  street: 12 Mill Street
+  town: Alder Ford
+  region: Vermont
+  carries: [beer, cider, spirit]
+
+- id: copper-kettle-market
+  name: Copper Kettle Market
+  kind: Grocer
+  street: 88 River Road
+  town: Alder Ford
+  region: Vermont
+  carries: [beer, cider]
+
+- id: bottle-and-bine
+  name: Bottle & Bine
+  kind: Bottle shop
+  street: 3 Depot Square
+  town: Wrenfield
+  region: Vermont
+  url: https://bottleandbine.example/
+  carries: [beer, cider, wine, spirit]
+
+- id: hollis-falls-coop
+  name: Hollis Falls Food Co-op
+  kind: Grocer
+  street: 140 Main Street
+  town: Hollis Falls
+  region: Vermont
+  carries: [beer, cider]
+
+- id: lantern-room
+  name: The Lantern Room
+  kind: Bar
+  street: 21 Quarry Hill Road
+  town: Quarry Hill
+  region: Vermont
+  carries: [beer, spirit]
+
+- id: ashby-mills-store
+  name: Ashby Mills General Store
+  kind: Grocer
+  town: Ashby Mills
+  region: Vermont
+  carries: [beer, cider]
+
+- id: granite-pour-house
+  name: Granite Pour House
+  kind: Bar
+  street: 9 Harbor Street
+  town: Port Halden
+  region: New Hampshire
+  carries: [beer, cider]
+
+- id: larder-at-hartsby
+  name: The Larder at Hartsby
+  kind: Grocer
+  street: 55 Common Road
+  town: Hartsby
+  region: New Hampshire
+  carries: [beer, cider, wine]
+
+- id: saltbox-wine-spirits
+  name: Saltbox Wine & Spirits
+  kind: Bottle shop
+  street: 2 Wharf Lane
+  town: Kettle Cove
+  region: Maine
+  carries: [cider, wine, beer]
+
+- id: tidewater-tavern
+  name: Tidewater Tavern
+  kind: Restaurant
+  street: 31 Ferry Road
+  town: Kettle Cove
+  region: Maine
+  carries: [beer, cider]

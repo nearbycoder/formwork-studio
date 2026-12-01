@@ -1,0 +1,42 @@
+---
+/**
+ * <Scene> — a wide engraved scene (see src/lib/art/scenes.ts), drawn from
+ * /art/scenes/<scene>.svg with <use>.
+ *   mill  the mill, waterwheel and river (home page)
+ *   map   the valley map, lettered with your town and roads (visit page)
+ */
+import type { Scene } from '../lib/art';
+import { url } from '../lib/url';
+
+interface Props {
+  scene: Scene;
+  label: string;
+  class?: string;
+  /** Load with the page (for art above the fold); otherwise it loads just after. */
+  eager?: boolean;
+}
+const { scene, label, class: className, eager = false } = Astro.props;
+const href = url(`/art/scenes/${scene}.svg#art`);
+const viewBox = scene === 'mill' ? '0 0 480 270' : '0 0 480 300';
+---
+
+<svg class:list={['art', 'scene', `scene-${scene}`, className, { 'art-lazy': !eager }]} viewBox={viewBox} role="img" aria-label={label} focusable="false"
+  ><use href={eager ? href : undefined} data-href={eager ? undefined : href}></use></svg
+>{
+  !eager && (
+    <noscript>
+      <svg class:list={['art', 'scene', `scene-${scene}`, className]} viewBox={viewBox} role="img" aria-label={label}>
+        <use href={href} />
+      </svg>
+    </noscript>
+  )
+}
+
+<style>
+  .scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+  }
+</style>

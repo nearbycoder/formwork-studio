@@ -1,0 +1,100 @@
+---
+/**
+ * <TastingCard drink="millstone-rye" /> — drop a drink's label and tasting
+ * notes into an MDX article. `drink` is a file name from src/content/drinks/.
+ */
+import { getEntry } from 'astro:content';
+import DrinkLabel from '../DrinkLabel.astro';
+import { url } from '../../lib/url';
+import { formatAbv } from '../../lib/format';
+
+interface Props {
+  drink: string;
+}
+const entry = await getEntry('drinks', Astro.props.drink);
+if (!entry) throw new Error(`TastingCard: no drink called "${Astro.props.drink}" in src/content/drinks/`);
+const d = entry.data;
+const notes = [
+  ['Nose', d.tasting.nose],
+  ['Palate', d.tasting.palate],
+  ['Finish', d.tasting.finish],
+] as const;
+---
+
+<aside class="tasting-card" aria-label={`Tasting notes: ${d.name}`}>
+  <div class="tc-label"><DrinkLabel drink={entry} decorative /></div>
+  <div class="tc-body">
+    <p class="kicker">Tasting notes</p>
+    <p class="tc-name"><a href={url(`/drinks/${entry.id}/`)}>{d.name}</a></p>
+    <p class="tc-meta">{d.style} · {formatAbv(d.abv)} ABV</p>
+    <dl>
+      {
+        notes.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</aside>
+
+<style>
+  .tasting-card {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: center;
+    margin-block: var(--space-l);
+    padding: var(--space-m);
+    background: var(--color-bg-raised);
+    border: 1.5px solid var(--color-rule);
+    outline: 1px solid var(--color-rule);
+    outline-offset: -7px;
+  }
+  .tc-name {
+    margin-top: 0.2em;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .tc-name a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .tc-name a:hover {
+    color: var(--color-accent);
+  }
+  .tc-meta {
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  dl {
+    margin-top: var(--space-xs);
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 0.5rem;
+  }
+  dt {
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: var(--step--2);
+    padding-top: 0.15em;
+    color: var(--color-accent-2);
+  }
+  @media (max-width: 34rem) {
+    .tasting-card {
+      grid-template-columns: 1fr;
+    }
+    .tc-label {
+      width: 8rem;
+    }
+  }
+</style>

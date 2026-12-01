@@ -1,0 +1,25 @@
+---
+/**
+ * Loads the generated artwork after the page itself.
+ *
+ * Engravings, labels and scenes are drawn with <use data-href="/art/….svg#…">.
+ * Text and layout paint first; once the page has loaded, this attaches every
+ * href so the drawings arrive a moment later (art above the fold is marked
+ * `eager` and loads with the page). Every drawing has a fixed aspect ratio
+ * (its viewBox), so nothing shifts when it arrives.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const showAll = () =>
+      document.querySelectorAll('use[data-href]').forEach((use) => {
+        use.setAttribute('href', use.getAttribute('data-href'));
+        use.removeAttribute('data-href');
+      });
+    const later = () => setTimeout(showAll, 60);
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
+    addEventListener('beforeprint', showAll);
+  })();
+</script>

@@ -1,0 +1,74 @@
+---
+/**
+ * Interior page header: breadcrumbs, a kicker, the title (may contain <em>),
+ * an optional lede and an optional engraved medallion on the right.
+ */
+import type { Motif } from '../lib/art';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Medallion from './Medallion.astro';
+
+interface Props {
+  kicker: string;
+  /** May contain <em> for the italic accent. */
+  title: string;
+  lede?: string;
+  motif?: Motif;
+  crumbs?: { label: string; href?: string }[];
+}
+const { kicker, title, lede, motif, crumbs } = Astro.props;
+---
+
+<header class:list={['page-header', { 'has-art': motif }]}>
+  <div class="container page-header-inner">
+    <div class="ph-copy">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <p class="kicker">{kicker}</p>
+      <h1 set:html={title} />
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    {
+      motif && (
+        <div class="ph-art">
+          <Medallion motif={motif} eager />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .page-header {
+    padding-block: var(--space-xl) var(--space-xl);
+  }
+  .page-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-l);
+    align-items: center;
+  }
+  .has-art .page-header-inner {
+    grid-template-columns: minmax(0, 1fr) clamp(11rem, 22vw, 17rem);
+  }
+  .ph-copy > .kicker {
+    margin-top: var(--space-m);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-6);
+    line-height: 1;
+    max-width: 16ch;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 46ch;
+  }
+  @media (max-width: 46rem) {
+    .has-art .page-header-inner {
+      grid-template-columns: 1fr;
+    }
+    .ph-art {
+      display: none;
+    }
+  }
+</style>

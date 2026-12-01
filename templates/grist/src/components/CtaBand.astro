@@ -1,0 +1,88 @@
+---
+/**
+ * The closing call to action: a bottle-green band with a ribbon, the tour
+ * booking button and directions.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Ribbon from './Ribbon.astro';
+import Engraving from './Engraving.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const { title = 'Raise a glass at the mill', text = `Pull up a stool in the taproom, take the brewhouse tour or walk the orchard. ${site.booking.note}` } = Astro.props;
+---
+
+<section class="cta band" aria-labelledby="cta-title">
+  <div class="container cta-inner">
+    <div class="cta-art" aria-hidden="true"><Engraving motif="glass" /></div>
+    <div class="cta-copy">
+      <Ribbon variant="foil">{site.address.locality} · {site.address.regionName}</Ribbon>
+      <h2 id="cta-title">{title}</h2>
+      <p>{text}</p>
+      <div class="cta-actions">
+        <a class="button button-foil" href={site.booking.url}>{site.booking.label}</a>
+        <a class="button" href={url('/visit/')}>Hours & directions</a>
+      </div>
+    </div>
+    <div class="cta-art" aria-hidden="true"><Engraving motif="barrel" /></div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    margin-top: var(--space-3xl);
+    padding-block: var(--space-2xl);
+    border-block: 6px double var(--color-band-foil);
+  }
+  .cta-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 2fr) minmax(0, 0.6fr);
+    align-items: center;
+    gap: var(--space-l);
+  }
+  .cta-copy {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    text-align: center;
+  }
+  .cta h2 {
+    font-size: var(--step-5);
+    line-height: 1.02;
+    max-width: 16ch;
+    color: var(--color-on-band);
+  }
+  .cta p {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--color-on-band-soft);
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .cta-art :global(.engraving) {
+    --art-ink: var(--color-on-band);
+    --art-paper: var(--color-band);
+    --art-tint: color-mix(in srgb, var(--color-band) 80%, #fff);
+    --art-accent: var(--color-band-foil);
+    width: 100%;
+    max-width: 13rem;
+    margin-inline: auto;
+  }
+  @media (max-width: 52rem) {
+    .cta-inner {
+      grid-template-columns: 1fr;
+    }
+    .cta-art {
+      display: none;
+    }
+  }
+</style>

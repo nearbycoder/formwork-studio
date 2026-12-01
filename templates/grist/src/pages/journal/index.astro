@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Journal" description="Notes from the brewhouse, the still house and the orchard: how we make what we make, and why." jsonLd={jsonLd}>
+  <PageHeader
+    kicker="The mill journal"
+    title="Notes from <em>the cellar</em>"
+    lede="How we make what we make, why we take so long about it, and the odd old custom we keep alive."
+    motif="barley"
+    crumbs={[{ label: 'Journal' }]}
+  >
+    <p class="feed"><a class="link-arrow" href={url('/rss.xml')}>Subscribe by RSS <Icon name="manicule" /></a></p>
+  </PageHeader>
+
+  <div class="container">
+    {
+      lead && (
+        <div class="lead">
+          <JournalCard post={lead} variant="lead" headingLevel="h2" />
+        </div>
+      )
+    }
+    <div class="archive">
+      {rest.map((p) => <JournalCard post={p} headingLevel="h2" />)}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .feed {
+    margin-top: var(--space-s);
+  }
+  .lead {
+    padding-bottom: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    border-bottom: 5px double var(--color-rule);
+  }
+  .archive {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+</style>
