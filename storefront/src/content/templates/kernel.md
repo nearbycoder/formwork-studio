@@ -32,6 +32,7 @@ nicheFeatures:
   - { title: 'Pricing that converts', text: 'Monthly/annual plans with a comparison table and FAQ.' }
 presets: [Violet, Lime, Amber]
 fonts: [Geist, Geist Mono]
+darkFirst: true
 screens:
   desktop: ../../assets/screens/kernel-desktop.jpg
   desktopDark: ../../assets/screens/kernel-desktop-dark.jpg

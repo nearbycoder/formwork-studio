@@ -22,6 +22,8 @@ const templates = defineCollection({
       nicheFeatures: z.array(z.object({ title: z.string(), text: z.string() })),
       presets: z.array(z.string()),
       fonts: z.array(z.string()),
+      /** True for templates whose default theme is dark (the alternate screenshot is then light). */
+      darkFirst: z.boolean().default(false),
       screens: z.object({ desktop: image(), desktopDark: image(), tablet: image(), phone: image() }),
     }),
 });

@@ -32,10 +32,19 @@ for (const t of templates.filter((t) => only.length === 0 || only.includes(t.slu
     continue;
   }
   const server = await serveStatic({ dir: dist, port, base: '/' });
+  let defaultTheme;
   for (const shot of shots) {
     const context = await browser.newContext({ viewport: { width: shot.width, height: shot.height }, colorScheme: shot.scheme, deviceScaleFactor: 1 });
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
+    const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+    if (shot.name === 'desktop') defaultTheme = theme;
+    // The "alternate" shot must show the other mode. Dark-first templates ignore the OS
+    // preference, so flip them with their own theme toggle.
+    if (shot.name === 'desktop-dark' && theme === defaultTheme) {
+      await page.locator('[data-theme-toggle]').first().click();
+      await page.waitForTimeout(300);
+    }
     await page.evaluate(async () => {
       await document.fonts.ready;
       for (let y = 0; y < document.body.scrollHeight; y += 500) {

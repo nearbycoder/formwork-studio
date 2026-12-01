@@ -74,12 +74,12 @@ const jsonLd = {
 
   <section class="gallery container" aria-label="Screenshots">
     <figure class="shot shot-desktop">
-      <Image src={t.screens.desktop} alt={`${t.name} home page on a desktop screen, light mode`} widths={[640, 1024, 1440]} sizes="(max-width: 62rem) 94vw, 62vw" class="crop" />
-      <figcaption class="label">Desktop · light</figcaption>
+      <Image src={t.screens.desktop} alt={`${t.name} home page on a desktop screen, ${t.darkFirst ? 'dark' : 'light'} mode`} widths={[640, 1024, 1440]} sizes="(max-width: 62rem) 94vw, 62vw" class="crop" />
+      <figcaption class="label">Desktop · {t.darkFirst ? 'dark' : 'light'}</figcaption>
     </figure>
     <figure class="shot shot-dark">
-      <Image src={t.screens.desktopDark} alt={`${t.name} home page in dark mode`} widths={[480, 800]} sizes="(max-width: 62rem) 94vw, 30vw" class="crop" />
-      <figcaption class="label">Desktop · dark</figcaption>
+      <Image src={t.screens.desktopDark} alt={`${t.name} home page in ${t.darkFirst ? 'light' : 'dark'} mode`} widths={[480, 800]} sizes="(max-width: 62rem) 94vw, 30vw" class="crop" />
+      <figcaption class="label">Desktop · {t.darkFirst ? 'light' : 'dark'}</figcaption>
     </figure>
     <figure class="shot shot-tablet">
       <Image src={t.screens.tablet} alt={`${t.name} on a tablet`} widths={[360, 600]} sizes="(max-width: 62rem) 60vw, 22vw" class="crop" />
