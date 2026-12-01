@@ -1,0 +1,52 @@
+{
+  "site": "pearl",
+  "formFactor": "mobile",
+  "source": "live",
+  "runs": 1,
+  "measuredAt": "2026-12-01T04:33:09.853Z",
+  "lighthouse": "13.6.0",
+  "pages": [
+    {
+      "path": "/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/treatments/whitening/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/locations/capitol-hill/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/pricing/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/book/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/journal/aligners-vs-braces/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "site": "hearth",
+  "formFactor": "mobile",
+  "source": "live",
+  "runs": 1,
+  "measuredAt": "2026-12-01T04:35:11.951Z",
+  "lighthouse": "13.6.0",
+  "pages": [
+    {
+      "path": "/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/therapists/maren-ellery/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/services/individual-therapy/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/fees/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/journal/two-minute-reset/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/contact/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    }
+  ]
+}
