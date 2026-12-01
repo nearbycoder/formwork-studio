@@ -37,6 +37,25 @@ const sites = [...templates, storefront]
   .filter((s) => only.length === 0 || only.includes(s.slug));
 let failures = 0;
 
+// --warmup: one throwaway audit before measuring, so a cold Chrome/disk cache on a fresh
+// CI runner doesn't skew the first page (Lighthouse CI recommends warm, repeated runs).
+if (args.includes('--warmup') && sites.length) {
+  const first = sites[0];
+  const dist = path.join(root, first.dir, 'dist');
+  if (live || existsSync(dist)) {
+    const base = live ? (first.slug === 'storefront' ? PAGES_BASE : demoBase(first.slug)) : (first.base ?? '/');
+    const origin = live ? PAGES_ORIGIN : `http://127.0.0.1:${first.port}`;
+    const server = live ? { close() {} } : await serveStatic({ dir: dist, port: first.port, base });
+    const work = await mkdtemp(path.join(os.tmpdir(), 'lhci-warmup-'));
+    const configPath = path.join(work, 'lighthouserc.json');
+    await writeFile(configPath, JSON.stringify({ ci: { collect: { url: [`${origin}${base}`], numberOfRuns: 1, settings: { chromeFlags: '--headless=new --no-sandbox --disable-gpu' } } } }));
+    console.log('▶ warm-up audit (discarded)');
+    await new Promise((resolve) => spawn(path.join(root, 'node_modules', '.bin', 'lhci'), ['collect', `--config=${configPath}`], { cwd: work, stdio: 'ignore', env: process.env }).on('exit', resolve));
+    server.close();
+    await rm(work, { recursive: true, force: true });
+  }
+}
+
 for (const site of sites) {
   const dist = path.join(root, site.dir, 'dist');
   if (!live && !existsSync(dist)) {
