@@ -1,0 +1,350 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import MapArt from '../../components/MapArt.astro';
+import HoursTable from '../../components/HoursTable.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { hoursHighlights, telHref } from '../../lib/format';
+import { breadcrumbSchema, dentistSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const locations = await getCollection('locations');
+  return locations.map((location) => ({ params: { slug: location.id }, props: { location } }));
+}
+
+interface Props {
+  location: CollectionEntry<'locations'>;
+}
+const { location } = Astro.props;
+const d = location.data;
+const { Content } = await render(location);
+const team = (await getCollection('team', (p) => p.data.locations.some((l) => l.id === location.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const others = (await getCollection('locations', (l) => l.id !== location.id)).sort((a, b) => a.data.order - b.data.order);
+const highlights = hoursHighlights(d.hours);
+const bookingUrl = d.bookingUrl ?? site.booking.url;
+const pageUrl = absoluteUrl(`/locations/${location.id}/`, Astro.site);
+
+const jsonLd = [
+  dentistSchema(
+    { id: location.id, ...d },
+    { pageUrl, siteUrl: absoluteUrl('/', Astro.site), image: absoluteUrl(`/og/locations/${location.id}.png`, Astro.site) },
+  ),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Locations', url: absoluteUrl('/locations/', Astro.site) },
+    { name: `${d.name} studio`, url: pageUrl },
+  ]),
+];
+
+const getting = [
+  { id: 'parking', title: 'Parking', icon: 'parking', items: d.parking },
+  { id: 'transit', title: 'Transit & bikes', icon: 'transit', items: d.transit },
+  { id: 'access', title: 'Accessibility', icon: 'access', items: d.accessibility },
+] as const;
+---
+
+<BaseLayout title={`${d.name} studio`} description={`${d.summary} ${d.street}, ${d.locality}. Call ${d.phone}.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Studio"
+    title={`${d.name} <em>studio</em>`}
+    lede={d.summary}
+    crumbs={[{ label: 'Locations', href: '/locations/' }, { label: `${d.name} studio` }]}
+  >
+    <div class="actions">
+      <a class="btn btn-primary btn-lg" href={url(bookingUrl)}>
+        <Icon name="calendar" strokeWidth={2} />
+        Book at {d.name}
+      </a>
+      <a class="btn btn-ghost btn-lg" href={`tel:${telHref(d.phone)}`}>
+        <Icon name="phone" strokeWidth={2} />
+        <span class="tabular">{d.phone}</span>
+      </a>
+    </div>
+    <div slot="aside" class="visit card">
+      <div class="map">
+        {
+          d.photo ? (
+            <Picture src={d.photo} alt={d.photoAlt ?? ''} widths={[480, 960]} sizes="(max-width: 60rem) 92vw, 480px" formats={['avif', 'webp']} loading="eager" />
+          ) : (
+            <MapArt id={location.id} />
+          )
+        }
+      </div>
+      <address>
+        <strong>{site.legalName}</strong>
+        <span>{d.street}</span>
+        <span>
+          {d.locality}, {d.region} {d.postalCode}
+        </span>
+      </address>
+      <div class="visit-links">
+        <a class="link-arrow" href={d.mapUrl} rel="noopener">
+          Get directions <Icon name="arrow-up-right" strokeWidth={2} />
+        </a>
+        <a class="link-arrow" href={`mailto:${d.email}`}>
+          <Icon name="mail" strokeWidth={2} />
+          {d.email}
+        </a>
+      </div>
+    </div>
+  </PageHeader>
+
+  <div class="container section info-grid">
+    <section class="card hours-card" aria-labelledby="hours-title">
+      <h2 id="hours-title">Opening hours</h2>
+      {
+        highlights.length > 0 && (
+          <ul class="highlights">
+            {highlights.map((h) => (
+              <li class="chip">
+                <Icon name="clock" size="14" strokeWidth={2} />
+                {h}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <HoursTable hours={d.hours} caption={`Opening hours at the ${d.name} studio`} />
+      <p class="fineprint">
+        Emergency line: <a href={`tel:${site.emergency.phoneHref}`}>{site.emergency.phone}</a>
+      </p>
+    </section>
+
+    <div class="getting">
+      {
+        getting
+          .filter((g) => g.items.length > 0)
+          .map((g) => (
+            <section class="card get-card" aria-labelledby={`${g.id}-title`}>
+              <h2 id={`${g.id}-title`}>
+                <span class="g-icon">
+                  <Icon name={g.icon} size="22" />
+                </span>
+                {g.title}
+              </h2>
+              <ul>
+                {g.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          ))
+      }
+    </div>
+  </div>
+
+  <section class="container about-grid" aria-labelledby="about-title">
+    <div>
+      <p class="eyebrow">About this studio</p>
+      <h2 id="about-title" class="title-l">Inside {d.name}.</h2>
+    </div>
+    <div>
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        d.amenities.length > 0 && (
+          <ul class="amenities" aria-label="Comforts at this studio">
+            {d.amenities.map((a) => (
+              <li class="chip chip-warm">
+                <Icon name="sparkle" size="14" />
+                {a}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    team.length > 0 && (
+      <section class="section" aria-labelledby="team-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow eyebrow-brand">Your team here</p>
+              <h2 id="team-title">Who you’ll meet at {d.name}</h2>
+            </div>
+          </div>
+          <ul class="team-grid">
+            {team.map((p) => (
+              <li>
+                <TeamCard person={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    others.length > 0 && (
+      <div class="container">
+        <p class="others">
+          Also visit:{' '}
+          {others.map((o, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={url(`/locations/${o.id}/`)}>our {o.data.name} studio</a>
+            </>
+          ))}
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .visit {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0.5rem 0.5rem var(--space-m);
+    box-shadow: var(--shadow-l);
+  }
+  .map {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: calc(var(--radius-l) - 0.5rem);
+  }
+  .map :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  address {
+    display: grid;
+    padding-inline: var(--space-s);
+    font-style: normal;
+    color: var(--color-text-soft);
+  }
+  address strong {
+    color: var(--color-text);
+  }
+  .visit-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem var(--space-m);
+    padding-inline: var(--space-s);
+  }
+  .visit-links a {
+    min-height: 2rem;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-m);
+    align-items: start;
+  }
+  .hours-card {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-l) var(--space-l);
+  }
+  .hours-card h2,
+  .get-card h2 {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+  }
+  .hours-card .fineprint a {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+  .getting {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .get-card {
+    padding: var(--space-m) var(--space-l);
+  }
+  .get-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: var(--space-xs);
+    font-size: var(--step-1);
+  }
+  .g-icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.9rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+  }
+  .get-card ul {
+    display: grid;
+    gap: 0.45rem;
+    padding-left: 1.2em;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .get-card li::marker {
+    color: var(--color-primary);
+  }
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    padding-block: var(--space-xl) 0;
+  }
+  .about-grid > div:first-child {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-s);
+  }
+  .amenities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .others {
+    padding: var(--space-m) 0 0;
+    border-top: 1px solid var(--color-border);
+    font-weight: 600;
+    color: var(--color-text-soft);
+  }
+  .others a {
+    color: var(--color-primary-text);
+  }
+  @media (max-width: 60rem) {
+    .info-grid,
+    .about-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

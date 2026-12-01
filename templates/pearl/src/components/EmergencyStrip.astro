@@ -1,0 +1,136 @@
+---
+/**
+ * "Dental emergency? Call…" strip above the header. Configure or switch it
+ * off in src/site.config.ts → `emergency`.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+const { emergency } = site;
+---
+
+{
+  emergency.enabled && (
+    <aside class="emergency" aria-label="Dental emergencies">
+      <div class="container emergency-inner">
+        <p>
+          <span class="pulse" aria-hidden="true" />
+          <strong>{emergency.label}</strong> <span class="detail">{emergency.text}</span>{' '}
+          <a class="more" href={url('/treatments/emergency-care/')}>
+            What to do
+          </a>
+        </p>
+        <a class="call" href={`tel:${emergency.phoneHref}`}>
+          <Icon name="phone" size="15" strokeWidth={2} />
+          <span>
+            <span class="visually-hidden">Call the emergency line: </span>
+            {emergency.phone}
+          </span>
+        </a>
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .emergency {
+    background: var(--color-strip-bg);
+    color: var(--color-strip-text);
+    font-size: var(--step--1);
+    line-height: 1.35;
+  }
+  .emergency-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    min-height: 2.75rem;
+    padding-block: 0.35rem;
+  }
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0.5rem;
+  }
+  strong {
+    font-weight: 750;
+  }
+  .more {
+    font-weight: 650;
+    text-underline-offset: 0.18em;
+  }
+  .more:hover,
+  .call:hover {
+    color: inherit;
+  }
+  .pulse {
+    position: relative;
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--warm-700);
+  }
+  :global([data-theme='dark']) .pulse {
+    background: var(--warm-300);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      opacity: 0;
+      animation: pulse 2.4s var(--ease-out) infinite;
+    }
+  }
+  @keyframes pulse {
+    0% {
+      scale: 0.6;
+      opacity: 0.7;
+    }
+    100% {
+      scale: 1.6;
+      opacity: 0;
+    }
+  }
+  .call {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: none;
+    min-height: 2.1rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-strip-text);
+    color: var(--color-strip-bg);
+    font-weight: 750;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  :global([data-theme='dark']) .call {
+    background: var(--warm-300);
+    color: var(--night-950);
+  }
+  .call:hover {
+    color: var(--color-strip-bg);
+    text-decoration: underline;
+  }
+  :global([data-theme='dark']) .call:hover {
+    color: var(--night-950);
+  }
+  @media (max-width: 64rem) {
+    .detail {
+      display: none;
+    }
+  }
+  @media (max-width: 26rem) {
+    .more {
+      display: none;
+    }
+  }
+</style>

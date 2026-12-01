@@ -1,0 +1,139 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const cases = await Promise.all(
+  (await getCollection('cases'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (c) => ({ entry: c, treatment: await getEntry(c.data.treatment) })),
+);
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Smile gallery', url: absoluteUrl('/smile-gallery/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Smile gallery"
+  description="Before-and-after examples of whitening, clear aligners, bonding, veneers, implants and gum care at Seaglass Dental Studio."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Before & after"
+    title="Small changes, <em>big</em> confidence."
+    lede="Slide to compare. Every plan starts with a preview, so you’ll see your likely result before you commit to anything."
+    crumbs={[{ label: 'Smile gallery' }]}
+    tone="warm"
+    art="sparkle"
+  />
+
+  <section class="container section-tight" aria-label="Before and after cases">
+    <p class="notice">
+      <Icon name="info" size="20" />
+      <span>{site.legal.results} Patient photos are only ever published with written consent.</span>
+    </p>
+    <ul class="cases">
+      {
+        cases.map(({ entry, treatment }, i) => (
+          <li class="case card" id={`case-${entry.id}`}>
+            <BeforeAfter
+              id={`gallery-${entry.id}`}
+              label={entry.data.title}
+              art={entry.data.art}
+              before={entry.data.before}
+              after={entry.data.after}
+              beforeAlt={entry.data.beforeAlt}
+              afterAlt={entry.data.afterAlt}
+              start={i % 2 === 0 ? 50 : 40}
+            />
+            <div class="case-body">
+              <h2>{entry.data.title}</h2>
+              <p>{entry.data.summary}</p>
+              <p class="case-meta">
+                {treatment && (
+                  <a class="chip" href={url(`/treatments/${treatment.id}/`)}>
+                    {treatment.data.title}
+                  </a>
+                )}
+                <span class="chip chip-outline">
+                  <Icon name="clock" size="14" strokeWidth={2} />
+                  {entry.data.duration}
+                </span>
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .notice {
+    display: flex;
+    gap: 0.6rem;
+    max-width: 60rem;
+    margin-bottom: var(--space-l);
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-bg-tint);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .notice :global(svg) {
+    flex: none;
+    color: var(--color-primary-text);
+  }
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .case {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: 0.6rem 0.6rem var(--space-m);
+    scroll-margin-top: calc(var(--header-height) + var(--space-l));
+  }
+  .case-body {
+    display: grid;
+    gap: 0.5rem;
+    padding-inline: var(--space-s);
+  }
+  .case-body h2 {
+    font-size: var(--step-2);
+    font-weight: 780;
+    letter-spacing: -0.02em;
+  }
+  .case-body p {
+    color: var(--color-text-soft);
+  }
+  .case-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  a.chip {
+    text-decoration: none;
+    min-height: 1.9rem;
+  }
+  a.chip:hover {
+    text-decoration: underline;
+    color: var(--color-text);
+  }
+  @media (max-width: 56rem) {
+    .cases {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

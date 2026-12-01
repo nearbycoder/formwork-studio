@@ -1,0 +1,355 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import StepList from '../components/StepList.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../lib/icons';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+/** The first-visit timeline. Edit freely — each step needs a title and text. */
+const firstVisit = [
+  { title: 'Book online or by phone', text: 'Choose a studio, a clinician and a time. You’ll get a confirmation with a link to complete your forms online.' },
+  { title: 'Fill in your forms', text: 'Registration and health history take about 10 minutes online — or download them below, or fill them in when you arrive.' },
+  { title: 'Arrive and settle in', text: 'Come 10 minutes early. Grab a tea, choose a show for the ceiling screen, and tell us anything that worries you.' },
+  { title: 'Exam, x-rays and a gentle clean', text: 'Low-dose digital x-rays, a full exam, an oral cancer screening and a hygiene clean, with everything shown on screen.' },
+  { title: 'Leave with a plan and a price', text: 'If you need anything else, you’ll get a written, prioritized plan with fees and your insurance estimate.' },
+];
+
+const bring: string[] = [
+  'Photo ID',
+  'Your insurance card (if you have one)',
+  'A list of medications, including supplements',
+  'Your previous dentist’s details, so we can request x-rays',
+  'Glasses or headphones if you’d like to use your own',
+];
+
+const comforts: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'headphones', title: 'Noise-cancelling headphones', text: 'Your music, a podcast, or simply quiet.' },
+  { icon: 'tv', title: 'A screen above every chair', text: 'Choose a show — or a slow view of the sea.' },
+  { icon: 'cloud', title: 'Weighted blankets', text: 'A little extra calm, on request.' },
+  { icon: 'heart', title: 'Numbing gel, always', text: 'Before cleans and injections, as standard.' },
+  { icon: 'chat', title: 'A stop signal', text: 'Raise your hand and we pause. Every time.' },
+  { icon: 'sparkle', title: 'Nitrous oxide', text: 'Available at both studios if you need extra help.' },
+];
+
+const forms = (await getCollection('forms')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs', (f) => f.data.category === 'new-patients' || f.data.category === 'comfort')).sort(
+  (a, b) => (a.data.category === b.data.category ? a.data.order - b.data.order : a.data.category === 'new-patients' ? -1 : 1),
+);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'New patients', url: absoluteUrl('/new-patients/', Astro.site) },
+  ]),
+  ...(faqs.length ? [faqSchema(faqs.map((f) => f.data))] : []),
+];
+---
+
+<BaseLayout
+  title="New patients"
+  description="What to expect at your first visit to Seaglass Dental Studio, what to bring, patient forms to download, and answers to common questions."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="New patients"
+    title="Your first visit, <em>step by step.</em>"
+    lede="Seventy-five unhurried minutes, a clean mouth, and a clear plan — with no surprises and no lectures. Here’s exactly what happens."
+    crumbs={[{ label: 'New patients' }]}
+    art="orbs"
+  >
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href={url(site.booking.url)}>
+        <Icon name="calendar" strokeWidth={2} />
+        Book a new-patient visit
+      </a>
+      <a class="btn btn-ghost btn-lg" href="#forms">
+        <Icon name="download" strokeWidth={2} />
+        Patient forms
+      </a>
+    </div>
+  </PageHeader>
+
+  <section class="section container visit-grid" aria-labelledby="visit-title">
+    <div class="visit-intro">
+      <p class="eyebrow eyebrow-brand">Your first visit</p>
+      <h2 id="visit-title" class="title-l">What to expect.</h2>
+      <p class="lede">Plan for about 75 minutes. If anything makes you anxious, tell us when you book and we’ll add extra time.</p>
+      <div class="bring card">
+        <h3>What to bring</h3>
+        <ul>
+          {
+            bring.map((item) => (
+              <li>
+                <Icon name="check" size="18" strokeWidth={2.4} />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <StepList steps={firstVisit} layout="column" />
+  </section>
+
+  <section class="section band" id="forms" aria-labelledby="forms-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Before you arrive</p>
+          <h2 id="forms-title">Patient forms.</h2>
+          <p>
+            The quickest way is the secure link in your booking confirmation. Prefer paper? Download, print and bring these with
+            you.
+          </p>
+        </div>
+      </div>
+      <ul class="forms">
+        {
+          forms.map((f) => (
+            <li class="card">
+              <span class="f-icon">
+                <Icon name="file" size="26" />
+              </span>
+              <div class="f-text">
+                <h3>{f.data.title}</h3>
+                <p>{f.data.description}</p>
+                <p class="f-meta">
+                  {f.data.format} · {f.data.size}
+                </p>
+              </div>
+              <a class="btn btn-ghost btn-sm" href={url(f.data.file)} download>
+                <Icon name="download" strokeWidth={2} />
+                Download
+                <span class="visually-hidden">
+                  {' '}
+                  {f.data.title} ({f.data.format}, {f.data.size})
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="privacy-note">
+        <Icon name="shield" size="20" />
+        <span>
+          Completed forms contain health information. Please bring them in person or use the secure link — don’t email them or
+          send them through our website.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="comfort-title">
+    <div class="container">
+      <div class="section-head center">
+        <div>
+          <p class="eyebrow eyebrow-brand">The comfort menu</p>
+          <h2 id="comfort-title">Small things that make a big difference.</h2>
+          <p>Everything here is free. Ask for as much or as little as you like.</p>
+        </div>
+      </div>
+      <ul class="comforts">
+        {
+          comforts.map((c) => (
+            <li class="card">
+              <span class="c-icon">
+                <Icon name={c.icon} size="24" />
+              </span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    faqs.length > 0 && (
+      <section class="section" aria-labelledby="faq-title">
+        <div class="container faq-grid">
+          <div>
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-title" class="title-l">
+              New-patient questions.
+            </h2>
+            <p class="lede">Still wondering about something? Call either studio and ask for the new-patient team.</p>
+          </div>
+          <FaqList items={faqs.map((f) => f.data)} openFirst />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .visit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .visit-intro {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .bring {
+    width: 100%;
+    margin-top: var(--space-s);
+    padding: var(--space-m);
+    background: var(--color-bg-warm);
+  }
+  .bring h3 {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step-1);
+    font-weight: 780;
+  }
+  .bring ul {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .bring li {
+    display: flex;
+    gap: 0.55rem;
+  }
+  .bring :global(svg) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-primary-text);
+  }
+  .forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .forms li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+  }
+  .f-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 1rem;
+    background: var(--color-secondary-soft);
+    color: var(--color-secondary-text);
+  }
+  .f-text h3 {
+    font-size: var(--step-0);
+    font-weight: 750;
+  }
+  .f-text p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .f-text .f-meta {
+    margin-top: 0.15rem;
+    font-size: var(--step--2);
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .privacy-note {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .privacy-note :global(svg) {
+    flex: none;
+    color: var(--color-primary-text);
+  }
+  .comforts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .comforts li {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: var(--space-m);
+  }
+  .c-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--space-2xs);
+    border-radius: 50%;
+    color: var(--brand-900);
+    background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--brand-100) 40%, var(--brand-300));
+  }
+  .comforts li:nth-child(even) .c-icon {
+    color: var(--warm-800);
+    background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--warm-100) 40%, var(--warm-300));
+  }
+  .comforts h3 {
+    font-size: var(--step-1);
+    font-weight: 750;
+  }
+  .comforts p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-grid > div:first-child {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  @media (max-width: 64rem) {
+    .forms {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .comforts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 60rem) {
+    .visit-grid,
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 36rem) {
+    .forms li {
+      grid-template-columns: auto 1fr;
+    }
+    .forms .btn {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .comforts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

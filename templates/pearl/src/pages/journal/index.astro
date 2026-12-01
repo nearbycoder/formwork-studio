@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const categories = [...new Set(posts.map((p) => p.data.category))];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="The Journal"
+  description="Straight answers about teeth, gums and smiles — written and reviewed by the dentists and hygienists of Seaglass Dental Studio."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="The Journal"
+    title="Straight answers, <em>kindly</em> given."
+    lede="Practical, jargon-free articles from our dentists and hygienists — every one reviewed by a clinician."
+    crumbs={[{ label: 'Journal' }]}
+    art="pills"
+  >
+    <div class="meta-row">
+      <ul class="topics" aria-label="Topics covered">
+        {categories.map((c) => <li class="chip chip-outline">{c}</li>)}
+      </ul>
+      <a class="rss" href={url('/rss.xml')}>
+        <Icon name="rss" size="18" strokeWidth={2} />
+        Subscribe via RSS
+      </a>
+    </div>
+  </PageHeader>
+
+  <section class="container section-tight" aria-label="Articles">
+    {
+      lead && (
+        <div class="lead">
+          <ArticleCard post={lead} variant="feature" headingLevel="h2" />
+        </div>
+      )
+    }
+    <div class="grid-auto archive" style="--min: 18rem">
+      {rest.map((p, i) => <ArticleCard post={p} headingLevel="h2" index={i + 1} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .topics .chip {
+    background: var(--color-surface);
+  }
+  .rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-primary-text);
+  }
+  .lead {
+    margin-bottom: var(--space-l);
+  }
+</style>

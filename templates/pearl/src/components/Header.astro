@@ -1,0 +1,384 @@
+---
+/**
+ * Floating, sticky header bar. On small screens the navigation moves into a
+ * Popover API sheet (no JavaScript needed).
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<header class="site-header">
+  <div class="container">
+    <div class="bar">
+      <a class="brand" href={url('/')}>
+        <Logo id="header" />
+        <span class="visually-hidden">{site.legalName} — home</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          {
+            site.nav.map((item) => (
+              <li>
+                <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="actions">
+        <a class="phone" href={`tel:${site.contact.phoneHref}`}>
+          <Icon name="phone" size="16" strokeWidth={2} />
+          <span>{site.contact.phone}</span>
+        </a>
+        <ThemeToggle />
+        <a class="btn btn-primary book" href={url(site.booking.url)}>
+          <Icon name="calendar" strokeWidth={2} />
+          <span class="label-full">{site.booking.label}</span>
+          <span class="label-short" aria-hidden="true">{site.booking.shortLabel}</span>
+        </a>
+        <button class="menu-button" type="button" popovertarget="mobile-menu" aria-label="Open menu">
+          <Icon name="menu" size="22" strokeWidth={2} />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" popover>
+    <div class="sheet">
+      <div class="sheet-head">
+        <Logo id="menu" />
+        <button class="menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+          <Icon name="close" size="22" strokeWidth={2} />
+          <span class="visually-hidden">Close menu</span>
+        </button>
+      </div>
+      <nav aria-label="Menu">
+        <ul>
+          {
+            site.nav.map((item) => (
+              <li>
+                <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                  <span>{item.label}</span>
+                  <Icon name="arrow" size="20" />
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={url('/book/')} aria-current={isActive(path, '/book/') ? 'page' : undefined}>
+              <span>Request an appointment</span>
+              <Icon name="arrow" size="20" />
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="sheet-foot">
+        <a class="btn btn-primary btn-lg" href={url(site.booking.url)}>
+          <Icon name="calendar" strokeWidth={2} />
+          {site.booking.label}
+        </a>
+        <div class="appearance">
+          <span aria-hidden="true">Appearance</span>
+          <ThemeToggle />
+        </div>
+        <ul class="studio-phones">
+          {
+            locations.map((l) => (
+              <li>
+                <a href={`tel:${l.data.phone.replace(/[^\d+]/g, '')}`}>
+                  <span class="studio">{l.data.name}</span>
+                  <span class="num">{l.data.phone}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding-top: 0.75rem;
+    pointer-events: none;
+  }
+  .bar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-height: var(--header-height);
+    padding: 0.55rem 0.55rem 0.55rem 1rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+    box-shadow: var(--shadow-m);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  .brand {
+    display: inline-flex;
+    flex: none;
+    text-decoration: none;
+    border-radius: var(--radius-s);
+  }
+  .brand:hover {
+    color: inherit;
+  }
+  .primary-nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+  .primary-nav ul {
+    display: flex;
+    gap: 0.15rem;
+    list-style: none;
+    padding: 0;
+  }
+  .primary-nav a {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--color-text-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .primary-nav a:hover {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+  .primary-nav a[aria-current='page'] {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+  }
+  .phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    font-weight: 700;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .phone:hover {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+  .book {
+    min-height: 2.9rem;
+  }
+  .menu-button,
+  .menu-close {
+    display: none;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .menu-button:hover,
+  .menu-close:hover {
+    background: var(--color-surface-3);
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 84rem) {
+    .phone {
+      display: none;
+    }
+  }
+  @media (max-width: 68rem) {
+    .primary-nav {
+      display: none;
+    }
+    .menu-button {
+      display: inline-grid;
+    }
+    .mobile-menu:popover-open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0.75rem;
+      border: 0;
+      background: transparent;
+      color: var(--color-text);
+      overflow-y: auto;
+    }
+    .mobile-menu::backdrop {
+      background: hsl(var(--shadow-hsl) / 0.35);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .sheet {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-m);
+      max-width: 34rem;
+      margin-left: auto;
+      padding: var(--space-s) var(--space-s) var(--space-m);
+      border-radius: var(--radius-xl);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-l);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .mobile-menu:popover-open .sheet {
+        animation: sheet-in var(--duration) var(--ease-out);
+      }
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 0.4rem;
+    }
+    .menu-close {
+      display: inline-grid;
+    }
+    .sheet nav ul {
+      display: grid;
+      gap: 0.25rem;
+      list-style: none;
+      padding: 0;
+    }
+    .sheet nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-m);
+      font-size: var(--step-2);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .sheet nav a:hover,
+    .sheet nav a[aria-current='page'] {
+      background: var(--color-primary-soft);
+      color: var(--color-text);
+    }
+    .sheet nav a :global(svg) {
+      color: var(--color-primary-text);
+    }
+    .sheet-foot {
+      display: grid;
+      gap: var(--space-s);
+    }
+    .studio-phones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      list-style: none;
+      padding: 0;
+    }
+    .studio-phones a {
+      display: grid;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-m);
+      background: var(--color-surface-3);
+      text-decoration: none;
+      font-size: var(--step--1);
+    }
+    .studio {
+      color: var(--color-text-muted);
+      font-weight: 600;
+    }
+    .num {
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 -12px;
+      scale: 0.98;
+    }
+  }
+  .label-short {
+    display: none;
+  }
+  .appearance {
+    display: none;
+  }
+  @media (max-width: 30rem) {
+    .bar {
+      gap: 0.5rem;
+      padding-left: 0.75rem;
+    }
+    .actions > :global(.theme-toggle) {
+      display: none;
+    }
+    .appearance {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.35rem 0.4rem 0.35rem 1rem;
+      border-radius: var(--radius-m);
+      background: var(--color-surface-2);
+      border: 1px solid var(--color-border);
+      font-size: var(--step--1);
+      font-weight: 650;
+      color: var(--color-text-soft);
+    }
+    .book {
+      padding-inline: 1rem;
+    }
+    .label-full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .label-short {
+      display: inline;
+    }
+  }
+  @media (max-width: 24rem) {
+    .brand :global(.logo-word) {
+      display: none;
+    }
+  }
+</style>

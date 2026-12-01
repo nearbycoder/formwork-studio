@@ -1,0 +1,353 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PlanCards from '../components/PlanCards.astro';
+import PriceList from '../components/PriceList.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatPrice } from '../lib/format';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const insurers = (await getCollection('insurers')).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const inNetwork = insurers.filter((i) => i.data.network === 'in-network');
+const outNetwork = insurers.filter((i) => i.data.network === 'out-of-network');
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const cheapest = plans.length ? Math.min(...plans.map((p) => p.data.monthly)) : undefined;
+const faqs = (await getCollection('faqs', (f) => f.data.category === 'insurance')).sort((a, b) => a.data.order - b.data.order);
+
+const ways = [
+  {
+    icon: 'shield',
+    title: 'With insurance',
+    text: `We’re in network with ${inNetwork.length} PPO plans and file claims for most others. We check your benefits before your visit.`,
+    href: '#insurance',
+    link: 'Plans we accept',
+  },
+  {
+    icon: 'heart',
+    title: 'Without insurance',
+    text: `Our membership covers your preventive care from ${cheapest !== undefined ? formatPrice(cheapest) : ''} a month, with savings on any treatment.`,
+    href: '#membership',
+    link: 'Membership plans',
+  },
+  {
+    icon: 'wallet',
+    title: 'Spread the cost',
+    text: 'For treatment over $500, pay monthly over 6–24 months through our financing partner, subject to approval.',
+    href: '#financing',
+    link: 'Payment plans',
+  },
+] as const;
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Insurance & pricing', url: absoluteUrl('/pricing/', Astro.site) },
+  ]),
+  ...(faqs.length ? [faqSchema(faqs.map((f) => f.data))] : []),
+];
+---
+
+<BaseLayout
+  title="Insurance & pricing"
+  description="Transparent dental prices, the insurance plans we accept, an in-house membership for patients without insurance, and payment plans."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Insurance & pricing"
+    title="Clear prices. <em>Fewer</em> surprises."
+    lede="Know what your care costs before you sit down — whether you’re insured, uninsured, or somewhere in between."
+    crumbs={[{ label: 'Insurance & pricing' }]}
+    tone="warm"
+    art="pills"
+  />
+
+  <section class="container section-tight" aria-labelledby="ways-title">
+    <h2 id="ways-title" class="visually-hidden">Ways to pay</h2>
+    <ul class="ways">
+      {
+        ways.map((w) => (
+          <li class="card card-lift">
+            <span class="w-icon">
+              <Icon name={w.icon} size="26" />
+            </span>
+            <h3>{w.title}</h3>
+            <p>{w.text}</p>
+            <a class="link-arrow" href={w.href}>
+              {w.link} <Icon name="arrow" strokeWidth={2} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="insurance" aria-labelledby="insurance-title">
+    <div class="container insurance-grid">
+      <div class="ins-copy">
+        <p class="eyebrow eyebrow-brand">Insurance</p>
+        <h2 id="insurance-title" class="title-l">Plans we work with.</h2>
+        <p class="lede">Bring your card to your first visit — or send us the details beforehand and we’ll confirm your benefits in writing.</p>
+        <p class="note">
+          <Icon name="info" size="20" />
+          <span>Don’t see your plan? Most PPO plans let you see any dentist. We’ll estimate your share and file the claim for you.</span>
+        </p>
+      </div>
+      <div class="ins-lists">
+        <div class="card ins-card">
+          <h3>
+            <span class="badge ok">In network</span>
+          </h3>
+          <ul class="insurers">
+            {
+              inNetwork.map((i) => (
+                <li>
+                  <span class="ins-name">{i.data.name}</span>
+                  <span class="ins-plans">{i.data.plans.join(' · ')}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          outNetwork.length > 0 && (
+            <div class="card ins-card">
+              <h3>
+                <span class="badge">Out of network — we file for you</span>
+              </h3>
+              <ul class="insurers">
+                {outNetwork.map((i) => (
+                  <li>
+                    <span class="ins-name">{i.data.name}</span>
+                    <span class="ins-plans">{i.data.plans.join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section band band-warm" id="membership" aria-labelledby="membership-title">
+    <div class="container">
+      <div class="section-head center">
+        <div>
+          <p class="eyebrow">No insurance? No problem.</p>
+          <h2 id="membership-title">The Seaglass membership.</h2>
+          <p>
+            One simple monthly fee covers your checkups, cleans and x-rays — with no deductibles, waiting periods or annual
+            maximums. Join at your next visit or when you book.
+          </p>
+        </div>
+      </div>
+      <PlanCards />
+      <p class="fineprint center">Membership is not insurance. Plans renew monthly and can be cancelled any time after the first three months.</p>
+    </div>
+  </section>
+
+  <section class="section" id="price-list" aria-labelledby="price-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow eyebrow-brand">Price list</p>
+          <h2 id="price-title">What things cost.</h2>
+          <p>Typical self-pay fees. Insured patients pay their plan’s share — we’ll estimate it before treatment.</p>
+        </div>
+      </div>
+      <PriceList />
+      <p class="fineprint">{site.legal.pricing}</p>
+    </div>
+  </section>
+
+  <section class="container" id="financing" aria-labelledby="financing-title">
+    <div class="financing card">
+      <span class="f-icon"><Icon name="card" size="28" /></span>
+      <div>
+        <h2 id="financing-title">Spread the cost of larger treatment</h2>
+        <p>
+          For treatment over $500 — like aligners, implants or veneers — you can pay monthly over 6 to 24 months. Ask for a
+          quote with your treatment plan; checking your eligibility won’t affect your credit score.
+        </p>
+        <p class="fineprint">{site.legal.financing}</p>
+      </div>
+      <a class="btn btn-primary" href={url('/book/')}>Ask about payment plans</a>
+    </div>
+  </section>
+
+  {
+    faqs.length > 0 && (
+      <section class="section" aria-labelledby="faq-title">
+        <div class="container faq-grid">
+          <div>
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-title" class="title-l">
+              Money questions, answered.
+            </h2>
+          </div>
+          <FaqList items={faqs.map((f) => f.data)} />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .ways li {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.6rem;
+    padding: var(--space-m);
+  }
+  .w-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: var(--space-2xs);
+    border-radius: 1.1rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+  }
+  .ways h3 {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .ways p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .insurance-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .ins-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .note {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-bg-tint);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .note :global(svg) {
+    flex: none;
+    color: var(--color-primary-text);
+  }
+  .ins-lists {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .ins-card {
+    padding: var(--space-m);
+  }
+  .ins-card h3 {
+    margin-bottom: var(--space-s);
+  }
+  .badge {
+    display: inline-flex;
+    padding: 0.35em 0.9em;
+    border-radius: var(--radius-pill);
+    background: var(--color-secondary-soft);
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  .badge.ok {
+    background: var(--color-ok-soft);
+    color: var(--color-ok);
+  }
+  .insurers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .insurers li {
+    display: grid;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-s);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+  }
+  .ins-name {
+    font-weight: 700;
+  }
+  .ins-plans {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .fineprint.center {
+    margin-top: var(--space-m);
+    text-align: center;
+  }
+  .financing {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-l);
+  }
+  .f-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1.3rem;
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+  }
+  .financing h2 {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .financing p {
+    margin-top: 0.35rem;
+    max-width: 60ch;
+    color: var(--color-text-soft);
+  }
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-grid > div:first-child {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  @media (max-width: 60rem) {
+    .ways {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .insurance-grid,
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .financing {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      padding: var(--space-m);
+    }
+  }
+</style>

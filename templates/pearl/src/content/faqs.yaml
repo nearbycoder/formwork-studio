@@ -1,0 +1,71 @@
+# Questions & answers. Categories: general, new-patients, insurance, emergencies, comfort.
+- id: accepting-new-patients
+  q: Are you accepting new patients?
+  a: Yes — both studios welcome new patients of all ages. Most people can book a new-patient visit within a week, and often sooner.
+  category: new-patients
+  order: 1
+- id: first-visit-length
+  q: How long is the first visit?
+  a: Plan for about 75 minutes. It includes a conversation about your goals, low-dose digital x-rays, a full exam and a hygiene clean, so you leave with a clean mouth and a clear plan.
+  category: new-patients
+  order: 2
+- id: records-transfer
+  q: Can you get my records from my previous dentist?
+  a: Yes. Give us your previous dentist’s details and we’ll request your x-rays and notes with your permission, which can save you repeat x-rays.
+  category: new-patients
+  order: 3
+- id: forms-before
+  q: Do I need to fill in forms before my visit?
+  a: It helps. You’ll receive a secure link to complete your registration and health history online before your appointment. You can also download the forms on our New Patients page or fill them in when you arrive.
+  category: new-patients
+  order: 4
+- id: insurance-accepted
+  q: Do you take my insurance?
+  a: We’re in network with many PPO plans and happily file claims for most others. Call the studio or check our Insurance & Pricing page, and we’ll confirm your benefits before your visit.
+  category: insurance
+  order: 1
+- id: no-insurance
+  q: What if I don’t have dental insurance?
+  a: Our in-house membership covers your preventive care for a simple monthly fee and gives you money off any treatment you need. There’s no waiting period, deductible or annual maximum.
+  category: insurance
+  order: 2
+- id: cost-upfront
+  q: Will I know the cost before treatment?
+  a: Always. You’ll receive a written treatment plan with fees and your estimated insurance contribution before we start anything beyond emergency pain relief.
+  category: insurance
+  order: 3
+- id: payment-plans
+  q: Do you offer payment plans?
+  a: Yes. For treatment over $500, you can spread the cost over 6 to 24 months through our third-party financing partner, subject to approval.
+  category: insurance
+  order: 4
+- id: emergency-same-day
+  q: Can I be seen the same day for an emergency?
+  a: Usually, yes. We reserve emergency appointments every day Monday to Saturday. Call the emergency line as early as you can and we’ll find you the first available slot.
+  category: emergencies
+  order: 1
+- id: emergency-after-hours
+  q: What should I do outside opening hours?
+  a: Call the emergency line and follow the recorded instructions. If you have swelling that affects your breathing or swallowing, uncontrolled bleeding or a head injury, call 911 or go to the nearest emergency room.
+  category: emergencies
+  order: 2
+- id: nervous
+  q: I’m really nervous about the dentist. Can you help?
+  a: You’re in good company — many of our patients felt the same. Tell us when you book. We’ll give you extra time, explain everything before we do it, agree a stop signal and offer comforts like headphones, blankets and numbing gel.
+  category: comfort
+  order: 1
+- id: sedation
+  q: Do you offer sedation?
+  a: We offer nitrous oxide ("laughing gas") at both studios for patients who need extra help relaxing. For deeper sedation, we’ll refer you to a trusted specialist.
+  category: comfort
+  order: 2
+- id: languages
+  q: Can I have my appointment in another language?
+  a: Our team speaks Spanish, Arabic, French, Japanese, Hindi, Telugu, Igbo, Swedish and American Sign Language. Mention your preference when you book and we’ll match you with the right clinician where we can.
+  category: general
+  order: 1
+- id: parking
+  q: Is there parking?
+  a: Capitol Hill offers two hours of validated garage parking, and Ballard has a free private lot behind the building. Both studios are also close to public transit.
+  category: general
+  order: 2

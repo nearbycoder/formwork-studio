@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Pearl — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size, radius, shadow and spacing value used by the
+   template is defined here. Components only reference the *semantic* tokens
+   (--color-*, --art-*, --font-*, --step-*, --space-*, --radius-*, --shadow-*),
+   so re-theming the site is a matter of editing this file.
+
+   1. Primitives        raw palette ramps for the default "lagoon" preset
+   2. Semantic tokens   light mode (default)
+   3. Dark mode         [data-theme="dark"] overrides
+   4. Colour presets    [data-preset="orchid" | "citrus"] swap the primitive
+                        ramps, so light and dark modes follow automatically
+   5. Type, space, radius, shadow, layout, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives — "lagoon": deep teal + coral on ice ------------------- */
+  --brand-50: #eaf6f3;
+  --brand-100: #d5eeea;
+  --brand-200: #ade0d8;
+  --brand-300: #7fcfc4;
+  --brand-400: #45b3a7;
+  --brand-500: #17948a;
+  --brand-600: #0b766d;
+  --brand-700: #095e58;
+  --brand-800: #0a4844;
+  --brand-900: #0b3533;
+  --brand-950: #06201e;
+
+  --warm-50: #fff3ee;
+  --warm-100: #ffe8df;
+  --warm-200: #ffcdbd;
+  --warm-300: #ffab92;
+  --warm-400: #ff8a6b;
+  --warm-500: #f46a48;
+  --warm-600: #d9502f;
+  --warm-700: #b33d20;
+  --warm-800: #8a3019;
+
+  --n-0: #ffffff;
+  --n-25: #f9fbfb;
+  --n-50: #f4f8f8;
+  --n-100: #e9f0f0;
+  --n-200: #d7e2e2;
+  --n-300: #b9c9c9;
+  --n-500: #6d8486;
+  --n-600: #476468;
+  --n-700: #2f4f54;
+  --n-800: #1d3a3f;
+  --n-900: #11292d;
+
+  --night-950: #061214;
+  --night-900: #0b1c1f;
+  --night-850: #0f2427;
+  --night-800: #142d31;
+  --night-700: #1d3b40;
+  --night-600: #2a4c52;
+  --night-300: #93abab;
+  --night-200: #c3d6d5;
+  --night-100: #e8f3f2;
+  --night-tint-brand: #0e2a2b;
+  --night-tint-warm: #211c22;
+
+  /* Shadow tint (H S% L%) — shadows pick up a little of the brand hue. */
+  --shadow-hsl: 186 45% 16%;
+  --shadow-strength: 1;
+
+  /* 2. Semantic tokens (light) ---------------------------------------------- */
+  --color-bg: var(--n-50);
+  --color-bg-tint: var(--brand-50);
+  --color-bg-warm: var(--warm-50);
+  --color-surface: var(--n-0);
+  --color-surface-2: var(--n-25);
+  --color-surface-3: var(--n-100);
+  --color-text: var(--n-900);
+  --color-text-soft: var(--n-700);
+  --color-text-muted: var(--n-600);
+  --color-border: var(--n-200);
+  --color-border-strong: var(--n-300);
+
+  --color-primary: var(--brand-600);
+  --color-primary-hover: var(--brand-700);
+  --color-primary-text: var(--brand-700);
+  --color-primary-soft: var(--brand-100);
+  --color-on-primary: #ffffff;
+
+  --color-secondary: var(--warm-400);
+  --color-secondary-soft: var(--warm-100);
+  --color-secondary-text: var(--warm-700);
+  --color-on-secondary: var(--n-900);
+
+  --color-focus: var(--brand-600);
+  --color-selection: var(--brand-200);
+  --color-strip-bg: var(--warm-200);
+  --color-strip-text: var(--n-900);
+  --color-inverse-bg: var(--brand-900);
+  --color-inverse-text: var(--brand-50);
+  --color-inverse-muted: var(--brand-200);
+  --color-ok: #17643f;
+  --color-ok-soft: #dcf2e5;
+  --color-error: #b3261e;
+  --color-error-soft: #fde4e1;
+
+  /* Generated art (spheres, pills, sparkles, avatars, smiles) */
+  --art-a-light: var(--brand-200);
+  --art-a-mid: var(--brand-400);
+  --art-a-deep: var(--brand-700);
+  --art-b-light: var(--warm-100);
+  --art-b-mid: var(--warm-300);
+  --art-b-deep: var(--warm-600);
+  --art-highlight: #ffffff;
+  --art-ground: var(--brand-100);
+  --art-ground-warm: var(--warm-100);
+  --art-gum: #f3a19b;
+  --art-gum-deep: #de7f78;
+  --art-tooth: #ffffff;
+  --art-tooth-shade: #dfeaf0;
+
+  color-scheme: light;
+
+  /* 5. Typography ------------------------------------------------------------ */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+
+  /* Fluid type scale, 320px → 1440px viewports */
+  --step--2: clamp(0.75rem, 0.7321rem + 0.0893vw, 0.8125rem);
+  --step--1: clamp(0.875rem, 0.8571rem + 0.0893vw, 0.9375rem);
+  --step-0: clamp(1rem, 0.9643rem + 0.1786vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.0857rem + 0.3214vw, 1.375rem);
+  --step-2: clamp(1.35rem, 1.2357rem + 0.5714vw, 1.75rem);
+  --step-3: clamp(1.6rem, 1.4rem + 1vw, 2.3rem);
+  --step-4: clamp(1.95rem, 1.6214rem + 1.6429vw, 3.1rem);
+  --step-5: clamp(2.3rem, 1.7857rem + 2.5714vw, 4.1rem);
+  --step-6: clamp(2.6rem, 1.8rem + 4vw, 5.4rem);
+
+  --leading-tight: 1.04;
+  --leading-snug: 1.2;
+  --leading-normal: 1.6;
+  --tracking-display: -0.035em;
+  --tracking-label: 0.08em;
+
+  /* Space ---------------------------------------------------------------------- */
+  --space-3xs: clamp(0.25rem, 0.2357rem + 0.0714vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.4714rem + 0.1429vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7071rem + 0.2143vw, 0.9rem);
+  --space-s: clamp(1rem, 0.9429rem + 0.2857vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4143rem + 0.4286vw, 1.8rem);
+  --space-l: clamp(2rem, 1.8571rem + 0.7143vw, 2.5rem);
+  --space-xl: clamp(3rem, 2.7857rem + 1.0714vw, 3.75rem);
+  --space-2xl: clamp(4rem, 3.4286rem + 2.8571vw, 6rem);
+  --space-3xl: clamp(5rem, 4rem + 5vw, 8.5rem);
+
+  /* Radius — very rounded geometry ------------------------------------------- */
+  --radius-xs: 8px;
+  --radius-s: 12px;
+  --radius-m: 18px;
+  --radius-l: 28px;
+  --radius-xl: 36px;
+  --radius-pill: 999px;
+
+  /* Soft, layered shadows ---------------------------------------------------- */
+  --shadow-xs: 0 1px 2px hsl(var(--shadow-hsl) / calc(0.06 * var(--shadow-strength)));
+  --shadow-s:
+    0 1px 2px hsl(var(--shadow-hsl) / calc(0.05 * var(--shadow-strength))),
+    0 4px 14px -4px hsl(var(--shadow-hsl) / calc(0.1 * var(--shadow-strength)));
+  --shadow-m:
+    0 2px 4px hsl(var(--shadow-hsl) / calc(0.04 * var(--shadow-strength))),
+    0 14px 32px -10px hsl(var(--shadow-hsl) / calc(0.18 * var(--shadow-strength)));
+  --shadow-l:
+    0 4px 10px hsl(var(--shadow-hsl) / calc(0.05 * var(--shadow-strength))),
+    0 30px 60px -22px hsl(var(--shadow-hsl) / calc(0.3 * var(--shadow-strength)));
+
+  /* Layout ---------------------------------------------------------------------- */
+  --container: 76rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.4286rem + 2.8571vw, 3rem);
+  --measure: 66ch;
+  --header-height: 4.5rem;
+
+  /* Motion ---------------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 160ms;
+  --duration: 300ms;
+  --duration-slow: 700ms;
+}
+
+/* 3. Dark mode — "night swim" ------------------------------------------------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-900);
+  --color-bg-tint: var(--night-tint-brand);
+  --color-bg-warm: var(--night-tint-warm);
+  --color-surface: var(--night-850);
+  --color-surface-2: var(--night-800);
+  --color-surface-3: var(--night-700);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: var(--night-300);
+  --color-border: var(--night-700);
+  --color-border-strong: var(--night-600);
+
+  --color-primary: var(--brand-300);
+  --color-primary-hover: var(--brand-200);
+  --color-primary-text: var(--brand-300);
+  --color-primary-soft: color-mix(in srgb, var(--brand-400) 20%, var(--night-900));
+  --color-on-primary: var(--brand-950);
+
+  --color-secondary: var(--warm-300);
+  --color-secondary-soft: color-mix(in srgb, var(--warm-400) 18%, var(--night-900));
+  --color-secondary-text: var(--warm-300);
+  --color-on-secondary: var(--night-950);
+
+  --color-focus: var(--brand-300);
+  --color-selection: var(--brand-800);
+  --color-strip-bg: var(--night-tint-warm);
+  --color-strip-text: var(--night-100);
+  --color-inverse-bg: color-mix(in srgb, var(--brand-800) 55%, var(--night-900));
+  --color-inverse-text: var(--night-100);
+  --color-inverse-muted: var(--night-200);
+  --color-ok: #8fdcae;
+  --color-ok-soft: #12301f;
+  --color-error: #ffb4a9;
+  --color-error-soft: #3a1714;
+
+  --art-a-light: var(--brand-300);
+  --art-a-mid: var(--brand-500);
+  --art-a-deep: var(--brand-900);
+  --art-b-light: var(--warm-200);
+  --art-b-mid: var(--warm-400);
+  --art-b-deep: var(--warm-700);
+  --art-highlight: #f2fbfa;
+  --art-ground: var(--night-tint-brand);
+  --art-ground-warm: var(--night-tint-warm);
+  --art-gum: #d98a85;
+  --art-gum-deep: #b76863;
+  --art-tooth: #f4f8f9;
+  --art-tooth-shade: #c9d7de;
+
+  --shadow-hsl: 190 60% 2%;
+  --shadow-strength: 2.6;
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ------------------------------------------------------------- */
+
+/* "orchid" — plum + blush on lavender white */
+:root[data-preset='orchid'] {
+  --brand-50: #f3eefb;
+  --brand-100: #ebe1f8;
+  --brand-200: #d8c6f1;
+  --brand-300: #c4a6ee;
+  --brand-400: #9f74db;
+  --brand-500: #8352c6;
+  --brand-600: #6a3dab;
+  --brand-700: #552f8c;
+  --brand-800: #43266e;
+  --brand-900: #321d52;
+  --brand-950: #1a0f2c;
+
+  --warm-50: #fff3f5;
+  --warm-100: #ffe5eb;
+  --warm-200: #ffc9d5;
+  --warm-300: #ffa9bc;
+  --warm-400: #ff8fa8;
+  --warm-500: #f2678a;
+  --warm-600: #d6476f;
+  --warm-700: #ad2d4e;
+  --warm-800: #84223b;
+
+  --n-25: #fbfafd;
+  --n-50: #f7f5fb;
+  --n-100: #eeeaf5;
+  --n-200: #ddd7e9;
+  --n-300: #c3bad3;
+  --n-500: #7d7392;
+  --n-600: #5b5270;
+  --n-700: #433a58;
+  --n-800: #2f2742;
+  --n-900: #221a33;
+
+  --night-950: #0c0914;
+  --night-900: #130f1d;
+  --night-850: #191426;
+  --night-800: #1f1830;
+  --night-700: #2c2342;
+  --night-600: #3b3055;
+  --night-300: #a79fbb;
+  --night-200: #cfc8dd;
+  --night-100: #efeaf7;
+  --night-tint-brand: #1f1633;
+  --night-tint-warm: #261a26;
+
+  --shadow-hsl: 265 35% 18%;
+}
+
+/* "citrus" — garden green + tangerine on cream */
+:root[data-preset='citrus'] {
+  --brand-50: #eef6ec;
+  --brand-100: #dcefda;
+  --brand-200: #b9dfb9;
+  --brand-300: #8fd39a;
+  --brand-400: #57ae6a;
+  --brand-500: #2f8b47;
+  --brand-600: #1f7139;
+  --brand-700: #185a2e;
+  --brand-800: #144626;
+  --brand-900: #11361f;
+  --brand-950: #0a1f0f;
+
+  --warm-50: #fff5ea;
+  --warm-100: #ffead3;
+  --warm-200: #ffd3a6;
+  --warm-300: #ffb872;
+  --warm-400: #ff9f4a;
+  --warm-500: #f2841f;
+  --warm-600: #d06a12;
+  --warm-700: #a24a0c;
+  --warm-800: #7d3a0c;
+
+  --n-25: #fbfbf7;
+  --n-50: #f7f8f2;
+  --n-100: #eef0e6;
+  --n-200: #dde2d4;
+  --n-300: #c0c9b9;
+  --n-500: #75857a;
+  --n-600: #4f6253;
+  --n-700: #374a3c;
+  --n-800: #25372a;
+  --n-900: #1a2a1e;
+
+  --night-950: #070f09;
+  --night-900: #0c160f;
+  --night-850: #111d14;
+  --night-800: #16261a;
+  --night-700: #213325;
+  --night-600: #2e4433;
+  --night-300: #9db19f;
+  --night-200: #c9d6c9;
+  --night-100: #ecf3ea;
+  --night-tint-brand: #10251a;
+  --night-tint-warm: #1e2117;
+
+  --shadow-hsl: 110 30% 14%;
+}
+:root[data-preset][data-theme='dark'] {
+  --shadow-hsl: 0 0% 0%;
+}

@@ -1,0 +1,130 @@
+---
+/**
+ * Transparent price list built from every treatment's `prices` frontmatter,
+ * grouped by category. Edit prices in src/content/treatments/*.md.
+ */
+import { getCollection } from 'astro:content';
+import { treatmentCategories, categoryKeys } from '../lib/categories';
+import { formatPrice } from '../lib/format';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+const treatments = (await getCollection('treatments')).sort((a, b) => a.data.order - b.data.order);
+const groups = categoryKeys
+  .map((key) => ({ key, ...treatmentCategories[key], items: treatments.filter((t) => t.data.category === key) }))
+  .filter((g) => g.items.length > 0);
+---
+
+<div class="price-list">
+  {
+    groups.map((group) => (
+      <section class:list={['group', 'card', `tone-${group.tone}`]} aria-labelledby={`prices-${group.key}`}>
+        <h3 id={`prices-${group.key}`}>{group.label}</h3>
+        {group.items.map((t) => (
+          <div class="treatment">
+            <h4>
+              <a href={url(`/treatments/${t.id}/`)}>
+                <Icon name={t.data.icon} size="20" />
+                {t.data.title}
+              </a>
+            </h4>
+            <dl>
+              {t.data.prices.map((p) => (
+                <div class="row">
+                  <dt>
+                    {p.label}
+                    {p.unit && <span class="unit"> ({p.unit})</span>}
+                    {p.note && <span class="note">{p.note}</span>}
+                  </dt>
+                  <dd class="tabular">{formatPrice(p.amount)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .price-list {
+    columns: 2 26rem;
+    column-gap: var(--space-m);
+  }
+  .group {
+    break-inside: avoid;
+    margin-bottom: var(--space-m);
+    padding: var(--space-m);
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: var(--space-xs);
+    font-size: var(--step-1);
+    font-weight: 780;
+  }
+  h3::before {
+    content: '';
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff 0 10%, var(--art-a-mid) 50%, var(--art-a-deep));
+  }
+  .tone-warm h3::before {
+    background: radial-gradient(circle at 32% 28%, #fff 0 10%, var(--art-b-mid) 50%, var(--art-b-deep));
+  }
+  .treatment {
+    padding-block: var(--space-xs);
+    border-top: 1px solid var(--color-border);
+  }
+  h4 {
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+  h4 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.15rem;
+    text-decoration: none;
+  }
+  h4 a :global(svg) {
+    color: var(--color-primary-text);
+  }
+  h4 a:hover {
+    text-decoration: underline;
+  }
+  dl {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.35rem;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+  }
+  .row dt {
+    flex: 1;
+    color: var(--color-text-soft);
+  }
+  .row::after {
+    content: none;
+  }
+  .unit {
+    color: var(--color-text-muted);
+  }
+  .note {
+    display: block;
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  dd {
+    flex: none;
+    font-weight: 800;
+    font-size: var(--step-0);
+  }
+</style>

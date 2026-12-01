@@ -1,0 +1,82 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { initials } from '../lib/format';
+import Stars from './Stars.astro';
+
+interface Props {
+  testimonial: CollectionEntry<'testimonials'>;
+  tone?: 'plain' | 'tint' | 'warm';
+}
+const { testimonial, tone = 'plain' } = Astro.props;
+const d = testimonial.data;
+---
+
+<figure class:list={['testimonial', 'card', `tone-${tone}`]}>
+  <Stars rating={d.rating} />
+  <blockquote>
+    <p>{d.quote}</p>
+  </blockquote>
+  <figcaption>
+    <span class="initials" aria-hidden="true">{initials(d.name)}</span>
+    <span class="who">
+      <span class="name">{d.name}</span>
+      <span class="detail">{d.detail}</span>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    height: 100%;
+    padding: var(--space-m);
+  }
+  .tone-tint {
+    background: var(--color-bg-tint);
+  }
+  .tone-warm {
+    background: var(--color-bg-warm);
+  }
+  blockquote {
+    flex: 1;
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  blockquote p::before {
+    content: '“';
+  }
+  blockquote p::after {
+    content: '”';
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .initials {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff 0 6%, var(--brand-200) 40%, var(--brand-400));
+    color: var(--brand-950);
+    font-size: var(--step--1);
+    font-weight: 800;
+  }
+  .who {
+    display: grid;
+  }
+  .name {
+    font-weight: 750;
+  }
+  .detail {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+</style>

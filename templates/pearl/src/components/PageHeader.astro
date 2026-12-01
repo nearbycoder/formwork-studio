@@ -1,0 +1,149 @@
+---
+/**
+ * Interior page hero: a soft, rounded band with breadcrumbs, an eyebrow pill,
+ * a large headline (wrap a word in <em> for the smile underline) and
+ * decorative 3D shapes. Use the default slot for actions and the `aside`
+ * slot for content in the right-hand column.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import Shape from './Shape.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+  tone?: 'tint' | 'warm';
+  art?: 'orbs' | 'pills' | 'sparkle' | 'none';
+}
+const { eyebrow, title, lede, crumbs, tone = 'tint', art = 'orbs' } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+
+<header class:list={['page-hero', 'band', { 'band-warm': tone === 'warm', 'has-aside': hasAside }]}>
+  {
+    art !== 'none' && (
+      <div class="art" aria-hidden="true">
+        {art === 'orbs' && (
+          <>
+            <Shape kind="orb" tone="a" size="clamp(7rem, 15vw, 14rem)" style="right:5%;top:16%" motion="float" />
+            <Shape kind="orb" tone="pearl" size="clamp(3.5rem, 6vw, 5.5rem)" style="right:22%;top:10%" motion="float" delay={3} />
+            <Shape kind="pill" tone="b" size="clamp(6rem, 11vw, 10rem)" rotate={-30} style="right:17%;bottom:12%" motion="drift" delay={2} />
+            <Shape kind="sparkle" tone="b" size="2.4rem" style="right:3%;bottom:18%" motion="twinkle" />
+          </>
+        )}
+        {art === 'pills' && (
+          <>
+            <Shape kind="pill" tone="a" size="clamp(8rem, 15vw, 14rem)" rotate={24} style="right:4%;top:18%" motion="drift" />
+            <Shape kind="pill" tone="b" size="clamp(5rem, 9vw, 8rem)" rotate={-36} style="right:24%;bottom:14%" motion="drift" delay={4} />
+            <Shape kind="orb" tone="pearl" size="clamp(3rem, 5vw, 4.5rem)" style="right:10%;bottom:10%" motion="float" delay={2} />
+            <Shape kind="sparkle" tone="a" size="2.2rem" style="right:26%;top:16%" motion="twinkle" />
+          </>
+        )}
+        {art === 'sparkle' && (
+          <>
+            <Shape kind="ring" tone="b" size="clamp(8rem, 14vw, 13rem)" style="right:6%;top:14%" motion="float" />
+            <Shape kind="orb" tone="a" size="clamp(4rem, 7vw, 6.5rem)" style="right:22%;bottom:14%" motion="float" delay={3} />
+            <Shape kind="sparkle" tone="b" size="clamp(2.5rem, 4vw, 3.5rem)" style="right:26%;top:18%" motion="twinkle" />
+            <Shape kind="sparkle" tone="a" size="1.8rem" style="right:4%;bottom:14%" motion="twinkle" delay={2} />
+          </>
+        )}
+      </div>
+    )
+  }
+  <div class="container inner">
+    <div class="main">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class="title-xl swoosh" set:html={title} />
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    {
+      hasAside && (
+        <div class="aside">
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .page-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    margin-top: calc(-1 * var(--header-height) - 0.75rem);
+    padding-top: calc(var(--header-height) + 0.75rem + var(--space-xl));
+    padding-bottom: var(--space-2xl);
+    margin-inline: 0;
+    border-radius: 0 0 clamp(28px, 4vw, 48px) clamp(28px, 4vw, 48px);
+    background:
+      radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--brand-200) 45%, transparent) 0%, transparent 60%),
+      var(--color-bg-tint);
+  }
+  .band-warm {
+    background:
+      radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--warm-200) 55%, transparent) 0%, transparent 60%),
+      var(--color-bg-warm);
+  }
+  :global([data-theme='dark']) .page-hero {
+    background:
+      radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--brand-700) 35%, transparent) 0%, transparent 60%),
+      var(--color-bg-tint);
+  }
+  :global([data-theme='dark']) .band-warm {
+    background:
+      radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--warm-500) 12%, transparent) 0%, transparent 60%),
+      var(--color-bg-warm);
+  }
+  .art {
+    position: absolute;
+    inset: calc(var(--header-height) + 0.75rem) 0 0 0;
+    z-index: -1;
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: end;
+  }
+  .has-aside .inner {
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+    align-items: center;
+  }
+  .main {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    max-width: 50rem;
+  }
+  .main :global(.breadcrumbs) {
+    margin-bottom: var(--space-2xs);
+  }
+  h1 {
+    max-width: 18ch;
+  }
+  .has-aside .art {
+    display: none;
+  }
+  @media (max-width: 60rem) {
+    .has-aside .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 64rem) {
+    .art :global(.shape:not(:first-child)) {
+      display: none;
+    }
+    .art :global(.shape:first-child) {
+      top: auto !important;
+      left: auto !important;
+      bottom: -1.5rem !important;
+      right: -1.5rem !important;
+      width: 6.5rem;
+      opacity: 0.6;
+    }
+  }
+</style>

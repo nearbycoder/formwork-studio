@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import LocationCard from '../../components/LocationCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+
+const promises = [
+  { icon: 'access', title: 'Step-free & accessible', text: 'Step-free entrances, accessible restrooms and room for wheelchair users in treatment rooms.' },
+  { icon: 'headphones', title: 'Sensory-friendly visits', text: 'Quieter rooms, dimmed lights, extra time and noise-cancelling headphones on request.' },
+  { icon: 'globe', title: 'Your language', text: 'Appointments in Spanish, Arabic, French, Japanese, Hindi, Telugu, Igbo, Swedish and ASL.' },
+  { icon: 'heart', title: 'Assistance animals welcome', text: 'Always — just let us know when you book so we can plan the room.' },
+] as const;
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Locations', url: absoluteUrl('/locations/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Locations"
+  description="Visit our Capitol Hill or Ballard studio — opening hours, parking, transit and accessibility for each Seaglass Dental Studio location."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Locations"
+    title="Two studios, one standard of <em>calm.</em>"
+    lede="Early starts on Capitol Hill, late evenings in Ballard, Saturdays at both. Your records follow you, so you can visit whichever suits your week."
+    crumbs={[{ label: 'Locations' }]}
+    art="sparkle"
+  />
+
+  <section class="container section-tight" aria-label="Our studios">
+    <div class="grid">
+      {locations.map((l) => <LocationCard location={l} headingLevel="h2" />)}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="access-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow eyebrow-brand">At both studios</p>
+          <h2 id="access-title">Comfortable for everyone.</h2>
+          <p>Tell us what would make your visit easier when you book, and we’ll plan for it.</p>
+        </div>
+        <a class="btn btn-ghost" href={url('/legal/accessibility/')}>
+          Accessibility statement
+          <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+        </a>
+      </div>
+      <ul class="promises">
+        {
+          promises.map((p) => (
+            <li class="card">
+              <span class="p-icon">
+                <Icon name={p.icon} size="24" />
+              </span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="container">
+    <aside class="urgent card" aria-labelledby="urgent-title">
+      <span class="u-icon"><Icon name="urgent" size="26" strokeWidth={2} /></span>
+      <div>
+        <h2 id="urgent-title">In pain right now?</h2>
+        <p>{site.emergency.text} Call the emergency line and we’ll offer the first slot at either studio.</p>
+      </div>
+      <a class="btn btn-secondary btn-lg" href={`tel:${site.emergency.phoneHref}`}>
+        <Icon name="phone" strokeWidth={2} />
+        <span class="tabular">{site.emergency.phone}</span>
+      </a>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: var(--space-m);
+  }
+  .promises {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .promises li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: var(--space-m);
+  }
+  .p-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--space-2xs);
+    border-radius: 1rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+  }
+  .promises h3 {
+    font-size: var(--step-1);
+    font-weight: 750;
+  }
+  .promises p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .urgent {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-bg-warm);
+  }
+  .u-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+  }
+  .urgent h2 {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .urgent p {
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 52rem) {
+    .urgent {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      padding: var(--space-m);
+    }
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+/**
+ * Generated cover art for journal articles — soft 3D shapes composed in one
+ * of five styles. Used when an article has no `cover` photo.
+ */
+import Shape from './Shape.astro';
+
+interface Props {
+  art: 'orbit' | 'capsules' | 'sparkle' | 'smile' | 'bubbles';
+  /** Warm (coral) or brand-led palette. */
+  tone?: 'a' | 'b';
+  class?: string;
+}
+const { art, tone = 'a', class: className } = Astro.props;
+const other = tone === 'a' ? 'b' : 'a';
+---
+
+<div class:list={['cover-art', `art-${art}`, `bg-${tone}`, className]} aria-hidden="true">
+  {
+    art === 'orbit' && (
+      <>
+        <Shape kind="ring" tone={other} size="58cqw" style="left:22cqw;top:-6cqw" />
+        <Shape kind="orb" tone={tone} size="34cqw" style="left:33cqw;top:6cqw" />
+        <Shape kind="orb" tone="pearl" size="12cqw" style="left:74cqw;top:38cqw" />
+        <Shape kind="sparkle" tone={other} size="7cqw" style="left:12cqw;top:12cqw" />
+      </>
+    )
+  }
+  {
+    art === 'capsules' && (
+      <>
+        <Shape kind="pill" tone={tone} size="54cqw" rotate={-26} style="left:6cqw;top:16cqw" />
+        <Shape kind="pill" tone={other} size="40cqw" rotate={32} style="left:50cqw;top:6cqw" />
+        <Shape kind="pill" tone="pearl" size="26cqw" rotate={-8} style="left:58cqw;top:36cqw" />
+        <Shape kind="orb" tone={tone} size="10cqw" style="left:14cqw;top:4cqw" />
+      </>
+    )
+  }
+  {
+    art === 'sparkle' && (
+      <>
+        <Shape kind="sparkle" tone={other} size="36cqw" style="left:32cqw;top:7cqw" />
+        <Shape kind="sparkle" tone={tone} size="14cqw" style="left:14cqw;top:30cqw" />
+        <Shape kind="sparkle" tone={tone} size="9cqw" style="left:76cqw;top:10cqw" />
+        <Shape kind="orb" tone={tone} size="16cqw" style="left:70cqw;top:34cqw" />
+        <Shape kind="orb" tone="pearl" size="8cqw" style="left:8cqw;top:8cqw" />
+      </>
+    )
+  }
+  {
+    art === 'smile' && (
+      <>
+        <Shape kind="orb" tone={tone} size="16cqw" style="left:26cqw;top:8cqw" />
+        <Shape kind="orb" tone={tone} size="16cqw" style="left:58cqw;top:8cqw" />
+        <svg class="smile-arc" viewBox="0 0 100 52">
+          <path d="M8 8c10 24 26 36 42 36S82 32 92 8" class="arc" />
+          <path d="M14 13c8 15 20 24 32 26" class="shine" />
+        </svg>
+        <Shape kind="sparkle" tone={other} size="8cqw" style="left:82cqw;top:6cqw" />
+        <Shape kind="orb" tone="pearl" size="9cqw" style="left:8cqw;top:36cqw" />
+      </>
+    )
+  }
+  {
+    art === 'bubbles' && (
+      <>
+        <Shape kind="orb" tone={tone} size="30cqw" style="left:10cqw;top:12cqw" />
+        <Shape kind="orb" tone="pearl" size="20cqw" style="left:44cqw;top:4cqw" />
+        <Shape kind="orb" tone={other} size="16cqw" style="left:66cqw;top:30cqw" />
+        <Shape kind="orb" tone="pearl" size="9cqw" style="left:40cqw;top:40cqw" />
+        <Shape kind="orb" tone={tone} size="7cqw" style="left:84cqw;top:10cqw" />
+      </>
+    )
+  }
+</div>
+
+<style>
+  .cover-art {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background:
+      radial-gradient(90% 90% at 0% 100%, color-mix(in srgb, var(--warm-200) 70%, transparent), transparent 65%),
+      linear-gradient(140deg, var(--brand-100), var(--brand-50));
+  }
+  .bg-b {
+    background:
+      radial-gradient(90% 90% at 100% 0%, color-mix(in srgb, var(--brand-200) 70%, transparent), transparent 65%),
+      linear-gradient(140deg, var(--warm-100), var(--warm-50));
+  }
+  :global([data-theme='dark']) .cover-art {
+    background:
+      radial-gradient(90% 90% at 0% 100%, color-mix(in srgb, var(--warm-500) 16%, transparent), transparent 65%),
+      linear-gradient(140deg, var(--night-tint-brand), var(--night-850));
+  }
+  :global([data-theme='dark']) .bg-b {
+    background:
+      radial-gradient(90% 90% at 100% 0%, color-mix(in srgb, var(--brand-700) 40%, transparent), transparent 65%),
+      linear-gradient(140deg, var(--night-tint-warm), var(--night-850));
+  }
+  .smile-arc {
+    position: absolute;
+    left: 20cqw;
+    top: 24cqw;
+    width: 60cqw;
+    height: auto;
+    overflow: visible;
+  }
+  .smile-arc path {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .smile-arc .arc {
+    stroke: var(--art-b-mid);
+    stroke-width: 9;
+    filter: drop-shadow(0 4px 6px hsl(var(--shadow-hsl) / 0.25));
+  }
+  .smile-arc .shine {
+    stroke: #ffffff;
+    stroke-opacity: 0.55;
+    stroke-width: 2.5;
+  }
+</style>

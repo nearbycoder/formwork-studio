@@ -1,0 +1,272 @@
+---
+/**
+ * Home-page hero art: a glossy 3D composition with floating "app" cards.
+ * Purely decorative (hidden from assistive tech) — the same facts appear in
+ * the hero text. Card content comes from your collections and site config.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { formatPrice, fromPrice } from '../lib/format';
+import Avatar from './Avatar.astro';
+import Icon from './Icon.astro';
+import Shape from './Shape.astro';
+import Stars from './Stars.astro';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const lead = team.find((p) => p.data.acceptingNewPatients) ?? team[0];
+const treatments = (await getCollection('treatments')).sort((a, b) => a.data.order - b.data.order);
+const highlight = treatments.find((t) => t.data.featured && t.data.category === 'cosmetic') ?? treatments.find((t) => t.data.featured) ?? treatments[0];
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+---
+
+<div class="stage" aria-hidden="true">
+  <div class="panel">
+    <Shape kind="orb" tone="a" size="clamp(9rem, 22vw, 19rem)" style="left:14%;top:22%" motion="float" />
+    <Shape kind="ring" tone="b" size="clamp(7rem, 15vw, 13rem)" style="right:-6%;top:-5%" motion="float" delay={4} />
+    <Shape kind="pill" tone="b" size="clamp(7rem, 15vw, 13rem)" rotate={-32} style="right:14%;bottom:14%" motion="drift" delay={2} />
+    <Shape kind="orb" tone="pearl" size="clamp(3.5rem, 7vw, 6rem)" style="left:58%;top:12%" motion="float" delay={6} />
+    <Shape kind="orb" tone="b" size="clamp(2rem, 3.5vw, 3rem)" style="left:8%;bottom:12%" motion="float" delay={1} />
+    <Shape kind="sparkle" tone="b" size="clamp(2.2rem, 4vw, 3.4rem)" style="left:63%;top:44%" motion="twinkle" />
+    <Shape kind="sparkle" tone="a" size="1.6rem" style="left:9%;top:12%" motion="twinkle" delay={2} />
+  </div>
+
+  {
+    lead && (
+      <div class="float card-a">
+        <span class="mini-avatar">
+          <Avatar id={lead.id} options={lead.data.avatar} variant="hero" />
+        </span>
+        <span class="lines">
+          <span class="strong">{lead.data.name}</span>
+          <span class="ok">
+            <span class="dot" />
+            Accepting new patients
+          </span>
+        </span>
+      </div>
+    )
+  }
+
+  <div class="float card-b">
+    <span class="row">
+      <span class="badge"><Icon name="calendar" size="18" strokeWidth={2} /></span>
+      <span class="lines">
+        <span class="strong">Book in under 2 minutes</span>
+        <span class="muted">Early, late &amp; Saturday slots</span>
+      </span>
+    </span>
+    <span class="days">
+      {days.map((d, i) => <span class:list={['day', { on: i === 2 }]}>{d}</span>)}
+    </span>
+  </div>
+
+  {
+    highlight && (
+      <div class="float card-c">
+        <span class="badge warm">
+          <Icon name={highlight.data.icon} size="18" strokeWidth={2} />
+        </span>
+        <span class="lines">
+          <span class="strong">{highlight.data.title}</span>
+          <span class="muted">
+            from <b>{formatPrice(fromPrice(highlight.data.prices))}</b> · price confirmed first
+          </span>
+        </span>
+      </div>
+    )
+  }
+
+  {
+    site.rating.show && (
+      <div class="float card-d">
+        <Stars rating={5} size="13px" />
+        <span class="strong">{site.rating.value}</span>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .stage {
+    position: relative;
+    min-height: clamp(22rem, 46vw, 36rem);
+  }
+  .panel {
+    position: absolute;
+    inset: 0 0 0 6%;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(70% 70% at 80% 85%, color-mix(in srgb, var(--warm-200) 80%, transparent), transparent 70%),
+      radial-gradient(80% 80% at 10% 0%, color-mix(in srgb, var(--brand-100) 90%, transparent), transparent 70%),
+      linear-gradient(150deg, var(--brand-50), var(--warm-50));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--color-surface) 60%, transparent),
+      var(--shadow-l);
+  }
+  :global([data-theme='dark']) .panel {
+    background:
+      radial-gradient(70% 70% at 80% 85%, color-mix(in srgb, var(--warm-500) 18%, transparent), transparent 70%),
+      radial-gradient(80% 80% at 10% 0%, color-mix(in srgb, var(--brand-700) 50%, transparent), transparent 70%),
+      linear-gradient(150deg, var(--night-tint-brand), var(--night-850));
+  }
+  .float {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 1rem 0.7rem 0.7rem;
+    border-radius: var(--radius-m);
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-surface) 70%, transparent);
+    box-shadow: var(--shadow-l);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    font-size: var(--step--1);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .float {
+      animation: card-bob 8s ease-in-out infinite;
+    }
+    .card-b {
+      animation-delay: -3s;
+    }
+    .card-c {
+      animation-delay: -5s;
+    }
+    .card-d {
+      animation-delay: -1s;
+    }
+  }
+  @keyframes card-bob {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+  .card-a {
+    top: 7%;
+    left: 0;
+  }
+  .card-b {
+    top: 38%;
+    right: -2%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 0.85rem;
+  }
+  .card-c {
+    bottom: 7%;
+    left: 2%;
+  }
+  .card-d {
+    top: 4%;
+    right: 12%;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius-pill);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .lines {
+    display: grid;
+  }
+  .strong {
+    font-weight: 750;
+  }
+  .muted {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+  }
+  .muted b {
+    color: var(--color-primary-text);
+    font-weight: 800;
+  }
+  .ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-ok);
+    font-size: var(--step--2);
+    font-weight: 650;
+  }
+  .dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .mini-avatar {
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: none;
+    border-radius: 0.8rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .badge.warm {
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+  }
+  .days {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .day {
+    display: grid;
+    place-items: center;
+    min-width: 2.3rem;
+    padding: 0.35rem 0;
+    border-radius: 0.6rem;
+    background: var(--color-surface-3);
+    font-size: var(--step--2);
+    font-weight: 700;
+    color: var(--color-text-soft);
+  }
+  .day.on {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  @media (max-width: 40rem) {
+    .stage {
+      min-height: 20rem;
+      margin-inline: calc(-1 * var(--space-2xs));
+    }
+    .panel {
+      inset: 1.5rem 0 1.5rem 0;
+    }
+    .card-a {
+      top: 0;
+      left: 0.25rem;
+    }
+    .card-b {
+      top: 38%;
+      right: 0.25rem;
+    }
+    .card-c {
+      bottom: 0;
+      left: 0.25rem;
+    }
+    .card-d {
+      display: none;
+    }
+    .days .day:nth-child(n + 5) {
+      display: none;
+    }
+  }
+</style>

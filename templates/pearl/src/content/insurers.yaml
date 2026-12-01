@@ -1,0 +1,33 @@
+# Insurance plans you work with (sample names — replace with your own).
+- id: northstar
+  name: Northstar Dental
+  network: in-network
+  plans: [PPO, Premier]
+- id: cascade-mutual
+  name: Cascade Mutual
+  network: in-network
+  plans: [PPO]
+- id: evergreen
+  name: Evergreen Benefits
+  network: in-network
+  plans: [PPO, Family]
+- id: summit
+  name: Summit Health Alliance
+  network: in-network
+  plans: [PPO]
+- id: harborline
+  name: Harborline
+  network: in-network
+  plans: [PPO, Plus]
+- id: willowbrook
+  name: Willowbrook Insurance
+  network: in-network
+  plans: [PPO]
+- id: bluepeak
+  name: Bluepeak Dental
+  network: out-of-network
+  plans: [PPO]
+- id: meridian
+  name: Meridian Care Group
+  network: out-of-network
+  plans: [PPO, Indemnity]

@@ -1,0 +1,13 @@
+---
+/**
+ * Star rating drawn as a single masked element (no per-star SVG markup).
+ */
+interface Props {
+  rating: number;
+  /** Star size as a CSS length, e.g. "18px". */
+  size?: string;
+}
+const { rating, size = '18px' } = Astro.props;
+---
+
+<span class="stars" role="img" aria-label={`Rated ${rating} out of 5`} style={`--rating:${rating};--star:${size}`}></span>

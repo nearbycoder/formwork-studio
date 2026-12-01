@@ -1,0 +1,348 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { openDays, telHref } from '../lib/format';
+import { breadcrumbSchema } from '../lib/schema';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+
+const next = [
+  { title: 'We call or text you', text: 'Usually within one business day, at the time you said suits you.' },
+  { title: 'We find the right slot', text: 'With the right clinician, at your preferred studio.' },
+  { title: 'You get a confirmation', text: 'With a secure link for your forms and directions.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Book an appointment', url: absoluteUrl('/book/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Book an appointment"
+  description={`Book online in under two minutes, request a call back, or call ${site.contact.phone}. New patients are welcome at both Seaglass studios.`}
+  jsonLd={jsonLd}
+  footerCta={false}
+>
+  <PageHeader
+    eyebrow="Book"
+    title="Let’s find you a <em>time.</em>"
+    lede="Most patients book online in under two minutes. Prefer a conversation? Ask us to call you, or ring your studio directly."
+    crumbs={[{ label: 'Book an appointment' }]}
+    art="sparkle"
+  />
+
+  <section class="container section-tight" aria-labelledby="options-title">
+    <h2 id="options-title" class="visually-hidden">Ways to book</h2>
+    <ul class="options">
+      <li class="option primary">
+        <span class="o-icon"><Icon name="calendar" size="28" strokeWidth={2} /></span>
+        <h3>Book online</h3>
+        <p>{site.booking.note}</p>
+        <a class="btn btn-light btn-lg" href={url(site.booking.url)}>
+          {site.booking.label}
+          <Icon name="arrow-up-right" strokeWidth={2} />
+        </a>
+        <span class="tag">Fastest</span>
+      </li>
+      <li class="option card">
+        <span class="o-icon"><Icon name="chat" size="28" /></span>
+        <h3>Request a call back</h3>
+        <p>Tell us when suits you and we’ll call or text to arrange it. No health details needed.</p>
+        <a class="btn btn-primary btn-lg" href="#request">
+          Fill in the form
+          <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+        </a>
+      </li>
+      <li class="option card">
+        <span class="o-icon"><Icon name="phone" size="28" /></span>
+        <h3>Call a studio</h3>
+        <ul class="phones">
+          {
+            locations.map((l) => (
+              <li>
+                <a href={`tel:${telHref(l.data.phone)}`}>
+                  <span class="studio">{l.data.name}</span>
+                  <span class="num tabular">{l.data.phone}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section container request-grid" id="request" aria-labelledby="request-title">
+    <div class="form-col card">
+      <h2 id="request-title" class="title-m">Request an appointment</h2>
+      <p class="form-intro">We’ll get back to you within one business day. Fields marked with an asterisk are required.</p>
+      <AppointmentForm />
+    </div>
+
+    <aside class="side" aria-label="Appointment information">
+      <section class="side-card card" aria-labelledby="next-title">
+        <h2 id="next-title">What happens next</h2>
+        <ol class="next">
+          {
+            next.map((n, i) => (
+              <li>
+                <span class="n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>
+                  <strong>{n.title}</strong>
+                  <span>{n.text}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="side-card card urgent" aria-labelledby="urgent-title">
+        <h2 id="urgent-title">
+          <Icon name="urgent" size="22" strokeWidth={2} />
+          In pain or need help today?
+        </h2>
+        <p>Don’t use this form for emergencies. Call our emergency line for a same-day appointment.</p>
+        <a class="btn btn-secondary" href={`tel:${site.emergency.phoneHref}`}>
+          <Icon name="phone" strokeWidth={2} />
+          <span class="tabular">{site.emergency.phone}</span>
+        </a>
+        <p class="fineprint">{site.emergency.safety}</p>
+      </section>
+
+      <section class="side-card card" aria-labelledby="studios-title">
+        <h2 id="studios-title">Our studios</h2>
+        <ul class="studios">
+          {
+            locations.map((l) => (
+              <li>
+                <a href={url(`/locations/${l.id}/`)}>{l.data.name}</a>
+                <span>{l.data.street}</span>
+                <span class="muted">{openDays(l.data.hours)}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="contact-line">
+          <Icon name="mail" size="18" />
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+      </section>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: var(--space-l) var(--space-m) var(--space-m);
+  }
+  .option p {
+    flex: 1;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .option h3 {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .option .btn {
+    margin-top: var(--space-2xs);
+  }
+  .primary {
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--brand-500) 55%, transparent), transparent 60%),
+      var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    box-shadow: var(--shadow-l);
+  }
+  .primary p {
+    color: var(--color-inverse-muted);
+  }
+  .primary :global(:focus-visible) {
+    outline-color: var(--color-inverse-text);
+  }
+  .o-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: var(--space-2xs);
+    border-radius: 1.2rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+  }
+  .primary .o-icon {
+    background: color-mix(in srgb, var(--color-inverse-text) 14%, transparent);
+    color: var(--color-inverse-text);
+  }
+  .tag {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+    padding: 0.3em 0.8em;
+    border-radius: var(--radius-pill);
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-size: var(--step--2);
+    font-weight: 750;
+  }
+  .phones {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+  .phones a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+  }
+  .phones a:hover {
+    border-color: var(--color-primary);
+  }
+  .studio {
+    font-weight: 600;
+    color: var(--color-text-soft);
+  }
+  .num {
+    font-weight: 800;
+  }
+  .request-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(17rem, 1fr);
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .form-col {
+    padding: var(--space-l);
+  }
+  .form-intro {
+    margin-block: var(--space-2xs) var(--space-m);
+    color: var(--color-text-soft);
+  }
+  .side {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .side-card {
+    display: grid;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+  }
+  .side-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step-1);
+    font-weight: 780;
+  }
+  .next {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .next li {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .next li > span:last-child {
+    display: grid;
+    color: var(--color-text-soft);
+  }
+  .next strong {
+    color: var(--color-text);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    font-weight: 800;
+  }
+  .urgent {
+    background: var(--color-bg-warm);
+  }
+  .urgent h2 :global(svg) {
+    color: var(--color-secondary-text);
+  }
+  .urgent p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .urgent .btn {
+    justify-self: start;
+  }
+  .studios {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .studios li {
+    display: grid;
+  }
+  .studios a {
+    font-weight: 750;
+    color: var(--color-primary-text);
+  }
+  .muted {
+    color: var(--color-text-muted);
+  }
+  .contact-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: var(--space-xs);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+  @media (max-width: 64rem) {
+    .options {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 60rem) {
+    .request-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .form-col {
+      padding: var(--space-m);
+    }
+  }
+</style>

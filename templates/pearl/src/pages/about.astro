@@ -1,0 +1,365 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import Avatar from '../components/Avatar.astro';
+import Shape from '../components/Shape.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../lib/icons';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const locations = await getCollection('locations');
+const languages = new Set(team.flatMap((p) => p.data.languages));
+const testimonials = (await getCollection('testimonials')).sort((a, b) => a.data.order - b.data.order).slice(3, 6);
+
+const stats = [
+  { value: String(site.founded), label: 'Caring for Seattle smiles since' },
+  { value: String(locations.length), label: 'Calm, light-filled studios' },
+  { value: String(languages.size), label: 'Languages spoken, including ASL' },
+  ...(site.rating.show ? [{ value: site.rating.value, label: `Average from ${site.rating.count} reviews` }] : []),
+];
+
+const values: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'clock',
+    title: 'Unhurried',
+    text: 'Longer appointments, so there is always time for questions — and nobody feels like a number.',
+  },
+  {
+    icon: 'wallet',
+    title: 'Transparent',
+    text: 'Prices on every page and a written plan before treatment. If something changes, you hear it first.',
+  },
+  {
+    icon: 'heart',
+    title: 'Gentle',
+    text: 'Numbing gel as standard, a stop signal you can use any time, and a team trained to help nervous patients.',
+  },
+];
+
+const tech: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'scan', title: '3D scanning', text: 'No goopy impressions — a quick scan for aligners, crowns and whitening trays.' },
+  { icon: 'shield', title: 'Low-dose digital x-rays', text: 'Taken only when you need them, using a fraction of the radiation of film.' },
+  { icon: 'tv', title: 'Intraoral cameras', text: 'See exactly what we see, on the screen in front of you.' },
+  { icon: 'implant', title: 'Guided implant surgery', text: 'Implants planned in 3D and placed with a printed surgical guide.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'About', url: absoluteUrl('/about/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="About the studio"
+  description={`Since ${site.founded}, Seaglass Dental Studio has been building a calmer, more transparent kind of dental practice in Seattle.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="About Seaglass"
+    title="A dental studio designed around <em>calm.</em>"
+    lede="We started with a simple question: what makes people dread the dentist? Then we set about removing every one of those things."
+    crumbs={[{ label: 'About' }]}
+    art="orbs"
+  />
+
+  <section class="section container story" aria-labelledby="story-title">
+    <div class="story-copy">
+      <p class="eyebrow eyebrow-brand">Our story</p>
+      <h2 id="story-title" class="title-l">Built by a dentist who’d heard “I hate the dentist” once too often.</h2>
+      <div class="prose">
+        <p>
+          Dr. Amara Nwosu opened our first studio on Capitol Hill in {site.founded}, after a decade in busy city practices. She
+          noticed that most people who avoided the dentist weren’t careless — they were anxious, or worried about cost, or had
+          simply never been told what was going on.
+        </p>
+        <p>
+          So Seaglass was built the other way round: longer appointments, prices you can see, rooms designed for calm and a team
+          who explains everything on the screen in front of you. Our Ballard studio followed for the families who asked us to
+          come closer to home.
+        </p>
+      </div>
+    </div>
+    <div class="story-visual">
+      <div class="founder card">
+        <div class="founder-art">
+          {team[0] && <Avatar id={team[0].id} options={team[0].data.avatar} variant="about" />}
+        </div>
+        {
+          team[0] && (
+            <p class="founder-cap">
+              <a href={url(`/team/${team[0].id}/`)}>{team[0].data.name}</a>
+              <span>{team[0].data.role}</span>
+            </p>
+          )
+        }
+      </div>
+      <Shape kind="orb" tone="b" size="5rem" style="right:-1.5rem;top:-1.5rem" motion="float" />
+      <Shape kind="sparkle" tone="a" size="2.4rem" style="left:-1rem;bottom:5rem" motion="twinkle" />
+    </div>
+  </section>
+
+  <section class="container" aria-label="Seaglass in numbers">
+    <dl class="stats">
+      {
+        stats.map((s) => (
+          <div class="stat">
+            <dt>{s.label}</dt>
+            <dd class="tabular">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="values-title">
+    <div class="container">
+      <div class="section-head center">
+        <div>
+          <p class="eyebrow">What we believe</p>
+          <h2 id="values-title">Three promises, every visit.</h2>
+        </div>
+      </div>
+      <ul class="values">
+        {
+          values.map((v, i) => (
+            <li class:list={['card', `v-${i}`]}>
+              <span class="v-icon">
+                <Icon name={v.icon} size="26" />
+              </span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="tech-title">
+    <div class="container tech-grid">
+      <div class="tech-copy">
+        <p class="eyebrow">Gentle technology</p>
+        <h2 id="tech-title" class="title-l">Modern tools, used to make visits kinder.</h2>
+        <p class="lede">We invest in technology that makes appointments shorter, more comfortable and easier to understand.</p>
+      </div>
+      <ul class="tech">
+        {
+          tech.map((t) => (
+            <li>
+              <span class="t-icon">
+                <Icon name={t.icon} size="22" />
+              </span>
+              <span>
+                <strong>{t.title}</strong>
+                <span>{t.text}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    testimonials.length > 0 && (
+      <section class="section" aria-labelledby="reviews-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow eyebrow-brand">In their words</p>
+              <h2 id="reviews-title">What patients notice.</h2>
+            </div>
+            <a class="btn btn-ghost" href={url('/team/')}>
+              Meet the team
+              <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+            </a>
+          </div>
+          <div class="grid-auto" style="--min: 18rem">
+            {testimonials.map((t, i) => (
+              <TestimonialCard testimonial={t} tone={i === 1 ? 'tint' : 'plain'} />
+            ))}
+          </div>
+          <p class="fineprint reviews-note">{site.legal.reviews}</p>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .story-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .story-visual {
+    position: relative;
+  }
+  .founder {
+    padding: 0.6rem;
+    rotate: 2deg;
+    box-shadow: var(--shadow-l);
+  }
+  .founder-art {
+    overflow: hidden;
+    border-radius: calc(var(--radius-l) - 0.6rem);
+  }
+  .founder-cap {
+    display: grid;
+    padding: var(--space-s) var(--space-xs) var(--space-2xs);
+  }
+  .founder-cap a {
+    font-weight: 750;
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+  .founder-cap a:hover {
+    text-decoration: underline;
+  }
+  .founder-cap span {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-s);
+  }
+  .stat dd {
+    font-size: var(--step-5);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-primary-text);
+  }
+  .stat dt {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .values li {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: var(--space-l) var(--space-m);
+  }
+  .v-1 {
+    background: var(--color-bg-tint);
+  }
+  .v-2 {
+    background: var(--color-bg-warm);
+  }
+  .v-icon {
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    margin-bottom: var(--space-2xs);
+    border-radius: 50%;
+    color: var(--brand-900);
+    background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--brand-100) 40%, var(--brand-300));
+  }
+  .v-2 .v-icon {
+    color: var(--warm-800);
+    background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--warm-100) 40%, var(--warm-300));
+  }
+  .values h3 {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .values p {
+    color: var(--color-text-soft);
+  }
+  .tech-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .tech-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .tech {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .tech li {
+    display: flex;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+  }
+  .tech li > span:last-child {
+    display: grid;
+    gap: 0.15rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .tech strong {
+    font-size: var(--step-0);
+    color: var(--color-text);
+  }
+  .t-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 0.9rem;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
+  }
+  .reviews-note {
+    margin-top: var(--space-m);
+  }
+  @media (max-width: 64rem) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 60rem) {
+    .story,
+    .tech-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .story-visual {
+      max-width: 22rem;
+    }
+    .values {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

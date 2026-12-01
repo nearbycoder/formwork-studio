@@ -1,0 +1,136 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntries } from 'astro:content';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import Portrait from './Portrait.astro';
+
+interface Props {
+  person: CollectionEntry<'team'>;
+  headingLevel?: 'h2' | 'h3';
+  variant?: string;
+}
+const { person, headingLevel = 'h3', variant = 'card' } = Astro.props;
+const d = person.data;
+const locations = await getEntries(d.locations);
+const Heading = headingLevel;
+---
+
+<article class="team-card card card-lift">
+  <div class="portrait">
+    <Portrait person={person} variant={variant} />
+  </div>
+  <div class="body">
+    <p class="role">{d.role}</p>
+    <Heading class="name">
+      <a class="card-link" href={url(`/team/${person.id}/`)}>
+        {d.name}{d.credentials && <span class="cred">, {d.credentials}</span>}
+      </a>
+    </Heading>
+    <p class="detail">
+      <Icon name="globe" size="16" />
+      <span>{d.languages.join(' · ')}</span>
+    </p>
+    <p class="detail">
+      <Icon name="pin" size="16" />
+      <span>{locations.map((l) => l.data.name).join(' & ')}</span>
+    </p>
+    <p class="status">
+      {
+        d.acceptingNewPatients ? (
+          <span class="chip chip-ok">
+            <span class="dot" aria-hidden="true" />
+            Accepting new patients
+          </span>
+        ) : (
+          <span class="chip chip-warm">Waitlist for new patients</span>
+        )
+      }
+    </p>
+  </div>
+</article>
+
+<style>
+  .team-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+  }
+  .portrait {
+    margin: 0.5rem 0.5rem 0;
+    border-radius: calc(var(--radius-l) - 0.5rem);
+    overflow: hidden;
+  }
+  .portrait :global(svg) {
+    transition: scale var(--duration-slow) var(--ease-out);
+  }
+  .team-card:hover .portrait :global(svg) {
+    scale: 1.04;
+  }
+  .body {
+    display: grid;
+    gap: 0.35rem;
+    padding: var(--space-s) var(--space-m) var(--space-m);
+  }
+  .role {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-primary-text);
+  }
+  .name {
+    font-size: var(--step-1);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .name a:hover {
+    color: inherit;
+  }
+  .cred {
+    font-weight: 550;
+    color: var(--color-text-muted);
+  }
+  .detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .detail :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-text-muted);
+  }
+  .status {
+    margin-top: 0.35rem;
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  /* Compact, horizontal cards on phones */
+  @media (max-width: 36rem) {
+    .team-card {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: start;
+    }
+    .portrait {
+      margin: 0.5rem 0 0.5rem 0.5rem;
+      border-radius: calc(var(--radius-l) - 0.5rem);
+    }
+    .body {
+      padding: var(--space-xs) var(--space-s) var(--space-s);
+      gap: 0.25rem;
+    }
+    .status {
+      margin-top: 0.2rem;
+    }
+  }
+</style>

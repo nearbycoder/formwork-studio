@@ -1,0 +1,136 @@
+---
+/**
+ * Big, friendly booking call-to-action panel (used in the footer and on pages).
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import Shape from './Shape.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** Heading id (must be unique on the page). */
+  id?: string;
+}
+const {
+  title = 'Book a calm, unhurried visit.',
+  text = `${site.booking.note} New patients are welcome at both studios.`,
+  id = 'booking-panel-title',
+} = Astro.props;
+---
+
+<section class="booking-panel" aria-labelledby={id}>
+  <div class="art" aria-hidden="true">
+    <Shape kind="orb" tone="pearl" size="clamp(7rem, 16vw, 13rem)" style="top:-2.5rem;right:6%" motion="float" />
+    <Shape kind="pill" tone="b" size="clamp(6rem, 12vw, 10rem)" rotate={-28} style="bottom:12%;right:22%" motion="drift" delay={3} />
+    <Shape kind="ring" tone="a" size="clamp(5rem, 9vw, 8rem)" style="bottom:-1.5rem;right:-1rem" />
+    <Shape kind="sparkle" tone="b" size="2.2rem" style="top:28%;right:30%" motion="twinkle" />
+  </div>
+  <div class="content">
+    <p class="kicker">Ready when you are</p>
+    <h2 id={id}>{title}</h2>
+    <p class="text">{text}</p>
+    <div class="actions">
+      <a class="btn btn-light btn-lg" href={url(site.booking.url)}>
+        <Icon name="calendar" strokeWidth={2} />
+        {site.booking.label}
+      </a>
+      <a class="btn btn-outline-light btn-lg" href={`tel:${site.contact.phoneHref}`}>
+        <Icon name="phone" strokeWidth={2} />
+        <span class="tabular">{site.contact.phone}</span>
+      </a>
+    </div>
+    <a class="request" href={url('/book/')}>
+      Prefer we call you? <span class="nowrap">Request an appointment<Icon name="arrow" size="18" strokeWidth={2} /></span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .booking-panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: var(--space-2xl) clamp(1.5rem, 5vw, 4.5rem);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--brand-500) 55%, transparent) 0%, transparent 55%),
+      radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--brand-400) 22%, transparent) 0%, transparent 60%),
+      var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    box-shadow: var(--shadow-l);
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .content {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    max-width: 40rem;
+  }
+  .kicker {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-inverse-muted);
+  }
+  h2 {
+    font-size: var(--step-5);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: var(--tracking-display);
+  }
+  .text {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--color-inverse-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .request {
+    display: inline;
+    margin-top: var(--space-3xs);
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--color-inverse-text);
+    text-underline-offset: 0.25em;
+  }
+  .request:hover {
+    color: var(--color-inverse-text);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .request :global(svg) {
+    display: inline-block;
+    margin-left: 0.3em;
+    vertical-align: -0.2em;
+    transition: translate var(--duration) var(--ease-spring);
+  }
+  .request:hover :global(svg) {
+    translate: 3px 0;
+  }
+  .booking-panel :global(:focus-visible) {
+    outline-color: var(--color-inverse-text);
+  }
+  @media (max-width: 40rem) {
+    .art :global(.shape-pill),
+    .art :global(.shape-sparkle) {
+      display: none;
+    }
+    .art :global(.shape-orb) {
+      top: -3.5rem !important;
+      right: -2rem !important;
+    }
+  }
+</style>

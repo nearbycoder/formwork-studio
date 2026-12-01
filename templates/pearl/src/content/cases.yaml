@@ -1,0 +1,48 @@
+# Before/after cases for the smile gallery and treatment pages.
+# Without `before`/`after` photos, an illustration (set by `art`) is shown.
+# Only publish patient photos with written consent, and keep the results disclaimer.
+- id: whitening-two-weeks
+  title: Two weeks of take-home whitening
+  treatment: whitening
+  summary: Coffee and tea staining lifted by several shades with custom trays, worn for 45 minutes a day.
+  duration: 2 weeks
+  art: whitening
+  featured: true
+  order: 1
+- id: aligners-crowding
+  title: Crowding straightened with clear aligners
+  treatment: clear-aligners
+  summary: Overlapping front teeth aligned with 24 sets of aligners and one round of refinements.
+  duration: 11 months
+  art: alignment
+  featured: true
+  order: 2
+- id: bonding-chipped-tooth
+  title: A chipped front tooth, rebuilt in one visit
+  treatment: bonding
+  summary: A cycling accident left a chipped incisor. Composite bonding restored its shape with no drilling.
+  duration: 1 visit
+  art: bonding
+  featured: true
+  order: 3
+- id: veneers-six
+  title: Six porcelain veneers
+  treatment: veneers
+  summary: Worn, uneven edges refined with six handcrafted veneers, previewed with a trial smile first.
+  duration: 3 visits over 4 weeks
+  art: veneers
+  order: 4
+- id: implant-single
+  title: A missing tooth replaced with an implant
+  treatment: dental-implants
+  summary: A gap left by an old injury closed with a single implant and a custom ceramic crown.
+  duration: 4 months
+  art: implant
+  order: 5
+- id: gum-health
+  title: Inflamed gums back to health
+  treatment: gum-care
+  summary: Two deep-cleaning visits and a simple home-care routine settled long-standing gum inflammation.
+  duration: 3 months
+  art: gums
+  order: 6

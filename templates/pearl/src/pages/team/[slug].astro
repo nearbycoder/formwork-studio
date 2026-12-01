@@ -1,0 +1,414 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Portrait from '../../components/Portrait.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import Shape from '../../components/Shape.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { shortName, telHref } from '../../lib/format';
+import { breadcrumbSchema, locationId, personSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const team = await getCollection('team');
+  return team.map((person) => ({ params: { slug: person.id }, props: { person } }));
+}
+
+interface Props {
+  person: CollectionEntry<'team'>;
+}
+const { person } = Astro.props;
+const d = person.data;
+const { Content } = await render(person);
+const locations = (await getEntries(d.locations)).sort((a, b) => a.data.order - b.data.order);
+const treatments = await getEntries(d.treatments);
+const posts = (await getCollection('journal', (p) => (p.data.author.id === person.id || p.data.reviewer?.id === person.id) && (import.meta.env.DEV || !p.data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const colleagues = (await getCollection('team', (p) => p.id !== person.id && p.data.locations.some((l) => d.locations.some((m) => m.id === l.id))))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const bookingUrl = d.bookingUrl ?? site.booking.url;
+const short = shortName(d.name);
+const pageUrl = absoluteUrl(`/team/${person.id}/`, Astro.site);
+
+const jsonLd = [
+  personSchema({
+    name: d.name,
+    credentials: d.credentials,
+    role: d.role,
+    description: d.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/team/${person.id}.png`, Astro.site),
+    languages: d.languages,
+    education: d.education,
+    memberships: d.memberships,
+    worksFor: locations.map((l) => locationId(absoluteUrl(`/locations/${l.id}/`, Astro.site))),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Team', url: absoluteUrl('/team/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={`${d.name}${d.credentials ? `, ${d.credentials}` : ''}`} description={d.summary} type="profile" jsonLd={jsonLd}>
+  <article>
+    <header class="profile-hero">
+      <div class="art" aria-hidden="true">
+        <Shape kind="orb" tone="b" size="clamp(4rem, 8vw, 7rem)" style="right:4%;bottom:-2rem" motion="float" />
+        <Shape kind="sparkle" tone="a" size="2.4rem" style="right:14%;bottom:30%" motion="twinkle" />
+      </div>
+      <div class="container crumbs">
+        <Breadcrumbs items={[{ label: 'Team', href: '/team/' }, { label: d.name }]} />
+      </div>
+      <div class="container hero-grid">
+        <div class="portrait-wrap">
+          <div class="portrait">
+            <Portrait person={person} variant="profile" sizes="(max-width: 50rem) 80vw, 420px" eager />
+          </div>
+          <p class:list={['status', d.acceptingNewPatients ? 'is-open' : 'is-waitlist']}>
+            <span class="dot" aria-hidden="true"></span>
+            {d.acceptingNewPatients ? 'Accepting new patients' : 'Waitlist for new patients'}
+          </p>
+        </div>
+        <div class="intro">
+          <p class="eyebrow">{d.role}</p>
+          <h1 class="title-xl">
+            {d.name}{d.credentials && <span class="cred">, {d.credentials}</span>}
+          </h1>
+          <p class="lede">{d.summary}</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href={url(bookingUrl)}>
+              <Icon name="calendar" strokeWidth={2} />
+              {d.acceptingNewPatients ? `Book with ${short}` : 'Join the waitlist'}
+            </a>
+            {
+              locations[0] && (
+                <a class="btn btn-ghost btn-lg" href={`tel:${telHref(locations[0].data.phone)}`}>
+                  <Icon name="phone" strokeWidth={2} />
+                  <span class="tabular">{locations[0].data.phone}</span>
+                </a>
+              )
+            }
+          </div>
+          <dl class="facts">
+            <div>
+              <dt><Icon name="pin" size="18" /> Studios</dt>
+              <dd>
+                {
+                  locations.map((l, i) => (
+                    <>
+                      {i > 0 && ' & '}
+                      <a href={url(`/locations/${l.id}/`)}>{l.data.name}</a>
+                    </>
+                  ))
+                }
+              </dd>
+            </div>
+            <div>
+              <dt><Icon name="globe" size="18" /> Languages</dt>
+              <dd>{d.languages.join(', ')}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <div class="container body-grid section">
+      <div>
+        <h2 class="title-m">About {short}</h2>
+        <div class="prose bio">
+          <Content />
+        </div>
+      </div>
+      <aside class="details" aria-label={`${d.name}: qualifications and treatments`}>
+        {
+          treatments.length > 0 && (
+            <section class="card detail-card" aria-labelledby="treats-title">
+              <h2 id="treats-title">Treatments</h2>
+              <ul class="treat-list">
+                {treatments.map((t) => (
+                  <li>
+                    <a href={url(`/treatments/${t.id}/`)}>
+                      <Icon name={t.data.icon} size="20" />
+                      {t.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          d.education.length > 0 && (
+            <section class="card detail-card" aria-labelledby="edu-title">
+              <h2 id="edu-title">Education</h2>
+              <ul class="edu">
+                {d.education.map((e) => (
+                  <li>
+                    <strong>{e.degree}</strong>
+                    <span>{e.year ? `${e.school}, ${e.year}` : e.school}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          d.memberships.length > 0 && (
+            <section class="card detail-card" aria-labelledby="member-title">
+              <h2 id="member-title">Memberships</h2>
+              <ul class="plain">
+                {d.memberships.map((m) => (
+                  <li>{m}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+  </article>
+
+  {
+    posts.length > 0 && (
+      <section class="section" aria-labelledby="writing-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">From the journal</p>
+              <h2 id="writing-title">Written or reviewed by {short}</h2>
+            </div>
+          </div>
+          <div class="grid-auto" style="--min: 18rem">
+            {posts.slice(0, 3).map((p, i) => (
+              <ArticleCard post={p} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    colleagues.length > 0 && (
+      <section class="section" aria-labelledby="colleagues-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow eyebrow-brand">Same studio</p>
+              <h2 id="colleagues-title">Also on the team</h2>
+            </div>
+            <a class="btn btn-ghost" href={url('/team/')}>
+              Everyone at Seaglass
+              <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+            </a>
+          </div>
+          <ul class="colleagues">
+            {colleagues.map((p) => (
+              <li>
+                <TeamCard person={p} variant="colleague" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .profile-hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    margin-top: calc(-1 * var(--header-height) - 0.75rem);
+    padding-top: calc(var(--header-height) + 0.75rem + var(--space-xl));
+    padding-bottom: var(--space-2xl);
+    border-radius: 0 0 clamp(28px, 4vw, 48px) clamp(28px, 4vw, 48px);
+    background:
+      radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--warm-100) 80%, transparent), transparent 65%),
+      var(--color-bg-tint);
+  }
+  :global([data-theme='dark']) .profile-hero {
+    background:
+      radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--warm-500) 12%, transparent), transparent 65%),
+      var(--color-bg-tint);
+  }
+  .art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .crumbs {
+    margin-bottom: var(--space-l);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .portrait-wrap {
+    position: relative;
+  }
+  .portrait {
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-l);
+    border: 6px solid var(--color-surface);
+  }
+  .status {
+    position: absolute;
+    left: 50%;
+    bottom: -1.1rem;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-m);
+    font-size: var(--step--1);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .is-open {
+    color: var(--color-ok);
+  }
+  .is-waitlist {
+    color: var(--color-secondary-text);
+  }
+  .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .intro {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .cred {
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-xl);
+    margin-top: var(--space-xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-border);
+    width: 100%;
+  }
+  .facts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .facts dd {
+    margin-top: 0.2rem;
+    font-weight: 650;
+  }
+  .facts a {
+    color: var(--color-primary-text);
+  }
+  .body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .bio {
+    margin-top: var(--space-s);
+  }
+  .details {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .detail-card {
+    padding: var(--space-m);
+  }
+  .detail-card h2 {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step--1);
+    font-weight: 750;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .treat-list,
+  .edu,
+  .plain {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .treat-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-s);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .treat-list a:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+  .treat-list :global(svg) {
+    color: var(--color-primary-text);
+  }
+  .edu li {
+    display: grid;
+  }
+  .edu span,
+  .plain li {
+    color: var(--color-text-soft);
+  }
+  .colleagues {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 52rem) {
+    .hero-grid,
+    .body-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .portrait-wrap {
+      max-width: 17rem;
+      margin-bottom: var(--space-s);
+    }
+    .art {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,142 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { treatmentCategories } from '../lib/categories';
+import { formatPrice, fromPrice } from '../lib/format';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  treatment: CollectionEntry<'treatments'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { treatment, headingLevel = 'h3' } = Astro.props;
+const d = treatment.data;
+const category = treatmentCategories[d.category];
+const Heading = headingLevel;
+---
+
+<article class:list={['treatment-card', 'card', 'card-lift', `tone-${category.tone}`]} data-category={d.category}>
+  <div class="top">
+    <span class="icon"><Icon name={d.icon} size="26" strokeWidth={1.8} /></span>
+    <span class="chip chip-outline">{category.short}</span>
+  </div>
+  <Heading class="title"><a class="card-link" href={url(`/treatments/${treatment.id}/`)}>{d.title}</a></Heading>
+  <p class="summary">{d.summary}</p>
+  <dl class="meta">
+    <div>
+      <dt>From</dt>
+      <dd class="price tabular">{formatPrice(fromPrice(d.prices))}</dd>
+    </div>
+    <div>
+      <dt>Time</dt>
+      <dd>{d.duration}</dd>
+    </div>
+  </dl>
+  <span class="go" aria-hidden="true"><Icon name="arrow-up-right" size="20" strokeWidth={2} /></span>
+</article>
+
+<style>
+  .treatment-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    height: 100%;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-2xs);
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    border-radius: 1.1rem;
+    color: var(--brand-800);
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.9) 0 8%, transparent 40%),
+      linear-gradient(145deg, var(--brand-100), var(--brand-200));
+    box-shadow:
+      inset 0 -3px 8px rgb(0 0 0 / 0.06),
+      0 6px 14px -6px hsl(var(--shadow-hsl) / 0.35);
+    transition: rotate var(--duration) var(--ease-spring);
+  }
+  .tone-warm .icon {
+    color: var(--warm-800);
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.9) 0 8%, transparent 40%),
+      linear-gradient(145deg, var(--warm-100), var(--warm-200));
+  }
+  .treatment-card:hover .icon {
+    rotate: -8deg;
+  }
+  .title {
+    font-size: var(--step-2);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .title a:hover {
+    color: inherit;
+  }
+  .summary {
+    flex: 1;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .meta {
+    display: flex;
+    gap: var(--space-m);
+    margin-top: var(--space-2xs);
+    padding-top: var(--space-s);
+    padding-right: 3rem;
+    border-top: 1px dashed var(--color-border-strong);
+  }
+  .meta div {
+    display: grid;
+    gap: 0.1rem;
+  }
+  dt {
+    font-size: var(--step--2);
+    font-weight: 650;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  dd {
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+  dd.price {
+    font-size: var(--step-1);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-primary-text);
+  }
+  .go {
+    position: absolute;
+    right: var(--space-m);
+    bottom: var(--space-m);
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--color-surface-3);
+    color: var(--color-text);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      rotate var(--duration) var(--ease-spring);
+  }
+  .treatment-card:hover .go {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    rotate: 45deg;
+  }
+</style>

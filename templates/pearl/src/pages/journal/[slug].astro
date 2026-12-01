@@ -1,0 +1,310 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import TreatmentCard from '../../components/TreatmentCard.astro';
+import CoverArt from '../../components/CoverArt.astro';
+import Portrait from '../../components/Portrait.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const author = await getEntry(d.author);
+const reviewer = d.reviewer ? await getEntry(d.reviewer) : undefined;
+const treatment = d.treatment ? await getEntry(d.treatment) : undefined;
+const related = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category) || b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: d.date,
+    dateModified: d.updated,
+    authorName: author?.data.name ?? site.legalName,
+    authorUrl: author ? absoluteUrl(`/team/${author.id}/`, Astro.site) : absoluteUrl('/', Astro.site),
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedTime={d.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="article">
+    <header class="article-head">
+      <div class="container-narrow head-inner">
+        <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label: d.category }]} />
+        <p class="eyebrow">{d.category}</p>
+        <h1 class="title-xl">{d.title}</h1>
+        <p class="lede">{d.description}</p>
+        <div class="byline">
+          {
+            author && (
+              <a class="person" href={url(`/team/${author.id}/`)}>
+                <span class="avatar">
+                  <Portrait person={author} variant="byline" sizes="48px" />
+                </span>
+                <span>
+                  <span class="name">{author.data.name}</span>
+                  <span class="role">{author.data.role}</span>
+                </span>
+              </a>
+            )
+          }
+          <p class="dates">
+            <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+            <span>{readingTime(post.body)} min read</span>
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-narrow">
+      <div class="cover">
+        {
+          d.cover ? (
+            <Picture src={d.cover} alt={d.coverAlt ?? ''} widths={[720, 1440]} sizes="(max-width: 46rem) 92vw, 736px" formats={['avif', 'webp']} loading="eager" />
+          ) : (
+            <CoverArt art={d.art} />
+          )
+        }
+      </div>
+
+      {
+        reviewer && (
+          <p class="reviewed">
+            <Icon name="check-circle" size="20" strokeWidth={2} />
+            <span>
+              Clinically reviewed by{' '}
+              <span class="nowrap"><a href={url(`/team/${reviewer.id}/`)}>{reviewer.data.name}</a>{reviewer.data.credentials ? `, ${reviewer.data.credentials}` : ''}</span>
+              {d.updated && (
+                <>
+                  {' '}
+                  · Updated <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time>
+                </>
+              )}
+            </span>
+          </p>
+        )
+      }
+
+      <div class="prose article-body">
+        <Content />
+      </div>
+
+      {
+        d.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {d.tags.map((t) => (
+              <li class="chip chip-outline">{t}</li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="fineprint article-disclaimer">{site.legal.medical}</p>
+
+      {
+        treatment && (
+          <aside class="treatment-cta" aria-labelledby="treatment-cta-title">
+            <h2 id="treatment-cta-title" class="visually-hidden">
+              Related treatment
+            </h2>
+            <TreatmentCard treatment={treatment} />
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-brand">Keep reading</p>
+            <h2 id="related-title">More from the journal</h2>
+          </div>
+        </div>
+        <div class="grid-auto" style="--min: 18rem">
+          {related.map((p, i) => (
+            <ArticleCard post={p} index={i} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Reading progress bar driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+  .article-head {
+    margin-top: calc(-1 * var(--header-height) - 0.75rem);
+    padding-top: calc(var(--header-height) + 0.75rem + var(--space-xl));
+    padding-bottom: calc(var(--space-2xl) + 4rem);
+    border-radius: 0 0 clamp(28px, 4vw, 48px) clamp(28px, 4vw, 48px);
+    background:
+      radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--warm-100) 75%, transparent), transparent 65%),
+      var(--color-bg-tint);
+  }
+  :global([data-theme='dark']) .article-head {
+    background:
+      radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--warm-500) 12%, transparent), transparent 65%),
+      var(--color-bg-tint);
+  }
+  .head-inner {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    width: 100%;
+    margin-top: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-border);
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+  .person > span:last-child {
+    display: grid;
+  }
+  .avatar {
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: var(--shadow-s);
+  }
+  .name {
+    font-weight: 750;
+  }
+  .person:hover .name {
+    text-decoration: underline;
+  }
+  .role {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .dates {
+    display: flex;
+    gap: 1rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .cover {
+    margin-top: -4rem;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-l);
+    border: 6px solid var(--color-surface);
+  }
+  .cover :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .reviewed {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-m);
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-ok-soft);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .reviewed :global(svg) {
+    flex: none;
+    color: var(--color-ok);
+  }
+  .reviewed a {
+    color: inherit;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .article-body {
+    max-width: none;
+    margin-top: var(--space-l);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .article-disclaimer {
+    margin-top: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-border);
+  }
+  .treatment-cta {
+    margin-top: var(--space-l);
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+/**
+ * Numbered steps ("how it works", "what happens at your visit").
+ */
+interface Props {
+  steps: { title: string; text: string }[];
+  headingLevel?: 'h2' | 'h3';
+  layout?: 'row' | 'column';
+}
+const { steps, headingLevel = 'h3', layout = 'row' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<ol class:list={['steps', `layout-${layout}`]} style={`--count:${steps.length}`}>
+  {
+    steps.map((step, i) => (
+      <li>
+        <span class="num" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div>
+          <Heading class="title">{step.title}</Heading>
+          <p>{step.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    position: relative;
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .layout-row {
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
+  li {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .layout-row li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.6rem;
+    left: 4.25rem;
+    right: calc(-1 * var(--space-m) + 0.75rem);
+    border-top: 2px dashed var(--color-border-strong);
+  }
+  .num {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--warm-200) 45%, var(--warm-300));
+    color: var(--n-900);
+    font-size: var(--step-1);
+    font-weight: 800;
+    box-shadow: 0 8px 18px -8px hsl(var(--shadow-hsl) / 0.45);
+  }
+  li:nth-child(even) .num {
+    background: radial-gradient(circle at 32% 28%, #fff 0 8%, var(--brand-200) 45%, var(--brand-300));
+  }
+  .title {
+    font-size: var(--step-1);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin-top: 0.35rem;
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+  .layout-column li {
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+  }
+  .layout-column li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 3.6rem;
+    bottom: calc(-1 * var(--space-m) + 0.4rem);
+    left: 1.6rem;
+    border-left: 2px dashed var(--color-border-strong);
+  }
+  @media (max-width: 56rem) {
+    .layout-row {
+      grid-template-columns: 1fr;
+    }
+    .layout-row li {
+      grid-template-columns: auto 1fr;
+    }
+    .layout-row li:not(:last-child)::after {
+      top: 3.6rem;
+      bottom: calc(-1 * var(--space-m) + 0.4rem);
+      left: 1.6rem;
+      right: auto;
+      border-top: 0;
+      border-left: 2px dashed var(--color-border-strong);
+    }
+  }
+</style>

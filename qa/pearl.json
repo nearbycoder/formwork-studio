@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "/",
+    "/treatments/",
+    "/treatments/whitening/",
+    "/team/",
+    "/team/amara-nwosu/",
+    "/locations/",
+    "/locations/capitol-hill/",
+    "/pricing/",
+    "/new-patients/",
+    "/book/",
+    "/smile-gallery/",
+    "/journal/",
+    "/journal/aligners-vs-braces/",
+    "/faq/",
+    "/about/",
+    "/legal/privacy/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/treatments/whitening/", "/locations/capitol-hill/", "/pricing/", "/book/", "/journal/aligners-vs-braces/"]
+}

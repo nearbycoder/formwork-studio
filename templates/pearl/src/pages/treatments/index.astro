@@ -1,0 +1,284 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TreatmentCard from '../../components/TreatmentCard.astro';
+import Icon from '../../components/Icon.astro';
+import { treatmentCategories, categoryKeys } from '../../lib/categories';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const treatments = (await getCollection('treatments')).sort(
+  (a, b) => categoryKeys.indexOf(a.data.category) - categoryKeys.indexOf(b.data.category) || a.data.order - b.data.order,
+);
+const categories = categoryKeys
+  .map((key) => ({ key, ...treatmentCategories[key], count: treatments.filter((t) => t.data.category === key).length }))
+  .filter((c) => c.count > 0);
+
+// CSS-only filtering: checking a category radio hides cards from other categories.
+const filterCss = categories
+  .map(
+    (c) =>
+      `.finder:has(#cat-${c.key}:checked) [data-category]:not([data-category="${c.key}"]){display:none}` +
+      `.finder:has(#cat-${c.key}:checked) .cat-note[data-for="${c.key}"]{display:flex}` +
+      `.finder:has(#cat-${c.key}:checked) .cat-note[data-for="all"]{display:none}`,
+  )
+  .join('');
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Treatments', url: absoluteUrl('/treatments/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Treatments & prices"
+  description="Checkups, fillings, whitening, veneers, clear aligners, implants and same-day emergency care — with prices listed up front."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Treatments"
+    title="Care for every smile, <em>priced up front.</em>"
+    lede="From your six-monthly clean to a complete smile makeover, every treatment lists what it involves, how long it takes and what it costs."
+    crumbs={[{ label: 'Treatments' }]}
+    art="pills"
+  />
+
+  <section class="container section-tight finder" aria-label="Treatment finder">
+    <Fragment set:html={`<style>${filterCss}</style>`} />
+    <fieldset class="filters">
+      <legend>Show</legend>
+      <div class="chips">
+        <input type="radio" name="category" id="cat-all" value="all" checked />
+        <label for="cat-all">All treatments <span class="count">{treatments.length}</span></label>
+        {
+          categories.map((c) => (
+            <>
+              <input type="radio" name="category" id={`cat-${c.key}`} value={c.key} data-label={c.label} />
+              <label for={`cat-${c.key}`}>
+                {c.short} <span class="count">{c.count}</span>
+              </label>
+            </>
+          ))
+        }
+      </div>
+    </fieldset>
+    <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+    <div class="notes">
+      <p class="cat-note" data-for="all" id="all">
+        <Icon name="info" size="20" />
+        <span>Prices are typical self-pay fees. Insured? Your estimate is confirmed in writing before treatment starts.</span>
+      </p>
+      {
+        categories.map((c) => (
+          <p class="cat-note" data-for={c.key} id={c.key}>
+            <Icon name="info" size="20" />
+            <span>
+              <strong>{c.label}.</strong> {c.description}
+            </span>
+          </p>
+        ))
+      }
+    </div>
+
+    <ul class="treatment-grid">
+      {
+        treatments.map((t) => (
+          <li data-category={t.data.category}>
+            <TreatmentCard treatment={t} headingLevel="h2" />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="help card">
+      <span class="help-icon"><Icon name="chat" size="26" /></span>
+      <div>
+        <h2 class="help-title">Not sure what you need?</h2>
+        <p>Book a checkup and we’ll talk through options together — or call us and describe what’s going on.</p>
+      </div>
+      <div class="help-actions">
+        <a class="btn btn-primary" href={url(site.booking.url)}>{site.booking.label}</a>
+        <a class="btn btn-ghost" href={`tel:${site.contact.phoneHref}`}>
+          <Icon name="phone" strokeWidth={2} />
+          <span class="tabular">{site.contact.phone}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const finder = document.querySelector<HTMLElement>('.finder');
+  if (finder) {
+    const status = finder.querySelector<HTMLElement>('[data-filter-status]');
+    const radios = [...finder.querySelectorAll<HTMLInputElement>('input[name="category"]')];
+    const cards = [...finder.querySelectorAll<HTMLElement>('li[data-category]')];
+    const announce = (radio: HTMLInputElement) => {
+      const shown = radio.value === 'all' ? cards.length : cards.filter((c) => c.dataset.category === radio.value).length;
+      const label = radio.value === 'all' ? 'all treatments' : (radio.dataset.label ?? radio.value).toLowerCase();
+      if (status) status.textContent = `Showing ${shown} ${shown === 1 ? 'treatment' : 'treatments'}${radio.value === 'all' ? '' : ` in ${label}`}.`;
+    };
+    radios.forEach((radio) =>
+      radio.addEventListener('change', () => {
+        announce(radio);
+        history.replaceState(null, '', radio.value === 'all' ? location.pathname : `#${radio.value}`);
+      }),
+    );
+    // Deep links such as /treatments/#cosmetic pre-select a category.
+    const fromHash = radios.find((r) => `#${r.value}` === location.hash);
+    if (fromHash) fromHash.checked = true;
+  }
+</script>
+
+<style>
+  .filters {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chips label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0.5rem 0.65rem 0.5rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border-strong);
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      translate var(--duration) var(--ease-spring);
+  }
+  .chips label:hover {
+    border-color: var(--color-text-muted);
+    translate: 0 -2px;
+  }
+  .count {
+    display: grid;
+    place-items: center;
+    min-width: 1.8rem;
+    height: 1.8rem;
+    padding-inline: 0.4rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-3);
+    font-size: var(--step--2);
+    font-weight: 800;
+  }
+  .chips input:checked + label {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .chips input:checked + label .count {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .chips input:focus-visible + label {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .notes {
+    margin-block: var(--space-m);
+  }
+  .cat-note {
+    display: none;
+    align-items: flex-start;
+    gap: 0.6rem;
+    max-width: 60rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-bg-tint);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .cat-note[data-for='all'] {
+    display: flex;
+  }
+  .cat-note :global(svg) {
+    flex: none;
+    margin-top: 0.05rem;
+    color: var(--color-primary-text);
+  }
+  .cat-note strong {
+    color: var(--color-text);
+  }
+  .treatment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .treatment-grid li {
+    animation: card-in var(--duration) var(--ease-out);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  .help {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+    padding: var(--space-m) var(--space-l);
+    background: var(--color-bg-warm);
+  }
+  .help-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+  }
+  .help-title {
+    font-size: var(--step-2);
+    font-weight: 780;
+  }
+  .help p {
+    color: var(--color-text-soft);
+  }
+  .help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (max-width: 56rem) {
+    .help {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      padding: var(--space-m);
+    }
+  }
+</style>

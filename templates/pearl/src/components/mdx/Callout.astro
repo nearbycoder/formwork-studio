@@ -1,0 +1,58 @@
+---
+/**
+ * <Callout> — a soft, rounded aside for MDX articles.
+ * Usage in .mdx:  <Callout title="Good to know">Body text</Callout>
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  title?: string;
+  tone?: 'brand' | 'warm';
+}
+const { title, tone = 'warm' } = Astro.props;
+---
+
+<aside class:list={['callout', `tone-${tone}`]}>
+  <span class="icon" aria-hidden="true"><Icon name={tone === 'warm' ? 'info' : 'sparkle'} size="20" strokeWidth={2} /></span>
+  <div>
+    {title && <p class="callout-title">{title}</p>}
+    <div class="callout-body"><slot /></div>
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: flex;
+    gap: var(--space-s);
+    margin-block: 2em;
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-bg-warm);
+    color: var(--color-text);
+  }
+  .tone-brand {
+    background: var(--color-bg-tint);
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+  }
+  .tone-brand .icon {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .callout-title {
+    margin-bottom: 0.25rem;
+    font-weight: 800;
+  }
+  .callout-body :global(p) {
+    margin: 0;
+    color: var(--color-text-soft);
+  }
+</style>

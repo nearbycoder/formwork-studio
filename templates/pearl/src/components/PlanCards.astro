@@ -1,0 +1,176 @@
+---
+/**
+ * In-house membership plans (src/content/plans.yaml).
+ */
+import { getCollection } from 'astro:content';
+import { formatPrice } from '../lib/format';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+}
+const { headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<ul class="plans">
+  {
+    plans.map((plan) => {
+      const d = plan.data;
+      return (
+        <li class:list={['plan', 'card', { featured: d.featured }]}>
+          {d.featured && <p class="badge">Most popular</p>}
+          <Heading class="name">{d.name}</Heading>
+          <p class="audience">{d.audience}</p>
+          <p class="price">
+            <span class="amount tabular">{formatPrice(d.monthly)}</span>
+            <span class="per">/ month</span>
+          </p>
+          {d.annual && <p class="annual">or {formatPrice(d.annual)} a year</p>}
+          <ul class="includes">
+            {d.includes.map((item) => (
+              <li>
+                <Icon name="check" size="18" strokeWidth={2.4} />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="discount">
+            <Icon name="sparkle" size="18" />
+            {d.discount}
+          </p>
+          <a class:list={['btn', d.featured ? 'btn-light' : 'btn-primary']} href={url('/book/')}>
+            Join {d.name}
+            <span class="visually-hidden"> membership</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    align-items: stretch;
+    padding: 0;
+    list-style: none;
+  }
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding: var(--space-l) var(--space-m) var(--space-m);
+  }
+  .featured {
+    background:
+      radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--brand-500) 50%, transparent), transparent 60%),
+      var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+    border-color: transparent;
+    box-shadow: var(--shadow-l);
+  }
+  .badge {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-s);
+    padding: 0.3em 0.8em;
+    border-radius: var(--radius-pill);
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-size: var(--step--2);
+    font-weight: 750;
+  }
+  .name {
+    font-size: var(--step-2);
+    font-weight: 780;
+    letter-spacing: -0.02em;
+  }
+  .audience {
+    color: var(--color-text-muted);
+    font-size: var(--step--1);
+  }
+  .featured .audience,
+  .featured .annual {
+    color: var(--color-inverse-muted);
+  }
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin-top: var(--space-xs);
+  }
+  .amount {
+    font-size: var(--step-5);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .per {
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+  .featured .per {
+    color: var(--color-inverse-muted);
+  }
+  .annual {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .includes {
+    display: grid;
+    gap: 0.55rem;
+    margin-block: var(--space-s);
+    padding: var(--space-s) 0 0;
+    border-top: 1px dashed var(--color-border-strong);
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .featured .includes {
+    border-top-color: color-mix(in srgb, var(--color-inverse-text) 30%, transparent);
+  }
+  .includes li {
+    display: flex;
+    gap: 0.55rem;
+  }
+  .includes :global(svg) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-primary-text);
+  }
+  .featured .includes :global(svg) {
+    color: var(--brand-200);
+  }
+  .discount {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    margin-bottom: var(--space-s);
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-s);
+    background: var(--color-secondary-soft);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .featured .discount {
+    background: color-mix(in srgb, var(--color-inverse-text) 12%, transparent);
+  }
+  .plan .btn {
+    width: 100%;
+  }
+  .featured :global(:focus-visible) {
+    outline-color: var(--color-inverse-text);
+  }
+  @media (max-width: 60rem) {
+    .plans {
+      grid-template-columns: 1fr;
+      max-width: 30rem;
+      margin-inline: auto;
+    }
+  }
+</style>

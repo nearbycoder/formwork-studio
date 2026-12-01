@@ -1,0 +1,37 @@
+# In-house membership plans for patients without dental insurance.
+- id: kids
+  name: Kids
+  audience: For children under 14
+  monthly: 19
+  annual: 199
+  includes:
+    - Two checkups & cleans a year
+    - Fluoride varnish & x-rays as needed
+    - One emergency exam a year
+  discount: 10% off treatment
+  order: 1
+- id: essentials
+  name: Essentials
+  audience: For healthy adult smiles
+  monthly: 32
+  annual: 349
+  includes:
+    - Two exams & hygiene cleans a year
+    - All routine x-rays
+    - One emergency exam a year
+    - Oral cancer screening
+  discount: 15% off treatment, including whitening
+  featured: true
+  order: 2
+- id: gum-care
+  name: Gum Care
+  audience: For ongoing gum health
+  monthly: 45
+  annual: 495
+  includes:
+    - Four periodontal maintenance visits a year
+    - All routine x-rays
+    - One emergency exam a year
+    - Gum-health check with our periodontist
+  discount: 15% off treatment
+  order: 3

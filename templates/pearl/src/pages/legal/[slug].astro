@@ -1,0 +1,108 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { formatDate, isoDate } from '../../lib/format';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const others = (await getCollection('pages', (p) => p.id !== page.id)).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: page.data.title, url: absoluteUrl(`/legal/${page.id}/`, Astro.site) },
+]);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description} jsonLd={jsonLd}>
+  <PageHeader eyebrow="Patient information" title={page.data.title} lede={page.data.description} crumbs={[{ label: page.data.title }]} art="none">
+    {
+      page.data.updated && (
+        <p class="updated">
+          Last updated <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time>
+        </p>
+      )
+    }
+  </PageHeader>
+  <div class="container section-tight layout">
+    <div class="prose legal">
+      <Content />
+    </div>
+    {
+      others.length > 0 && (
+        <nav class="related card" aria-labelledby="related-title">
+          <h2 id="related-title">Also see</h2>
+          <ul>
+            {others.map((p) => (
+              <li>
+                <a href={url(`/legal/${p.id}/`)}>{p.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .updated {
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .legal :global(blockquote) {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--color-text-soft);
+  }
+  .related {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+    padding: var(--space-m);
+  }
+  .related h2 {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step--1);
+    font-weight: 750;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .related ul {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .related a {
+    display: inline-block;
+    padding-block: 0.2rem;
+    font-weight: 650;
+    color: var(--color-primary-text);
+  }
+  @media (max-width: 52rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .related {
+      position: static;
+    }
+  }
+</style>

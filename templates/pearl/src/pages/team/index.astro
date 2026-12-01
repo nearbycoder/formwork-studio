@@ -1,0 +1,260 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import Icon from '../../components/Icon.astro';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+
+const groupMeta = {
+  dentists: { title: 'Dentists', text: 'Your everyday dental home — checkups, fillings, cosmetic care and emergencies.' },
+  specialists: { title: 'Specialists', text: 'Board-certified specialists for orthodontics, gums and implants, under the same roof.' },
+  hygienists: { title: 'Hygienists', text: 'The gentle hands behind your cleans, gum care and best-ever brushing advice.' },
+  'care-team': { title: 'Care team', text: 'The friendly people who answer the phone, plan your visits and check your benefits.' },
+} as const;
+const groups = (Object.keys(groupMeta) as (keyof typeof groupMeta)[])
+  .map((key) => ({ key, ...groupMeta[key], people: team.filter((p) => p.data.group === key) }))
+  .filter((g) => g.people.length > 0);
+
+const languages = [...new Set(team.flatMap((p) => p.data.languages))].filter((l) => l !== 'English');
+
+// CSS-only filters: studio radios + "accepting new patients" switch. Groups with no
+// visible members (and the empty state) are handled with :has() rules generated here.
+const studioKeys = ['all', ...locations.map((l) => l.id)];
+const css: string[] = [];
+for (const loc of locations) {
+  css.push(`.finder:has(#studio-${loc.id}:checked) [data-locations]:not([data-locations~="${loc.id}"]){display:none}`);
+  css.push(`.finder:has(#studio-${loc.id}:checked) .group:not(:has([data-locations~="${loc.id}"])){display:none}`);
+  css.push(
+    `.finder:has(#studio-${loc.id}:checked):has(#accepting:checked) .group:not(:has([data-locations~="${loc.id}"][data-accepting="true"])){display:none}`,
+  );
+  if (!team.some((p) => p.data.acceptingNewPatients && p.data.locations.some((l) => l.id === loc.id))) {
+    css.push(`.finder:has(#studio-${loc.id}:checked):has(#accepting:checked) .empty{display:flex}`);
+  }
+}
+css.push(`.finder:has(#accepting:checked) [data-accepting="false"]{display:none}`);
+css.push(`.finder:has(#accepting:checked) .group:not(:has([data-accepting="true"])){display:none}`);
+if (!team.some((p) => p.data.acceptingNewPatients)) css.push(`.finder:has(#accepting:checked) .empty{display:flex}`);
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Team', url: absoluteUrl('/team/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Meet the team"
+  description="Meet the dentists, specialists and hygienists at our Capitol Hill and Ballard studios — their languages, studios and whether they’re accepting new patients."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Our clinicians"
+    title="Unhurried care from people who <em>listen.</em>"
+    lede={`${team.length} clinicians, ${locations.length} studios and ${languages.length + 1} languages — including American Sign Language. Choose who you’d like to see when you book.`}
+    crumbs={[{ label: 'Team' }]}
+    art="orbs"
+  />
+
+  <div class="container section-tight finder">
+    <Fragment set:html={`<style>${css.join('')}</style>`} />
+    <div class="filters" role="group" aria-label="Filter the team">
+      <fieldset>
+        <legend>Studio</legend>
+        <div class="chips">
+          {
+            studioKeys.map((key, i) => {
+              const loc = locations.find((l) => l.id === key);
+              return (
+                <>
+                  <input type="radio" name="studio" id={`studio-${key}`} value={key} checked={i === 0} />
+                  <label for={`studio-${key}`}>{loc ? loc.data.name : 'Both studios'}</label>
+                </>
+              );
+            })
+          }
+        </div>
+      </fieldset>
+      <div class="switch">
+        <input type="checkbox" id="accepting" role="switch" />
+        <label for="accepting">
+          <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+          Accepting new patients only
+        </label>
+      </div>
+    </div>
+
+    <p class="empty" role="note">
+      <Icon name="info" size="20" />
+      Nobody matches those filters right now — try the other studio, or call us and we’ll find you the next available clinician.
+    </p>
+
+    {
+      groups.map((group) => (
+        <section class="group" aria-labelledby={`group-${group.key}`}>
+          <div class="group-head">
+            <h2 id={`group-${group.key}`}>{group.title}</h2>
+            <p>{group.text}</p>
+          </div>
+          <ul class="people">
+            {group.people.map((person) => (
+              <li data-locations={person.data.locations.map((l) => l.id).join(' ')} data-accepting={String(person.data.acceptingNewPatients)}>
+                <TeamCard person={person} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-s);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .chips input,
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .chips label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.45rem 1.1rem;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--color-border-strong);
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+  .chips label:hover {
+    border-color: var(--color-text-muted);
+  }
+  .chips input:checked + label {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .chips input:focus-visible + label,
+  .switch input:focus-visible + label .track {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .switch label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .track {
+    position: relative;
+    width: 3rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-strong);
+    transition: background-color var(--duration) var(--ease-out);
+  }
+  .thumb {
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+    transition: translate var(--duration) var(--ease-spring);
+  }
+  .switch input:checked + label .track {
+    background: var(--color-ok);
+  }
+  .switch input:checked + label .thumb {
+    translate: 1.25rem 0;
+  }
+  .empty {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: var(--space-l);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--color-bg-warm);
+  }
+  .group {
+    margin-top: var(--space-xl);
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem var(--space-m);
+    margin-bottom: var(--space-m);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .group-head h2 {
+    font-size: var(--step-3);
+    font-weight: 780;
+    letter-spacing: -0.03em;
+  }
+  .group-head p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .people li {
+    animation: card-in var(--duration) var(--ease-out);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+</style>

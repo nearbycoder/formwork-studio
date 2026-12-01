@@ -1,0 +1,55 @@
+# Patient reviews. Use first name + initial, and only with written permission.
+# Rules on testimonials in healthcare advertising vary — check yours before publishing.
+- id: priya-anxious
+  order: 1
+  quote: I’d avoided the dentist for nearly ten years. Dr. Nwosu talked me through every step, handed me headphones and a blanket, and I genuinely left smiling.
+  name: Priya S.
+  detail: Nervous patient, now a regular
+  treatment: checkup-and-clean
+  location: capitol-hill
+  featured: true
+- id: marcus-early
+  order: 2
+  quote: Booked online at 11pm, seen at 7:30 the next morning before work. The whole thing took less time than my coffee order.
+  name: Marcus T.
+  detail: Checkup & clean
+  treatment: checkup-and-clean
+  location: capitol-hill
+  featured: true
+- id: hannah-aligners
+  order: 3
+  quote: The 3D preview was spookily accurate, and Dr. Lindqvist was honest about what aligners could and couldn’t do. Finished two months early.
+  name: Hannah L.
+  detail: Clear aligners
+  treatment: clear-aligners
+  location: capitol-hill
+  featured: true
+- id: daniel-emergency
+  order: 4
+  quote: Cracked a tooth on a Saturday morning and was in the chair by eleven. Calm, kind, and they told me the cost before doing anything.
+  name: Daniel R.
+  detail: Emergency appointment
+  treatment: emergency-care
+  location: capitol-hill
+- id: aisha-kids
+  order: 5
+  quote: Jess is the first hygienist who has made my kids excited to see the dentist. They ask for “the sparkle polish” now.
+  name: Aisha M.
+  detail: Parent of two
+  treatment: childrens-dentistry
+  location: ballard
+  featured: true
+- id: robert-implant
+  order: 6
+  quote: I knew exactly what my implant would cost before I sat down, and the whole process was easier than the extraction years ago.
+  name: Robert K.
+  detail: Dental implant
+  treatment: dental-implants
+  location: ballard
+- id: elena-membership
+  order: 7
+  quote: No insurance through my work, so the membership has been brilliant — two cleans, x-rays and money off my whitening.
+  name: Elena V.
+  detail: Essentials member
+  treatment: whitening
+  location: ballard

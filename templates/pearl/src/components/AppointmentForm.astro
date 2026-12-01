@@ -1,0 +1,474 @@
+---
+/**
+ * Appointment-request form.
+ *
+ * It deliberately collects NO health information — only contact details,
+ * preferences and a general reason chosen from a list — because ordinary form
+ * services are not set up to handle protected health information. See
+ * CUSTOMIZING.md → "Forms and patient privacy".
+ *
+ * Configure delivery in src/site.config.ts → `forms`:
+ *  - endpoint: any form backend URL that accepts POST (Formspree, Basin, your API...)
+ *  - netlify: true to use Netlify Forms
+ * With neither set, the form runs in demo mode and submits nothing.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const { endpoint, netlify } = site.forms;
+const mode = endpoint ? 'endpoint' : netlify ? 'netlify' : 'demo';
+---
+
+<form
+  class="appt-form"
+  method="post"
+  action={endpoint || undefined}
+  name={netlify ? 'appointment-request' : undefined}
+  data-netlify={netlify ? 'true' : undefined}
+  netlify-honeypot={netlify ? 'company_website' : undefined}
+  data-mode={mode}
+  data-appt-form
+  novalidate
+>
+  {netlify && <input type="hidden" name="form-name" value="appointment-request" />}
+
+  <div class="notice">
+    <Icon name="shield" size="22" />
+    <p><strong>Please keep health details out of this form.</strong> {site.legal.formNotice}</p>
+  </div>
+
+  <div class="row two">
+    <div class="field">
+      <label for="af-name">Full name <span class="req" aria-hidden="true">*</span></label>
+      <input id="af-name" name="name" type="text" autocomplete="name" required aria-describedby="af-name-error" />
+      <p class="error" id="af-name-error" hidden>Please enter your name.</p>
+    </div>
+    <div class="field">
+      <label for="af-phone">Phone <span class="req" aria-hidden="true">*</span></label>
+      <input id="af-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="af-phone-error" />
+      <p class="error" id="af-phone-error" hidden>Please enter a phone number so we can confirm your visit.</p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="af-email">Email <span class="req" aria-hidden="true">*</span></label>
+    <input id="af-email" name="email" type="email" autocomplete="email" required aria-describedby="af-email-error" />
+    <p class="error" id="af-email-error" hidden>Please enter a valid email address, like name@example.com.</p>
+  </div>
+
+  <fieldset class="field" aria-describedby="af-patient-error">
+    <legend>Have you visited us before? <span class="req" aria-hidden="true">*</span></legend>
+    <div class="choices">
+      <label class="choice">
+        <input type="radio" name="patient" value="New patient" required />
+        <span>I’m a new patient</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="patient" value="Existing patient" />
+        <span>I’ve been before</span>
+      </label>
+    </div>
+    <p class="error" id="af-patient-error" hidden>Please choose one option.</p>
+  </fieldset>
+
+  <fieldset class="field" aria-describedby="af-studio-error">
+    <legend>Preferred studio <span class="req" aria-hidden="true">*</span></legend>
+    <div class="choices">
+      {
+        locations.map((l, i) => (
+          <label class="choice">
+            <input type="radio" name="studio" value={l.data.name} required={i === 0} />
+            <span>{l.data.name}</span>
+          </label>
+        ))
+      }
+      <label class="choice">
+        <input type="radio" name="studio" value="Either studio" />
+        <span>Either is fine</span>
+      </label>
+    </div>
+    <p class="error" id="af-studio-error" hidden>Please choose a studio.</p>
+  </fieldset>
+
+  <div class="field">
+    <label for="af-reason">Reason for your visit <span class="req" aria-hidden="true">*</span></label>
+    <select id="af-reason" name="reason" required aria-describedby="af-reason-hint af-reason-error">
+      <option value="">Choose a reason…</option>
+      {site.appointment.reasons.map((r) => <option value={r}>{r}</option>)}
+    </select>
+    <p class="hint" id="af-reason-hint">A general category is all we need — we’ll ask about the details privately.</p>
+    <p class="error" id="af-reason-error" hidden>Please choose a reason for your visit.</p>
+  </div>
+
+  <fieldset class="field">
+    <legend>When suits you best? <span class="optional">(optional)</span></legend>
+    <div class="choices">
+      {
+        site.appointment.times.map((t) => (
+          <label class="choice">
+            <input type="checkbox" name="times" value={t} />
+            <span>{t}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend>Best way to reach you <span class="optional">(optional)</span></legend>
+    <div class="choices">
+      <label class="choice">
+        <input type="radio" name="contact_by" value="Phone call" checked />
+        <span>Phone call</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="contact_by" value="Text message" />
+        <span>Text message</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="contact_by" value="Email" />
+        <span>Email</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="honeypot" aria-hidden="true">
+    <label for="af-company">Company website</label>
+    <input id="af-company" name="company_website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field consent">
+    <input id="af-consent" name="consent" type="checkbox" value="yes" required aria-describedby="af-consent-error" />
+    <label for="af-consent">
+      I agree to be contacted about this request. I understand this form is not for emergencies or health information. <span
+        class="req"
+        aria-hidden="true">*</span
+      >
+    </label>
+    <p class="error" id="af-consent-error" hidden>Please tick this box so we can contact you.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary btn-lg" type="submit" disabled={mode === 'demo'} data-submit>
+      Send request
+      <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+    </button>
+    <p class="hint"><span aria-hidden="true">*</span> Required</p>
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-status></p>
+  {
+    mode === 'demo' && (
+      <noscript>
+        <p class="status is-info">This form is in demo mode. Configure a form endpoint in site.config.ts to receive requests.</p>
+      </noscript>
+    )
+  }
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-appt-form]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    submit.disabled = false;
+
+    const setStatus = (message: string, tone: 'ok' | 'error' | 'info') => {
+      status.textContent = message;
+      status.className = `status is-${tone}`;
+    };
+
+    /** Show or hide the inline error for a control (or a radio group's fieldset). */
+    const validate = (control: HTMLInputElement | HTMLSelectElement): boolean => {
+      const valid = control.checkValidity();
+      const group = control.type === 'radio' ? control.closest('fieldset') : null;
+      const describedBy = (group ?? control).getAttribute('aria-describedby') ?? '';
+      const error = describedBy
+        .split(' ')
+        .map((id) => document.getElementById(id))
+        .find((el) => el?.classList.contains('error'));
+      if (error) error.hidden = valid;
+      if (control.type === 'radio') {
+        form.querySelectorAll<HTMLInputElement>(`input[name="${control.name}"]`).forEach((r) => r.setAttribute('aria-invalid', String(!valid)));
+      } else {
+        control.setAttribute('aria-invalid', String(!valid));
+      }
+      return valid;
+    };
+
+    const required = () =>
+      [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]')];
+
+    // Re-check a field as soon as the visitor fixes it.
+    form.addEventListener('change', (event) => {
+      const target = event.target as HTMLInputElement;
+      if (!form.classList.contains('was-validated')) return;
+      const peer = target.type === 'radio' ? form.querySelector<HTMLInputElement>(`input[name="${target.name}"][required]`) : target;
+      if (peer?.required) validate(peer);
+    });
+
+    form.addEventListener('submit', async (event) => {
+      form.classList.add('was-validated');
+      const invalid = required().filter((control) => !validate(control));
+      if (invalid.length > 0) {
+        event.preventDefault();
+        invalid[0].focus();
+        setStatus(`Please check ${invalid.length === 1 ? 'the highlighted field' : `the ${invalid.length} highlighted fields`} and try again.`, 'error');
+        return;
+      }
+      const mode = form.dataset.mode;
+      if (mode === 'netlify') return; // let Netlify handle the POST natively
+      event.preventDefault();
+
+      if (mode === 'demo') {
+        setStatus('Demo mode: this form is not connected yet, so nothing was sent. See CUSTOMIZING.md → Forms.', 'info');
+        return;
+      }
+
+      submit.disabled = true;
+      setStatus('Sending…', 'info');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        form.classList.remove('was-validated');
+        setStatus('Thank you! We’ll be in touch within one business day to confirm your appointment.', 'ok');
+      } catch {
+        setStatus('Sorry — your request could not be sent. Please call your studio or book online instead.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .appt-form {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .notice {
+    display: flex;
+    gap: 0.75rem;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background: var(--color-bg-tint);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .notice :global(svg) {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--color-primary-text);
+  }
+  .notice strong {
+    color: var(--color-text);
+  }
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-m);
+  }
+  .field {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  label,
+  legend {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 0.45rem;
+  }
+  .req {
+    color: var(--color-secondary-text);
+  }
+  .optional {
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  select {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--step-0);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+  select {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+      linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.35rem) 55%,
+      calc(100% - 1rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  input:hover,
+  select:hover {
+    border-color: var(--color-text-muted);
+  }
+  input:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus) 25%, transparent);
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.9rem;
+    padding: 0.5rem 1rem 0.5rem 0.8rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+  .choice:hover {
+    border-color: var(--color-text-muted);
+  }
+  .choice input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
+  .choice:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  .choice:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .choice input:focus-visible {
+    outline: none;
+  }
+  .hint {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .error {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--color-error);
+  }
+  .error::before {
+    content: '!';
+    display: grid;
+    place-items: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-error);
+    color: var(--color-surface);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .error[hidden] {
+    display: none;
+  }
+  .was-validated [aria-invalid='true']:not([type='radio']):not([type='checkbox']) {
+    border-color: var(--color-error);
+  }
+  .was-validated fieldset:has([aria-invalid='true']) .choice {
+    border-color: var(--color-error);
+  }
+  .consent {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.4rem 0.75rem;
+  }
+  .consent input {
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-top: 0.15rem;
+    accent-color: var(--color-primary);
+  }
+  .consent label {
+    font-weight: 500;
+    color: var(--color-text-soft);
+  }
+  .consent .error {
+    grid-column: 2;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-surface-3);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .status.is-ok {
+    background: var(--color-ok-soft);
+    color: var(--color-ok);
+  }
+  .status.is-error {
+    background: var(--color-error-soft);
+    color: var(--color-error);
+  }
+  .status.is-info {
+    color: var(--color-text);
+  }
+  @media (max-width: 40rem) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

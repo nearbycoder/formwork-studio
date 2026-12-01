@@ -1,0 +1,41 @@
+---
+import BaseHead, { type SeoProps } from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DemoBanner from '../components/DemoBanner.astro';
+import EmergencyStrip from '../components/EmergencyStrip.astro';
+import { site } from '../site.config';
+
+interface Props extends SeoProps {
+  /** Show the booking call-to-action panel above the footer (default: true). */
+  footerCta?: boolean;
+}
+const { footerCta = true, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang} data-preset={site.theme.preset} data-default-theme={site.theme.defaultMode}>
+  <head>
+    <BaseHead {...seo} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <DemoBanner />
+    <EmergencyStrip />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer cta={footerCta} />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+  /* Decorative shapes may bleed past the gutter; never let them cause sideways scrolling. */
+  main {
+    overflow-x: clip;
+  }
+</style>

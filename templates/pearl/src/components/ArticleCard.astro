@@ -1,0 +1,133 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatDate, isoDate, readingTime, shortName } from '../lib/format';
+import CoverArt from './CoverArt.astro';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  variant?: 'standard' | 'feature';
+  headingLevel?: 'h2' | 'h3';
+  index?: number;
+}
+const { post, variant = 'standard', headingLevel = 'h3', index = 0 } = Astro.props;
+const d = post.data;
+const author = await getEntry(d.author);
+const Heading = headingLevel;
+---
+
+<article class:list={['article-card', 'card', 'card-lift', variant]}>
+  <div class="cover">
+    {
+      d.cover ? (
+        <Picture src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 960]} sizes="(max-width: 50rem) 92vw, 480px" formats={['avif', 'webp']} />
+      ) : (
+        <CoverArt art={d.art} tone={index % 2 === 0 ? 'a' : 'b'} />
+      )
+    }
+    <span class="chip category">{d.category}</span>
+  </div>
+  <div class="body">
+    <Heading class="title"><a class="card-link" href={url(`/journal/${post.id}/`)}>{d.title}</a></Heading>
+    <p class="description">{d.description}</p>
+    <p class="meta">
+      {author && <span>{shortName(author.data.name)}</span>}
+      <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+      <span>{readingTime(post.body)} min read</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+  }
+  .cover {
+    position: relative;
+    margin: 0.5rem 0.5rem 0;
+    border-radius: calc(var(--radius-l) - 0.5rem);
+    overflow: hidden;
+  }
+  .cover :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .category {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-s);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    flex: 1;
+    padding: var(--space-s) var(--space-m) var(--space-m);
+  }
+  .title {
+    font-size: var(--step-1);
+    font-weight: 750;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+  .title a:hover {
+    color: inherit;
+  }
+  .description {
+    flex: 1;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+    margin-top: var(--space-2xs);
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: stretch;
+  }
+  .feature .cover {
+    margin: 0.5rem 0 0.5rem 0.5rem;
+  }
+  .feature .cover :global(.cover-art) {
+    height: 100%;
+    min-height: 100%;
+  }
+  .feature .body {
+    justify-content: center;
+    padding: var(--space-l);
+  }
+  .feature .title {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+  .feature .description {
+    flex: 0;
+    font-size: var(--step-0);
+  }
+  @media (max-width: 52rem) {
+    .feature {
+      display: flex;
+    }
+    .feature .cover {
+      margin: 0.5rem 0.5rem 0;
+    }
+    .feature .body {
+      padding: var(--space-s) var(--space-m) var(--space-m);
+    }
+  }
+</style>

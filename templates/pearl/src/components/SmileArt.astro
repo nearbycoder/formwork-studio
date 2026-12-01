@@ -1,0 +1,228 @@
+---
+/**
+ * Illustrated before/after placeholder: a friendly, stylised smile drawn in
+ * SVG. `kind` picks what changes between the two states. Replace with real
+ * patient photos (with written consent) via the `before`/`after` fields in
+ * src/content/cases.yaml.
+ */
+interface Props {
+  kind: 'whitening' | 'alignment' | 'veneers' | 'bonding' | 'implant' | 'gums';
+  state: 'before' | 'after';
+  /** Unique id for gradient namespacing. */
+  id: string;
+  class?: string;
+}
+const { kind, state, id, class: className } = Astro.props;
+const before = state === 'before';
+const uid = `smile-${id}-${state}`;
+
+type Shape = 'incisor' | 'canine' | 'premolar';
+interface Tooth {
+  cx: number;
+  w: number;
+  top: number;
+  bottom: number;
+  shape: Shape;
+  rot: number;
+  missing?: boolean;
+  chip?: boolean;
+}
+
+/** The "smile line": where upper and lower teeth meet, lower in the middle. */
+const occlusal = (x: number) => 252 - 0.00052 * (x - 320) ** 2;
+
+const upperHalf: { off: number; w: number; shape: Shape; gum: number }[] = [
+  { off: 31, w: 60, shape: 'incisor', gum: 0 },
+  { off: 86, w: 48, shape: 'incisor', gum: 5 },
+  { off: 133, w: 44, shape: 'canine', gum: 1 },
+  { off: 176, w: 40, shape: 'premolar', gum: 5 },
+  { off: 214, w: 34, shape: 'premolar', gum: 9 },
+];
+const makeUpper = (sign: -1 | 1) =>
+  upperHalf.map((t) => {
+    const cx = 320 + sign * t.off;
+    return { cx, w: t.w, top: 140 + t.gum, bottom: occlusal(cx) + (t.shape === 'incisor' && t.off < 40 ? 4 : 0), shape: t.shape, rot: 0 } as Tooth;
+  });
+const upper: Tooth[] = [...makeUpper(-1).reverse(), ...makeUpper(1)];
+
+const lowerHalf = [
+  { off: 18, w: 34 },
+  { off: 54, w: 36 },
+  { off: 93, w: 40 },
+  { off: 134, w: 40 },
+  { off: 173, w: 36 },
+];
+const makeLower = (sign: -1 | 1) =>
+  lowerHalf.map((t) => {
+    const cx = 320 + sign * t.off;
+    const y = occlusal(cx);
+    return { cx, w: t.w, top: y - 12, bottom: y + 44 - t.off * 0.04, shape: 'incisor', rot: 0 } as Tooth;
+  });
+const lower: Tooth[] = [...makeLower(-1).reverse(), ...makeLower(1)];
+
+// What's "wrong" in the before state.
+if (before) {
+  if (kind === 'alignment') {
+    Object.assign(upper[4], { cx: upper[4].cx + 9, rot: -9, top: upper[4].top + 4, bottom: upper[4].bottom + 4 });
+    Object.assign(upper[5], { cx: upper[5].cx - 5, rot: 8 });
+    Object.assign(upper[3], { cx: upper[3].cx + 9, w: upper[3].w * 0.86, top: upper[3].top - 2, bottom: upper[3].bottom - 12, rot: 6 });
+    Object.assign(upper[6], { cx: upper[6].cx - 3, rot: -7, bottom: upper[6].bottom + 3 });
+    Object.assign(upper[7], { top: upper[7].top - 14, bottom: upper[7].bottom - 16, rot: -4 });
+    Object.assign(lower[4], { rot: -9, cx: lower[4].cx + 3 });
+    Object.assign(lower[5], { rot: 10, cx: lower[5].cx - 3, top: lower[5].top - 3 });
+    Object.assign(lower[3], { rot: 7 });
+  }
+  if (kind === 'veneers') {
+    const deltas = [0, 3, -5, -13, -9, -3, -15, -2, 2, 0];
+    upper.forEach((t, i) => {
+      t.bottom += deltas[i];
+      if (i > 1 && i < 8) t.w *= 0.9;
+    });
+    upper[3].rot = 4;
+    upper[6].rot = -3;
+  }
+  if (kind === 'bonding') upper[5].chip = true;
+  if (kind === 'implant') upper[6].missing = true;
+}
+
+const stained = before && (kind === 'whitening' || kind === 'veneers');
+const dull = before && !stained;
+const inflamed = before && kind === 'gums';
+
+const f = (n: number) => String(Math.round(n));
+
+function upperPath(t: Tooth): string {
+  const l = t.cx - t.w / 2;
+  const r = t.cx + t.w / 2;
+  const top = t.top - 30; // hidden under the gum
+  const b = t.bottom;
+  if (t.shape === 'canine') {
+    const shoulder = b - t.w * 0.4;
+    return `M${f(l)} ${top}V${f(shoulder)}Q${f(l + t.w * 0.06)} ${f(b - t.w * 0.08)} ${f(t.cx)} ${f(b)}Q${f(r - t.w * 0.06)} ${f(b - t.w * 0.08)} ${f(r)} ${f(shoulder)}V${top}Z`;
+  }
+  const rad = t.w * (t.shape === 'incisor' ? 0.22 : 0.4);
+  return `M${f(l)} ${top}V${f(b - rad)}Q${f(l)} ${f(b)} ${f(l + rad)} ${f(b)}H${f(r - rad)}Q${f(r)} ${f(b)} ${f(r)} ${f(b - rad)}V${top}Z`;
+}
+function lowerPath(t: Tooth): string {
+  const l = t.cx - t.w / 2;
+  const r = t.cx + t.w / 2;
+  const rad = t.w * 0.3;
+  const b = t.bottom + 24; // hidden under the gum
+  return `M${f(l)} ${f(b)}V${f(t.top + rad)}Q${f(l)} ${f(t.top)} ${f(l + rad)} ${f(t.top)}H${f(r - rad)}Q${f(r)} ${f(t.top)} ${f(r)} ${f(t.top + rad)}V${f(b)}Z`;
+}
+
+/** Upper gum: rounded top edge, scalloped lower edge over each tooth. */
+function upperGum(): string {
+  let d = 'M66 150C70 96 190 70 320 70S570 96 574 150';
+  for (const t of [...upper].reverse()) {
+    const l = t.cx - t.w / 2;
+    const r = t.cx + t.w / 2;
+    const papilla = t.top + (inflamed ? 24 : 15);
+    const crest = t.missing ? t.top + 12 : t.top - (inflamed ? 2 : 10);
+    d += `L${f(r)} ${f(papilla)}Q${f(t.cx)} ${f(crest)} ${f(l)} ${f(papilla)}`;
+  }
+  return `${d}Z`;
+}
+/** Lower gum: scallops rise between teeth; the band follows the smile curve. */
+function lowerGum(): string {
+  const first = lower[0];
+  let d = `M84 196L${f(first.cx - first.w / 2)} ${f(first.bottom - 14)}`;
+  for (const t of lower) {
+    const l = t.cx - t.w / 2;
+    const r = t.cx + t.w / 2;
+    d += `L${f(l)} ${f(t.bottom - 14)}Q${f(t.cx)} ${f(t.bottom + (inflamed ? 4 : 12))} ${f(r)} ${f(t.bottom - 14)}`;
+  }
+  return `${d}L556 196C560 300 450 344 320 344S80 300 84 196Z`;
+}
+
+const sparkles = [
+  { x: 506, y: 64, s: 64 },
+  { x: 120, y: 336, s: 40 },
+  { x: 590, y: 262, s: 30 },
+];
+const star = (x: number, y: number, s: number) => {
+  const k = s / 24;
+  const p = (dx: number, dy: number) => `${f(x + dx * k)} ${f(y + dy * k)}`;
+  return `M${p(0, -12)}C${p(0.9, -4.4)} ${p(3.4, -1.9)} ${p(12, 0)}C${p(3.4, 1.9)} ${p(0.9, 4.4)} ${p(0, 12)}C${p(-0.9, 4.4)} ${p(-3.4, 1.9)} ${p(-12, 0)}C${p(-3.4, -1.9)} ${p(-0.9, -4.4)} ${p(0, -12)}Z`;
+};
+---
+
+<svg class:list={['smile-art', className]} viewBox="0 0 640 400" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style={`stop-color: var(${before ? '--art-ground-warm' : '--art-ground'})`}></stop>
+      <stop offset="1" style={`stop-color: var(${before ? '--art-ground' : '--art-ground-warm'})`}></stop>
+    </linearGradient>
+    <linearGradient id={`${uid}-tooth`} x1="0" y1="0" x2="0" y2="1">
+      {
+        stained ? (
+          <>
+            <stop offset="0" stop-color="#f1e2b8" />
+            <stop offset="1" stop-color="#dcc48c" />
+          </>
+        ) : dull ? (
+          <>
+            <stop offset="0" stop-color="#fbf8f0" />
+            <stop offset="1" stop-color="#e6dfd0" />
+          </>
+        ) : (
+          <>
+            <stop offset="0" style="stop-color: var(--art-tooth)" />
+            <stop offset="1" style="stop-color: var(--art-tooth-shade)" />
+          </>
+        )
+      }
+    </linearGradient>
+    <linearGradient id={`${uid}-gum`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style={`stop-color: ${inflamed ? '#e8726b' : 'var(--art-gum)'}`}></stop>
+      <stop offset="1" style={`stop-color: ${inflamed ? '#c9443e' : 'var(--art-gum-deep)'}`}></stop>
+    </linearGradient>
+    <radialGradient id={`${uid}-orb`} cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" style="stop-color: var(--art-highlight)"></stop>
+      <stop offset="0.4" style={`stop-color: var(${before ? '--art-b-light' : '--art-a-light'})`}></stop>
+      <stop offset="1" style={`stop-color: var(${before ? '--art-b-mid' : '--art-a-mid'})`}></stop>
+    </radialGradient>
+    <radialGradient id={`${uid}-sparkle`} cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0.1" stop-color="#ffffff"></stop>
+      <stop offset="1" style="stop-color: var(--art-b-mid)"></stop>
+    </radialGradient>
+  </defs>
+
+  <rect width="640" height="400" fill={`url(#${uid}-bg)`}></rect>
+  <circle cx="584" cy="70" r="44" fill={`url(#${uid}-orb)`} opacity="0.9"></circle>
+  <circle cx="54" cy="350" r="26" fill={`url(#${uid}-orb)`} opacity="0.85"></circle>
+  <ellipse cx="320" cy="364" rx="220" ry="16" fill="rgb(0 0 0 / 0.07)"></ellipse>
+
+  <path d="M96 150H544C548 236 462 304 320 304S92 236 96 150Z" fill="#5a2a39"></path>
+
+  {
+    lower.map((t) => (
+      <path d={lowerPath(t)} fill={`url(#${uid}-tooth)`} transform={t.rot ? `rotate(${t.rot} ${f(t.cx)} ${f(t.top + 20)})` : undefined} />
+    ))
+  }
+  <path d={lowerGum()} fill={`url(#${uid}-gum)`}></path>
+
+  {
+    upper.map((t) =>
+      t.missing ? null : (
+        <g transform={t.rot ? `rotate(${t.rot} ${f(t.cx)} ${f((t.top + t.bottom) / 2)})` : undefined}>
+          <path d={upperPath(t)} fill={`url(#${uid}-tooth)`} />
+          {t.chip && <path d={`M${f(t.cx + t.w / 2 + 2)} ${f(t.bottom - 30)}L${f(t.cx + 2)} ${f(t.bottom + 2)}H${f(t.cx + t.w / 2 + 2)}Z`} fill="#5a2a39" />}
+          <rect
+            x={f(t.cx - t.w / 2 + t.w * 0.17)}
+            y={f(t.top + 14)}
+            width={f(t.w * 0.15)}
+            height={f((t.bottom - t.top) * 0.46)}
+            rx={f(t.w * 0.075)}
+            fill="#ffffff"
+            opacity={stained ? 0.3 : 0.6}
+          />
+        </g>
+      ),
+    )
+  }
+  <path d={upperGum()} fill={`url(#${uid}-gum)`}></path>
+  <path d="M132 112C190 90 252 82 320 82S450 90 508 112" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="7" stroke-linecap="round"></path>
+
+  {!before && sparkles.map((s) => <path d={star(s.x, s.y, s.s)} fill={`url(#${uid}-sparkle)`} />)}
+</svg>

@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const sections = [
+  { key: 'new-patients', title: 'New patients' },
+  { key: 'insurance', title: 'Insurance & payments' },
+  { key: 'emergencies', title: 'Emergencies' },
+  { key: 'comfort', title: 'Comfort & anxiety' },
+  { key: 'general', title: 'Visiting the studios' },
+]
+  .map((s) => ({ ...s, items: faqs.filter((f) => f.data.category === s.key).map((f) => f.data) }))
+  .filter((s) => s.items.length > 0);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions & answers', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+  faqSchema(faqs.map((f) => f.data)),
+];
+---
+
+<BaseLayout
+  title="Questions & answers"
+  description="Answers to common questions about new-patient visits, insurance, payment plans, dental emergencies, nervous patients and our studios."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="FAQ"
+    title="Good questions, <em>honest</em> answers."
+    lede="Everything people usually ask us before their first visit. Can’t find yours? Call either studio — a real person answers."
+    crumbs={[{ label: 'Questions & answers' }]}
+    art="orbs"
+  />
+
+  <div class="container section-tight faq-layout">
+    <nav class="toc" aria-label="Question topics">
+      <p class="toc-title">Topics</p>
+      <ul>
+        {
+          sections.map((s) => (
+            <li>
+              <a href={`#${s.key}`}>
+                {s.title}
+                <span class="count">{s.items.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn btn-primary call" href={`tel:${site.contact.phoneHref}`}>
+        <Icon name="phone" strokeWidth={2} />
+        <span class="tabular">{site.contact.phone}</span>
+      </a>
+    </nav>
+    <div class="groups">
+      {
+        sections.map((s) => (
+          <section id={s.key} aria-labelledby={`${s.key}-title`}>
+            <h2 id={`${s.key}-title`}>{s.title}</h2>
+            <FaqList items={s.items} />
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-s);
+  }
+  .toc-title {
+    font-size: var(--step--1);
+    font-weight: 750;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .toc ul {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .toc a:not(.btn) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-s);
+    font-weight: 650;
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+  .toc a:not(.btn):hover {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+  .count {
+    display: grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-3);
+    font-size: var(--step--2);
+    font-weight: 800;
+  }
+  .call {
+    width: 100%;
+  }
+  .groups {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .groups section {
+    scroll-margin-top: calc(var(--header-height) + var(--space-l));
+  }
+  .groups h2 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-3);
+    font-weight: 780;
+    letter-spacing: -0.03em;
+  }
+  @media (max-width: 52rem) {
+    .faq-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc {
+      position: static;
+    }
+  }
+</style>

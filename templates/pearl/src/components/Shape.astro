@@ -1,0 +1,136 @@
+---
+/**
+ * Decorative, soft-3D shapes drawn entirely with CSS gradients — glossy orbs,
+ * pills, rings and sparkles. They follow the colour preset and dark mode, are
+ * always hidden from assistive technology, and stop moving when the visitor
+ * prefers reduced motion.
+ *
+ * Position a shape from its parent with `style` (top/left/right/bottom).
+ */
+interface Props {
+  kind: 'orb' | 'pill' | 'ring' | 'sparkle';
+  /** a = brand colour, b = warm colour, pearl = iridescent white */
+  tone?: 'a' | 'b' | 'pearl';
+  /** Any CSS length, e.g. "6rem" or "clamp(4rem, 10vw, 9rem)". */
+  size: string;
+  rotate?: number;
+  motion?: 'float' | 'drift' | 'twinkle' | 'none';
+  /** Animation delay in seconds (stagger shapes so they don't move in unison). */
+  delay?: number;
+  style?: string;
+  class?: string;
+}
+const { kind, tone = 'a', size, rotate = 0, motion = 'none', delay = 0, style = '', class: className } = Astro.props;
+---
+
+<span
+  class:list={['shape', `shape-${kind}`, `tone-${tone}`, motion !== 'none' && `motion-${motion}`, className]}
+  style={`--size:${size};--rot:${rotate}deg;--delay:${-delay}s;${style}`}
+  aria-hidden="true"></span>
+
+<style>
+  .shape {
+    position: absolute;
+    display: block;
+    width: var(--size);
+    aspect-ratio: 1;
+    pointer-events: none;
+    rotate: var(--rot);
+  }
+  .tone-a {
+    --hi: var(--art-highlight);
+    --light: var(--art-a-light);
+    --mid: var(--art-a-mid);
+    --deep: var(--art-a-deep);
+  }
+  .tone-b {
+    --hi: var(--art-highlight);
+    --light: var(--art-b-light);
+    --mid: var(--art-b-mid);
+    --deep: var(--art-b-deep);
+  }
+  .tone-pearl {
+    --hi: #ffffff;
+    --light: #fbfaf7;
+    --mid: color-mix(in srgb, var(--brand-100) 55%, #f1eee9);
+    --deep: color-mix(in srgb, var(--brand-300) 40%, #a9b4b8);
+  }
+
+  .shape-orb {
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 31% 25%, var(--hi) 0 3%, color-mix(in srgb, var(--hi) 0%, transparent) 20%),
+      radial-gradient(circle at 36% 30%, var(--light) 0%, var(--mid) 46%, var(--deep) 100%);
+    box-shadow:
+      inset calc(var(--size) * -0.05) calc(var(--size) * -0.07) calc(var(--size) * 0.14) rgb(0 0 0 / 0.12),
+      0 calc(var(--size) * 0.14) calc(var(--size) * 0.24) calc(var(--size) * -0.1) hsl(var(--shadow-hsl) / 0.32);
+  }
+  .shape-pill {
+    aspect-ratio: 2.5 / 1;
+    border-radius: 999px;
+    background:
+      linear-gradient(176deg, color-mix(in srgb, var(--hi) 75%, transparent) 4%, transparent 40%),
+      linear-gradient(150deg, var(--light) 0%, var(--mid) 48%, var(--deep) 100%);
+    box-shadow:
+      inset 0 calc(var(--size) * -0.03) calc(var(--size) * 0.05) rgb(0 0 0 / 0.14),
+      0 calc(var(--size) * 0.07) calc(var(--size) * 0.12) calc(var(--size) * -0.05) hsl(var(--shadow-hsl) / 0.3);
+  }
+  .shape-ring {
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--hi) 80%, transparent) 0 6%, transparent 24%),
+      conic-gradient(from 210deg, var(--light), var(--mid) 30%, var(--deep) 55%, var(--mid) 78%, var(--light));
+    -webkit-mask: radial-gradient(circle, transparent 37%, #000 38.5%, #000 69.5%, transparent 71%);
+    mask: radial-gradient(circle, transparent 37%, #000 38.5%, #000 69.5%, transparent 71%);
+  }
+  .shape-sparkle {
+    background: radial-gradient(circle at 50% 50%, var(--hi) 0 8%, var(--light) 26%, var(--mid) 60%, var(--deep) 100%);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.9 7.6 3.4 10.1 12 12-8.6 1.9-11.1 4.4-12 12-.9-7.6-3.4-10.1-12-12 8.6-1.9 11.1-4.4 12-12Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.9 7.6 3.4 10.1 12 12-8.6 1.9-11.1 4.4-12 12-.9-7.6-3.4-10.1-12-12 8.6-1.9 11.1-4.4 12-12Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-float {
+      animation: shape-float 9s ease-in-out var(--delay) infinite;
+    }
+    .motion-drift {
+      animation: shape-drift 12s ease-in-out var(--delay) infinite;
+    }
+    .motion-twinkle {
+      animation: shape-twinkle 5s ease-in-out var(--delay) infinite;
+    }
+  }
+  @keyframes shape-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -12px;
+    }
+  }
+  @keyframes shape-drift {
+    0%,
+    100% {
+      translate: 0 0;
+      rotate: var(--rot);
+    }
+    50% {
+      translate: 8px -10px;
+      rotate: calc(var(--rot) + 8deg);
+    }
+  }
+  @keyframes shape-twinkle {
+    0%,
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+    50% {
+      scale: 0.78;
+      opacity: 0.7;
+    }
+  }
+</style>

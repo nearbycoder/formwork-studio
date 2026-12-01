@@ -1,0 +1,60 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href={url('/')}>Home</a></li>
+    {
+      items.map((item) => (
+        <li>{item.href ? <a href={url(item.href)}>{item.label}</a> : <span aria-current="page">{item.label}</span>}</li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+  }
+  .breadcrumbs li + li::before {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-inline: 0.6rem;
+    border-top: 1.75px solid currentColor;
+    border-right: 1.75px solid currentColor;
+    rotate: 45deg;
+    opacity: 0.6;
+  }
+  .breadcrumbs a {
+    display: inline-block;
+    padding-block: 0.2rem;
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+  .breadcrumbs a:hover {
+    color: var(--color-primary-text);
+    text-decoration: underline;
+  }
+  [aria-current='page'] {
+    color: var(--color-text-muted);
+  }
+</style>

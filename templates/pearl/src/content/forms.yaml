@@ -1,0 +1,25 @@
+# Downloadable patient forms. Files live in public/forms/ — replace the sample PDFs with your own.
+- id: registration
+  order: 1
+  title: New patient registration
+  description: Contact details, emergency contact and how you’d like us to keep in touch.
+  file: /forms/new-patient-registration.pdf
+  size: 1 page
+- id: health-history
+  order: 2
+  title: Health history questionnaire
+  description: Medications, allergies and medical conditions that affect dental care.
+  file: /forms/health-history.pdf
+  size: 2 pages
+- id: consent
+  order: 3
+  title: Consent & financial policy
+  description: How we plan treatment, discuss costs and handle insurance claims.
+  file: /forms/consent-and-financial-policy.pdf
+  size: 1 page
+- id: privacy-acknowledgement
+  order: 4
+  title: Privacy practices acknowledgement
+  description: Confirms you’ve been offered our Notice of Privacy Practices.
+  file: /forms/privacy-acknowledgement.pdf
+  size: 1 page

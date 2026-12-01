@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SmileArt from '../components/SmileArt.astro';
+import Shape from '../components/Shape.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+
+const links = [
+  { href: '/treatments/', label: 'Treatments & prices' },
+  { href: '/team/', label: 'Meet the team' },
+  { href: '/locations/', label: 'Find a studio' },
+  { href: '/new-patients/', label: 'New patients' },
+];
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found" aria-labelledby="nf-title">
+    <div class="copy">
+      <p class="eyebrow">Error 404</p>
+      <h1 id="nf-title" class="title-xl swoosh">This page has gone missing — <em>like a baby tooth.</em></h1>
+      <p class="lede">It may have moved, or the link may be out of date. Here are some good places to start instead.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href={url('/')}>Back to the home page</a>
+        <a class="btn btn-ghost btn-lg" href={url(site.booking.url)}>
+          <Icon name="calendar" strokeWidth={2} />
+          {site.booking.label}
+        </a>
+      </div>
+      <ul class="quick">
+        {
+          links.map((l) => (
+            <li>
+              <a href={url(l.href)}>
+                {l.label}
+                <Icon name="arrow" size="18" strokeWidth={2} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="visual">
+      <div class="art-card">
+        <SmileArt kind="implant" state="before" id="not-found" />
+      </div>
+      <Shape kind="orb" tone="a" size="5rem" style="right:-1.5rem;top:-1.5rem" motion="float" />
+      <Shape kind="sparkle" tone="b" size="2.6rem" style="left:-1rem;bottom:2rem" motion="twinkle" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-block: var(--space-2xl);
+  }
+  .copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  h1 {
+    max-width: 16ch;
+  }
+  .swoosh :global(em) {
+    white-space: normal;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .quick {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 34rem;
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .quick a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-weight: 650;
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+  .quick a:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+  .visual {
+    position: relative;
+  }
+  .art-card {
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    border: 6px solid var(--color-surface);
+    box-shadow: var(--shadow-l);
+    rotate: -2deg;
+  }
+  @media (max-width: 52rem) {
+    .not-found {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .visual {
+      max-width: 26rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .quick {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

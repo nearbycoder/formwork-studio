@@ -1,0 +1,172 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { groupHours, hoursHighlights, telHref } from '../lib/format';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import MapArt from './MapArt.astro';
+
+interface Props {
+  location: CollectionEntry<'locations'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { location, headingLevel = 'h3' } = Astro.props;
+const d = location.data;
+const Heading = headingLevel;
+const highlights = hoursHighlights(d.hours);
+const href = url(`/locations/${location.id}/`);
+---
+
+<article class="location-card card">
+  <div class="visual">
+    {
+      d.photo ? (
+        <Picture src={d.photo} alt={d.photoAlt ?? ''} widths={[480, 960]} sizes="(max-width: 50rem) 90vw, 560px" formats={['avif', 'webp']} />
+      ) : (
+        <MapArt id={location.id} />
+      )
+    }
+    <ul class="badges">
+      {
+        highlights.map((h) => (
+          <li class="chip">
+            <Icon name="clock" size="14" strokeWidth={2} />
+            {h}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="body">
+    <Heading class="name"><a href={href}>{d.name} studio</a></Heading>
+    <p class="summary">{d.summary}</p>
+    <address>
+      <Icon name="pin" size="18" />
+      <span>{d.street}, {d.locality}, {d.region} {d.postalCode}</span>
+    </address>
+    <dl class="hours">
+      {
+        groupHours(d.hours).map((g) => (
+          <div class:list={{ closed: g.closed }}>
+            <dt>{g.days}</dt>
+            <dd class="tabular">{g.hours}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="actions">
+      <a class="btn btn-primary" href={href}>
+        Studio details<span class="visually-hidden">: {d.name}</span>
+      </a>
+      <a class="btn btn-ghost" href={`tel:${telHref(d.phone)}`}>
+        <Icon name="phone" strokeWidth={2} />
+        <span class="tabular">{d.phone}</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .location-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  .visual {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 0.5rem 0.5rem 0;
+    border-radius: calc(var(--radius-l) - 0.5rem);
+    overflow: hidden;
+  }
+  .visual :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .badges {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+  }
+  .badges .chip {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-s);
+  }
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+  }
+  .name {
+    font-size: var(--step-3);
+    font-weight: 780;
+    letter-spacing: -0.03em;
+  }
+  .name a {
+    text-decoration: none;
+  }
+  .name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  address {
+    display: flex;
+    gap: 0.5rem;
+    font-style: normal;
+    font-weight: 600;
+    font-size: var(--step--1);
+  }
+  address :global(svg) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-primary-text);
+  }
+  .hours {
+    display: grid;
+    gap: 0.1rem;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius-m);
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    font-size: var(--step--1);
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: 0.2rem;
+  }
+  .hours dt {
+    font-weight: 650;
+  }
+  .hours dd {
+    font-weight: 700;
+    text-align: right;
+  }
+  .hours .closed {
+    color: var(--color-text-muted);
+  }
+  .hours .closed dd {
+    font-weight: 500;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: var(--space-2xs);
+  }
+</style>

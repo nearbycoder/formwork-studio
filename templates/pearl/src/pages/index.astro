@@ -1,0 +1,885 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroStage from '../components/HeroStage.astro';
+import StepList from '../components/StepList.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import TeamCard from '../components/TeamCard.astro';
+import TestimonialCard from '../components/TestimonialCard.astro';
+import LocationCard from '../components/LocationCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import FaqList from '../components/FaqList.astro';
+import Stars from '../components/Stars.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../lib/icons';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { DAYS, formatPrice, formatTime, fromPrice, parseHours } from '../lib/format';
+import { organizationSchema, dentistSchema } from '../lib/schema';
+
+/**
+ * "What brings you in?" tiles. Each links to a treatment by its file name
+ * (src/content/treatments/<id>.md); the price shown is that treatment's "from" price.
+ */
+const intents: { treatment: string; title: string; text: string; icon: IconName; tone: 'brand' | 'warm' | 'urgent' }[] = [
+  { treatment: 'checkup-and-clean', title: 'A checkup & clean', text: 'Exam, x-rays and a gentle clean', icon: 'mirror', tone: 'brand' },
+  { treatment: 'whitening', title: 'A brighter smile', text: 'Whitening, bonding & veneers', icon: 'sparkle', tone: 'warm' },
+  { treatment: 'clear-aligners', title: 'Straighter teeth', text: 'Clear aligners & braces', icon: 'aligner', tone: 'brand' },
+  { treatment: 'dental-implants', title: 'Replace a tooth', text: 'Implants, crowns & bridges', icon: 'implant', tone: 'warm' },
+  { treatment: 'emergency-care', title: 'Something hurts', text: 'Same-day emergency visits', icon: 'urgent', tone: 'urgent' },
+];
+const intentTiles = await Promise.all(
+  intents.map(async (intent) => {
+    const entry = await getEntry('treatments', intent.treatment);
+    return { ...intent, from: entry ? fromPrice(entry.data.prices) : undefined };
+  }),
+);
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const testimonials = (await getCollection('testimonials'))
+  .filter((t) => t.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const locations = (await getCollection('locations')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const cases = (await getCollection('cases')).filter((c) => c.data.featured).sort((a, b) => a.data.order - b.data.order);
+const leadCase = cases[0];
+const leadCaseTreatment = leadCase ? await getEntry(leadCase.data.treatment) : undefined;
+const faqs = (await getCollection('faqs')).filter((f) => ['new-patients', 'insurance', 'comfort'].includes(f.data.category));
+const homeFaqs = [...faqs].sort((a, b) => a.data.order - b.data.order).slice(0, 5);
+const plans = (await getCollection('plans')).sort((a, b) => a.data.order - b.data.order);
+const featuredPlan = plans.find((p) => p.data.featured) ?? plans[0];
+const insurers = (await getCollection('insurers')).filter((i) => i.data.network === 'in-network');
+const priceIds = ['checkup-and-clean', 'whitening', 'bonding', 'clear-aligners', 'dental-implants'];
+const priceTreatments = (await getCollection('treatments'))
+  .filter((t) => priceIds.includes(t.id))
+  .sort((a, b) => priceIds.indexOf(a.id) - priceIds.indexOf(b.id));
+
+// "Open 6 days, from 7:30am" — derived from every studio's hours.
+const openDays = DAYS.filter((d) => locations.some((l) => l.data.hours[d] !== 'closed')).length;
+const earliest = locations
+  .flatMap((l) => DAYS.map((d) => parseHours(l.data.hours[d])?.opens))
+  .filter((t): t is string => Boolean(t))
+  .sort()[0];
+
+const steps = [
+  {
+    title: 'Book in two minutes',
+    text: 'Pick a studio, a clinician and a time online — including early mornings, evenings and Saturdays.',
+  },
+  {
+    title: 'A calm, unhurried visit',
+    text: 'Noise-cancelling headphones, a ceiling screen and a dentist who shows you everything on screen as you go.',
+  },
+  {
+    title: 'Your plan, your price',
+    text: 'You get a written plan with fees and your insurance estimate before any treatment begins. No surprises.',
+  },
+];
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const strip = (node: Record<string, unknown>) => Object.fromEntries(Object.entries(node).filter(([key]) => key !== '@context'));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    strip(organizationSchema(siteUrl, absoluteUrl('/favicon.svg', Astro.site))),
+    ...locations.map((l) =>
+      strip(
+        dentistSchema(
+          { id: l.id, ...l.data },
+          { pageUrl: absoluteUrl(`/locations/${l.id}/`, Astro.site), siteUrl, image: absoluteUrl(`/og/locations/${l.id}.png`, Astro.site) },
+        ),
+      ),
+    ),
+  ],
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">New patients welcome at both Seattle studios</p>
+        <h1 id="hero-title" class="display swoosh">Dentistry that feels like a <em>deep breath.</em></h1>
+        <p class="lede">
+          Gentle checkups, beautiful cosmetic work, clear aligners and implants — in two calm studios, with prices you can see
+          before you sit down.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href={url(site.booking.url)}>
+            <Icon name="calendar" strokeWidth={2} />
+            {site.booking.label}
+          </a>
+          <a class="btn btn-ghost btn-lg" href={url('/treatments/')}>
+            Explore treatments
+            <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+          </a>
+        </div>
+        <ul class="trust">
+          {
+            site.rating.show && (
+              <li>
+                <Stars rating={5} size="16px" />
+                <span>
+                  <strong>{site.rating.value}</strong> from {site.rating.count} {site.rating.source}
+                </span>
+              </li>
+            )
+          }
+          <li>
+            <Icon name="shield" size="18" strokeWidth={2} class="trust-icon" />
+            <span>In network with {insurers.length} major PPO plans</span>
+          </li>
+          <li>
+            <Icon name="clock" size="18" strokeWidth={2} class="trust-icon" />
+            <span>Open {openDays} days{earliest && <>, from {formatTime(earliest)}</>}</span>
+          </li>
+        </ul>
+      </div>
+      <HeroStage />
+    </div>
+  </section>
+
+  <section class="section intents-section" aria-labelledby="intent-title">
+    <div class="container">
+      <div class="section-head center">
+        <div>
+          <p class="eyebrow eyebrow-brand">Start here</p>
+          <h2 id="intent-title">What brings you in?</h2>
+        </div>
+      </div>
+      <ul class="intents">
+        {
+          intentTiles.map((tile) => (
+            <li>
+              <a class:list={['intent', `tone-${tile.tone}`]} href={url(`/treatments/${tile.treatment}/`)}>
+                <span class="intent-icon">
+                  <Icon name={tile.icon} size="28" strokeWidth={1.8} />
+                </span>
+                <span class="intent-title">{tile.title}</span>
+                <span class="intent-text">{tile.text}</span>
+                {tile.from !== undefined && <span class="intent-price">From {formatPrice(tile.from)}</span>}
+                <span class="intent-go" aria-hidden="true">
+                  <Icon name="arrow" size="18" strokeWidth={2.2} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="center-link">
+        <a class="link-arrow" href={url('/treatments/')}>Browse all treatments and prices <Icon name="arrow" strokeWidth={2} /></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section band how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">A visit, the Seaglass way.</h2>
+        </div>
+        <a class="btn btn-ghost" href={url('/new-patients/')}>
+          What to expect as a new patient
+          <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+        </a>
+      </div>
+      <StepList steps={steps} />
+    </div>
+  </section>
+
+  {
+    leadCase && (
+      <section class="section" aria-labelledby="results-title">
+        <div class="container results">
+          <div class="results-copy">
+            <p class="eyebrow">Smile gallery</p>
+            <h2 id="results-title" class="title-l swoosh">
+              Small changes, <em>big</em> confidence.
+            </h2>
+            <p class="lede">
+              From a single chipped tooth to a full smile makeover, every plan starts with a preview — so you see the result
+              before you commit.
+            </p>
+            <ul class="case-list">
+              {cases.map((c, i) => (
+                <li class:list={{ current: i === 0 }}>
+                  <a href={url(`/smile-gallery/#case-${c.id}`)}>
+                    <span class="case-dot" aria-hidden="true" />
+                    <span class="case-text">
+                      <span class="case-title">{c.data.title}</span>
+                      <span class="case-meta">{c.data.duration}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="btn btn-primary" href={url('/smile-gallery/')}>
+              See the smile gallery
+              <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+            </a>
+          </div>
+          <div class="results-visual">
+            <BeforeAfter id={`home-${leadCase.id}`} label={leadCase.data.title} art={leadCase.data.art} before={leadCase.data.before} after={leadCase.data.after} beforeAlt={leadCase.data.beforeAlt} afterAlt={leadCase.data.afterAlt} start={45}>
+              <figcaption class="ba-caption">
+                <span class="chip">{leadCaseTreatment?.data.title}</span>
+                <span>{leadCase.data.summary}</span>
+              </figcaption>
+            </BeforeAfter>
+            <p class="fineprint">{site.legal.results}</p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section band band-warm pricing" aria-labelledby="pricing-title">
+    <div class="container pricing-grid">
+      <div class="pricing-copy">
+        <p class="eyebrow">Transparent pricing</p>
+        <h2 id="pricing-title" class="title-l">Prices on the menu, not in the small print.</h2>
+        <p class="lede">
+          Every treatment page lists what it costs. We’re in network with most PPO plans, and we’ll file your claim either way.
+        </p>
+        <ul class="price-chips">
+          {
+            priceTreatments.map((t) => (
+              <li>
+                <a href={url(`/treatments/${t.id}/`)}>
+                  <span>{t.data.title}</span>
+                  <strong class="tabular">from {formatPrice(fromPrice(t.data.prices))}</strong>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="link-arrow" href={url('/pricing/')}>Insurance, price list &amp; payment plans <Icon name="arrow" strokeWidth={2} /></a>
+      </div>
+      {
+        featuredPlan && (
+          <aside class="member card" aria-labelledby="member-title">
+            <p class="chip chip-warm">No insurance? No problem.</p>
+            <h3 id="member-title">
+              Seaglass {featuredPlan.data.name} membership
+            </h3>
+            <p class="member-price">
+              <span class="tabular">{formatPrice(featuredPlan.data.monthly)}</span>
+              <span>/ month</span>
+            </p>
+            <ul>
+              {featuredPlan.data.includes.map((item) => (
+                <li>
+                  <Icon name="check" size="18" strokeWidth={2.4} />
+                  {item}
+                </li>
+              ))}
+              <li>
+                <Icon name="sparkle" size="18" />
+                {featuredPlan.data.discount}
+              </li>
+            </ul>
+            <a class="btn btn-primary" href={url('/pricing/#membership')}>
+              Compare membership plans
+            </a>
+          </aside>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="team-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow eyebrow-brand">Your team</p>
+          <h2 id="team-title">The people you’ll actually see.</h2>
+          <p>Dentists, specialists and hygienists who take their time — and speak nine languages between them.</p>
+        </div>
+        <a class="btn btn-ghost" href={url('/team/')}>
+          Meet the whole team
+          <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+        </a>
+      </div>
+      <ul class="team-row">
+        {
+          team.slice(0, 4).map((person) => (
+            <li>
+              <TeamCard person={person} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    testimonials.length > 0 && (
+      <section class="section reviews" aria-labelledby="reviews-title">
+        <div class="container">
+          <div class="section-head center">
+            <div>
+              <p class="eyebrow">Patient reviews</p>
+              <h2 id="reviews-title">Kind words from real chairs.</h2>
+              {site.rating.show && (
+                <p class="rating-line">
+                  <Stars rating={5} />
+                  <span>
+                    <strong>{site.rating.value}</strong> average from {site.rating.count} {site.rating.source}
+                  </span>
+                </p>
+              )}
+            </div>
+          </div>
+          <div class="review-grid">
+            {testimonials.map((t, i) => (
+              <TestimonialCard testimonial={t} tone={i === 0 ? 'tint' : i === 2 ? 'warm' : 'plain'} />
+            ))}
+          </div>
+          <p class="fineprint center">{site.legal.reviews}</p>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="locations-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow eyebrow-brand">Locations</p>
+          <h2 id="locations-title">Two studios, one standard of calm.</h2>
+        </div>
+        <a class="btn btn-ghost" href={url('/locations/')}>
+          Parking, transit &amp; access
+          <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+        </a>
+      </div>
+      <div class="location-grid">
+        {locations.map((l) => <LocationCard location={l} />)}
+      </div>
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section" aria-labelledby="journal-title">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">The Journal</p>
+              <h2 id="journal-title">Straight answers, kindly given.</h2>
+            </div>
+            <a class="btn btn-ghost" href={url('/journal/')}>
+              Read the journal
+              <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+            </a>
+          </div>
+          <div class="grid-auto" style="--min: 18rem">
+            {posts.map((p, i) => (
+              <ArticleCard post={p} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="container faq-grid">
+      <div class="faq-intro">
+        <p class="eyebrow eyebrow-brand">Questions</p>
+        <h2 id="faq-title" class="title-l">Good questions, honest answers.</h2>
+        <p class="lede">Can’t see yours? Call either studio — a real person answers, usually on the second ring.</p>
+        <div class="faq-actions">
+          <a class="btn btn-ghost" href={url('/faq/')}>
+            All questions &amp; answers
+            <Icon name="arrow" class="icon-arrow" strokeWidth={2} />
+          </a>
+          <a class="btn btn-ghost" href={`tel:${site.contact.phoneHref}`}>
+            <Icon name="phone" strokeWidth={2} />
+            <span class="tabular">{site.contact.phone}</span>
+          </a>
+        </div>
+      </div>
+      <FaqList items={homeFaqs.map((f) => f.data)} openFirst />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero ------------------------------------------------------------------- */
+  .hero {
+    position: relative;
+    margin-top: calc(-1 * var(--header-height) - 0.75rem);
+    padding-top: calc(var(--header-height) + 0.75rem + var(--space-xl));
+    padding-bottom: var(--space-2xl);
+    border-radius: 0 0 clamp(28px, 4vw, 48px) clamp(28px, 4vw, 48px);
+    background:
+      radial-gradient(60% 80% at 0% 0%, color-mix(in srgb, var(--brand-100) 85%, transparent), transparent 70%),
+      radial-gradient(50% 60% at 100% 100%, color-mix(in srgb, var(--warm-100) 85%, transparent), transparent 70%),
+      var(--color-surface-2);
+    overflow: hidden;
+  }
+  :global([data-theme='dark']) .hero {
+    background:
+      radial-gradient(60% 80% at 0% 0%, color-mix(in srgb, var(--brand-800) 45%, transparent), transparent 70%),
+      radial-gradient(50% 60% at 100% 100%, color-mix(in srgb, var(--warm-500) 12%, transparent), transparent 70%),
+      var(--color-bg);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .hero-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  .hero h1 {
+    max-width: 12ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .trust li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .trust :global(.trust-icon) {
+    color: var(--color-primary-text);
+  }
+  .trust strong {
+    color: var(--color-text);
+  }
+
+  /* Intent tiles ---------------------------------------------------------- */
+  .intents {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .intent {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    height: 100%;
+    padding: var(--space-m) var(--space-s) var(--space-m) var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-surface);
+    border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+    box-shadow: var(--shadow-s);
+    text-decoration: none;
+    transition:
+      transform var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out),
+      background-color var(--duration) var(--ease-out);
+  }
+  .intent:hover {
+    color: inherit;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-l);
+  }
+  .intent-icon {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-bottom: var(--space-xs);
+    border-radius: 50%;
+    color: var(--brand-900);
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.95) 0 8%, transparent 38%),
+      radial-gradient(circle at 50% 50%, var(--brand-100), var(--brand-200) 70%, var(--brand-300));
+    box-shadow: 0 10px 20px -10px hsl(var(--shadow-hsl) / 0.5);
+    transition: rotate var(--duration) var(--ease-spring);
+  }
+  .tone-warm .intent-icon,
+  .tone-urgent .intent-icon {
+    color: var(--warm-800);
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.95) 0 8%, transparent 38%),
+      radial-gradient(circle at 50% 50%, var(--warm-100), var(--warm-200) 70%, var(--warm-300));
+  }
+  .intent:hover .intent-icon {
+    rotate: -10deg;
+  }
+  .intent-title {
+    font-size: var(--step-1);
+    font-weight: 780;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .intent-text {
+    flex: 1;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .intent-price {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    font-weight: 750;
+    color: var(--color-primary-text);
+  }
+  .tone-urgent {
+    background: var(--color-bg-warm);
+    border-color: color-mix(in srgb, var(--color-secondary) 45%, transparent);
+  }
+  .tone-urgent .intent-price {
+    color: var(--color-secondary-text);
+  }
+  .intent-go {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-s);
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--color-surface-3);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      translate var(--duration) var(--ease-spring);
+  }
+  .intent:hover .intent-go {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    translate: 2px 0;
+  }
+  .center-link {
+    margin-top: var(--space-l);
+    text-align: center;
+  }
+
+  /* How it works ---------------------------------------------------------- */
+  .how {
+    padding-block: var(--space-2xl);
+  }
+
+  /* Results --------------------------------------------------------------- */
+  .results {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .results-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .case-list {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    margin-block: var(--space-2xs) var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+  .case-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      translate var(--duration) var(--ease-spring);
+  }
+  .case-list a:hover {
+    color: inherit;
+    border-color: var(--color-border-strong);
+    translate: 4px 0;
+  }
+  .case-list .current a {
+    border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+    box-shadow: var(--shadow-s);
+  }
+  .case-text {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 0.75rem;
+    flex: 1;
+  }
+  .case-dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-border-strong);
+  }
+  .current .case-dot {
+    background: radial-gradient(circle at 32% 28%, #fff 0 12%, var(--art-a-mid) 50%, var(--art-a-deep));
+  }
+  .case-title {
+    font-weight: 650;
+    font-size: var(--step--1);
+  }
+  .case-meta {
+    font-size: var(--step--2);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+  .results-visual {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .ba-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+
+  /* Pricing --------------------------------------------------------------- */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .pricing-copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .price-chips {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 34rem;
+    margin-block: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+  .price-chips a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding: 0.75rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+    font-size: var(--step--1);
+    font-weight: 650;
+    text-decoration: none;
+    transition:
+      translate var(--duration) var(--ease-spring),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .price-chips a:hover {
+    translate: 4px 0;
+    box-shadow: var(--shadow-m);
+    color: inherit;
+  }
+  .price-chips strong {
+    color: var(--color-primary-text);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .member {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    box-shadow: var(--shadow-l);
+  }
+  .member h3 {
+    font-size: var(--step-2);
+    font-weight: 780;
+    letter-spacing: -0.02em;
+  }
+  .member-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    color: var(--color-text-muted);
+    font-weight: 650;
+  }
+  .member-price .tabular {
+    font-size: var(--step-5);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-text);
+  }
+  .member ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-block: var(--space-2xs) var(--space-xs);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .member li {
+    display: flex;
+    gap: 0.55rem;
+  }
+  .member li :global(svg) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-primary-text);
+  }
+
+  /* Team ------------------------------------------------------------------- */
+  .team-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Reviews ---------------------------------------------------------------- */
+  .rating-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .fineprint.center {
+    margin-top: var(--space-m);
+    text-align: center;
+  }
+
+  /* Locations -------------------------------------------------------------- */
+  .location-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+
+  /* FAQ -------------------------------------------------------------------- */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-intro {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+  }
+  .faq-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Responsive ------------------------------------------------------------- */
+  @media (max-width: 72rem) {
+    .intents {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .intents li {
+      grid-column: span 2;
+    }
+    .intents li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+    .team-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 60rem) {
+    .hero-grid,
+    .results,
+    .pricing-grid,
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .faq-intro {
+      position: static;
+    }
+    .review-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 40rem;
+      margin-inline: auto;
+    }
+    .location-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .intents {
+      grid-template-columns: 1fr;
+    }
+    .intents li,
+    .intents li:nth-child(n + 4) {
+      grid-column: auto;
+    }
+    .intent {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'icon title'
+        'icon text'
+        'icon price';
+      column-gap: var(--space-s);
+      padding: var(--space-s) 3.5rem var(--space-s) var(--space-s);
+    }
+    .intent-icon {
+      grid-area: icon;
+      margin: 0;
+      align-self: center;
+    }
+    .intent-title {
+      grid-area: title;
+    }
+    .intent-text {
+      grid-area: text;
+    }
+    .intent-price {
+      grid-area: price;
+      margin-top: 0.15rem;
+    }
+    .intent-go {
+      top: 50%;
+      translate: 0 -50%;
+    }
+    .intent:hover .intent-go {
+      translate: 2px -50%;
+    }
+    .team-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+  }
+</style>
