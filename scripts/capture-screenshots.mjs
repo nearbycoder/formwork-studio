@@ -56,10 +56,10 @@ for (const t of templates.filter((t) => only.length === 0 || only.includes(t.slu
     await page.evaluate(async () => {
       await document.fonts.ready;
       for (let y = 0; y < document.body.scrollHeight; y += 500) {
-        window.scrollTo(0, y);
+        window.scrollTo({ top: y, behavior: 'instant' });
         await new Promise((r) => setTimeout(r, 25));
       }
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     });
     await page.waitForTimeout(250);
     const full = await page.evaluate(() => document.documentElement.scrollHeight);

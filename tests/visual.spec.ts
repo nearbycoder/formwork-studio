@@ -11,12 +11,14 @@ const VIEWPORTS = [
 async function settle(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    // Trigger lazy images, then return to the top.
+    // Trigger lazy images, then return to the top. Scroll instantly: most templates set
+    // `scroll-behavior: smooth`, and a smooth scroll still running on a long page shifts
+    // full-page screenshots between captures.
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
-      window.scrollTo(0, y);
+      window.scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 30));
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     // Wait for visible images only (lazy images hidden by CSS never load), at most 5 s.
     const pending = [...document.images].filter((img) => !img.complete && img.getClientRects().length > 0);
     await Promise.race([

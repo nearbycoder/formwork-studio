@@ -66,6 +66,11 @@ each template/storefront/service has its own `package.json`.
 cd templates/precedent && npm install && npm run dev
 cd storefront && npm install && npm run dev            # http://localhost:4930/formwork/
 
+# every template + the store at once (from the repo root)
+node scripts/each.mjs install                          # npm ci in each project
+node scripts/each.mjs build                            # npm run build in each project
+node scripts/each.mjs check                            # astro check in each project
+
 # quality gates (from the repo root, after building the sites)
 node scripts/check-links.mjs                           # internal links, anchors, OG images
 node scripts/check-css.mjs                             # CSS constructs browsers drop
