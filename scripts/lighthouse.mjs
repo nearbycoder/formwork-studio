@@ -31,9 +31,9 @@ if (!process.env.CHROME_PATH) {
   if (existsSync(mac)) process.env.CHROME_PATH = mac;
 }
 
-// Each site gets a fixed port (4970 + registry index) so parallel runs don't collide.
+// Each site gets a fixed port (4960 + registry index) so parallel runs don't collide.
 const sites = [...templates, storefront]
-  .map((s, i) => ({ ...s, port: 4970 + i }))
+  .map((s, i) => ({ ...s, port: 4960 + i }))
   .filter((s) => only.length === 0 || only.includes(s.slug));
 let failures = 0;
 

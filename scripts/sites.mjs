@@ -16,6 +16,14 @@ const TEMPLATE_META = [
   { slug: 'pearl', name: 'Pearl', niche: 'Dental & specialty clinics' },
   { slug: 'datum', name: 'Datum', niche: 'Architects & interior designers' },
   { slug: 'hearth', name: 'Hearth', niche: 'Therapists & coaches' },
+  { slug: 'compound', name: 'Compound', niche: 'Wealth & financial advisors' },
+  { slug: 'fetch', name: 'Fetch', niche: 'Veterinary & pet care' },
+  { slug: 'postcard', name: 'Postcard', niche: 'Boutique hotels & inns' },
+  { slug: 'satin', name: 'Satin', niche: 'Med spas & aesthetic clinics' },
+  { slug: 'mise', name: 'Mise', niche: 'Restaurants, wine bars & cafés' },
+  { slug: 'kernel', name: 'Kernel', niche: 'Developer tools & AI startups' },
+  { slug: 'gilded', name: 'Gilded', niche: 'Wedding & event venues' },
+  { slug: 'cask', name: 'Cask', niche: 'Breweries, distilleries & wineries' },
 ];
 
 /**

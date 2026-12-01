@@ -24,7 +24,7 @@ const shots = [
 ];
 
 const browser = await chromium.launch();
-let port = 4960;
+const port = 4995; // one server at a time
 for (const t of templates.filter((t) => only.length === 0 || only.includes(t.slug))) {
   const dist = path.resolve(t.dir, 'dist');
   if (!existsSync(path.join(dist, 'index.html'))) {
@@ -51,7 +51,6 @@ for (const t of templates.filter((t) => only.length === 0 || only.includes(t.slu
     console.log(`✓ ${path.relative(process.cwd(), file)} (${shot.width}×${Math.min(full, shot.maxHeight)})`);
     await context.close();
   }
-  server.close();
-  port++;
+  await new Promise((r) => server.close(r));
 }
 await browser.close();

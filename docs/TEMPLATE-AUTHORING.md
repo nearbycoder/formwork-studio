@@ -8,6 +8,26 @@ and sold as-is, so it must build on its own with `npm ci && npm run build`.
 before starting a new template and follow its architecture exactly; only the
 design, content and niche features should differ.
 
+## The collection (keep every template distinct)
+
+| # | Template | Niche | Look | Type |
+| --- | --- | --- | --- | --- |
+| 1 | Precedent | Law firms | Broadsheet newspaper, oxblood | Newsreader + Schibsted Grotesk |
+| 2 | Pearl | Dental clinics | Glossy 3D consumer health, teal/coral | Plus Jakarta Sans |
+| 3 | Datum | Architects | Drawing sheets, concrete + international orange | Inter Tight + IBM Plex Mono |
+| 4 | Hearth | Therapists | Warm organic illustration, clay/plum | Fraunces + Figtree |
+| 5 | Compound | Wealth advisors | Swiss private bank, forest green + brass, charts | Hanken Grotesk + DM Mono |
+| 6 | Fetch | Vets & pet care | Playful flat-bold primaries, chunky outlines | Fredoka + Nunito Sans |
+| 7 | Postcard | Boutique hotels | Mid-century travel poster, sunset palette, grain | Big Shoulders Display + DM Serif Text |
+| 8 | Satin | Med spas | Quiet luxury, blush/pearl, satin gradients | Bodoni Moda + Jost |
+| 9 | Mise | Restaurants | Risograph zine, fluoro two-colour overprint | Bricolage Grotesque + Courier Prime |
+| 10 | Kernel | Dev tools / AI | Dark terminal, neon glow, code-first | Geist + Geist Mono |
+| 11 | Gilded | Event venues | Art deco, black/gold/emerald, geometric ornament | Limelight or Poiret One (display) + Josefin Sans |
+| 12 | Cask | Breweries & wineries | Vintage label & letterpress, kraft paper, engraving | Rye or Alfa Slab One + Crimson Pro |
+
+No two templates may share a typeface, palette family or layout language. The
+storefront itself uses Archivo, Instrument Serif and JetBrains Mono.
+
 ## Product bar
 
 A buyer pays $49–$99. Every template must be:
@@ -62,6 +82,9 @@ errors, `role="status"` live region).
 - The compiler is stricter: close every tag, don't nest block elements in `<p>`.
 - Don't create `src/fetch.ts` (reserved for Astro's advanced routing).
 - Keep `compressHTML: true` (Astro 7's default `'jsx'` mode strips spaces between inline elements).
+- **Never fade text in or out on load or scroll** (opacity animations on anything that
+  contains text). axe and Lighthouse measure contrast mid-animation and fail it. Move,
+  scale or clip instead.
 - **Scroll-driven animations:** never put `animation-timeline` in the same rule as the
   `animation` shorthand. The CSS minifier folds them into `animation: … scroll(root)`, a form
   Chrome rejects, so the animation silently disappears. Put the timeline in a separate, more
@@ -95,8 +118,8 @@ cd templates/<slug> && npm install && npm run build && npx astro check
 # from the repo root:
 node scripts/check-links.mjs                               # all built sites; must print ✓ for yours
 node scripts/lighthouse.mjs <slug>                          # Lighthouse CI, asserts ≥ 0.95 ×4 categories
-SITES=<slug> npx playwright test --project=visual          # visual + overflow + axe + console errors
-SITES=<slug> npx playwright test --project=visual --update-snapshots   # (re)record baselines once the design is final
+SITES=<slug> npx playwright test --project=visual --output=test-results/<slug>                       # visual + overflow + axe + console errors
+SITES=<slug> npx playwright test --project=visual --output=test-results/<slug> --update-snapshots    # (re)record baselines once the design is final
 node scripts/shoot.mjs <out-dir> http://127.0.0.1:<port>/ --widths 390,820,1440 [--dark] [--full]   # screenshots for your own review
 node scripts/serve-static.mjs templates/<slug>/dist --port <port>   # serve a build
 ```
@@ -108,8 +131,14 @@ List the pages to test in `qa/<slug>.json`:
 ```
 
 `"/missing-page/"` checks the 404 page. Playwright serves site *n* of the
-registry on port 4980+n and Lighthouse on 4970+n, so templates never collide.
-Always pass `SITES=<slug>` to Playwright when several people are working.
+registry (`scripts/sites.mjs`) on port 4980+n and Lighthouse on 4960+n, so
+templates never collide. When several people are working, always pass
+`SITES=<slug>` **and** `--output=test-results/<slug>` to Playwright (a shared
+`test-results/` folder gets wiped by other runs).
+
+Lighthouse performance can dip while many builds and browsers run at once. If a
+page scores below 95 on performance only, re-run with `--runs 3` (median) before
+optimising; final scores are re-measured sequentially before release.
 
 ## Template docs outline
 
