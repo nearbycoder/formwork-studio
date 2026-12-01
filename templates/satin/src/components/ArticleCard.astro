@@ -1,0 +1,136 @@
+---
+/**
+ * Journal article card with cover art. `variant="lead"` sets it large and
+ * side by side for the top story.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { url } from '../lib/url';
+import { formatDate, isoDate, readingTime } from '../lib/format';
+import Art from './Art.astro';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  variant?: 'default' | 'lead';
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, variant = 'default', headingLevel: Heading = 'h3' } = Astro.props;
+const d = post.data;
+---
+
+<article class:list={['acard', `acard-${variant}`]}>
+  <div class="acard-media">
+    {
+      d.cover ? (
+        <Picture
+          src={d.cover}
+          alt={d.coverAlt ?? ''}
+          widths={[480, 960]}
+          sizes={variant === 'lead' ? '(max-width: 52rem) 92vw, 640px' : '(max-width: 40rem) 92vw, 420px'}
+          formats={['avif', 'webp']}
+        />
+      ) : (
+        <Art motif={d.art} seed={post.id} ratio={variant === 'lead' ? '4 / 5' : '3 / 2'} />
+      )
+    }
+  </div>
+  <div class="acard-copy">
+    <p class="eyebrow eyebrow-accent">{d.category}</p>
+    <Heading class="acard-title">
+      <a href={url(`/journal/${post.id}/`)}>{d.title}</a>
+    </Heading>
+    <p class="acard-dek">{d.description}</p>
+    <p class="meta acard-meta">
+      <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime(post.body)} min read</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .acard {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .acard-media {
+    overflow: hidden;
+  }
+  .acard-media :global(.art),
+  .acard-media :global(img) {
+    transition: transform var(--duration-slow) var(--ease-silk);
+  }
+  .acard-media :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .acard:hover .acard-media :global(.art),
+  .acard:hover .acard-media :global(img) {
+    transform: scale(1.04);
+  }
+  .acard-copy {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .acard-title {
+    font-size: var(--step-2);
+    line-height: var(--leading-tight);
+  }
+  .acard-title a {
+    text-decoration: none;
+  }
+  .acard-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .acard:hover .acard-title a {
+    color: var(--color-accent);
+  }
+  .acard-title a:focus-visible {
+    outline: none;
+  }
+  .acard-title a:focus-visible::after {
+    outline: 1.5px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+  .acard-dek {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .acard-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-top: var(--space-3xs);
+  }
+
+  .acard-lead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .acard-lead .acard-media :global(img) {
+    aspect-ratio: 4 / 5;
+  }
+  .acard-lead .acard-title {
+    font-size: var(--step-5);
+    line-height: 1.02;
+  }
+  .acard-lead .acard-dek {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    max-width: 40ch;
+  }
+  @media (max-width: 52rem) {
+    .acard-lead {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+  }
+</style>

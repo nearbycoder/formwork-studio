@@ -1,0 +1,88 @@
+---
+/**
+ * Interior page header: breadcrumbs, a tiny-caps eyebrow, a large Bodoni
+ * title and an italic dek, set asymmetrically like a magazine opener. Pass
+ * `art` to add a generated still life on the right.
+ */
+import type { Motif } from '../lib/art';
+import Art from './Art.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  eyebrow: string;
+  /** May contain <em> for an italic accent. */
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+  art?: { motif: Motif; seed?: string; label?: string };
+}
+const { eyebrow, title, lede, crumbs, art } = Astro.props;
+---
+
+<header class:list={['page-header container', { 'has-art': art }]}>
+  {crumbs && <Breadcrumbs items={crumbs} class="crumbs" />}
+  <div class="copy">
+    <p class="eyebrow eyebrow-rule">{eyebrow}</p>
+    <h1 class="display" set:html={title} />
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  {
+    art && (
+      <div class="art-col">
+        <Art motif={art.motif} seed={art.seed} label={art.label} ratio="4 / 5" animate />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--space-2xl);
+    align-items: end;
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .page-header :global(.crumbs) {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-xl);
+  }
+  .copy {
+    grid-column: 1;
+  }
+  .page-header:not(.has-art) .copy {
+    grid-column: 1 / -1;
+  }
+  h1 {
+    margin-top: var(--space-m);
+    font-size: var(--display-xl);
+    max-width: 13ch;
+  }
+  h1 :global(em) {
+    color: var(--color-accent);
+  }
+  .lede {
+    margin-top: var(--space-m);
+    max-width: 36ch;
+  }
+  .art-col {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: calc(-1 * var(--space-l));
+  }
+  @media (max-width: 52rem) {
+    .page-header {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .art-col {
+      grid-column: 1;
+      grid-row: auto;
+      width: min(70%, 20rem);
+      justify-self: end;
+      margin-top: var(--space-l);
+      order: 3;
+    }
+  }
+</style>

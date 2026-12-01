@@ -1,0 +1,358 @@
+/* ==========================================================================
+   Satin — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --art-*,
+   --font-*, --step-*, --space-*), so re-theming the site is a matter of
+   editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode (default "blush" preset)
+   3. Dark mode         [data-theme="dark"] — "after dark": champagne on espresso
+   4. Colour presets    [data-preset="sage-silk" | "noir"] overrides
+   5. Type, space, layout, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  /* Pearl & nude grounds */
+  --pearl-0: #fffcfa;
+  --pearl-50: #fbf7f3;
+  --pearl-100: #f7f0ea;
+  --pearl-200: #efe3db;
+  --pearl-300: #e2d0c5;
+  /* Blush */
+  --blush-100: #f3e2da;
+  --blush-200: #ebcfc3;
+  --blush-300: #dfb7a8;
+  --blush-400: #cf9d8c;
+  --blush-500: #b98070;
+  --rose-600: #8c4a3f;
+  --rose-700: #713a31;
+  /* Espresso ink */
+  --espresso-950: #1d1310;
+  --espresso-900: #261915;
+  --espresso-800: #35241e;
+  --espresso-700: #4b362d;
+  --espresso-600: #694f45;
+  --espresso-500: #8a6c60;
+  /* Champagne */
+  --champagne-50: #f6ecdd;
+  --champagne-100: #ecdcc3;
+  --champagne-200: #dcc6a4;
+  --champagne-300: #d6b98a;
+  --champagne-400: #c4a26e;
+  /* After dark */
+  --night-950: #120c0a;
+  --night-900: #1a1210;
+  --night-850: #201714;
+  --night-800: #281d19;
+  --night-700: #3a2b25;
+  --night-600: #554036;
+  /* Sage silk */
+  --sage-50: #f5f5f0;
+  --sage-100: #eeefe8;
+  --sage-200: #e2e5da;
+  --sage-300: #cdd3c4;
+  --sage-600: #4b5c4a;
+  --sage-700: #3a4a39;
+  --sage-200-dark: #b9cbb0;
+  --sage-100-dark: #d3e0cb;
+  /* Noir */
+  --ivory-50: #faf9f7;
+  --ivory-100: #f4f2ef;
+  --ivory-200: #e9e6e2;
+  --ivory-300: #d6d1cc;
+  --jet-950: #0b0a0a;
+  --jet-900: #121111;
+  --jet-800: #1c1a1a;
+  --jet-700: #2c2928;
+  --platinum: #d9d3cb;
+
+  /* 2. Semantic tokens (light) --------------------------------------------- */
+  --color-bg: var(--pearl-100);
+  --color-bg-raised: var(--pearl-0);
+  --color-bg-sunken: var(--pearl-200);
+  --color-bg-tint: var(--blush-100);
+  --color-text: var(--espresso-900);
+  --color-text-soft: var(--espresso-700);
+  --color-text-muted: var(--espresso-600);
+  /* Large decorative type only (≥ 3:1 for large text). */
+  --color-text-faint: var(--espresso-500);
+  --color-rule: var(--espresso-900);
+  --color-rule-soft: var(--pearl-300);
+  --color-accent: var(--rose-600);
+  --color-accent-hover: var(--rose-700);
+  --color-accent-soft: var(--blush-200);
+  --color-button: var(--espresso-900);
+  --color-button-hover: var(--rose-700);
+  --color-on-button: var(--pearl-50);
+  --color-focus: var(--rose-600);
+  --color-selection: var(--blush-200);
+  --color-ok: #2f5d3c;
+  --color-error: #9b2f25;
+
+  /* Generated art (satin, droplets, pearls, petals). */
+  --art-base: #ecd6cc;
+  --art-shade: #bf8a7a;
+  --art-mid: #ddb8aa;
+  --art-light: #f3e0d7;
+  --art-sheen: #fffaf6;
+  --art-ink: #6e4337;
+  --art-pearl-hi: #ffffff;
+  --art-pearl: #f5ebe5;
+  --art-pearl-lo: #c6ab9f;
+  --art-iri-1: #ffd6e1;
+  --art-iri-2: #d4eee6;
+  --art-iri-3: #e2dafc;
+  --art-petal-deep: #c4857a;
+  --art-petal: #ebc7bc;
+  --art-petal-hi: #fdf0ea;
+  --art-spot: #9c6a52;
+  --art-flush: #d9786d;
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-bodoni), Didot, 'Bodoni 72', Georgia, serif;
+  --font-text: var(--font-jost), Futura, 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: var(--font-jost), Futura, 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Fluid type scale, 320px → 1440px viewports. */
+  --step--2: clamp(0.6875rem, 0.6696rem + 0.0893vw, 0.75rem);
+  --step--1: clamp(0.8125rem, 0.7946rem + 0.0893vw, 0.875rem);
+  --step-0: clamp(1rem, 0.9643rem + 0.1786vw, 1.125rem);
+  --step-1: clamp(1.1875rem, 1.1339rem + 0.2679vw, 1.375rem);
+  --step-2: clamp(1.4375rem, 1.3482rem + 0.4464vw, 1.75rem);
+  --step-3: clamp(1.75rem, 1.5714rem + 0.8929vw, 2.375rem);
+  --step-4: clamp(2.125rem, 1.8036rem + 1.6071vw, 3.25rem);
+  --step-5: clamp(2.5rem, 1.9286rem + 2.8571vw, 4.5rem);
+  --step-6: clamp(2.875rem, 1.9821rem + 4.4643vw, 6rem);
+  --step-7: clamp(3.25rem, 1.8929rem + 6.7857vw, 8rem);
+  --step-8: clamp(3.5rem, 1.5rem + 10vw, 10.5rem);
+  /* Display sizes capped by the viewport so long words never overflow a phone. */
+  --display-xl: min(var(--step-7), 11.5vw);
+  --display-l: min(var(--step-6), 10vw);
+
+  --leading-display: 0.96;
+  --leading-tight: 1.06;
+  --leading-snug: 1.22;
+  --leading-normal: 1.65;
+  /* Wide-tracked tiny capitals. */
+  --tracking-caps: 0.28em;
+  --tracking-caps-wide: 0.42em;
+  --weight-text: 380;
+  --weight-strong: 520;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.2321rem + 0.0893vw, 0.3125rem);
+  --space-2xs: clamp(0.5rem, 0.4643rem + 0.1786vw, 0.625rem);
+  --space-xs: clamp(0.75rem, 0.7143rem + 0.1786vw, 0.875rem);
+  --space-s: clamp(1rem, 0.9286rem + 0.3571vw, 1.25rem);
+  --space-m: clamp(1.5rem, 1.3929rem + 0.5357vw, 1.875rem);
+  --space-l: clamp(2rem, 1.8571rem + 0.7143vw, 2.5rem);
+  --space-xl: clamp(3rem, 2.7143rem + 1.4286vw, 4rem);
+  --space-2xl: clamp(4rem, 3.4286rem + 2.8571vw, 6rem);
+  --space-3xl: clamp(6rem, 4.8571rem + 5.7143vw, 10rem);
+  --space-4xl: clamp(8rem, 6rem + 10vw, 15rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 86rem;
+  --container-narrow: 44rem;
+  --container-medium: 64rem;
+  --gutter: clamp(1rem, 0.4rem + 3vw, 3rem);
+  --measure: 62ch;
+  --hairline: 1px;
+  --radius: 0;
+  --radius-pill: 999px;
+
+  /* Motion — slow, quiet, transforms only ---------------------------------- */
+  --ease-silk: cubic-bezier(0.25, 0.1, 0.1, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 200ms;
+  --duration: 450ms;
+  --duration-slow: 900ms;
+  --drift: 28s;
+}
+
+/* 3. Dark mode — "after dark": champagne on espresso ------------------------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-900);
+  --color-bg-raised: var(--night-800);
+  --color-bg-sunken: var(--night-950);
+  --color-bg-tint: var(--night-850);
+  --color-text: var(--champagne-50);
+  --color-text-soft: var(--champagne-100);
+  --color-text-muted: #c3ad93;
+  --color-text-faint: #a08a73;
+  --color-rule: var(--champagne-100);
+  --color-rule-soft: var(--night-700);
+  --color-accent: var(--champagne-300);
+  --color-accent-hover: #e8cfa3;
+  --color-accent-soft: #3b2c22;
+  --color-button: var(--champagne-300);
+  --color-button-hover: #ead2a8;
+  --color-on-button: var(--night-950);
+  --color-focus: var(--champagne-300);
+  --color-selection: #4a3628;
+  --color-ok: #a5d3ad;
+  --color-error: #f0a597;
+
+  --art-base: #241915;
+  --art-shade: #130c0a;
+  --art-mid: #3d2a22;
+  --art-light: #6f5444;
+  --art-sheen: #dcc29a;
+  --art-ink: #000000;
+  --art-pearl-hi: #fff7ea;
+  --art-pearl: #dcc8aa;
+  --art-pearl-lo: #6a5544;
+  --art-iri-1: #ffd8c4;
+  --art-iri-2: #d9e8d6;
+  --art-iri-3: #e8d9f2;
+  --art-petal-deep: #4a2c24;
+  --art-petal: #94695a;
+  --art-petal-hi: #e2c39c;
+  --art-spot: #c49a75;
+  --art-flush: #d9837a;
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ---------------------------------------------------------- */
+
+/* Sage silk — eucalyptus and stone, for clinics with a botanical feel. */
+:root[data-preset='sage-silk'] {
+  --color-bg: var(--sage-100);
+  --color-bg-raised: var(--sage-50);
+  --color-bg-sunken: var(--sage-200);
+  --color-bg-tint: #e6eadf;
+  --color-rule-soft: var(--sage-300);
+  --color-accent: var(--sage-600);
+  --color-accent-hover: var(--sage-700);
+  --color-accent-soft: #d6dccd;
+  --color-button: #222a22;
+  --color-button-hover: var(--sage-700);
+  --color-text: #1f2620;
+  --color-text-soft: #3b463b;
+  --color-text-muted: #515d55;
+  --color-text-faint: #75817a;
+  --color-rule: #1f2620;
+  --color-focus: var(--sage-600);
+  --color-selection: var(--sage-300);
+
+  --art-base: #dde3d6;
+  --art-shade: #93a28e;
+  --art-mid: #c2ccbb;
+  --art-light: #e5eadf;
+  --art-sheen: #fbfcf8;
+  --art-ink: #3a4a39;
+  --art-pearl-lo: #aab3a3;
+  --art-petal-deep: #8fa088;
+  --art-petal: #cdd7c5;
+  --art-petal-hi: #f4f7f0;
+}
+:root[data-preset='sage-silk'][data-theme='dark'] {
+  --color-bg: #121612;
+  --color-bg-raised: #1b211b;
+  --color-bg-sunken: #0c0f0c;
+  --color-bg-tint: #171d17;
+  --color-text: #ecf0e6;
+  --color-text-soft: #d6ddcf;
+  --color-text-muted: #aab8a6;
+  --color-text-faint: #8a9886;
+  --color-rule: #d6ddcf;
+  --color-rule-soft: #2c352c;
+  --color-accent: var(--sage-200-dark);
+  --color-accent-hover: var(--sage-100-dark);
+  --color-accent-soft: #263026;
+  --color-button: var(--sage-200-dark);
+  --color-button-hover: var(--sage-100-dark);
+  --color-on-button: #0c0f0c;
+  --color-focus: var(--sage-200-dark);
+  --color-selection: #2f3d2f;
+
+  --art-base: #1a201a;
+  --art-shade: #0a0d0a;
+  --art-mid: #2b352b;
+  --art-light: #56644f;
+  --art-sheen: #c6d4b8;
+  --art-ink: #000000;
+  --art-pearl: #cfd6c4;
+  --art-pearl-lo: #56604f;
+  --art-petal-deep: #2a3529;
+  --art-petal: #66765f;
+  --art-petal-hi: #c9d6bb;
+}
+
+/* Noir — ivory, jet and platinum, for a monochrome fashion-house look. */
+:root[data-preset='noir'] {
+  --color-bg: var(--ivory-100);
+  --color-bg-raised: var(--ivory-50);
+  --color-bg-sunken: var(--ivory-200);
+  --color-bg-tint: #ece9e5;
+  --color-rule-soft: var(--ivory-300);
+  --color-text: #151313;
+  --color-text-soft: #363231;
+  --color-text-muted: #5a5452;
+  --color-text-faint: #7c7573;
+  --color-rule: #151313;
+  --color-accent: #151313;
+  --color-accent-hover: #4a4543;
+  --color-accent-soft: var(--ivory-300);
+  --color-button: #151313;
+  --color-button-hover: #3b3735;
+  --color-focus: #151313;
+  --color-selection: var(--ivory-300);
+
+  --art-base: #d9d5d0;
+  --art-shade: #77706b;
+  --art-mid: #b8b1ab;
+  --art-light: #e6e2de;
+  --art-sheen: #ffffff;
+  --art-ink: #1a1817;
+  --art-pearl: #efece8;
+  --art-pearl-lo: #a9a29c;
+  --art-iri-1: #f2e6ee;
+  --art-iri-2: #e3efec;
+  --art-iri-3: #e6e3f6;
+  --art-petal-deep: #8a837e;
+  --art-petal: #d3cdc8;
+  --art-petal-hi: #f7f5f2;
+}
+:root[data-preset='noir'][data-theme='dark'] {
+  --color-bg: var(--jet-900);
+  --color-bg-raised: var(--jet-800);
+  --color-bg-sunken: var(--jet-950);
+  --color-bg-tint: #171515;
+  --color-text: #efebe6;
+  --color-text-soft: #dcd6cf;
+  --color-text-muted: #b1aaa3;
+  --color-text-faint: #8f8882;
+  --color-rule: #dcd6cf;
+  --color-rule-soft: var(--jet-700);
+  --color-accent: var(--platinum);
+  --color-accent-hover: #f0ebe4;
+  --color-accent-soft: #2a2726;
+  --color-button: var(--platinum);
+  --color-button-hover: #f0ebe4;
+  --color-on-button: var(--jet-950);
+  --color-focus: var(--platinum);
+  --color-selection: #3a3634;
+
+  --art-base: #1a1818;
+  --art-shade: #050505;
+  --art-mid: #2a2726;
+  --art-light: #57524f;
+  --art-sheen: #e4dfd8;
+  --art-ink: #000000;
+  --art-pearl-hi: #ffffff;
+  --art-pearl: #d7d1ca;
+  --art-pearl-lo: #4f4a47;
+  --art-iri-1: #eadfe6;
+  --art-iri-2: #dbe6e3;
+  --art-iri-3: #dedbee;
+  --art-petal-deep: #242120;
+  --art-petal: #5e5855;
+  --art-petal-hi: #d8d2cb;
+}

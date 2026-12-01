@@ -1,0 +1,871 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Art from '../components/Art.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Icon from '../components/Icon.astro';
+import Portrait from '../components/Portrait.astro';
+import Price from '../components/Price.astro';
+import ProviderCard from '../components/ProviderCard.astro';
+import TreatmentCard from '../components/TreatmentCard.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { amount, currencySymbol, pad } from '../lib/format';
+import { categories, concerns } from '../lib/taxonomy';
+import { clinicSchema } from '../lib/schema';
+
+const treatments = (await getCollection('treatments')).sort((a, b) => a.data.order - b.data.order);
+const featured = treatments.filter((t) => t.data.featured).slice(0, 3);
+const providers = (await getCollection('providers')).sort((a, b) => a.data.order - b.data.order);
+const director = providers.find((p) => p.id === site.medical.directorSlug) ?? providers[0];
+const memberships = (await getCollection('memberships')).sort((a, b) => a.data.order - b.data.order);
+const results = (await getCollection('results')).sort((a, b) => a.data.order - b.data.order);
+const leadCase = results.find((r) => r.data.featured) ?? results[0];
+const leadCaseTreatment = leadCase ? await getEntry(leadCase.data.treatment) : undefined;
+const testimonials = (await getCollection('testimonials')).filter((t) => t.data.featured).sort((a, b) => a.data.order - b.data.order);
+const [leadVoice, ...moreVoices] = testimonials;
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = clinicSchema({
+  siteUrl,
+  image: absoluteUrl('/og/index.png', Astro.site),
+  services: treatments.map((t) => ({ name: t.data.title, url: absoluteUrl(`/treatments/${t.id}/`, Astro.site), price: t.data.priceFrom })),
+});
+const countFor = (key: string) => treatments.filter((t) => t.data.category === key).length;
+const usedConcerns = concerns.filter((c) => treatments.some((t) => (t.data.concerns as string[]).includes(c.key)));
+const fromMonthly = Math.min(...memberships.map((m) => m.data.monthly));
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- Cover -------------------------------------------------------------- -->
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-rule">Physician-led medical aesthetics</p>
+      <h1 id="hero-title" class="display">Refinement, never <em>reinvention.</em></h1>
+    </div>
+    <div class="hero-sub">
+      <p class="lede">
+        Natural-looking injectables, lasers and skin treatments — planned by a board-certified dermatologist and delivered with a
+        light hand.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={url(site.cta.href)}>
+          {site.cta.label}
+          <Icon name="arrow" />
+        </a>
+        <a class="link-arrow" href={url('/treatments/')}>Explore the menu</a>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <Art motif="droplets" seed="cover" ratio="4 / 5" key="pale" animate label="Glass droplets resting on folds of blush satin" />
+      <figcaption class="caption">
+        <span class="numeral">Fig. 1</span>
+        Hyaluronic droplets on silk
+      </figcaption>
+    </figure>
+    <p class="hero-vertical eyebrow" aria-hidden="true">
+      {site.name} · {site.contact.address.locality} · Est. {site.founded}
+    </p>
+  </section>
+
+  <section class="promises" aria-label="Our promises">
+    <ul class="container promise-list">
+      <li><span class="numeral">i.</span> A board-certified dermatologist as medical director</li>
+      <li><span class="numeral">ii.</span> Conservative dosing, natural results</li>
+      <li><span class="numeral">iii.</span> A two-week review with every injectable</li>
+      <li><span class="numeral">iv.</span> Safe settings for every skin tone</li>
+    </ul>
+  </section>
+
+  <!-- Contents ------------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="menu-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow-rule">The menu</p>
+        <h2 id="menu-title">Five ways we <em>care</em> for skin.</h2>
+      </div>
+      <a class="link-arrow" href={url('/treatments/')}>All treatments</a>
+    </div>
+    <ol class="contents">
+      {
+        categories.map((c, i) => (
+          <li>
+            <a href={url(`/treatments/#${c.key}`)}>
+              <span class="contents-num numeral" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <span class="contents-name">{c.label}</span>
+              <span class="contents-intro">{c.intro}</span>
+              <span class="contents-count eyebrow">
+                {countFor(c.key)} {countFor(c.key) === 1 ? 'treatment' : 'treatments'}
+              </span>
+              <span class="contents-thumb">
+                <Art motif={c.art} seed={`toc-${c.key}`} ratio="1 / 1" key="pale" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- Philosophy ----------------------------------------------------------- -->
+  {
+    director && (
+      <section class="section philosophy" aria-labelledby="philosophy-title">
+        <div class="container philosophy-grid">
+          <div class="philosophy-art">
+            <Art motif="pearls" seed="philosophy" ratio="3 / 4" animate />
+          </div>
+          <div class="philosophy-copy">
+            <p class="eyebrow eyebrow-rule" id="philosophy-title">
+              Our philosophy
+            </p>
+            <blockquote>
+              <p class="display">
+                “We’d rather you look <em>rested</em> than done.”
+              </p>
+            </blockquote>
+            <p class="philosophy-text">
+              {director.data.quote} Every treatment plan at {site.name} is written, reviewed and supervised by our medical director —
+              and sometimes the most valuable advice we give is to wait, or to do less.
+            </p>
+            <a class="signature" href={url(`/providers/${director.id}/`)}>
+              <Portrait name={director.data.name} seed={director.id} photo={director.data.photo} photoAlt={director.data.photoAlt} size="mini" />
+              <span>
+                <span class="signature-name">{director.data.name}</span>
+                <span class="signature-role eyebrow">
+                  {director.data.credentials} · {director.data.role}
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Signature treatments --------------------------------------------- -->
+  <section class="section container" aria-labelledby="signature-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow-rule">Most requested</p>
+        <h2 id="signature-title">The <em>signatures.</em></h2>
+      </div>
+      <a class="link-arrow" href={url('/pricing/')}>Full price list</a>
+    </div>
+    <div class="signature-grid">
+      {featured.map((t) => <TreatmentCard treatment={t} />)}
+    </div>
+  </section>
+
+  <!-- Concerns -------------------------------------------------------------- -->
+  <section class="section-tight concerns" aria-labelledby="concerns-title">
+    <div class="container concerns-grid">
+      <div>
+        <p class="eyebrow eyebrow-rule">Start with a concern</p>
+        <h2 id="concerns-title" class="concerns-title">What would you like to <em>soften</em>, <em>clear</em> or <em>restore?</em></h2>
+      </div>
+      <ul class="concern-list">
+        {
+          usedConcerns.map((c) => (
+            <li>
+              <a href={url(`/treatments/?concern=${c.key}`)}>{c.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Results --------------------------------------------------------------- -->
+  {
+    leadCase && (
+      <section class="section container results" aria-labelledby="results-title">
+        <div class="results-grid">
+          <BeforeAfter
+            id={`home-${leadCase.id}`}
+            label={leadCase.data.title}
+            study={leadCase.data.study}
+            before={leadCase.data.before}
+            after={leadCase.data.after}
+            beforeAlt={leadCase.data.beforeAlt}
+            afterAlt={leadCase.data.afterAlt}
+            start={45}
+            class="results-ba"
+          />
+          <div class="results-copy">
+            <p class="eyebrow eyebrow-rule">Results</p>
+            <h2 id="results-title">
+              Shown honestly. <em>Shared with consent.</em>
+            </h2>
+            <p class="results-text">
+              Every image in our gallery is photographed in the same light and position, never retouched, and shared only with written
+              permission.
+            </p>
+            <dl class="results-facts">
+              <div>
+                <dt class="eyebrow">Case</dt>
+                <dd>{leadCase.data.title}</dd>
+              </div>
+              {leadCaseTreatment && (
+                <div>
+                  <dt class="eyebrow">Treatment</dt>
+                  <dd>
+                    <a href={url(`/treatments/${leadCaseTreatment.id}/`)}>{leadCaseTreatment.data.title}</a>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt class="eyebrow">Course</dt>
+                <dd>
+                  {leadCase.data.sessions} · {leadCase.data.timeframe}
+                </dd>
+              </div>
+            </dl>
+            <a class="link-arrow" href={url('/results/')}>View the gallery</a>
+            <p class="disclaimer">{site.medical.resultsVary}</p>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Membership ------------------------------------------------------------- -->
+  {
+    memberships.length > 0 && (
+      <section class="membership satin-wash" aria-labelledby="membership-title">
+        <div class="container membership-inner">
+          <div class="membership-panel">
+            <div class="membership-head">
+              <p class="eyebrow eyebrow-rule">Membership</p>
+              <h2 id="membership-title">
+                The {site.name} <em>Circle.</em>
+              </h2>
+              <p class="membership-text">
+                A monthly ritual for skin that stays well cared for — with treatment credit, member pricing and priority booking. From
+                {` ${currencySymbol}${amount(fromMonthly)}`} a month.
+              </p>
+              <a class="button button-primary" href={url('/memberships/')}>
+                Compare memberships
+                <Icon name="arrow" />
+              </a>
+            </div>
+            <ol class="tiers">
+              {memberships.map((m) => (
+                <li>
+                  <p class="tier-name">{m.data.name}</p>
+                  <Price value={m.data.monthly} unit="a month" from={false} />
+                  <p class="tier-credit">{m.data.credit}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Providers -------------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="providers-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow-rule">Our providers</p>
+        <h2 id="providers-title">Medical hands, <em>artful</em> eyes.</h2>
+      </div>
+      <a class="link-arrow" href={url('/providers/')}>Meet everyone</a>
+    </div>
+    <div class="provider-grid">
+      {providers.slice(0, 4).map((p) => <ProviderCard provider={p} />)}
+    </div>
+  </section>
+
+  <!-- Voices ---------------------------------------------------------------- -->
+  {
+    leadVoice && (
+      <section class="section voices" aria-labelledby="voices-title">
+        <div class="container">
+          <h2 id="voices-title" class="visually-hidden">
+            What clients say
+          </h2>
+          <figure class="voice-lead">
+            <blockquote>
+              <p class="display">“{leadVoice.data.quote}”</p>
+            </blockquote>
+            <figcaption>
+              <span class="voice-name">{leadVoice.data.name}</span>
+              <span class="eyebrow">{leadVoice.data.detail}</span>
+            </figcaption>
+          </figure>
+          <div class="voice-more">
+            {moreVoices.map((v) => (
+              <figure class="voice">
+                <blockquote>
+                  <p>“{v.data.quote}”</p>
+                </blockquote>
+                <figcaption>
+                  <span class="voice-name">{v.data.name}</span>
+                  <span class="eyebrow">{v.data.detail}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p class="disclaimer voices-note">Reviews are shared with written permission. Individual results vary.</p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Journal -------------------------------------------------------------- -->
+  {
+    posts.length > 0 && (
+      <section class="section container" aria-labelledby="journal-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-rule">The journal</p>
+            <h2 id="journal-title">
+              Notes on <em>skin.</em>
+            </h2>
+          </div>
+          <a class="link-arrow" href={url('/journal/')}>All articles</a>
+        </div>
+        <div class="journal-grid">
+          {posts.map((p) => (
+            <ArticleCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Cover ------------------------------------------------------------------ */
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4.4fr);
+    grid-template-areas:
+      'copy art'
+      'sub art';
+    column-gap: var(--space-2xl);
+    row-gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+  .hero-copy {
+    grid-area: copy;
+    align-self: end;
+  }
+  .hero h1 {
+    margin-top: var(--space-l);
+    font-size: clamp(2.75rem, 1.2rem + 7.4vw, 7.6rem);
+    line-height: 0.94;
+    letter-spacing: -0.025em;
+    max-width: 9ch;
+  }
+  .hero h1 em {
+    display: block;
+    padding-left: 0.9em;
+    white-space: nowrap;
+    color: var(--color-accent);
+  }
+  .hero-sub {
+    grid-area: sub;
+    display: grid;
+    grid-template-columns: minmax(0, 30rem);
+    gap: var(--space-l);
+    align-self: start;
+    justify-self: end;
+    margin-right: var(--space-xl);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+  }
+  .hero-art {
+    grid-area: art;
+    position: relative;
+    align-self: start;
+  }
+  .caption {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8em;
+    margin-top: var(--space-xs);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .caption .numeral {
+    color: var(--color-text);
+  }
+  .hero-vertical {
+    position: absolute;
+    top: var(--space-2xl);
+    right: calc(-1 * var(--gutter) + 0.6rem);
+    writing-mode: vertical-rl;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .promises {
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .promise-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .promise-list li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+  }
+  .promise-list .numeral {
+    color: var(--color-accent);
+    font-size: var(--step-1);
+  }
+
+  /* Contents ---------------------------------------------------------------- */
+  .contents {
+    list-style: none;
+    padding: 0;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .contents li {
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .contents a {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1fr) 8rem 5rem;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    text-decoration: none;
+  }
+  .contents-num {
+    font-size: var(--step-1);
+    color: var(--color-text-muted);
+  }
+  .contents-name {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    transition: transform var(--duration-slow) var(--ease-silk);
+  }
+  .contents a:hover .contents-name {
+    font-style: italic;
+    transform: translateX(0.4em);
+    color: var(--color-accent);
+  }
+  .contents-intro {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 42ch;
+  }
+  .contents-count {
+    text-align: right;
+    color: var(--color-text-muted);
+  }
+  .contents-thumb {
+    width: 5rem;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: transform var(--duration-slow) var(--ease-silk);
+  }
+  .contents a:hover .contents-thumb {
+    transform: scale(1.12) rotate(-8deg);
+  }
+
+  /* Philosophy -------------------------------------------------------------- */
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+  .philosophy-art {
+    max-width: 26rem;
+  }
+  .philosophy blockquote p {
+    margin-top: var(--space-l);
+    font-size: var(--step-6);
+    line-height: 1.02;
+    max-width: 14ch;
+  }
+  .philosophy blockquote em {
+    color: var(--color-accent);
+  }
+  .philosophy-text {
+    margin-top: var(--space-l);
+    max-width: 50ch;
+    color: var(--color-text-soft);
+  }
+  .signature {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+    text-decoration: none;
+  }
+  .signature :global(.cameo) {
+    width: 4rem;
+    flex: none;
+  }
+  .signature > span {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .signature-name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .signature:hover .signature-name {
+    color: var(--color-accent);
+  }
+
+  /* Signatures ------------------------------------------------------------- */
+  .signature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+  .signature-grid > :global(:nth-child(2)) {
+    margin-top: var(--space-2xl);
+  }
+  .signature-grid > :global(:nth-child(3)) {
+    margin-top: var(--space-l);
+  }
+
+  /* Concerns ---------------------------------------------------------------- */
+  .concerns {
+    background: var(--color-bg-tint);
+  }
+  .concerns-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .concerns-title {
+    margin-top: var(--space-m);
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+  .concerns-title em {
+    color: var(--color-accent);
+  }
+  .concern-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding: 0;
+    list-style: none;
+  }
+  .concern-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.2rem;
+    border: var(--hairline) solid var(--color-text-muted);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    text-decoration: none;
+    transition:
+      background-color var(--duration) var(--ease-silk),
+      color var(--duration) var(--ease-silk);
+  }
+  .concern-list a:hover {
+    background: var(--color-button);
+    border-color: var(--color-button);
+    color: var(--color-on-button);
+  }
+
+  /* Results ------------------------------------------------------------------- */
+  .results-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr);
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+  .results h2 {
+    margin-top: var(--space-m);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .results h2 em {
+    color: var(--color-accent);
+  }
+  .results-text {
+    margin-top: var(--space-m);
+    color: var(--color-text-soft);
+    max-width: 44ch;
+  }
+  .results-facts {
+    display: grid;
+    gap: var(--space-s);
+    margin-block: var(--space-l);
+    padding-block: var(--space-m);
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .results-facts div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-s);
+    align-items: baseline;
+  }
+  .results-facts dd {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+  .results-facts a {
+    text-decoration-color: var(--color-rule-soft);
+  }
+  .results .disclaimer {
+    margin-top: var(--space-m);
+  }
+
+  /* Membership ---------------------------------------------------------------- */
+  .membership {
+    padding-block: var(--space-3xl);
+  }
+  .membership-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-2xl);
+    padding: var(--space-2xl);
+    background: var(--color-bg-raised);
+  }
+  .membership h2 {
+    margin-top: var(--space-m);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .membership h2 em {
+    color: var(--color-accent);
+  }
+  .membership-text {
+    margin-block: var(--space-m) var(--space-l);
+    color: var(--color-text-soft);
+    max-width: 42ch;
+  }
+  .tiers {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    align-content: center;
+  }
+  .tiers li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.4rem var(--space-m);
+    padding-block: var(--space-m);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .tiers li:first-child {
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .tier-name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+  .tier-credit {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+
+  /* Providers --------------------------------------------------------------- */
+  .provider-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+
+  /* Voices --------------------------------------------------------------------- */
+  .voices {
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .voice-lead {
+    max-width: 62rem;
+  }
+  .voice-lead p {
+    font-size: var(--step-4);
+    line-height: 1.12;
+    text-indent: -0.4em;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5em 1em;
+    margin-top: var(--space-m);
+  }
+  .voice-name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+  }
+  .voice-more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl);
+    margin-top: var(--space-2xl);
+    margin-left: auto;
+    max-width: 58rem;
+  }
+  .voice p {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+  .voices-note {
+    margin-top: var(--space-xl);
+    text-align: right;
+  }
+
+  /* Journal ---------------------------------------------------------------- */
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+
+  /* Responsive ------------------------------------------------------------- */
+  @media (max-width: 72rem) {
+    .contents a {
+      grid-template-columns: 3rem minmax(0, 1fr) 4.5rem;
+    }
+    .contents-intro,
+    .contents-count {
+      grid-column: 2;
+    }
+    .contents-count {
+      text-align: left;
+    }
+    .contents-thumb {
+      grid-column: 3;
+      grid-row: 1 / span 3;
+      width: 4.5rem;
+    }
+    .provider-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .promise-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 52rem) {
+    .philosophy-grid,
+    .concerns-grid,
+    .results-grid,
+    .membership-panel {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .philosophy-art {
+      width: min(70%, 20rem);
+    }
+    .voice-more {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+    .membership-panel {
+      padding: var(--space-l) var(--space-m);
+    }
+    .signature-grid,
+    .journal-grid {
+      gap: var(--space-m);
+    }
+    .signature-grid > :global(:nth-child(2)) {
+      margin-top: var(--space-xl);
+    }
+  }
+  @media (max-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      grid-template-areas:
+        'copy copy'
+        'sub art';
+      padding-top: var(--space-xl);
+    }
+    .hero-sub {
+      justify-self: start;
+      align-self: center;
+      margin-right: 0;
+    }
+    .hero-vertical {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'copy'
+        'sub'
+        'art';
+    }
+    .hero-art {
+      width: min(80%, 26rem);
+      justify-self: end;
+    }
+  }
+  @media (max-width: 40rem) {
+    .signature-grid,
+    .journal-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+    .signature-grid > :global(:nth-child(n)) {
+      margin-top: 0;
+    }
+    .signature-grid > :global(:nth-child(2)) {
+      width: 86%;
+      margin-left: auto;
+    }
+    .signature-grid :global(.art) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  @media (max-width: 40rem) {
+    .promise-list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+    }
+    .contents a {
+      grid-template-columns: 2.25rem minmax(0, 1fr) 3.5rem;
+      gap: var(--space-xs) var(--space-s);
+    }
+    .contents-thumb {
+      width: 3.5rem;
+    }
+    .provider-grid {
+      gap: var(--space-xl) var(--space-s);
+    }
+    .results-facts div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    .voices-note {
+      text-align: left;
+    }
+  }
+</style>

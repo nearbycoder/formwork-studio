@@ -1,0 +1,232 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import Portrait from '../../components/Portrait.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const providers = (await getCollection('providers')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { key: 'medical', title: 'Medical direction', intro: 'Every protocol, plan and provider at the clinic is overseen by our medical director.' },
+  { key: 'injectors', title: 'Injectors', intro: 'Physicians, nurse practitioners and registered nurses with advanced training in facial anatomy.' },
+  { key: 'skin', title: 'Skin & laser specialists', intro: 'Licensed aestheticians who lead our facials, peels and laser hair removal.' },
+] as const;
+const sections = groups.map((g) => ({ ...g, people: providers.filter((p) => p.data.group === g.key) })).filter((g) => g.people.length);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Providers', url: absoluteUrl('/providers/', Astro.site) },
+]);
+const standards = [
+  { title: 'Licensed, always', text: 'Injectables are performed only by our physician, nurse practitioner and registered nurses. Lasers are performed by nurses and certified aestheticians.' },
+  { title: 'Supervised, carefully', text: `${site.medical.director} writes every protocol, reviews complex cases personally and is on call for every provider.` },
+  { title: 'Trained, continually', text: 'Every provider completes annual training in anatomy, device safety and complications management.' },
+];
+---
+
+<BaseLayout
+  title="Providers"
+  description={`Meet the ${site.name} team: a board-certified dermatologist, nurse practitioner, aesthetic nurses and licensed aestheticians.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Our providers"
+    title="The hands <em>behind the work.</em>"
+    lede="A small team of medical providers and aestheticians, chosen as much for their judgement and restraint as for their skill."
+    crumbs={[{ label: 'Providers' }]}
+  />
+
+  {
+    sections.map((g) => (
+      <section class="container group" aria-labelledby={`group-${g.key}`}>
+        <div class="group-head">
+          <h2 id={`group-${g.key}`} class="display">
+            {g.title}
+          </h2>
+          <p>{g.intro}</p>
+        </div>
+        {g.key === 'medical' ? (
+          g.people.map((p) => (
+            <article class="feature" aria-labelledby={`feature-${p.id}`}>
+              <Portrait name={p.data.name} seed={p.id} photo={p.data.photo} photoAlt={p.data.photoAlt} size="profile" class="feature-portrait" />
+              <div class="feature-copy">
+                <h3 id={`feature-${p.id}`} class="feature-name">
+                  <a href={url(`/providers/${p.id}/`)}>{p.data.name}</a>
+                </h3>
+                {p.data.credentials && <p class="eyebrow">{p.data.credentials}</p>}
+                <p class="feature-role">{p.data.role}</p>
+                <p class="feature-summary">{p.data.summary}</p>
+                {p.data.quote && (
+                  <blockquote class="feature-quote">
+                    <p>“{p.data.quote}”</p>
+                  </blockquote>
+                )}
+                <a class="link-arrow" href={url(`/providers/${p.id}/`)}>
+                  Read the full profile<span class="visually-hidden">: {p.data.name}</span>
+                </a>
+              </div>
+            </article>
+          ))
+        ) : (
+          <div class="group-grid">
+            {g.people.map((p) => (
+              <ProviderCard provider={p} />
+            ))}
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <section class="section standards" aria-labelledby="standards-title">
+    <div class="container">
+      <p class="eyebrow eyebrow-rule">How we work</p>
+      <h2 id="standards-title" class="standards-title">Our <em>standards.</em></h2>
+      <ol class="standards-list">
+        {
+          standards.map((s, i) => (
+            <li>
+              <span class="numeral" aria-hidden="true">
+                {['i.', 'ii.', 'iii.'][i]}
+              </span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .group {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .group-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    align-items: end;
+    gap: var(--space-l);
+    padding-bottom: var(--space-m);
+    margin-bottom: var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .group-head h2 {
+    font-size: var(--step-5);
+  }
+  .group-head p {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-xl);
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+  .feature :global(.feature-portrait) {
+    width: min(100%, 22rem);
+  }
+  .feature-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .feature-name {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .feature-name a {
+    text-decoration: none;
+  }
+  .feature-name a:hover {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .feature-role {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--color-text-soft);
+  }
+  .feature-summary {
+    max-width: 52ch;
+    color: var(--color-text-soft);
+  }
+  .feature-quote {
+    padding-left: var(--space-m);
+    border-left: var(--hairline) solid var(--color-accent);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-style: italic;
+    line-height: 1.35;
+    max-width: 34ch;
+  }
+  .standards {
+    margin-top: var(--space-xl);
+    background: var(--color-bg-tint);
+  }
+  .standards-title {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+  }
+  .standards-title em {
+    color: var(--color-accent);
+  }
+  .standards-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+  .standards-list li {
+    padding-top: var(--space-m);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .standards-list .numeral {
+    font-size: var(--step-2);
+    color: var(--color-accent);
+  }
+  .standards-list h3 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-2);
+  }
+  .standards-list p {
+    margin-top: var(--space-xs);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 64rem) {
+    .group-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 52rem) {
+    .group-head,
+    .standards-list,
+    .feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feature {
+      gap: var(--space-xl);
+    }
+    .feature :global(.feature-portrait) {
+      width: min(70%, 18rem);
+    }
+  }
+  @media (max-width: 30rem) {
+    .group-grid {
+      gap: var(--space-xl) var(--space-s);
+    }
+  }
+</style>

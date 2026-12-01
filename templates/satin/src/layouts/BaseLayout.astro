@@ -1,0 +1,35 @@
+---
+import BaseHead, { type SeoProps } from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DemoBanner from '../components/DemoBanner.astro';
+import { site } from '../site.config';
+
+interface Props extends SeoProps {
+  /** Hide the footer's closing "book a consultation" band (e.g. on the consultation page itself). */
+  hideClosing?: boolean;
+}
+const { hideClosing = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang} data-preset={site.theme.preset} data-default-theme={site.theme.defaultMode}>
+  <head>
+    <BaseHead {...seo} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <DemoBanner />
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer hideClosing={hideClosing} />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

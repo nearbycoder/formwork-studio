@@ -1,0 +1,224 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { category } from '../lib/taxonomy';
+import { breadcrumbSchema } from '../lib/schema';
+
+const cases = await Promise.all(
+  (await getCollection('results'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (c) => ({
+      ...c,
+      treatment: await getEntry(c.data.treatment),
+      provider: c.data.provider ? await getEntry(c.data.provider) : undefined,
+    })),
+);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Results', url: absoluteUrl('/results/', Astro.site) },
+]);
+const standard = [
+  'Written consent from every patient pictured',
+  'The same light, lens, distance and position',
+  'No retouching, filters or makeup differences',
+  'The treatment, course and timing stated with each case',
+];
+---
+
+<BaseLayout
+  title="Before & after results"
+  description={`Before-and-after results from ${site.name}, shared with written patient consent and photographed to a consistent standard. Results vary.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Before & after"
+    title="Results, <em>shown honestly.</em>"
+    lede="A small gallery of real outcomes, chosen to show typical — not exceptional — results. Drag each handle, or use the arrow keys, to compare."
+    crumbs={[{ label: 'Results' }]}
+    art={{ motif: 'droplets', seed: 'results' }}
+  />
+
+  <section class="container standard" aria-labelledby="standard-title">
+    <div class="standard-copy">
+      <h2 id="standard-title" class="eyebrow eyebrow-rule">Our photography standard</h2>
+      <p class="standard-lede">{site.medical.consent}</p>
+    </div>
+    <ul class="standard-list">
+      {
+        standard.map((s) => (
+          <li>
+            <Icon name="check" size="18" />
+            <span>{s}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="container gallery" aria-label="Before and after cases">
+    {
+      cases.map((c, i) => (
+        <figure class="case" aria-labelledby={`case-${c.id}`}>
+          <BeforeAfter
+            id={c.id}
+            label={c.data.title}
+            study={c.data.study}
+            before={c.data.before}
+            after={c.data.after}
+            beforeAlt={c.data.beforeAlt}
+            afterAlt={c.data.afterAlt}
+            start={i % 2 ? 55 : 45}
+          />
+          <figcaption>
+            <p class="case-cat eyebrow">{c.treatment ? category(c.treatment.data.category).label : 'Treatment'}</p>
+            <h2 id={`case-${c.id}`} class="case-title">
+              {c.data.title}
+            </h2>
+            <p class="case-summary">{c.data.summary}</p>
+            <dl class="case-facts">
+              {c.treatment && (
+                <div>
+                  <dt>Treatment</dt>
+                  <dd>
+                    <a href={url(`/treatments/${c.treatment.id}/`)}>{c.treatment.data.title}</a>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Course</dt>
+                <dd>{c.data.sessions}</dd>
+              </div>
+              <div>
+                <dt>Photographed</dt>
+                <dd>{c.data.timeframe}</dd>
+              </div>
+              {c.provider && (
+                <div>
+                  <dt>Provider</dt>
+                  <dd>
+                    <a href={url(`/providers/${c.provider.id}/`)}>{c.provider.data.name}</a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </section>
+
+  <div class="container-medium">
+    <p class="vary">
+      <strong>{site.medical.resultsVary}</strong> These images show individual outcomes and are not a promise of your result. Your provider
+      will talk through realistic expectations — including what a treatment can’t do — at your consultation.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .standard {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-2xl);
+    padding-block: var(--space-xl);
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .standard-lede {
+    margin-top: var(--space-m);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.35;
+  }
+  .standard-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    align-content: center;
+  }
+  .standard-list li {
+    display: flex;
+    gap: var(--space-s);
+    align-items: center;
+    padding-block: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .standard-list :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3xl) var(--space-2xl);
+    padding-block: var(--space-2xl);
+  }
+  .case:nth-child(even) {
+    margin-top: var(--space-2xl);
+  }
+  figcaption {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+  }
+  .case-title {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .case-summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    max-width: 52ch;
+  }
+  .case-facts {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: var(--space-xs);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step--1);
+  }
+  .case-facts div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+  .case-facts dt {
+    color: var(--color-text-muted);
+  }
+  .vary {
+    margin-top: var(--space-xl);
+    padding: var(--space-m) var(--space-l);
+    border: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    text-align: center;
+  }
+  .vary strong {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--color-text);
+  }
+  @media (max-width: 52rem) {
+    .standard,
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gallery {
+      gap: var(--space-2xl);
+    }
+    .case:nth-child(even) {
+      margin-top: 0;
+    }
+  }
+</style>

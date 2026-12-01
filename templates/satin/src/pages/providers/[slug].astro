@@ -1,0 +1,345 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import Portrait from '../../components/Portrait.astro';
+import Price from '../../components/Price.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { shortName } from '../../lib/format';
+import { categories, category } from '../../lib/taxonomy';
+import { breadcrumbSchema, personSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const providers = await getCollection('providers');
+  return providers.map((provider) => ({ params: { slug: provider.id }, props: { provider } }));
+}
+
+interface Props {
+  provider: CollectionEntry<'providers'>;
+}
+const { provider } = Astro.props;
+const d = provider.data;
+const { Content } = await render(provider);
+const categoryIndex = (key: string) => categories.findIndex((c) => c.key === key);
+const treatments = (await getEntries(d.treatments)).sort(
+  (a, b) => categoryIndex(a.data.category) - categoryIndex(b.data.category) || a.data.order - b.data.order,
+);
+const posts = (
+  await getCollection('journal', (p) => (p.data.author.id === provider.id || p.data.reviewer?.id === provider.id) && (import.meta.env.DEV || !p.data.draft))
+)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const years = d.since ? new Date().getFullYear() - d.since : undefined;
+const pageUrl = absoluteUrl(`/providers/${provider.id}/`, Astro.site);
+const jsonLd = [
+  personSchema({
+    name: d.name,
+    role: d.role,
+    credentials: d.credentials,
+    url: pageUrl,
+    specialties: d.specialties,
+    education: d.education,
+    certifications: d.certifications,
+    languages: d.languages,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Providers', url: absoluteUrl('/providers/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+const name = shortName(d.name);
+---
+
+<BaseLayout title={`${d.name}${d.credentials ? `, ${d.credentials}` : ''}`} description={d.summary} type="profile" jsonLd={jsonLd}>
+  <article>
+    <header class="container profile-head">
+      <Breadcrumbs items={[{ label: 'Providers', href: '/providers/' }, { label: d.name }]} />
+      <div class="profile-grid">
+        <Portrait name={d.name} seed={provider.id} photo={d.photo} photoAlt={d.photoAlt} size="profile" eager class="profile-portrait" />
+        <div class="profile-intro">
+          <p class="eyebrow eyebrow-rule">{d.role}</p>
+          <h1 class="display">{d.name}</h1>
+          {d.credentials && <p class="credentials eyebrow">{d.credentials}{d.pronouns && <span class="pronouns"> · {d.pronouns}</span>}</p>}
+          <p class="lede">{d.summary}</p>
+          {d.quote && <blockquote class="quote"><p>“{d.quote}”</p></blockquote>}
+          <div class="profile-actions">
+            <a class="button button-primary" href={d.bookingUrl ?? site.booking.url} rel="noopener">
+              Book with {name}
+              <Icon name="arrow-up-right" />
+            </a>
+            <a class="link-arrow" href={url(site.cta.href)}>Request a consultation</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container profile-body">
+      <div class="prose prose-dropcap">
+        <Content />
+      </div>
+      <aside class="profile-facts" aria-label="Credentials">
+        {
+          years !== undefined && years > 0 && (
+            <div class="years">
+              <span class="years-num numeral" data-volatile>{years}</span>
+              <span class="eyebrow">years in aesthetics</span>
+            </div>
+          )
+        }
+        <section>
+          <h2 class="eyebrow">Specialties</h2>
+          <ul>
+            {d.specialties.map((s) => <li>{s}</li>)}
+          </ul>
+        </section>
+        {
+          d.education.length > 0 && (
+            <section>
+              <h2 class="eyebrow">Education</h2>
+              <ul>
+                {d.education.map((e) => (
+                  <li>
+                    {e.degree}
+                    <span class="sub">{e.year ? `${e.school}, ${e.year}` : e.school}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          d.licenses.length > 0 && (
+            <section>
+              <h2 class="eyebrow">Licences</h2>
+              <ul>
+                {d.licenses.map((l) => (
+                  <li>{l}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          d.certifications.length > 0 && (
+            <section>
+              <h2 class="eyebrow">Certifications</h2>
+              <ul>
+                {d.certifications.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <section>
+          <h2 class="eyebrow">Languages</h2>
+          <p>{d.languages.join(', ')}</p>
+        </section>
+      </aside>
+    </div>
+
+    {
+      treatments.length > 0 && (
+        <section class="container treatments" aria-labelledby="treatments-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow eyebrow-rule">Treatments</p>
+              <h2 id="treatments-title">
+                With <em>{name}.</em>
+              </h2>
+            </div>
+            <a class="link-arrow" href={url('/treatments/')}>Full menu</a>
+          </div>
+          <ul class="treatment-list">
+            {treatments.map((t) => (
+              <li>
+                <a href={url(`/treatments/${t.id}/`)}>
+                  <span class="tl-cat eyebrow">{category(t.data.category).label}</span>
+                  <span class="tl-name">{t.data.title}</span>
+                  <Price value={t.data.priceFrom} unit={t.data.priceUnit} class="tl-price" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section container" aria-labelledby="writing-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow eyebrow-rule">From the journal</p>
+              <h2 id="writing-title">
+                Written <em>or reviewed.</em>
+              </h2>
+            </div>
+          </div>
+          <div class="writing">
+            {posts.map((p) => (
+              <ArticleCard post={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .profile-head {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-3xl);
+    align-items: center;
+    margin-top: var(--space-xl);
+  }
+  .profile-grid :global(.profile-portrait) {
+    width: min(100%, 26rem);
+  }
+  .profile-intro h1 {
+    margin-top: var(--space-m);
+    font-size: var(--display-xl);
+    line-height: 0.98;
+    max-width: 11ch;
+  }
+  .credentials {
+    margin-top: var(--space-s);
+  }
+  .pronouns {
+    letter-spacing: 0.06em;
+    text-transform: none;
+    color: var(--color-text-muted);
+  }
+  .profile-intro .lede {
+    margin-top: var(--space-m);
+    max-width: 40ch;
+  }
+  .quote {
+    margin-top: var(--space-l);
+    padding-left: var(--space-m);
+    border-left: var(--hairline) solid var(--color-accent);
+    max-width: 44ch;
+    color: var(--color-text-soft);
+  }
+  .profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+  }
+
+  .profile-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--space-3xl);
+    padding-block: var(--space-2xl);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .profile-facts {
+    display: grid;
+    gap: var(--space-l);
+    align-content: start;
+  }
+  .years {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+  .years-num {
+    font-size: var(--step-7);
+    line-height: 0.9;
+    color: var(--color-accent);
+  }
+  .profile-facts section {
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .profile-facts ul {
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .profile-facts li,
+  .profile-facts p {
+    font-size: var(--step--1);
+  }
+  .profile-facts p {
+    margin-top: var(--space-xs);
+  }
+  .sub {
+    display: block;
+    color: var(--color-text-muted);
+  }
+
+  .treatments {
+    padding-block: var(--space-2xl);
+  }
+  .treatment-list {
+    list-style: none;
+    padding: 0;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .treatment-list li {
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .treatment-list a {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    text-decoration: none;
+  }
+  .tl-name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .treatment-list a:hover .tl-name {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .writing {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+  @media (max-width: 64rem) {
+    .profile-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .writing {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 52rem) {
+    .profile-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .profile-grid :global(.profile-portrait) {
+      width: min(70%, 20rem);
+    }
+    .treatment-list a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xs);
+    }
+    .writing {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

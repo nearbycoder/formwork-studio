@@ -5,21 +5,22 @@ niche: Med spas & aesthetic clinics
 audience: Med spas, injectors, laser and skin clinics
 tagline: "Quiet luxury, beautifully explained."
 pitch: "A quiet-luxury template for aesthetic clinics — a treatment menu with downtime and results, providers, memberships, before-and-after and private consultation booking."
-demoBusiness: An aesthetic clinic
-room: { bg: '#f6ece8', ink: '#2a1d19', muted: '#6a5650', accent: '#b06f64', accentText: '#8c4a40' }
+demoBusiness: Aurelle Aesthetic Medicine (Austin, TX)
+room: { bg: '#f7f0ea', ink: '#261915', muted: '#694f45', accent: '#8c4a3f', accentText: '#8c4a3f' }
 pages:
-  - Home
-  - Treatments menu + treatment pages
+  - Home with an asymmetric editorial hero
+  - Treatments menu, filterable by concern + 16 treatment pages
   - Providers + profiles
-  - Memberships & pricing
-  - Before & after
-  - Journal with RSS
-  - FAQ & policies
-  - Consultation, privacy, accessibility, 404
-collections: [Treatments, Providers, Memberships, Journal]
+  - Membership & pricing
+  - Before & after results (consent required)
+  - Consultation booking and call-back request
+  - Journal + articles with RSS
+  - FAQ, about, policies (care, cancellation, medical disclaimer), privacy, accessibility, 404
+collections: [Treatments, Providers, Results, Memberships, Packages, Journal, FAQs, Testimonials, Policies]
 features:
-  - Light and dark modes with three colour presets
-  - Original artwork generated in code — no stock licensing
+  - Blush, sage-silk and noir presets, each with a champagne-on-espresso dark mode
+  - Satin folds, glass droplets and pearls generated in code — no stock licensing
+  - Hairline Bodoni display with optical sizes, wide-tracked caps
   - Content in Markdown and MDX collections
   - Generated Open Graph image for every page
   - Structured data, sitemap and RSS

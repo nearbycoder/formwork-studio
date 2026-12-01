@@ -1,0 +1,283 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Art from '../components/Art.astro';
+import Portrait from '../components/Portrait.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { shortName } from '../lib/format';
+import { breadcrumbSchema, clinicSchema } from '../lib/schema';
+
+const providers = await getCollection('providers');
+const treatments = await getCollection('treatments');
+const director = providers.find((p) => p.id === site.medical.directorSlug);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  clinicSchema({ siteUrl, image: absoluteUrl('/og/index.png', Astro.site) }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'The clinic', url: absoluteUrl('/about/', Astro.site) },
+  ]),
+];
+const figures = [
+  { value: String(site.founded), label: 'Opened by our medical director' },
+  { value: String(providers.length), label: 'Medical providers and aestheticians' },
+  { value: String(treatments.length), label: 'Treatments, each with a written protocol' },
+  { value: site.consultation.length.replace(/\D+/g, ''), label: 'Minutes for every consultation' },
+];
+const principles = [
+  { title: 'Restraint', text: 'We would always rather under-treat and review than overdo it. Subtle is the point.' },
+  { title: 'Rigour', text: 'Written protocols, authentic products with batch records, and a dermatologist overseeing it all.' },
+  { title: 'Honesty', text: 'Clear prices, realistic expectations, and the willingness to recommend nothing at all.' },
+  { title: 'Calm', text: 'Unhurried appointments in quiet rooms, with time for every question.' },
+];
+---
+
+<BaseLayout
+  title="The clinic"
+  description={`${site.name} is a physician-led aesthetic clinic in ${site.contact.address.locality}, founded in ${site.founded} by board-certified dermatologist ${site.medical.director}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="The clinic"
+    title="A quieter kind of <em>clinic.</em>"
+    lede={`Physician-led since ${site.founded}: medical standards, an artist’s eye and the time to do things properly.`}
+    crumbs={[{ label: 'The clinic' }]}
+    art={{ motif: 'silk', seed: 'clinic' }}
+  />
+
+  <section class="container story" aria-labelledby="story-title">
+    <h2 id="story-title" class="visually-hidden">Our story</h2>
+    <div class="story-cols prose-dropcap">
+      <p>
+        {site.name} began with a simple frustration. After years in medical dermatology, our founder kept meeting patients who had been
+        over-treated elsewhere — sold packages they didn’t need, injected without a proper assessment, or simply never told what a
+        treatment couldn’t do.
+      </p>
+      <p>
+        So in {site.founded} she opened a different kind of clinic: one where aesthetic treatments are held to the standards of any
+        other medicine, where consultations are long and honest, and where the goal is always to look like yourself on a very good day.
+      </p>
+      <p>
+        Today our small team of physicians, nurses and aestheticians shares the same approach. We treat thoughtfully, review every result,
+        and keep careful records — and we’re proud that many of our clients have been with us since the beginning.
+      </p>
+    </div>
+  </section>
+
+  <section class="figures" aria-label="The clinic in figures">
+    <dl class="container figure-list">
+      {
+        figures.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd class="display">{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section container principles" aria-labelledby="principles-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow-rule">What we believe</p>
+        <h2 id="principles-title">Four <em>principles.</em></h2>
+      </div>
+    </div>
+    <ol class="principle-list">
+      {
+        principles.map((p, i) => (
+          <li>
+            <span class="numeral" aria-hidden="true">
+              {['i.', 'ii.', 'iii.', 'iv.'][i]}
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section-tight space" aria-labelledby="space-title">
+    <div class="container space-grid">
+      <div class="space-art">
+        <Art motif="petals" seed="studio" ratio="4 / 5" animate label="Blush petals resting on pale silk" />
+      </div>
+      <div class="space-copy">
+        <p class="eyebrow eyebrow-rule">The space</p>
+        <h2 id="space-title">Light, quiet, <em>private.</em></h2>
+        <p>
+          Our studio occupies the third floor of a converted 1920s warehouse on {site.contact.address.street.split(',')[0]}: six treatment
+          rooms, a private infusion suite and a consultation room with north light that photographs skin honestly.
+        </p>
+        <p>There’s a private entrance from the garage, step-free access throughout and no waiting room — just a calm space with tea.</p>
+        <a class="link-arrow" href={site.contact.mapUrl} rel="noopener">Plan your visit</a>
+      </div>
+    </div>
+  </section>
+
+  {
+    director && (
+      <section class="section container oversight" aria-labelledby="oversight-title">
+        <div class="oversight-grid">
+          <Portrait name={director.data.name} seed={director.id} photo={director.data.photo} photoAlt={director.data.photoAlt} class="oversight-portrait" />
+          <div>
+            <p class="eyebrow eyebrow-rule">Medical oversight</p>
+            <h2 id="oversight-title">
+              Led by a <em>dermatologist.</em>
+            </h2>
+            <p class="oversight-text">
+              {director.data.name}, {director.data.credentials}, writes and reviews every protocol at {site.name}, supervises our nurse
+              injectors and personally reviews complex cases. She is on call for every provider, every day we’re open.
+            </p>
+            <div class="oversight-links">
+              <a class="link-arrow" href={url(`/providers/${director.id}/`)}>
+                About {shortName(director.data.name)}
+              </a>
+              <a class="link-arrow" href={url('/providers/')}>The whole team</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .story {
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+  .story-cols {
+    columns: 2 22rem;
+    column-gap: var(--space-2xl);
+    column-rule: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step-1);
+    line-height: 1.7;
+    color: var(--color-text);
+  }
+  .story-cols p + p {
+    margin-top: 1em;
+  }
+  .figures {
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .figure-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding-block: var(--space-xl);
+  }
+  .figure-list div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-xs);
+  }
+  .figure-list dd {
+    font-size: var(--step-6);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .figure-list dt {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 22ch;
+  }
+  .principle-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .principle-list li {
+    padding-top: var(--space-m);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .principle-list .numeral {
+    font-size: var(--step-2);
+    color: var(--color-accent);
+  }
+  .principle-list h3 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-3);
+  }
+  .principle-list p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .space {
+    background: var(--color-bg-tint);
+  }
+  .space-grid,
+  .oversight-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+  .space-art {
+    max-width: 26rem;
+  }
+  .space h2,
+  .oversight h2 {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .space h2 em,
+  .oversight h2 em {
+    color: var(--color-accent);
+  }
+  .space-copy p:not(.eyebrow) {
+    margin-top: var(--space-m);
+    color: var(--color-text-soft);
+    max-width: 48ch;
+  }
+  .space-copy .link-arrow {
+    margin-top: var(--space-m);
+  }
+  .oversight-grid :global(.oversight-portrait) {
+    width: min(100%, 20rem);
+    justify-self: center;
+  }
+  .oversight-text {
+    margin-top: var(--space-m);
+    color: var(--color-text-soft);
+    max-width: 50ch;
+  }
+  .oversight-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-m);
+  }
+  @media (max-width: 64rem) {
+    .figure-list,
+    .principle-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 52rem) {
+    .space-grid,
+    .oversight-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .space-art {
+      width: min(70%, 20rem);
+    }
+    .oversight-grid :global(.oversight-portrait) {
+      width: min(60%, 16rem);
+      justify-self: start;
+    }
+  }
+  @media (max-width: 30rem) {
+    .principle-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

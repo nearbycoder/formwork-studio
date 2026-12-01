@@ -1,0 +1,128 @@
+---
+/**
+ * One line of the treatment menu: number, name, summary, key facts and the
+ * "from" price — set like a spa menu, with a dotted leader.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { pad } from '../lib/format';
+import Price from './Price.astro';
+
+interface Props {
+  treatment: CollectionEntry<'treatments'>;
+  index: number;
+  headingLevel?: 'h2' | 'h3';
+}
+const { treatment, index, headingLevel: Heading = 'h3' } = Astro.props;
+const d = treatment.data;
+---
+
+<li class="menu-row" data-category={d.category} data-concerns={d.concerns.join(' ')}>
+  <span class="row-num numeral" aria-hidden="true">{pad(index)}</span>
+  <div class="row-main">
+    <Heading class="row-title">
+      <a href={url(`/treatments/${treatment.id}/`)}>{d.title}</a>
+    </Heading>
+    <p class="row-summary">{d.summary}</p>
+    <ul class="row-meta dot-list" aria-label="Key facts">
+      <li>{d.duration}</li>
+      <li>Downtime: {d.downtime.split(' — ')[0].replace(/^None$/, 'none')}</li>
+      <li>{d.sessions}</li>
+    </ul>
+  </div>
+  <span class="row-leader" aria-hidden="true"></span>
+  <Price value={d.priceFrom} unit={d.priceUnit} class="row-price" />
+</li>
+
+<style>
+  .menu-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 44rem) minmax(2rem, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    isolation: isolate;
+  }
+  .menu-row::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--space-s));
+    z-index: -1;
+    background: var(--color-bg-tint);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--duration) var(--ease-silk);
+  }
+  .menu-row:hover::before {
+    transform: scaleY(1);
+  }
+  .row-num {
+    font-size: var(--step-0);
+    color: var(--color-text-muted);
+  }
+  .row-title {
+    font-size: var(--step-3);
+    line-height: var(--leading-tight);
+  }
+  .row-title a {
+    text-decoration: none;
+  }
+  .row-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .row-title a:hover {
+    color: var(--color-text);
+  }
+  .menu-row:hover .row-title a {
+    font-style: italic;
+  }
+  .row-title a:focus-visible {
+    outline: none;
+  }
+  .row-title a:focus-visible::after {
+    outline: 1.5px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .row-summary {
+    margin-top: var(--space-2xs);
+    max-width: 58ch;
+    color: var(--color-text-soft);
+  }
+  .row-meta {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .row-leader {
+    align-self: end;
+    margin-bottom: 0.55em;
+    border-bottom: 1px dotted var(--color-text-muted);
+  }
+  .menu-row :global(.row-price) {
+    align-self: end;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    text-align: right;
+  }
+  @media (max-width: 44rem) {
+    .menu-row {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+    }
+    .row-leader {
+      display: none;
+    }
+    .menu-row :global(.row-price) {
+      grid-column: 2;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      white-space: normal;
+      text-align: left;
+      margin-top: var(--space-xs);
+    }
+  }
+</style>

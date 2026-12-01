@@ -1,0 +1,79 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
+  <span class="visually-hidden">After-dark mode</span>
+  <Icon name="moon" class="icon-moon" size="18" />
+  <Icon name="sun" class="icon-sun" size="18" />
+</button>
+
+<script>
+  const STORAGE_KEY = 'satin-theme';
+  const root = document.documentElement;
+
+  function apply(theme: 'light' | 'dark') {
+    root.dataset.theme = theme;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+    });
+  }
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* storage unavailable — the choice lasts for this page view */
+      }
+    });
+  });
+
+  // Follow the operating system until the visitor makes an explicit choice.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    if (!stored && root.dataset.defaultTheme === 'system') apply(event.matches ? 'dark' : 'light');
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: var(--hairline) solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      border-color var(--duration) var(--ease-silk),
+      transform var(--duration-slow) var(--ease-silk);
+  }
+  .theme-toggle:hover {
+    border-color: var(--color-text-muted);
+    transform: rotate(-18deg);
+  }
+  .theme-toggle :global(svg) {
+    grid-area: 1 / 1;
+  }
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+</style>

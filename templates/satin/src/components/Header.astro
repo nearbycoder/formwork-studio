@@ -1,0 +1,338 @@
+---
+/**
+ * Site header — the wordmark centred like a magazine masthead, a utility line
+ * either side, and the navigation set in wide-tracked tiny capitals below.
+ * Under 64rem the navigation moves into a full-screen popover sheet (no JS).
+ */
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import { pad } from '../lib/format';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Wordmark from './Wordmark.astro';
+
+const path = Astro.url.pathname;
+const homeLabel = `${site.name} ${site.descriptor} — home`;
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <p class="locale eyebrow">
+      <span>{site.contact.address.locality}, {site.contact.address.region === 'TX' ? 'Texas' : site.contact.address.region}</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span>Est. {site.founded}</span>
+    </p>
+
+    <a class="home-link" href={url('/')} aria-label={homeLabel}>
+      <Wordmark />
+    </a>
+
+    <div class="actions">
+      <a class="phone eyebrow" href={`tel:${site.contact.phoneHref}`}>
+        <span class="visually-hidden">Call </span>{site.contact.phone}
+      </a>
+      <ThemeToggle />
+      <a class="button button-primary cta" href={url(site.cta.href)}>{site.cta.label}</a>
+      <a class="button cta-short" href={url(site.cta.href)}>{site.cta.shortLabel}</a>
+      <button class="button menu-button" type="button" popovertarget="mobile-menu">
+        <Icon name="menu" size="16" />
+        <span class="menu-label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="primary-nav" aria-label="Primary">
+    <ul class="container">
+      {
+        site.nav.map((item) => (
+          <li>
+            <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div id="mobile-menu" class="mobile-menu" popover>
+    <div class="sheet">
+      <div class="sheet-head">
+        <a class="home-link" href={url('/')} aria-label={homeLabel}>
+          <Wordmark />
+        </a>
+        <button class="button menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+          <Icon name="close" size="16" />
+          <span class="visually-hidden">Close menu</span>
+        </button>
+      </div>
+      <nav aria-label="Mobile">
+        <ol>
+          {
+            site.nav.map((item, i) => (
+              <li>
+                <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                  <span class="num numeral" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <div class="sheet-foot">
+        <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label}</a>
+        <a class="button" href={site.booking.url} rel="noopener">
+          {site.booking.label}
+          <Icon name="arrow-up-right" />
+        </a>
+        <p class="meta">
+          <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+          <span aria-hidden="true"> · </span>
+          {site.contact.address.street}, {site.contact.address.locality}
+        </p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-m) var(--space-s);
+  }
+  .locale {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    margin: 0;
+  }
+  .locale .sep {
+    width: 1.5rem;
+    height: var(--hairline);
+    background: currentColor;
+  }
+  .home-link {
+    justify-self: center;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .home-link:hover {
+    color: var(--color-text);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+  }
+  .phone {
+    text-decoration: none;
+    margin-right: var(--space-2xs);
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+  }
+  .phone:hover {
+    color: var(--color-accent);
+  }
+  .cta {
+    padding-inline: 1.5em;
+  }
+  .cta-short,
+  .menu-button {
+    display: none;
+  }
+
+  .primary-nav {
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .primary-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 clamp(0.5rem, -1rem + 2.4vw, 2rem);
+    padding: 0;
+    list-style: none;
+  }
+  .primary-nav a {
+    position: relative;
+    display: block;
+    padding: 1.05rem 0.6rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-text-soft);
+  }
+  .primary-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    right: calc(0.6rem + var(--tracking-caps));
+    bottom: -1px;
+    height: var(--hairline);
+    background: var(--color-text);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--duration) var(--ease-silk);
+  }
+  .primary-nav a:hover {
+    color: var(--color-text);
+  }
+  .primary-nav a:hover::after,
+  .primary-nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  .primary-nav a[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 80rem) {
+    .phone {
+      display: none;
+    }
+  }
+
+  @media (max-width: 64rem) {
+    .bar {
+      grid-template-columns: auto 1fr;
+      padding-block: var(--space-s);
+      border-bottom: var(--hairline) solid var(--color-rule-soft);
+    }
+    .locale,
+    .primary-nav,
+    .cta {
+      display: none;
+    }
+    .home-link {
+      justify-self: start;
+    }
+    .cta-short,
+    .menu-button {
+      display: inline-flex;
+    }
+    .actions .button {
+      min-height: 2.75rem;
+      padding: 0.6em 1.1em;
+    }
+    .menu-button {
+      gap: 0.6em;
+    }
+
+    .mobile-menu:popover-open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+    }
+    .sheet {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-l);
+      min-height: 100%;
+      padding: var(--space-s) var(--gutter) var(--space-xl);
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-s);
+      border-bottom: var(--hairline) solid var(--color-rule-soft);
+    }
+    .menu-close {
+      width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0;
+    }
+    .mobile-menu ol {
+      list-style: none;
+      padding: 0;
+    }
+    .mobile-menu li {
+      border-bottom: var(--hairline) solid var(--color-rule-soft);
+    }
+    .mobile-menu ol a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-s);
+      padding-block: 0.7rem;
+      font-family: var(--font-display);
+      font-size: var(--step-4);
+      line-height: 1.1;
+      text-decoration: none;
+    }
+    .mobile-menu ol a[aria-current='page'] {
+      font-style: italic;
+      color: var(--color-accent);
+    }
+    .mobile-menu .num {
+      min-width: 2ch;
+      font-size: var(--step-0);
+      color: var(--color-text-muted);
+    }
+    .sheet-foot {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: auto;
+    }
+    .sheet-foot .meta a {
+      text-decoration: none;
+    }
+  }
+  @media (max-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    .mobile-menu:popover-open .sheet {
+      animation: sheet-in var(--duration-slow) var(--ease-out);
+    }
+    @keyframes sheet-in {
+      from {
+        transform: translateY(-1.5rem);
+      }
+    }
+  }
+  @media (max-width: 30rem) {
+    .actions {
+      gap: 0.35rem;
+    }
+    .actions .menu-button {
+      width: 2.75rem;
+      padding: 0;
+    }
+    .menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 22.5rem) {
+    .cta-short {
+      display: none;
+    }
+  }
+</style>

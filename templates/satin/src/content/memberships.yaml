@@ -1,0 +1,71 @@
+# Monthly membership tiers for /memberships/. The `compare` keys match the rows
+# of the comparison table defined in src/pages/memberships.astro.
+- id: essentials
+  name: Essentials
+  tagline: A monthly facial, member pricing and a standing invitation to look after yourself.
+  monthly: 129
+  credit: One Aurelle Facial or gentle peel each month (worth up to $195)
+  includes:
+    - The Aurelle Facial or a gentle peel every month
+    - Complimentary LED light at every visit
+    - 10% off injectables, lasers and body treatments
+    - 10% off medical-grade skincare
+  compare:
+    credit: false
+    facial: Monthly
+    injectables: 10% off
+    devices: 10% off
+    skincare: 10% off
+    led: true
+    review: Once a year
+    priority: false
+    guest: false
+    birthday: true
+  order: 1
+- id: signature
+  name: Signature
+  tagline: Monthly credit to spend on anything — injectables, lasers, facials or body.
+  monthly: 199
+  credit: $200 monthly credit toward any treatment
+  includes:
+    - $200 credit every month, toward any treatment or product
+    - Member unit price on wrinkle relaxers ($12 per unit)
+    - 15% off lasers, body treatments and skincare
+    - Priority booking and a birthday treatment
+    - Skin plan review twice a year
+  compare:
+    credit: $200
+    facial: Use credit, or member price
+    injectables: Member price
+    devices: 15% off
+    skincare: 15% off
+    led: true
+    review: Twice a year
+    priority: true
+    guest: One a year
+    birthday: true
+  featured: true
+  order: 2
+- id: atelier
+  name: Atelier
+  tagline: Our most complete care, with a dedicated provider and quarterly planning.
+  monthly: 349
+  credit: $375 monthly credit plus quarterly plan reviews
+  includes:
+    - $375 credit every month, toward any treatment or product
+    - A dedicated lead provider and quarterly skin plan reviews
+    - Member price plus a further 5% off injectables
+    - 20% off lasers, body treatments and skincare
+    - First access to evening and Saturday appointments
+  compare:
+    credit: $375
+    facial: Use credit, or member price
+    injectables: Member price + 5%
+    devices: 20% off
+    skincare: 20% off
+    led: true
+    review: Quarterly
+    priority: First access
+    guest: Two a year
+    birthday: true
+  order: 3

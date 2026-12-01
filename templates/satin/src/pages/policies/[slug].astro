@@ -1,0 +1,148 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('policies');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'policies'>;
+}
+const { page } = Astro.props;
+const d = page.data;
+const { Content } = await render(page);
+const others = (await getCollection('policies', (p) => p.id !== page.id)).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Policies', url: absoluteUrl('/policies/', Astro.site) },
+  { name: d.title, url: absoluteUrl(`/policies/${page.id}/`, Astro.site) },
+]);
+---
+
+<BaseLayout title={d.title} description={d.description} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow={d.group === 'care' ? 'Care' : 'Policies'}
+    title={d.title}
+    lede={d.description}
+    crumbs={[{ label: 'Policies', href: '/policies/' }, { label: d.title }]}
+  >
+    {
+      d.updated && (
+        <p class="meta updated">
+          Last updated <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time>
+        </p>
+      )
+    }
+  </PageHeader>
+
+  <div class="container policy-layout">
+    <div class="policy-main">
+      {
+        d.sample && (
+          <p class="sample-note">
+            <strong>Sample text.</strong> This page is provided with the template as a starting point. Have it reviewed by your medical
+            director and legal adviser, then set <code>sample: false</code> in its front matter.
+          </p>
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+    <aside class="policy-aside" aria-label="Related">
+      {
+        d.group === 'care' && (
+          <p class="emergency">
+            <strong>Urgent concern after a treatment?</strong>
+            {site.medical.emergency}
+          </p>
+        )
+      }
+      <nav aria-label="Other policies">
+        <h2 class="eyebrow">Other policies</h2>
+        <ul>
+          {others.map((p) => (
+            <li>
+              <a href={url(`/policies/${p.id}/`)}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p class="contact meta">
+        Questions? <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> or <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+      </p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .updated {
+    margin-top: var(--space-m);
+  }
+  .policy-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3.5fr);
+    gap: var(--space-3xl);
+  }
+  .sample-note {
+    margin-bottom: var(--space-l);
+  }
+  .sample-note code {
+    font-size: 0.92em;
+  }
+  .policy-aside {
+    display: grid;
+    gap: var(--space-l);
+    align-content: start;
+  }
+  .emergency {
+    padding: var(--space-m);
+    background: var(--color-bg-tint);
+    border-left: var(--hairline) solid var(--color-accent);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .emergency strong {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--color-text);
+  }
+  .policy-aside nav {
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .policy-aside ul {
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .policy-aside nav a {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+  .policy-aside nav a:hover {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .contact a {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 52rem) {
+    .policy-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+  }
+</style>

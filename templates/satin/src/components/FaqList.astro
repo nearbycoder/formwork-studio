@@ -1,0 +1,83 @@
+---
+/**
+ * Questions and answers as native disclosure widgets (<details>), keyboard
+ * accessible with no JavaScript.
+ */
+interface Props {
+  items: { q: string; a: string }[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { items, headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((item) => (
+      <details>
+        <summary>
+          <Heading class="faq-q">{item.q}</Heading>
+          <span class="faq-icon" aria-hidden="true" />
+        </summary>
+        <div class="faq-a">
+          <p>{item.a}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  details {
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-q {
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+  summary:hover .faq-q {
+    color: var(--color-accent);
+  }
+  .faq-icon {
+    position: relative;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: transform var(--duration) var(--ease-silk);
+  }
+  .faq-icon::before,
+  .faq-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: var(--hairline);
+    background: currentColor;
+  }
+  .faq-icon::after {
+    transform: rotate(90deg);
+  }
+  details[open] .faq-icon {
+    transform: rotate(135deg);
+  }
+  .faq-a {
+    padding-bottom: var(--space-m);
+    max-width: 62ch;
+    color: var(--color-text-soft);
+  }
+</style>

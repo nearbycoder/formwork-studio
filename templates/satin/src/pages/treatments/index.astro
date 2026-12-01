@@ -1,0 +1,333 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Art from '../../components/Art.astro';
+import TreatmentRow from '../../components/TreatmentRow.astro';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { pad } from '../../lib/format';
+import { categories, concerns } from '../../lib/taxonomy';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const treatments = (await getCollection('treatments')).sort((a, b) => a.data.order - b.data.order);
+const groups = categories
+  .map((c) => ({ ...c, items: treatments.filter((t) => t.data.category === c.key) }))
+  .filter((g) => g.items.length > 0);
+const usedConcerns = concerns.filter((c) => treatments.some((t) => (t.data.concerns as string[]).includes(c.key)));
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Treatments', url: absoluteUrl('/treatments/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Treatments"
+  description={`The ${site.name} treatment menu: injectables, lasers and light, facials and peels, body and wellness — with prices, downtime and results timelines.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="The menu"
+    title="Treatments, <em>considered.</em>"
+    lede="Everything we offer, with honest prices, downtime and timelines. Not sure where to begin? Filter by what you’d like to change — or simply book a consultation."
+    crumbs={[{ label: 'Treatments' }]}
+    art={{ motif: 'orb', seed: 'menu' }}
+  />
+
+  <div class="container">
+    <form class="filters" data-filter hidden aria-labelledby="filter-title">
+      <h2 id="filter-title" class="visually-hidden">Filter treatments</h2>
+      <fieldset>
+        <legend class="eyebrow">By concern</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="concern" value="" checked /><span>All concerns</span></label>
+          {
+            usedConcerns.map((c) => (
+              <label class="chip">
+                <input type="radio" name="concern" value={c.key} />
+                <span>{c.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="eyebrow">By category</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="category" value="" checked /><span>All categories</span></label>
+          {
+            groups.map((g) => (
+              <label class="chip">
+                <input type="radio" name="category" value={g.key} />
+                <span>{g.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="filter-foot">
+        <p class="count" role="status" aria-live="polite" data-count>Showing all {treatments.length} treatments</p>
+        <button class="link-arrow reset" type="reset">Clear filters</button>
+      </div>
+    </form>
+  </div>
+
+  {
+    groups.map((g, gi) => (
+      <section class="container category" id={g.key} data-category-section aria-labelledby={`${g.key}-title`}>
+        <header class="category-head">
+          <p class="category-num numeral" aria-hidden="true">
+            {pad(gi + 1)}
+          </p>
+          <h2 id={`${g.key}-title`} class="display">
+            {g.label}
+          </h2>
+          <p class="category-intro">{g.intro}</p>
+          <div class="category-art">
+            <Art motif={g.art} seed={`menu-${g.key}`} ratio="1 / 1" key="pale" />
+          </div>
+        </header>
+        <ol class="menu">
+          {g.items.map((t, i) => (
+            <TreatmentRow treatment={t} index={i + 1} />
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+
+  <div class="container">
+    <p class="empty" data-empty hidden>
+      Nothing matches both filters yet. Try another concern, or <a href="#main" data-clear>clear the filters</a>.
+    </p>
+    <p class="disclaimer menu-note">
+      Prices are a guide and are confirmed in writing at your consultation. {site.medical.resultsVary}
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filter]');
+  if (form) {
+    const rows = [...document.querySelectorAll<HTMLElement>('.menu [data-concerns]')];
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-category-section]')];
+    const count = form.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const radios = (name: string) => form.elements.namedItem(name) as RadioNodeList;
+    const label = (name: string) =>
+      form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.nextElementSibling?.textContent ?? '';
+
+    const apply = () => {
+      const concern = radios('concern').value;
+      const category = radios('category').value;
+      let shown = 0;
+      for (const row of rows) {
+        const match =
+          (!concern || (row.dataset.concerns ?? '').split(' ').includes(concern)) && (!category || row.dataset.category === category);
+        row.hidden = !match;
+        if (match) shown++;
+      }
+      for (const section of sections) section.hidden = !section.querySelector('[data-concerns]:not([hidden])');
+      empty.hidden = shown > 0;
+      const filters = [concern && label('concern'), category && label('category')].filter(Boolean).join(' · ');
+      count.textContent = filters
+        ? `${shown} ${shown === 1 ? 'treatment' : 'treatments'} for ${filters}`
+        : `Showing all ${rows.length} treatments`;
+      const params = new URLSearchParams();
+      if (concern) params.set('concern', concern);
+      if (category) params.set('category', category);
+      const query = params.toString();
+      history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+    };
+
+    // Pre-select filters from the URL, e.g. /treatments/?concern=redness
+    const initial = new URLSearchParams(location.search);
+    for (const name of ['concern', 'category']) {
+      const value = initial.get(name);
+      const input = value ? form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`) : null;
+      if (input) input.checked = true;
+    }
+
+    form.hidden = false;
+    form.addEventListener('change', apply);
+    form.addEventListener('reset', () => requestAnimationFrame(apply));
+    document.querySelector('[data-clear]')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      form.reset();
+      form.querySelector<HTMLInputElement>('input[name="concern"]')?.focus();
+    });
+    if (initial.has('concern') || initial.has('category')) apply();
+  }
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    gap: var(--space-m);
+    padding-block: var(--space-l);
+    border-block: var(--hairline) solid var(--color-rule-soft);
+    margin-bottom: var(--space-xl);
+  }
+  fieldset {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-s);
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  legend {
+    float: left;
+    padding: 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+  }
+  .chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 1.05rem;
+    border: var(--hairline) solid var(--color-rule-soft);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    transition:
+      background-color var(--duration) var(--ease-silk),
+      border-color var(--duration) var(--ease-silk);
+  }
+  .chip:hover span {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
+  .chip input:checked + span {
+    background: var(--color-button);
+    border-color: var(--color-button);
+    color: var(--color-on-button);
+  }
+  .chip input:focus-visible + span {
+    outline: 1.5px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .filter-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .count {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+  }
+  .reset {
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .category {
+    padding-block: var(--space-xl) var(--space-2xl);
+    scroll-margin-top: var(--space-l);
+  }
+  .category-head {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 22rem) 8rem;
+    align-items: end;
+    gap: var(--space-l);
+    padding-bottom: var(--space-l);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .category-num {
+    font-size: var(--step-3);
+    color: var(--color-text-muted);
+    line-height: 1;
+  }
+  .category-head h2 {
+    font-size: var(--display-l);
+    line-height: 0.95;
+  }
+  .category-intro {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .category-art {
+    width: 8rem;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .menu {
+    list-style: none;
+    padding: 0;
+  }
+  .empty {
+    padding-block: var(--space-2xl);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-style: italic;
+    text-align: center;
+  }
+  .empty a {
+    color: var(--color-accent);
+  }
+  .menu-note {
+    margin-top: var(--space-l);
+    max-width: 70ch;
+  }
+  @media (max-width: 64rem) {
+    .category-head {
+      grid-template-columns: 3.5rem minmax(0, 1fr) 6rem;
+    }
+    .category-intro {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .category-art {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      width: 6rem;
+    }
+  }
+  @media (max-width: 40rem) {
+    fieldset {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .category-head {
+      grid-template-columns: minmax(0, 1fr) 4.5rem;
+      gap: var(--space-xs) var(--space-s);
+    }
+    .category-num {
+      grid-column: 1;
+      font-size: var(--step-1);
+    }
+    .category-head h2 {
+      grid-column: 1;
+    }
+    .category-intro {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .category-art {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      width: 4.5rem;
+    }
+  }
+</style>

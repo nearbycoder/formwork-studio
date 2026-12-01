@@ -1,0 +1,121 @@
+---
+/**
+ * Price rows for a treatment: item, price (or range) and member price.
+ */
+import { money } from '../lib/format';
+
+interface Props {
+  caption: string;
+  /** Show the caption visibly (as a heading-like label) or only to screen readers. */
+  showCaption?: boolean;
+  rows: { label: string; amount: number; to?: number; member?: number; note?: string; href?: string }[];
+}
+const { caption, showCaption = false, rows } = Astro.props;
+const hasMember = rows.some((r) => r.member !== undefined);
+const memberText = (m?: number) => (m === undefined ? '—' : m === 0 ? 'Included' : money(m));
+---
+
+<div class="table-wrap">
+  <table class="price-table">
+    <caption class:list={[{ 'visually-hidden': !showCaption }]}>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Treatment</th>
+        <th scope="col" class="num">Price</th>
+        {hasMember && <th scope="col" class="num">Member</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <th scope="row">
+              {r.href ? <a href={r.href}>{r.label}</a> : r.label}
+              {r.note && <span class="note">{r.note}</span>}
+            </th>
+            <td class="num">
+              {money(r.amount)}
+              {r.to !== undefined && <>–{money(r.to)}</>}
+            </td>
+            {hasMember && <td class="num member">{memberText(r.member)}</td>}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .table-wrap {
+    position: relative;
+    overflow-x: auto;
+  }
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  caption {
+    text-align: left;
+    padding-bottom: var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+  thead th {
+    padding: 0 0 0.7rem;
+    border-bottom: var(--hairline) solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--color-text-soft);
+  }
+  thead th.num {
+    padding-left: var(--space-m);
+    text-align: right;
+  }
+  tbody th,
+  tbody td {
+    padding: 0.95rem 0;
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    vertical-align: baseline;
+  }
+  tbody th {
+    padding-right: var(--space-m);
+    font-weight: var(--weight-text);
+    text-align: left;
+  }
+  tbody th a {
+    text-decoration-color: var(--color-rule-soft);
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+    padding-left: var(--space-s);
+  }
+  td.num {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+  td.member {
+    color: var(--color-accent);
+  }
+  @media (max-width: 30rem) {
+    .num,
+    thead th.num {
+      padding-left: var(--space-2xs);
+    }
+    tbody th {
+      padding-right: var(--space-2xs);
+    }
+  }
+  .note {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+</style>

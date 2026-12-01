@@ -1,0 +1,358 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ConsultationForm from '../components/ConsultationForm.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { money, pad } from '../lib/format';
+import { breadcrumbSchema } from '../lib/schema';
+
+const { address } = site.contact;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Consultations', url: absoluteUrl('/consultation/', Astro.site) },
+]);
+const steps = [
+  { title: 'Conversation', text: 'Your goals, your history and how you like to look — discussed privately, at your pace.' },
+  { title: 'Assessment', text: 'A magnified skin analysis, facial mapping and standardised photographs for your file.' },
+  { title: 'Your plan', text: 'A written plan in order of impact, with exact prices. No pressure, ever.' },
+  { title: 'Treatment, if right', text: 'Many treatments can begin the same day. Or take the plan home and think it over.' },
+];
+const fee = site.consultation.fee > 0 ? money(site.consultation.fee) : 'Complimentary';
+---
+
+<BaseLayout
+  title="Book a consultation"
+  description={`Book a consultation (${site.consultation.length}) at ${site.name} online, or request a call back. ${site.consultation.fee > 0 ? `${fee}, credited toward treatment.` : ''}`}
+  jsonLd={jsonLd}
+  hideClosing
+>
+  <PageHeader
+    eyebrow="Consultations"
+    title="Begin with a <em>conversation.</em>"
+    lede={`Every plan at ${site.name} starts with a consultation: ${site.consultation.length} with a medical provider. Book a time online, or leave your details and we’ll call you.`}
+    crumbs={[{ label: 'Consultations' }]}
+  />
+
+  <section class="container paths" aria-label="Two ways to book">
+    <article class="path path-online">
+      <div class="path-art">
+        <Art motif="orb" seed="book-online" ratio="16 / 9" />
+      </div>
+      <div class="path-body">
+        <p class="eyebrow">The quickest way</p>
+        <h2 class="path-title">Book online</h2>
+        <p>{site.booking.note}</p>
+        <a class="button button-primary" href={site.booking.url} rel="noopener">
+          {site.booking.label}
+          <Icon name="arrow-up-right" />
+        </a>
+      </div>
+    </article>
+    <article class="path path-call">
+      <div class="path-body">
+        <p class="eyebrow">Prefer a conversation first?</p>
+        <h2 class="path-title">Request a call back</h2>
+        <p>Leave your details below and our client care team will call or email within one business day to find a time that suits you.</p>
+        <a class="link-arrow" href="#request">Go to the form</a>
+        <p class="path-phone">
+          Or call <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="container expect" aria-labelledby="expect-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow-rule">Your consultation</p>
+        <h2 id="expect-title">What to <em>expect.</em></h2>
+      </div>
+      <p class="fee">
+        <span class="fee-amount">{fee}</span>
+        <span class="fee-note">{site.consultation.length} · {site.consultation.feeNote}</span>
+      </p>
+    </div>
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="numeral" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container request" id="request" aria-labelledby="request-title">
+    <div class="request-form">
+      <p class="eyebrow eyebrow-rule">Request a call back</p>
+      <h2 id="request-title">Tell us a <em>little.</em></h2>
+      <ConsultationForm />
+    </div>
+
+    <aside class="visit" aria-labelledby="visit-title">
+      <h2 id="visit-title" class="eyebrow">Visit the clinic</h2>
+      <address>
+        <strong>{site.legalName}</strong>
+        {address.street}
+        <br />
+        {address.locality}, {address.region} {address.postalCode}
+      </address>
+      <a class="link-arrow" href={site.contact.mapUrl} rel="noopener">Get directions</a>
+      <p class="arrival">{site.contact.arrival}</p>
+
+      <h3 class="eyebrow">Hours</h3>
+      <dl class="hours">
+        {
+          site.contact.hours.map((h) => (
+            <div>
+              <dt>{h.days}</dt>
+              <dd>{h.hours}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <h3 class="eyebrow">Contact</h3>
+      <ul class="contact">
+        <li>
+          <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+        </li>
+        {
+          site.contact.text && (
+            <li>
+              <a href={`sms:${site.contact.textHref}`}>
+                <Icon name="message" /> Text {site.contact.text}
+              </a>
+            </li>
+          )
+        }
+        <li>
+          <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+        </li>
+      </ul>
+
+      <p class="emergency">
+        <strong>After a treatment?</strong>
+        {site.medical.emergency}
+      </p>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .paths {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-l);
+    align-items: stretch;
+  }
+  .path {
+    display: grid;
+    background: var(--color-bg-raised);
+    border: var(--hairline) solid var(--color-rule-soft);
+  }
+  .path-online {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .path-art {
+    position: relative;
+    min-height: 14rem;
+    overflow: hidden;
+  }
+  .path-art :global(.art) {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  .path-body {
+    display: grid;
+    gap: var(--space-s);
+    align-content: center;
+    justify-items: start;
+    padding: var(--space-xl) var(--space-l);
+  }
+  .path-title {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .path-body p:not(.eyebrow) {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+  .path-phone a {
+    color: var(--color-text);
+  }
+  .path-call {
+    background: var(--color-bg-tint);
+  }
+
+  .expect {
+    padding-block: var(--space-3xl) var(--space-2xl);
+  }
+  .expect h2,
+  .request-form h2 {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+  }
+  .expect h2 em,
+  .request-form h2 em {
+    color: var(--color-accent);
+  }
+  .fee {
+    display: grid;
+    justify-items: end;
+    text-align: right;
+    gap: 0.2rem;
+    max-width: 22rem;
+  }
+  .fee-amount {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .fee-note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    padding-top: var(--space-m);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .steps .numeral {
+    font-size: var(--step-3);
+    color: var(--color-accent);
+  }
+  .steps h3 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-2);
+  }
+  .steps p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+  }
+
+  .request {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--space-3xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    scroll-margin-top: var(--space-l);
+  }
+  .request-form h2 {
+    margin-bottom: var(--space-xl);
+  }
+  .visit {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    padding: var(--space-l);
+    background: var(--color-bg-raised);
+    border: var(--hairline) solid var(--color-rule-soft);
+  }
+  .visit h3 {
+    margin-top: var(--space-m);
+  }
+  address {
+    font-style: normal;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  address strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 400;
+    font-style: italic;
+  }
+  .arrival {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .hours {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-bottom: 0.35rem;
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .hours dt {
+    color: var(--color-text-soft);
+  }
+  .contact {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .contact a:hover {
+    text-decoration: underline;
+  }
+  .emergency {
+    margin-top: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .emergency strong {
+    display: block;
+    color: var(--color-text);
+  }
+  @media (max-width: 64rem) {
+    .paths,
+    .request {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .path-online {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .path-body {
+      padding: var(--space-l) var(--space-m);
+    }
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fee {
+      justify-items: start;
+      text-align: left;
+    }
+    .visit {
+      padding: var(--space-m);
+    }
+  }
+</style>

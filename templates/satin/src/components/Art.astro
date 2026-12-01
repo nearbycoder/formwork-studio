@@ -1,0 +1,167 @@
+---
+/**
+ * <Art> — Satin's generated imagery.
+ *
+ * Abstract still lifes drawn entirely in code: satin folds, glass droplets,
+ * pearls, petals, ripples and a refracting glass orb (see src/lib/artwork.ts).
+ * Every colour comes from the --art-* tokens in src/styles/tokens.css, so the
+ * artwork follows the colour preset and after-dark mode automatically. The
+ * same seed always draws the same picture; change the seed for a new one.
+ *
+ * Usage: <Art motif="droplets" seed="lip-filler" ratio="4 / 5" />
+ */
+import type { Motif } from '../lib/art';
+import { nextId, r1 } from '../lib/art';
+import { createPainter } from '../lib/artwork';
+
+interface Props {
+  motif: Motif;
+  /** Any string. Varies the composition; stable between builds. */
+  seed?: string;
+  /** CSS aspect-ratio of the frame. The drawing is cropped to fit ("cover"). */
+  ratio?: string;
+  /** Accessible description. Omit for decorative art. */
+  label?: string;
+  /** Gentle floating motion for droplets, pearls and petals (respects reduced motion). */
+  animate?: boolean;
+  /** 'pale' keeps the satin light and airy; 'rich' adds deeper folds. */
+  key?: 'pale' | 'rich';
+  class?: string;
+}
+
+const { motif, seed = motif, ratio = '4 / 5', label, animate = false, key, class: className } = Astro.props;
+const id = nextId('a');
+const p = createPainter(`${motif}:${seed}`, id);
+const { between } = p;
+const tone = key ?? (p.rand() > 0.5 ? 'rich' : 'pale');
+
+let defs = '';
+let body = '';
+
+if (motif === 'silk') {
+  const s = p.satin({ tone });
+  defs += s.defs;
+  body += s.body;
+} else if (motif === 'droplets') {
+  const s = p.satin({ tone: tone === 'pale' ? 'soft' : 'pale' });
+  defs += s.defs + p.defs.droplet;
+  body += s.body;
+  const count = 3 + Math.floor(p.rand() * 3);
+  const anchors = [
+    [between(200, 300), between(200, 280), between(70, 96)],
+    [between(380, 450), between(330, 400), between(34, 48)],
+    [between(140, 200), between(390, 440), between(24, 34)],
+    [between(420, 480), between(160, 210), between(16, 24)],
+    [between(300, 340), between(440, 470), between(12, 18)],
+  ];
+  anchors.slice(0, count).forEach(([x, y, r], i) => (body += p.droplet(x, y, r, i)));
+} else if (motif === 'pearls') {
+  const w = p.wash();
+  defs += w.defs + p.defs.pearl;
+  body += w.body;
+  // A strand of graduated pearls along a gentle arc, plus a few loose ones.
+  const n = 9;
+  const startX = between(90, 140);
+  const endX = between(470, 520);
+  const baseY = between(300, 360);
+  const sag = between(70, 120);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const x = startX + (endX - startX) * t;
+    const y = baseY - Math.sin(t * Math.PI) * sag + (t - 0.5) * between(-30, 30);
+    body += p.pearl(x, y, 17 + Math.sin(t * Math.PI) * 13, i, false);
+  }
+  body += p.pearl(between(380, 440), between(430, 470), between(30, 38), 1);
+  body += p.pearl(between(170, 230), between(450, 480), between(16, 22), 2);
+} else if (motif === 'petals') {
+  const w = p.wash();
+  defs += w.defs + p.defs.petal;
+  body += w.body;
+  body += p.petal(between(270, 330), between(240, 290), between(1.25, 1.5), between(-40, 40), 0);
+  body += p.petal(between(140, 190), between(400, 440), between(0.55, 0.7), between(30, 70), 1);
+  body += p.petal(between(420, 470), between(400, 450), between(0.45, 0.6), between(120, 170), 2);
+  if (p.rand() > 0.4) body += p.petal(between(430, 480), between(160, 200), between(0.35, 0.45), between(-120, -80), 3);
+} else if (motif === 'ripple') {
+  // Concentric satin ripples seen in perspective, like a drop landing on cream.
+  const cx = r1(between(260, 340));
+  const cy = r1(between(330, 400));
+  const ring = Math.round(between(115, 150));
+  const { stop } = p;
+  defs += p.defs.droplet;
+  defs += `<radialGradient id="${id}rg" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${ring}" gradientTransform="translate(${cx} ${cy}) scale(1 ${between(0.58, 0.7).toFixed(2)}) translate(${-cx} ${-cy})" spreadMethod="reflect">${stop(0, 'light')}${stop(0.4, 'mid')}${stop(0.7, 'light')}${stop(0.9, 'sheen')}${stop(1, 'sheen')}</radialGradient>
+<filter id="${id}rf" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${between(0.0025, 0.004).toFixed(4)}" numOctaves="1" seed="${Math.floor(between(1, 300))}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${Math.round(between(70, 110))}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="4"/></filter>
+<radialGradient id="${id}rv" cx=".25" cy=".05" r=".9">${stop(0, 'sheen', 0.85)}${stop(0.55, 'sheen', 0)}</radialGradient>
+<radialGradient id="${id}rx" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="420">${stop(0.25, 'light', 0)}${stop(1, 'light', 0.75)}</radialGradient>`;
+  body += `<rect x="-60" y="-60" width="720" height="720" fill="url(#${id}rg)" filter="url(#${id}rf)"/><rect width="600" height="600" fill="url(#${id}rx)"/><rect width="600" height="600" fill="url(#${id}rv)"/>`;
+  body += p.droplet(cx, cy - 4, between(16, 22), 0);
+} else {
+  // orb: a glass sphere magnifying the satin behind it.
+  const { stop } = p;
+  const s = p.satin({ tone });
+  const cx = r1(between(270, 330));
+  const cy = r1(between(270, 320));
+  const r = r1(between(150, 175));
+  defs += s.defs;
+  defs += `<clipPath id="${id}oc"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+<radialGradient id="${id}oe" cx=".5" cy=".5" r=".5">${stop(0.72, 'ink', 0)}${stop(0.95, 'ink', 0.22)}${stop(1, 'ink', 0.38)}</radialGradient>
+<radialGradient id="${id}oh" cx=".3" cy=".22" r=".5">${stop(0, 'sheen', 0.75)}${stop(1, 'sheen', 0)}</radialGradient>
+<radialGradient id="${id}ob" cx=".62" cy=".86" r=".42">${stop(0, 'sheen', 0.85)}${stop(1, 'sheen', 0)}</radialGradient>
+<radialGradient id="${id}os" cx=".5" cy=".5" r=".5">${stop(0, 'ink', 0.32)}${stop(1, 'ink', 0)}</radialGradient>`;
+  body += s.body;
+  body += `<ellipse cx="${r1(cx + r * 0.16)}" cy="${r1(cy + r * 0.98)}" rx="${r1(r * 1.05)}" ry="${r1(r * 0.24)}" fill="url(#${id}os)"/>`;
+  body += `<g clip-path="url(#${id}oc)"><use href="#${s.rectId}" transform="translate(${cx} ${cy}) rotate(180) scale(1.35) translate(${-cx} ${-cy})"/></g>`;
+  body += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}oe)"/>`;
+  body += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}oh)"/>`;
+  body += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}ob)"/>`;
+  body += `<circle cx="${cx}" cy="${cy}" r="${r - 0.5}" fill="none" style="stroke:var(--art-sheen)" stroke-opacity=".55" stroke-width="1"/>`;
+  body += `<ellipse cx="${r1(cx - r * 0.42)}" cy="${r1(cy - r * 0.5)}" rx="${r1(r * 0.16)}" ry="${r1(r * 0.07)}" transform="rotate(-38 ${r1(cx - r * 0.42)} ${r1(cy - r * 0.5)})" style="fill:var(--art-sheen)"/>`;
+}
+
+const svg = `<defs>${defs}</defs>${body}`;
+---
+
+<div class:list={['art', `art-${motif}`, { 'is-animated': animate }, className]} style={`--ratio:${ratio}`}>
+  <svg
+    viewBox="0 0 600 600"
+    preserveAspectRatio="xMidYMid slice"
+    role={label ? 'img' : undefined}
+    aria-label={label}
+    aria-hidden={label ? undefined : 'true'}
+    focusable="false"
+    set:html={svg}
+  />
+</div>
+
+<style>
+  .art {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--art-base);
+    isolation: isolate;
+  }
+  .art svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-animated :global(.float) {
+      animation: float 11s var(--ease-silk) infinite alternate;
+    }
+    .is-animated :global(.f1) {
+      animation-duration: 14s;
+      animation-delay: -4s;
+    }
+    .is-animated :global(.f2) {
+      animation-duration: 17s;
+      animation-delay: -9s;
+    }
+  }
+  @keyframes float {
+    to {
+      transform: translateY(-9px);
+    }
+  }
+</style>

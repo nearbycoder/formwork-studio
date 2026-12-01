@@ -1,0 +1,86 @@
+---
+/**
+ * Provider card: cameo portrait, name and credentials, role and specialties.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import Portrait from './Portrait.astro';
+
+interface Props {
+  provider: CollectionEntry<'providers'>;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+const { provider, headingLevel: Heading = 'h3', class: className } = Astro.props;
+const d = provider.data;
+---
+
+<article class:list={['pcard', className]}>
+  <Portrait name={d.name} seed={provider.id} photo={d.photo} photoAlt={d.photoAlt} />
+  <div class="pcard-copy">
+    <Heading class="pcard-name">
+      <a href={url(`/providers/${provider.id}/`)}>{d.name}</a>
+    </Heading>
+    {d.credentials && <p class="pcard-credentials eyebrow">{d.credentials}</p>}
+    <p class="pcard-role">{d.role}</p>
+    <ul class="pcard-specialties dot-list" aria-label="Specialties">
+      {d.specialties.slice(0, 3).map((s) => <li>{s}</li>)}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+    text-align: center;
+  }
+  .pcard :global(.cameo) {
+    width: min(100%, 17rem);
+    justify-self: center;
+    transition: transform var(--duration-slow) var(--ease-silk);
+  }
+  .pcard:hover :global(.cameo) {
+    transform: translateY(-6px);
+  }
+  .pcard-name {
+    font-size: var(--step-2);
+    line-height: var(--leading-tight);
+  }
+  .pcard-name a {
+    text-decoration: none;
+  }
+  .pcard-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .pcard:hover .pcard-name a {
+    font-style: italic;
+    color: var(--color-text);
+  }
+  .pcard-name a:focus-visible {
+    outline: none;
+  }
+  .pcard-name a:focus-visible::after {
+    outline: 1.5px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+  .pcard-credentials {
+    margin-top: 0.4rem;
+  }
+  .pcard-role {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  .pcard-specialties {
+    justify-content: center;
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+</style>

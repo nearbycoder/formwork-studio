@@ -1,0 +1,90 @@
+---
+/**
+ * Results timeline: what to expect, step by step. A hairline track with
+ * pearl markers on wide screens; a vertical list on phones.
+ */
+interface Props {
+  steps: { when: string; what: string }[];
+}
+const { steps } = Astro.props;
+---
+
+<ol class="timeline" style={`--count:${steps.length}`}>
+  {
+    steps.map((step) => (
+      <li>
+        <span class="marker" aria-hidden="true" />
+        <p class="when">{step.when}</p>
+        <p class="what">{step.what}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.6rem;
+    height: var(--hairline);
+    background: var(--color-rule-soft);
+  }
+  li {
+    position: relative;
+    padding-top: var(--space-l);
+  }
+  .marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--art-pearl-hi), var(--art-pearl) 45%, var(--art-pearl-lo));
+    box-shadow: 0 0 0 4px var(--color-bg);
+  }
+  .when {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .what {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 30ch;
+  }
+  @media (max-width: 48rem) {
+    .timeline {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+      padding-left: var(--space-l);
+    }
+    .timeline::before {
+      left: 0.6rem;
+      right: auto;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: var(--hairline);
+      height: auto;
+    }
+    li {
+      padding-top: 0;
+    }
+    .marker {
+      left: calc(-1 * var(--space-l));
+      top: 0.35rem;
+    }
+  }
+</style>

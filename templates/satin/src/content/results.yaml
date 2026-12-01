@@ -1,0 +1,86 @@
+# Before-and-after cases for /results/ and treatment pages.
+# Every case must have `consent: true` — confirm you hold the patient's written
+# consent to publish before adding one. Without photos, an illustration is shown.
+- id: forehead-softening
+  title: Softened forehead and frown lines
+  treatment: wrinkle-relaxers
+  provider: claire-whitfield
+  summary: A first-time client who wanted to look less tired in meetings. A conservative dose, adjusted slightly at her two-week review.
+  sessions: 1 session
+  timeframe: Photographed at the two-week review
+  study: lines
+  consent: true
+  featured: true
+  order: 1
+- id: sun-spots-cleared
+  title: Sun spots and freckling lifted
+  treatment: photofacial
+  provider: mateo-ruiz
+  summary: Years of Texas sun on the cheeks and temples, cleared over a course of three photofacials with daily SPF in between.
+  sessions: 3 sessions
+  timeframe: Four weeks after the final session
+  study: tone
+  consent: true
+  featured: true
+  order: 2
+- id: acne-scarring-smoothed
+  title: Acne scarring smoothed
+  treatment: rf-microneedling
+  provider: mateo-ruiz
+  summary: Rolling and boxcar scarring on both cheeks, treated with radiofrequency microneedling at settings chosen for deeper skin.
+  sessions: 3 sessions
+  timeframe: Three months after the final session
+  study: texture
+  consent: true
+  featured: true
+  order: 3
+- id: redness-calmed
+  title: Flushing and broken capillaries calmed
+  treatment: photofacial
+  provider: helena-marchetti
+  summary: Persistent redness across the nose and cheeks, treated with IPL alongside a gentle home-care routine.
+  sessions: 3 sessions
+  timeframe: Six weeks after the final session
+  study: redness
+  consent: true
+  order: 4
+- id: melasma-brightened
+  title: Melasma brightened
+  treatment: chemical-peels
+  provider: camille-duarte
+  summary: Hormonal pigment on the upper lip and forehead, improved with a series of gentle peels and a strict home-care plan.
+  sessions: 6 peels with home care
+  timeframe: Four months after starting
+  study: tone
+  consent: true
+  order: 5
+- id: crows-feet
+  title: Crow’s feet softened
+  treatment: wrinkle-relaxers
+  provider: simone-adeyemi
+  summary: Fine lines at the outer eyes, treated with small doses so smiles still reach the eyes.
+  sessions: 1 session
+  timeframe: Two weeks after treatment
+  study: lines
+  consent: true
+  order: 6
+- id: underarm-hair
+  title: Long-term hair reduction
+  treatment: laser-hair-removal
+  provider: noor-rahimi
+  summary: Coarse underarm hair and frequent ingrown hairs, treated with a long-pulse laser setting.
+  sessions: 6 sessions
+  timeframe: Two months after the final session
+  study: hair
+  consent: true
+  order: 7
+- id: flank-contour
+  title: Refined waist contour
+  treatment: body-contouring
+  provider: mateo-ruiz
+  summary: A stubborn area on the flanks that hadn’t changed with training, treated with two rounds of cryolipolysis.
+  sessions: 2 sessions per side
+  timeframe: Three months after the final session
+  study: contour
+  consent: true
+  order: 8

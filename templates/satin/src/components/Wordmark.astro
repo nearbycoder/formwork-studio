@@ -1,0 +1,80 @@
+---
+/**
+ * The clinic's wordmark: the name set in wide-tracked Bodoni capitals with a
+ * hairline and the descriptor in tiny capitals beneath. Edit the text in
+ * src/site.config.ts (`name`, `descriptor`), or replace this component with an
+ * SVG logo.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  size?: 'default' | 'large';
+  class?: string;
+}
+const { size = 'default', class: className } = Astro.props;
+---
+
+<span class:list={['wordmark', `wordmark-${size}`, className]}>
+  <span class="wordmark-name">{site.name}</span>
+  <span class="wordmark-descriptor">{site.descriptor}</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.35rem;
+    line-height: 1;
+    color: var(--color-text);
+  }
+  .wordmark-name {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: 0.34em;
+    /* Optical balance: tracking adds space after the last letter. */
+    margin-right: -0.34em;
+    text-transform: uppercase;
+  }
+  .wordmark-descriptor {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    font-family: var(--font-ui);
+    font-size: 0.5625rem;
+    font-weight: 500;
+    letter-spacing: 0.42em;
+    margin-right: -0.42em;
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+  }
+  .wordmark-descriptor::before,
+  .wordmark-descriptor::after {
+    content: '';
+    width: 1.1rem;
+    height: var(--hairline);
+    background: currentColor;
+  }
+  .wordmark-large .wordmark-name {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.2rem);
+  }
+  .wordmark-large .wordmark-descriptor {
+    font-size: 0.6875rem;
+  }
+  @media (max-width: 30rem) {
+    .wordmark-name {
+      font-size: 1.35rem;
+      letter-spacing: 0.28em;
+      margin-right: -0.28em;
+    }
+    .wordmark-descriptor {
+      font-size: 0.5rem;
+      letter-spacing: 0.34em;
+      margin-right: -0.34em;
+    }
+    .wordmark-descriptor::before,
+    .wordmark-descriptor::after {
+      width: 0.6rem;
+    }
+  }
+</style>

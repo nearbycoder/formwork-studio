@@ -1,0 +1,310 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Art from '../../components/Art.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Portrait from '../../components/Portrait.astro';
+import TreatmentCard from '../../components/TreatmentCard.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const author = await getEntry(d.author);
+const reviewer = d.reviewer ? await getEntry(d.reviewer) : undefined;
+const treatment = d.treatment ? await getEntry(d.treatment) : undefined;
+const related = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => Number(b.data.category === d.category) - Number(a.data.category === d.category) || b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: d.date,
+    dateModified: d.updated,
+    authorName: author?.data.name ?? site.name,
+    authorUrl: author ? absoluteUrl(`/providers/${author.id}/`, Astro.site) : siteUrl,
+    siteUrl,
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedTime={d.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article>
+    <header class="container article-head">
+      <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label: d.category }]} />
+      <div class="head-grid">
+        <div class="head-copy">
+          <p class="eyebrow eyebrow-rule eyebrow-accent">{d.category}</p>
+          <h1 class="display">{d.title}</h1>
+          <p class="lede">{d.description}</p>
+          <div class="byline">
+            {
+              author && (
+                <a class="person" href={url(`/providers/${author.id}/`)}>
+                  <Portrait name={author.data.name} seed={author.id} photo={author.data.photo} photoAlt={author.data.photoAlt} size="mini" />
+                  <span>
+                    <span class="person-label eyebrow">Written by</span>
+                    <span class="person-name">{author.data.name}</span>
+                  </span>
+                </a>
+              )
+            }
+            {
+              reviewer && reviewer.id !== author?.id && (
+                <a class="person" href={url(`/providers/${reviewer.id}/`)}>
+                  <Portrait name={reviewer.data.name} seed={reviewer.id} photo={reviewer.data.photo} photoAlt={reviewer.data.photoAlt} size="mini" />
+                  <span>
+                    <span class="person-label eyebrow">Medically reviewed by</span>
+                    <span class="person-name">{reviewer.data.name}</span>
+                  </span>
+                </a>
+              )
+            }
+            <p class="meta dateline">
+              <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{readingTime(post.body)} min read</span>
+            </p>
+          </div>
+        </div>
+        <figure class="cover">
+          {
+            d.cover ? (
+              <Picture src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 960]} sizes="(max-width: 52rem) 80vw, 480px" formats={['avif', 'webp']} loading="eager" />
+            ) : (
+              <Art motif={d.art} seed={post.id} ratio="4 / 5" animate />
+            )
+          }
+        </figure>
+      </div>
+    </header>
+
+    <div class="container-narrow article-body">
+      <div class="prose prose-dropcap">
+        <Content />
+      </div>
+      {
+        d.tags.length > 0 && (
+          <ul class="tags" aria-label="Topics">
+            {d.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="disclaimer article-disclaimer">
+        This article is general information, not medical advice, and doesn’t replace a consultation. {site.medical.resultsVary}
+      </p>
+    </div>
+  </article>
+
+  {
+    treatment && (
+      <section class="container-medium mentioned" aria-labelledby="mentioned-title">
+        <h2 id="mentioned-title" class="eyebrow eyebrow-rule">
+          The treatment in this article
+        </h2>
+        <div class="mentioned-card">
+          <TreatmentCard treatment={treatment} ratio="3 / 2" />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-rule">Keep reading</p>
+            <h2 id="related-title">
+              More <em>notes.</em>
+            </h2>
+          </div>
+          <a class="link-arrow" href={url('/journal/')}>The journal</a>
+        </div>
+        <div class="related">
+          {related.map((p) => (
+            <ArticleCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Reading progress hairline driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--color-accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 50;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+
+  .article-head {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    margin-top: var(--space-xl);
+  }
+  h1 {
+    margin-top: var(--space-m);
+    font-size: var(--display-l);
+    line-height: 1.02;
+    max-width: 16ch;
+  }
+  .head-copy .lede {
+    margin-top: var(--space-m);
+    max-width: 44ch;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m) var(--space-l);
+    margin-top: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+  }
+  .person :global(.cameo) {
+    width: 3rem;
+    flex: none;
+  }
+  .person > span {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .person-name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .person:hover .person-name {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .dateline {
+    display: flex;
+    gap: 0.6em;
+    margin-left: auto;
+  }
+  .cover :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .article-body {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .article-body .prose {
+    max-width: none;
+    font-size: var(--step-1);
+    line-height: 1.7;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 0.3em 0.9em;
+    border: var(--hairline) solid var(--color-rule-soft);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .article-disclaimer {
+    margin-top: var(--space-l);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .mentioned {
+    padding-block: var(--space-xl);
+  }
+  .mentioned-card {
+    margin-top: var(--space-l);
+    max-width: 30rem;
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+  @media (max-width: 52rem) {
+    .head-grid,
+    .related {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cover {
+      width: min(70%, 20rem);
+      justify-self: end;
+      grid-row: 1;
+    }
+    .dateline {
+      margin-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Journal" description={`Skin notes, treatment guides and honest advice from the medical team at ${site.name}.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="The journal"
+    title="Notes on <em>skin.</em>"
+    lede="Honest, medically reviewed writing about treatments, routines and the questions we’re asked every day."
+    crumbs={[{ label: 'Journal' }]}
+  >
+    <a class="link-arrow feed" href={url('/rss.xml')}><Icon name="rss" /> Subscribe via RSS</a>
+  </PageHeader>
+
+  <section class="container" aria-label="Articles">
+    {
+      lead && (
+        <div class="lead">
+          <ArticleCard post={lead} variant="lead" headingLevel="h2" />
+        </div>
+      )
+    }
+    <div class="archive">
+      {rest.map((p) => <ArticleCard post={p} headingLevel="h2" />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .feed {
+    margin-top: var(--space-l);
+  }
+  .feed::after {
+    display: none;
+  }
+  .feed :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .lead {
+    padding-bottom: var(--space-2xl);
+    margin-bottom: var(--space-2xl);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .archive {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-xl);
+  }
+  @media (max-width: 52rem) {
+    .archive {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

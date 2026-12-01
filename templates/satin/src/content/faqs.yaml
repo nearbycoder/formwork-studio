@@ -1,0 +1,81 @@
+# Questions for /faq/. Categories: consultations, treatments, pricing, aftercare.
+- id: need-consultation
+  category: consultations
+  order: 1
+  q: Do I need a consultation before treatment?
+  a: Yes. Every new client has a consultation with a medical provider first, so we can understand your goals, review your health history privately and confirm what is safe and worthwhile for you. If you’re suitable, we can often treat the same day.
+- id: consultation-cost
+  category: consultations
+  order: 2
+  q: How much does a consultation cost?
+  a: Consultations are $75 and last about 45 minutes. The fee is credited in full toward any treatment booked the same day, and members’ consultations are complimentary.
+- id: why-no-medical-form
+  category: consultations
+  order: 3
+  q: Why doesn’t your website ask about my medical history?
+  a: Because your health information deserves better than a website form. You’ll complete your medical history in our secure booking system, and we’ll discuss it with you privately at your consultation.
+- id: first-visit
+  category: consultations
+  order: 4
+  q: What should I bring to my first visit?
+  a: A list of your current medications and supplements, any skincare you use, and photos of yourself from a few years ago if you’d like to talk about restoring rather than changing. Arrive with clean skin if you can.
+- id: who-treats
+  category: treatments
+  order: 1
+  q: Who performs the treatments?
+  a: Injectables are performed by our physician, nurse practitioner and registered nurses. Lasers and devices are performed by nurses and specially trained aestheticians. Everything happens under the supervision of our medical director, a board-certified dermatologist.
+- id: natural
+  category: treatments
+  order: 2
+  q: Will I look natural?
+  a: That is our whole approach. We plan treatments in proportion to your face, start conservatively and review results with you before adding more. If we don’t think a treatment will help, we’ll tell you.
+- id: products
+  category: treatments
+  order: 3
+  q: Where do your products come from?
+  a: We buy injectables and medical-grade skincare directly from manufacturers or their authorised distributors, and record the product and batch number for every treatment.
+- id: pregnancy
+  category: treatments
+  order: 4
+  q: Can I have treatments while pregnant or breastfeeding?
+  a: We don’t offer injectables, most lasers, peels or IV therapy during pregnancy or breastfeeding. Gentle facials and lymphatic massage may be suitable — please let us know when you book.
+- id: skin-tones
+  category: treatments
+  order: 5
+  q: Are your lasers safe for darker skin?
+  a: Many are, with the right settings. Our laser team is trained in treating deeper skin tones, we patch test before every new device treatment, and we’ll recommend a different approach when a device isn’t right for your skin.
+- id: payment
+  category: pricing
+  order: 1
+  q: How can I pay?
+  a: We accept all major cards, HSA and FSA cards for eligible services, and gift cards. Monthly payment plans are available through a third-party lender for treatments over $500, subject to approval.
+- id: quotes
+  category: pricing
+  order: 2
+  q: Will I know the price before treatment?
+  a: Always. You’ll receive a written quote at your consultation, and we never add anything on the day without asking first.
+- id: membership-commitment
+  category: pricing
+  order: 3
+  q: Is there a minimum term for memberships?
+  a: Memberships have a three-month minimum, then continue month to month. You can pause once a year for up to two months, and cancel with 30 days’ notice after the minimum term.
+- id: credit-rollover
+  category: pricing
+  order: 4
+  q: What happens to unused membership credit?
+  a: Monthly credit rolls over for two months, so you can save it for a bigger treatment. Credit has no cash value and ends if you cancel.
+- id: bruising
+  category: aftercare
+  order: 1
+  q: How can I reduce bruising?
+  a: Avoid alcohol, fish oil and anti-inflammatory painkillers for 48 hours before injectables if your doctor agrees, and plan treatments at least two weeks before an event. If you do bruise, we offer a complimentary vascular laser session to speed it along.
+- id: review-appointments
+  category: aftercare
+  order: 2
+  q: Do you offer follow-up appointments?
+  a: Yes. Every injectable treatment includes a two-week review, and any small adjustment at that visit is complimentary. Laser and peel clients have a check-in call after their first session.
+- id: concerns-after
+  category: aftercare
+  order: 3
+  q: What if I’m worried after a treatment?
+  a: Call us — a provider is always on call for our clients. If you have severe pain, vision changes, skin turning white or dusky, or trouble breathing, call 911 first, then call us.

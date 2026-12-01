@@ -1,0 +1,49 @@
+# Treatment series sold as packages on /memberships/ and /pricing/.
+- id: photofacial-series
+  name: Photofacial series
+  treatment: photofacial
+  sessions: 3
+  price: 945
+  regular: 1050
+  note: Face. Valid for 12 months.
+  order: 1
+- id: rf-microneedling-series
+  name: RF microneedling series
+  treatment: rf-microneedling
+  sessions: 3
+  price: 1995
+  regular: 2250
+  note: Full face. Includes numbing and post-care balm.
+  order: 2
+- id: fractional-series
+  name: Fractional laser series
+  treatment: fractional-laser
+  sessions: 3
+  price: 1755
+  regular: 1950
+  note: Full face. Valid for 12 months.
+  order: 3
+- id: hair-removal-course
+  name: Laser hair removal course
+  treatment: laser-hair-removal
+  sessions: 6
+  price: 720
+  regular: 900
+  note: Underarms or bikini line. Other areas priced pro rata.
+  order: 4
+- id: skin-booster-course
+  name: Skin booster course
+  treatment: skin-boosters
+  sessions: 3
+  price: 1200
+  regular: 1350
+  note: Face. Sessions four weeks apart.
+  order: 5
+- id: peel-series
+  name: Gentle peel series
+  treatment: chemical-peels
+  sessions: 4
+  price: 520
+  regular: 600
+  note: Includes a home-care starter kit.
+  order: 6

@@ -1,0 +1,63 @@
+---
+/**
+ * "From $750 per syringe" — the price typeset with Bodoni numerals.
+ */
+import { amount, currencySymbol } from '../lib/format';
+
+interface Props {
+  value: number;
+  unit?: string;
+  from?: boolean;
+  size?: 'small' | 'large';
+  class?: string;
+}
+const { value, unit, from = true, size = 'small', class: className } = Astro.props;
+---
+
+<p class:list={['price', `price-${size}`, className]}>
+  {from && <span class="price-from">From</span>}
+  <span class="price-figure">
+    <span class="price-currency">{currencySymbol}</span>{amount(value)}
+  </span>
+  {unit && <span class="price-unit">{unit}</span>}
+</p>
+
+<style>
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15em 0.6em;
+    line-height: 1.1;
+  }
+  .price-from,
+  .price-unit {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .price-unit {
+    letter-spacing: 0.06em;
+    text-transform: none;
+    font-size: var(--step--1);
+    font-weight: var(--weight-text);
+  }
+  .price-figure {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-variant-numeric: lining-nums;
+    color: var(--color-text);
+  }
+  .price-currency {
+    font-size: 0.62em;
+    vertical-align: 0.38em;
+    margin-right: 0.06em;
+  }
+  .price-large .price-figure {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+</style>

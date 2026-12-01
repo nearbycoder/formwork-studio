@@ -1,0 +1,347 @@
+---
+/**
+ * Site footer: a closing "begin with a consultation" spread, then the
+ * address, hours, menus, the medical disclaimer and an oversized italic
+ * wordmark set like the last page of a magazine.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { money } from '../lib/format';
+import { categories } from '../lib/taxonomy';
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+
+interface Props {
+  hideClosing?: boolean;
+}
+const { hideClosing = false } = Astro.props;
+const year = new Date().getFullYear();
+const { address } = site.contact;
+const fee = site.consultation.fee > 0 ? `${money(site.consultation.fee)} consultation` : 'Complimentary consultation';
+---
+
+<footer class="site-footer">
+  {
+    !hideClosing && (
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="container closing-grid">
+          <div class="closing-art">
+            <Art motif="orb" seed="closing" ratio="4 / 5" animate />
+          </div>
+          <div class="closing-copy">
+            <p class="eyebrow eyebrow-rule">Consultations</p>
+            <h2 id="closing-title" class="display">
+              Begin with a <em>conversation.</em>
+            </h2>
+            <p class="closing-text">
+              Every plan at {site.name} starts with an unhurried consultation — {site.consultation.length} with one of our medical
+              providers to talk through your goals, your skin, and an honest view of what will and won’t help.
+            </p>
+            <p class="closing-fee eyebrow">
+              {fee} · {site.consultation.feeNote}
+            </p>
+            <div class="closing-actions">
+              <a class="button button-primary" href={url(site.cta.href)}>
+                {site.cta.label}
+                <Icon name="arrow" />
+              </a>
+              <a class="link-arrow" href={site.booking.url} rel="noopener">
+                {site.booking.label}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <div class="container footer-body">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-home" href={url('/')} aria-label={`${site.name} ${site.descriptor} — home`}>
+          <Wordmark />
+        </a>
+        <address>
+          {address.street}
+          <br />
+          {address.locality}, {address.region} {address.postalCode}
+        </address>
+        <a class="link-arrow" href={site.contact.mapUrl} rel="noopener">Directions</a>
+      </div>
+
+      <nav class="footer-col" aria-label="Treatments">
+        <h2 class="eyebrow">Treatments</h2>
+        <ul>
+          {
+            categories.map((c) => (
+              <li>
+                <a href={url(`/treatments/#${c.key}`)}>{c.label}</a>
+              </li>
+            ))
+          }
+          <li>
+            <a href={url('/pricing/')}>Price list</a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="The clinic">
+        <h2 class="eyebrow">The clinic</h2>
+        <ul>
+          {
+            site.nav
+              .filter((item) => item.href !== '/treatments/' && item.href !== '/pricing/')
+              .map((item) => (
+                <li>
+                  <a href={url(item.href)}>{item.label}</a>
+                </li>
+              ))
+          }
+          <li>
+            <a href={url('/faq/')}>Questions &amp; answers</a>
+          </li>
+          <li>
+            <a href={url('/consultation/')}>Consultations</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="eyebrow">Hours</h2>
+        <dl class="hours">
+          {
+            site.contact.hours.map((h) => (
+              <div>
+                <dt>{h.days}</dt>
+                <dd>{h.hours}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <ul class="contact">
+          <li>
+            <a href={`tel:${site.contact.phoneHref}`}>
+              <Icon name="phone" /> {site.contact.phone}
+            </a>
+          </li>
+          {
+            site.contact.text && (
+              <li>
+                <a href={`sms:${site.contact.textHref}`}>
+                  <Icon name="message" /> Text {site.contact.text}
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <a href={`mailto:${site.contact.email}`}>
+              <Icon name="mail" /> {site.contact.email}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="disclaimer footer-disclaimer">
+      <strong>Medical director: {site.medical.director}.</strong> {site.medical.disclaimer}
+    </p>
+
+    <div class="footer-meta">
+      <p>
+        © <span data-volatile>{year}</span> {site.legalName}
+      </p>
+      <ul>
+        {
+          site.footerLinks.map((l) => (
+            <li>
+              <a href={url(l.href)}>{l.label}</a>
+            </li>
+          ))
+        }
+        {
+          site.social.map((s) => (
+            <li>
+              <a href={s.href} rel="me noopener">
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={url('/rss.xml')}>Journal RSS</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="giant" aria-hidden="true">{site.name}</p>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-3xl);
+    font-size: var(--step--1);
+    overflow: hidden;
+  }
+
+  /* Closing spread --------------------------------------------------------- */
+  .closing {
+    padding-block: var(--space-2xl) var(--space-3xl);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .closing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .closing-art {
+    max-width: 30rem;
+  }
+  .closing-copy {
+    max-width: 38rem;
+  }
+  .closing h2 {
+    margin-top: var(--space-m);
+    font-size: var(--step-6);
+  }
+  .closing h2 em {
+    color: var(--color-accent);
+  }
+  .closing-text {
+    margin-top: var(--space-m);
+    font-size: var(--step-0);
+    color: var(--color-text-soft);
+    max-width: 44ch;
+  }
+  .closing-fee {
+    margin-top: var(--space-s);
+    color: var(--color-text-muted);
+  }
+  .closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+  }
+
+  /* Body ---------------------------------------------------------------------- */
+  .footer-body {
+    padding-top: var(--space-2xl);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+    gap: var(--space-xl) var(--space-l);
+    padding-bottom: var(--space-xl);
+  }
+  .footer-home {
+    display: inline-block;
+    text-decoration: none;
+  }
+  .footer-brand :global(.wordmark) {
+    justify-items: start;
+  }
+  address {
+    margin-block: var(--space-m) var(--space-2xs);
+    font-style: normal;
+    line-height: 1.7;
+    color: var(--color-text-soft);
+  }
+  .footer-col h2 {
+    margin-bottom: var(--space-s);
+  }
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .footer-col a {
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    text-decoration: underline;
+  }
+  .hours {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: var(--space-m);
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-bottom: 0.35rem;
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .hours dt {
+    color: var(--color-text-soft);
+  }
+  .hours dd {
+    text-align: right;
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    overflow-wrap: anywhere;
+  }
+  .footer-disclaimer {
+    padding-block: var(--space-m);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    max-width: 90ch;
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-l);
+    padding-block: var(--space-s);
+    color: var(--color-text-muted);
+  }
+  .footer-meta ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    list-style: none;
+    padding: 0;
+  }
+  .footer-meta a {
+    color: var(--color-text-soft);
+  }
+  .giant {
+    margin-top: var(--space-xl);
+    margin-bottom: -0.06em;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 24vw;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    text-align: center;
+    color: var(--color-text-faint);
+    user-select: none;
+  }
+
+  @media (max-width: 64rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 52rem) {
+    .closing-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .closing-art {
+      width: min(72%, 22rem);
+    }
+  }
+  @media (max-width: 30rem) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

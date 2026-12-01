@@ -1,0 +1,44 @@
+---
+/**
+ * An aside for journal articles (MDX).
+ * Usage: <Callout title="Our rule of thumb">Text of the aside.</Callout>
+ */
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<aside class="callout">
+  {title && <p class="callout-title">{title}</p>}
+  <div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    position: relative;
+    margin-block: 2.2em;
+    padding: var(--space-m) var(--space-m) var(--space-m) var(--space-l);
+    background: var(--color-bg-tint);
+    border-left: var(--hairline) solid var(--color-accent);
+  }
+  .callout-title {
+    margin-bottom: 0.5em;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .callout-body {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+  .callout-body :global(p + p) {
+    margin-top: 0.7em;
+  }
+</style>

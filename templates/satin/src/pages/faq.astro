@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { pad } from '../lib/format';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { key: 'consultations', title: 'Consultations & booking' },
+  { key: 'treatments', title: 'Treatments & safety' },
+  { key: 'pricing', title: 'Pricing & membership' },
+  { key: 'aftercare', title: 'Aftercare' },
+] as const;
+const sections = groups.map((g) => ({ ...g, items: faqs.filter((f) => f.data.category === g.key).map((f) => f.data) })).filter((g) => g.items.length);
+const jsonLd = [
+  faqSchema(faqs.map((f) => f.data)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions & answers', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="Questions & answers" description={`Answers to common questions about consultations, treatments, safety, pricing and aftercare at ${site.name}.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Questions"
+    title="Asked, <em>answered.</em>"
+    lede="The questions we hear most often. If yours isn’t here, ask us — there’s no such thing as a silly question about your own face."
+    crumbs={[{ label: 'Questions & answers' }]}
+  >
+    <nav class="jump" aria-label="Question topics">
+      <ul>
+        {
+          sections.map((s) => (
+            <li>
+              <a href={`#faq-${s.key}`}>{s.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="container faq-layout">
+    {
+      sections.map((s, i) => (
+        <section class="faq-group" id={`faq-${s.key}`} aria-labelledby={`faq-${s.key}-title`}>
+          <div class="faq-head">
+            <span class="numeral" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <h2 id={`faq-${s.key}-title`}>{s.title}</h2>
+          </div>
+          <FaqList items={s.items} />
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="container-medium">
+    <p class="still">
+      Still wondering? Call <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>, or
+      <a href={url(site.cta.href)}>book a consultation</a> — it’s the best place for questions about your own skin.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 1.05rem;
+    border: var(--hairline) solid var(--color-rule-soft);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    text-decoration: none;
+    color: var(--color-text-soft);
+  }
+  .jump a:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
+  .faq-layout {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .faq-group {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-2xl);
+    scroll-margin-top: var(--space-l);
+  }
+  .faq-head {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+  .faq-head .numeral {
+    font-size: var(--step-3);
+    color: var(--color-accent);
+  }
+  .faq-head h2 {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+  .still {
+    margin-top: var(--space-2xl);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.35;
+    text-align: center;
+  }
+  .still a {
+    color: var(--color-accent);
+  }
+  @media (max-width: 52rem) {
+    .faq-group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+  }
+</style>

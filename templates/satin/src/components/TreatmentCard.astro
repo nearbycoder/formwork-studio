@@ -1,0 +1,92 @@
+---
+/**
+ * Treatment card with artwork (or photo), category, name, summary and price.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import { url } from '../lib/url';
+import { category } from '../lib/taxonomy';
+import Art from './Art.astro';
+import Price from './Price.astro';
+
+interface Props {
+  treatment: CollectionEntry<'treatments'>;
+  headingLevel?: 'h2' | 'h3';
+  ratio?: string;
+  class?: string;
+}
+const { treatment, headingLevel: Heading = 'h3', ratio = '4 / 5', class: className } = Astro.props;
+const d = treatment.data;
+---
+
+<article class:list={['tcard', className]}>
+  <div class="tcard-media">
+    {
+      d.image ? (
+        <Picture src={d.image} alt={d.imageAlt ?? ''} widths={[400, 800]} sizes="(max-width: 40rem) 90vw, 400px" formats={['avif', 'webp']} />
+      ) : (
+        <Art motif={d.art} seed={treatment.id} ratio={ratio} />
+      )
+    }
+  </div>
+  <p class="eyebrow">{category(d.category).label}</p>
+  <Heading class="tcard-title">
+    <a href={url(`/treatments/${treatment.id}/`)}>{d.shortTitle ?? d.title}</a>
+  </Heading>
+  <p class="tcard-summary">{d.summary}</p>
+  <Price value={d.priceFrom} unit={d.priceUnit} />
+</article>
+
+<style>
+  .tcard {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+  }
+  .tcard-media {
+    overflow: hidden;
+    margin-bottom: var(--space-2xs);
+  }
+  .tcard-media :global(.art),
+  .tcard-media :global(img) {
+    transition: transform var(--duration-slow) var(--ease-silk);
+  }
+  .tcard-media :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .tcard:hover .tcard-media :global(.art),
+  .tcard:hover .tcard-media :global(img) {
+    transform: scale(1.04);
+  }
+  .tcard-title {
+    font-size: var(--step-3);
+    line-height: var(--leading-tight);
+  }
+  .tcard-title a {
+    text-decoration: none;
+  }
+  .tcard-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .tcard:hover .tcard-title a {
+    font-style: italic;
+    color: var(--color-text);
+  }
+  .tcard-title a:focus-visible {
+    outline: none;
+  }
+  .tcard-title a:focus-visible::after {
+    outline: 1.5px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+  .tcard-summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    max-width: 40ch;
+  }
+</style>

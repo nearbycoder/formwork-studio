@@ -1,0 +1,261 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PriceTable from '../components/PriceTable.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { money, pad } from '../lib/format';
+import { categories } from '../lib/taxonomy';
+import { breadcrumbSchema, priceListSchema } from '../lib/schema';
+
+const treatments = (await getCollection('treatments')).sort((a, b) => a.data.order - b.data.order);
+const groups = categories.map((c) => ({ ...c, items: treatments.filter((t) => t.data.category === c.key) })).filter((g) => g.items.length);
+const packages = await Promise.all(
+  (await getCollection('packages'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (p) => ({ ...p, treatment: await getEntry(p.data.treatment) })),
+);
+const pageUrl = absoluteUrl('/pricing/', Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  priceListSchema({
+    url: pageUrl,
+    siteUrl,
+    items: treatments.map((t) => ({
+      name: t.data.title,
+      url: absoluteUrl(`/treatments/${t.id}/`, Astro.site),
+      price: t.data.priceFrom,
+      category: categories.find((c) => c.key === t.data.category)?.label ?? '',
+    })),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Pricing', url: pageUrl },
+  ]),
+];
+const notes = [
+  {
+    title: 'Consultations',
+    text:
+      site.consultation.fee > 0
+        ? `${money(site.consultation.fee)} for ${site.consultation.length}. ${site.consultation.feeNote} Complimentary for members.`
+        : 'Complimentary.',
+  },
+  { title: 'Written quotes', text: 'You’ll always receive a written quote before treatment. Nothing is added on the day without your agreement.' },
+  { title: 'Ways to pay', text: 'All major cards, HSA and FSA cards for eligible services, gift cards, and monthly payment plans over $500 through a third-party lender.' },
+];
+---
+
+<BaseLayout
+  title="Pricing"
+  description={`The ${site.name} price list: every treatment with member prices, series packages and consultation fees.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Pricing"
+    title="Prices, <em>plainly.</em>"
+    lede="Every treatment we offer, with member prices alongside. Your exact plan and quote are confirmed in writing at your consultation."
+    crumbs={[{ label: 'Pricing' }]}
+  >
+    <nav class="jump" aria-label="Price list sections">
+      <ul>
+        {
+          groups.map((g) => (
+            <li>
+              <a href={`#price-${g.key}`}>{g.label}</a>
+            </li>
+          ))
+        }
+        <li><a href="#price-packages">Packages</a></li>
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <section class="container notes" aria-label="About our prices">
+    {
+      notes.map((n, i) => (
+        <div>
+          <p class="numeral" aria-hidden="true">
+            {pad(i + 1)}
+          </p>
+          <h2 class="note-title">{n.title}</h2>
+          <p>{n.text}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  {
+    groups.map((g, gi) => (
+      <section class="container price-group" id={`price-${g.key}`} aria-labelledby={`price-${g.key}-title`}>
+        <div class="group-head">
+          <span class="numeral" aria-hidden="true">
+            {pad(gi + 1)}
+          </span>
+          <h2 id={`price-${g.key}-title`} class="display">
+            {g.label}
+          </h2>
+          <a class="link-arrow" href={url(`/treatments/#${g.key}`)}>
+            About these treatments
+          </a>
+        </div>
+        <div class="tables">
+          {g.items.map((t) => (
+            <div class="table-block">
+              <h3 class="table-title">
+                <a href={url(`/treatments/${t.id}/`)}>{t.data.title}</a>
+              </h3>
+              <p class="table-meta">
+                {t.data.duration} · {t.data.sessions}
+              </p>
+              <PriceTable caption={`${t.data.title} prices`} rows={t.data.prices} />
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    packages.length > 0 && (
+      <section class="container price-group" id="price-packages" aria-labelledby="price-packages-title">
+        <div class="group-head">
+          <span class="numeral" aria-hidden="true">
+            {pad(groups.length + 1)}
+          </span>
+          <h2 id="price-packages-title" class="display">
+            Packages
+          </h2>
+          <a class="link-arrow" href={url('/memberships/')}>
+            Memberships
+          </a>
+        </div>
+        <PriceTable
+          caption="Treatment series and packages"
+          rows={packages.map((p) => ({
+            label: p.data.name,
+            amount: p.data.price,
+            note: `${p.data.sessions} sessions · regularly ${money(p.data.regular)}${p.data.note ? ` · ${p.data.note}` : ''}`,
+            href: p.treatment ? url(`/treatments/${p.treatment.id}/`) : undefined,
+          }))}
+        />
+      </section>
+    )
+  }
+
+  <div class="container">
+    <p class="disclaimer price-note">
+      Prices in {site.currency}, correct at the time of publishing and subject to change. Ranges reflect typical treatment amounts;
+      your provider will recommend the right amount for you. {site.medical.resultsVary}
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 1.05rem;
+    border: var(--hairline) solid var(--color-rule-soft);
+    border-radius: var(--radius-pill);
+    font-size: var(--step--1);
+    text-decoration: none;
+    color: var(--color-text-soft);
+  }
+  .jump a:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+    padding-block: var(--space-xl);
+    border-block: var(--hairline) solid var(--color-rule-soft);
+  }
+  .notes .numeral {
+    font-size: var(--step-2);
+    color: var(--color-accent);
+  }
+  .note-title {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-2);
+  }
+  .notes p:last-child {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .price-group {
+    padding-block: var(--space-2xl) var(--space-l);
+    scroll-margin-top: var(--space-l);
+  }
+  .group-head {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-m);
+    padding-bottom: var(--space-m);
+    margin-bottom: var(--space-l);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .group-head .numeral {
+    font-size: var(--step-2);
+    color: var(--color-text-muted);
+  }
+  .group-head h2 {
+    font-size: var(--step-5);
+  }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-2xl);
+  }
+  .table-title {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .table-title a {
+    text-decoration: none;
+  }
+  .table-title a:hover {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .table-meta {
+    margin-block: 0.4rem var(--space-s);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .price-note {
+    margin-top: var(--space-xl);
+    max-width: 80ch;
+  }
+  @media (max-width: 64rem) {
+    .tables {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 52rem) {
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+    .group-head {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+    .group-head .link-arrow {
+      grid-column: 2;
+    }
+  }
+</style>

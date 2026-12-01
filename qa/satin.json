@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "/",
+    "/treatments/",
+    "/treatments/dermal-filler/",
+    "/providers/",
+    "/providers/helena-marchetti/",
+    "/memberships/",
+    "/pricing/",
+    "/results/",
+    "/consultation/",
+    "/faq/",
+    "/journal/",
+    "/journal/sunscreen-is-the-treatment/",
+    "/about/",
+    "/policies/",
+    "/policies/privacy/",
+    "/missing-page/"
+  ],
+  "lighthouse": [
+    "/",
+    "/treatments/",
+    "/treatments/dermal-filler/",
+    "/memberships/",
+    "/results/",
+    "/journal/sunscreen-is-the-treatment/",
+    "/consultation/"
+  ]
+}

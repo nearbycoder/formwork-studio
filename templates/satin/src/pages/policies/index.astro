@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { pad } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const pages = (await getCollection('policies')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { key: 'care', title: 'Care & booking' },
+  { key: 'legal', title: 'Legal & accessibility' },
+] as const;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Policies', url: absoluteUrl('/policies/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Care & policies" description={`Pre- and post-care, cancellation, medical disclaimer, privacy and accessibility at ${site.name}.`} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Policies"
+    title="Care &amp; <em>policies.</em>"
+    lede="How to prepare and recover, how booking works, and how we look after your information."
+    crumbs={[{ label: 'Policies' }]}
+  />
+  <div class="container groups">
+    {
+      groups.map((g) => (
+        <section aria-labelledby={`policies-${g.key}`}>
+          <h2 id={`policies-${g.key}`} class="eyebrow eyebrow-rule">
+            {g.title}
+          </h2>
+          <ol class="policy-list">
+            {pages
+              .filter((p) => p.data.group === g.key)
+              .map((p) => (
+                <li>
+                  <span class="numeral" aria-hidden="true">
+                    {pad(p.data.order)}
+                  </span>
+                  <h3>
+                    <a href={url(`/policies/${p.id}/`)}>{p.data.title}</a>
+                  </h3>
+                  <p>{p.data.description}</p>
+                </li>
+              ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl);
+  }
+  .policy-list {
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .policy-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.3rem var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .policy-list .numeral {
+    grid-row: 1 / span 2;
+    font-size: var(--step-1);
+    color: var(--color-accent);
+  }
+  .policy-list h3 {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .policy-list a {
+    text-decoration: none;
+  }
+  .policy-list a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .policy-list li:hover a {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .policy-list p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 52rem) {
+    .groups {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

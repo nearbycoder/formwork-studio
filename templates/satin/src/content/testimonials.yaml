@@ -1,0 +1,28 @@
+# Short reviews, shared with written permission. First name and initial only.
+- id: jo
+  quote: I was terrified of looking frozen. Three months on, people just keep telling me I look rested. Claire took her time with every question.
+  name: Joanna R.
+  detail: Wrinkle relaxers
+  treatment: wrinkle-relaxers
+  featured: true
+  order: 1
+- id: maya
+  quote: Dr. Marchetti talked me out of filler and into a skin plan instead. My skin has never been better, and I trust them completely.
+  name: Maya T.
+  detail: Skin health consultation
+  treatment: skin-consultation
+  featured: true
+  order: 2
+- id: andre
+  quote: Mateo was the first person to treat my acne scarring without making my pigment worse. Three sessions, and I stopped hiding behind a beard.
+  name: André L.
+  detail: RF microneedling
+  treatment: rf-microneedling
+  featured: true
+  order: 3
+- id: priya
+  quote: The Aurelle Facial is the most restful hour of my month. Camille actually explains what she’s doing and why.
+  name: Priya K.
+  detail: Signature membership
+  treatment: signature-facial
+  order: 4

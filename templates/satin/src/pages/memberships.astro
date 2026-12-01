@@ -1,0 +1,516 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Art from '../components/Art.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import Price from '../components/Price.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { money } from '../lib/format';
+import { breadcrumbSchema, faqSchema, membershipSchema } from '../lib/schema';
+
+const plans = (await getCollection('memberships')).sort((a, b) => a.data.order - b.data.order);
+const packages = await Promise.all(
+  (await getCollection('packages'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (p) => ({ ...p, treatment: await getEntry(p.data.treatment) })),
+);
+const faqs = (await getCollection('faqs', (f) => f.data.category === 'pricing')).sort((a, b) => a.data.order - b.data.order).map((f) => f.data);
+
+/** Rows of the comparison table. Each membership's `compare` values are keyed by these ids. */
+const rows = [
+  { id: 'credit', label: 'Monthly treatment credit' },
+  { id: 'facial', label: 'The Aurelle Facial' },
+  { id: 'injectables', label: 'Injectables pricing' },
+  { id: 'devices', label: 'Lasers & body treatments' },
+  { id: 'skincare', label: 'Medical-grade skincare' },
+  { id: 'led', label: 'LED add-on at every visit' },
+  { id: 'review', label: 'Skin plan review' },
+  { id: 'priority', label: 'Priority booking' },
+  { id: 'guest', label: 'Guest passes' },
+  { id: 'birthday', label: 'Birthday treatment' },
+];
+
+const pageUrl = absoluteUrl('/memberships/', Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  membershipSchema({ url: pageUrl, siteUrl, plans: plans.map((p) => ({ name: p.data.name, description: p.data.tagline, monthly: p.data.monthly })) }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Membership', url: pageUrl },
+  ]),
+  ...(faqs.length ? [faqSchema(faqs)] : []),
+];
+const terms = [
+  'Three-month minimum, then month to month.',
+  'Unused credit rolls over for two months. Credit has no cash value.',
+  'Pause once a year for up to two months — for travel, pregnancy or anything else.',
+  'Cancel with 30 days’ notice after your minimum term.',
+  'Member prices apply to the member only; guest passes are for one treatment each.',
+];
+---
+
+<BaseLayout
+  title="Membership"
+  description={`${site.name} memberships: monthly treatment credit, a facial every month, member pricing and priority booking — plus treatment series that save up to 20%.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Membership"
+    title={`The ${site.name} <em>Circle.</em>`}
+    lede="Good skin is a habit, not an event. Membership turns it into a quiet monthly ritual — with credit to spend as you like and pricing that rewards consistency."
+    crumbs={[{ label: 'Membership' }]}
+    art={{ motif: 'pearls', seed: 'circle' }}
+  />
+
+  <section class="container plans" aria-labelledby="plans-title">
+    <h2 id="plans-title" class="visually-hidden">Monthly memberships</h2>
+    <div class="plan-grid">
+      {
+        plans.map((p) => (
+          <article class:list={['plan', { featured: p.data.featured }]} aria-labelledby={`plan-${p.id}`}>
+            <div class="plan-art">
+              <Art motif="silk" seed={`plan-${p.id}`} ratio="16 / 7" />
+            </div>
+            <div class="plan-body">
+              {p.data.featured && <p class="plan-badge eyebrow">Most chosen</p>}
+              <h3 id={`plan-${p.id}`} class="plan-name">
+                {p.data.name}
+              </h3>
+              <p class="plan-tagline">{p.data.tagline}</p>
+              <Price value={p.data.monthly} unit="per month" from={false} size="large" class="plan-price" />
+              <p class="plan-credit">{p.data.credit}</p>
+              <ul class="plan-includes">
+                {p.data.includes.map((item) => (
+                  <li>
+                    <Icon name="check" size="16" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <a class:list={['button', { 'button-primary': !p.data.featured, 'button-invert': p.data.featured }]} href={url(site.cta.href)}>
+                Join at your consultation
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container compare" aria-labelledby="compare-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow eyebrow-rule">Side by side</p>
+        <h2 id="compare-title">Compare <em>memberships.</em></h2>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compare-title">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Benefit</span></th>
+            {
+              plans.map((p) => (
+                <th scope="col">
+                  <span class="th-name">{p.data.name}</span>
+                  <span class="th-price">{money(p.data.monthly)} / month</span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {plans.map((p) => {
+                  const value = p.data.compare[row.id];
+                  return (
+                    <td>
+                      {value === true ? (
+                        <>
+                          <Icon name="check" size="18" />
+                          <span class="visually-hidden">Included</span>
+                        </>
+                      ) : value === false || value === undefined ? (
+                        <>
+                          <span aria-hidden="true" class="none">
+                            —
+                          </span>
+                          <span class="visually-hidden">Not included</span>
+                        </>
+                      ) : (
+                        value
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {
+    packages.length > 0 && (
+      <section class="section packages" aria-labelledby="packages-title">
+        <div class="container packages-grid">
+          <div class="packages-intro">
+            <p class="eyebrow eyebrow-rule">Packages &amp; series</p>
+            <h2 id="packages-title">
+              Better <em>in a series.</em>
+            </h2>
+            <p>
+              Many treatments work best as a course. Booking the series together saves up to 20% and keeps your sessions on schedule. Series
+              are available to everyone, with member discounts applied on top.
+            </p>
+          </div>
+          <ul class="package-list">
+            {packages.map((p) => {
+              const saving = Math.round((1 - p.data.price / p.data.regular) * 100);
+              return (
+                <li>
+                  <div class="pk-main">
+                    <h3 class="pk-name">{p.data.name}</h3>
+                    <p class="pk-detail">
+                      {p.data.sessions} sessions of{' '}
+                      {p.treatment ? <a href={url(`/treatments/${p.treatment.id}/`)}>{p.treatment.data.shortTitle ?? p.treatment.data.title}</a> : 'treatment'}
+                      {p.data.note && <> · {p.data.note}</>}
+                    </p>
+                  </div>
+                  <p class="pk-price">
+                    <span class="pk-now">{money(p.data.price)}</span>
+                    <span class="pk-was">
+                      <span class="visually-hidden">Regular price </span>
+                      <s>{money(p.data.regular)}</s>
+                    </span>
+                    <span class="pk-save eyebrow">Save {saving}%</span>
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container spread terms" aria-labelledby="terms-title">
+    <div>
+      <p class="eyebrow eyebrow-rule">Membership terms</p>
+      <h2 id="terms-title" class="spread-title">The small <em>print.</em></h2>
+    </div>
+    <div>
+      <ol class="terms-list">
+        {terms.map((t) => <li>{t}</li>)}
+      </ol>
+      <p class="disclaimer">
+        See our <a href={url('/policies/cancellation/')}>booking &amp; cancellation policy</a> for full terms. Memberships begin with a
+        consultation. {site.medical.resultsVary}
+      </p>
+    </div>
+  </section>
+
+  {
+    faqs.length > 0 && (
+      <section class="container spread faq" aria-labelledby="faq-title">
+        <div>
+          <p class="eyebrow eyebrow-rule">Questions</p>
+          <h2 id="faq-title" class="spread-title">
+            About <em>membership.</em>
+          </h2>
+        </div>
+        <FaqList items={faqs} />
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .plans {
+    padding-bottom: var(--space-2xl);
+  }
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .plan {
+    display: grid;
+    background: var(--color-bg-raised);
+    border: var(--hairline) solid var(--color-rule-soft);
+  }
+  .plan.featured {
+    --color-text: var(--color-on-button);
+    --color-text-soft: color-mix(in srgb, var(--color-on-button) 86%, var(--color-button));
+    --color-text-muted: color-mix(in srgb, var(--color-on-button) 78%, var(--color-button));
+    --color-rule-soft: color-mix(in srgb, var(--color-on-button) 26%, var(--color-button));
+    --color-accent: var(--color-on-button);
+    background: var(--color-button);
+    border-color: var(--color-button);
+    color: var(--color-text);
+    transform: translateY(calc(-1 * var(--space-l)));
+  }
+  .plan-body {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    padding: var(--space-l) var(--space-l) var(--space-xl);
+  }
+  .plan-badge {
+    color: var(--color-text);
+  }
+  .plan-name {
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .plan-tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-text-soft);
+    min-height: 3.2em;
+  }
+  .plan :global(.plan-price) {
+    margin-top: var(--space-s);
+  }
+  .plan-credit {
+    padding-bottom: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .plan-includes {
+    display: grid;
+    gap: 0.7rem;
+    margin-block: var(--space-xs) var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .plan-includes li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: start;
+  }
+  .plan-includes :global(svg) {
+    margin-top: 0.25rem;
+    color: var(--color-accent);
+  }
+  .button-invert {
+    background: var(--color-on-button);
+    border-color: var(--color-on-button);
+    color: var(--color-button);
+  }
+  .button-invert:hover {
+    background: transparent;
+    color: var(--color-on-button);
+    border-color: var(--color-on-button);
+  }
+
+  .compare {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .table-scroll {
+    /* Contain the visually hidden cell labels so they scroll with the table. */
+    position: relative;
+    overflow-x: auto;
+  }
+  .table-scroll:focus-visible {
+    outline-offset: 2px;
+  }
+  .compare-table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+  }
+  .compare-table thead th {
+    padding: 0 var(--space-s) var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule);
+    text-align: left;
+    vertical-align: bottom;
+    font-weight: var(--weight-text);
+  }
+  .th-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .th-price {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .compare-table tbody th {
+    padding: 1rem var(--space-s) 1rem 0;
+    text-align: left;
+    font-weight: var(--weight-text);
+    color: var(--color-text-soft);
+  }
+  .compare-table td {
+    padding: 1rem var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+  }
+  .compare-table tbody tr {
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .compare-table td :global(svg) {
+    color: var(--color-accent);
+  }
+  .none {
+    color: var(--color-text-muted);
+  }
+
+  .packages {
+    background: var(--color-bg-tint);
+  }
+  .packages-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-2xl);
+  }
+  .packages h2 {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .packages h2 em {
+    color: var(--color-accent);
+  }
+  .packages-intro p:last-child {
+    margin-top: var(--space-m);
+    color: var(--color-text-soft);
+    max-width: 40ch;
+  }
+  .package-list {
+    list-style: none;
+    padding: 0;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .package-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-m);
+    align-items: baseline;
+    padding-block: var(--space-m);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .pk-name {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .pk-detail {
+    margin-top: 0.3rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .pk-detail a {
+    color: inherit;
+  }
+  .pk-price {
+    display: grid;
+    justify-items: end;
+    gap: 0.15rem;
+    text-align: right;
+  }
+  .pk-now {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+  .pk-was {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .pk-save {
+    color: var(--color-accent);
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: var(--space-2xl);
+    padding-block: var(--space-2xl) 0;
+  }
+  .spread-title {
+    margin-top: var(--space-s);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .spread-title em {
+    color: var(--color-accent);
+  }
+  .terms-list {
+    margin: 0 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+    counter-reset: term;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .terms-list li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    padding-block: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    color: var(--color-text-soft);
+    counter-increment: term;
+  }
+  .terms-list li::before {
+    content: counter(term, lower-roman) '.';
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  .terms .disclaimer a {
+    color: inherit;
+  }
+  .faq {
+    padding-top: var(--space-3xl);
+  }
+
+  @media (max-width: 64rem) {
+    .plan-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 34rem;
+      margin-inline: auto;
+      gap: var(--space-xl);
+    }
+    .plan.featured {
+      transform: none;
+    }
+    .plan-tagline {
+      min-height: 0;
+    }
+  }
+  @media (max-width: 52rem) {
+    .packages-grid,
+    .spread {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+  }
+  @media (max-width: 30rem) {
+    .package-list li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pk-price {
+      justify-items: start;
+      text-align: left;
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: baseline;
+      gap: var(--space-s);
+    }
+  }
+</style>
