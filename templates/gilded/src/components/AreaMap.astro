@@ -1,0 +1,194 @@
+---
+/**
+ * <AreaMap> — a schematic deco "line map" of the venue and nearby places to
+ * stay, drawn like a 1920s transit poster. Places from accommodation.yaml are
+ * set along the main road by distance (nearest first, alternating west and
+ * east, above and below the line) and numbered to match the list beside it.
+ * Replace it with an embedded map if you prefer (CUSTOMIZING.md → "Visit page").
+ */
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import { circle, diamond, poly, r2, zigzag } from '../lib/geometry';
+
+interface Props {
+  places: CollectionEntry<'accommodation'>[];
+}
+const { places } = Astro.props;
+
+const W = 800;
+const H = 400;
+const cx = 400;
+const lineY = 236;
+const maxMiles = Math.max(1, ...places.map((p) => p.data.miles));
+const reach = 330;
+
+// Nearest first; alternate west/east, and above/below the line on each side.
+const byDistance = places.map((p, i) => ({ p, n: i + 1 })).sort((a, b) => a.p.data.miles - b.p.data.miles);
+const sideCount = { west: 0, east: 0 };
+const markers = byDistance.map(({ p, n }, k) => {
+  const side = k % 2 === 0 ? 'west' : 'east';
+  const up = sideCount[side] % 2 === 0;
+  sideCount[side] += 1;
+  const offset = 74 + (p.data.miles / maxMiles) * (reach - 74);
+  const x = r2(side === 'west' ? cx - offset : cx + offset);
+  const y = up ? lineY - 50 : lineY + 50;
+  return { n, x, y, up, miles: p.data.miles };
+});
+
+const water = 'M0 0H800V84C700 112 620 70 520 96C440 116 360 82 280 104C190 128 100 86 0 108Z';
+let waves = '';
+for (const [x, y, w] of [
+  [70, 40, 110],
+  [560, 34, 120],
+  [200, 66, 80],
+  [650, 66, 70],
+]) {
+  waves += zigzag(x, y, w, 7, Math.round(w / 14));
+}
+let ticks = '';
+for (let x = 52; x <= 748; x += 24) ticks += `M${x} ${lineY - 4}V${lineY + 4}`;
+const star = poly([
+  [748, 132],
+  [753, 151],
+  [772, 156],
+  [753, 161],
+  [748, 180],
+  [743, 161],
+  [724, 156],
+  [743, 151],
+]);
+const label = `Schematic map of ${site.name} in ${site.address.locality}, with ${places.length} places to stay along the main road, numbered 1 to ${places.length} as in the list.`;
+---
+
+<figure class="area-map" tabindex="0" role="region" aria-label="Map of places to stay (scrolls sideways on small screens)">
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label}>
+    <rect class="m-land" width={W} height={H}></rect>
+    <path class="m-water" d={water}></path>
+    <path class="m-wave" d={waves}></path>
+    <text class="m-label m-water-label" x="400" y="52" text-anchor="middle">LONG ISLAND SOUND</text>
+
+    <path class="m-road-casing" d={`M40 ${lineY}H760`}></path>
+    <path class="m-road" d={`M40 ${lineY}H760`}></path>
+    <path class="m-tick" d={ticks}></path>
+    <path class="m-ink" d={`M40 ${lineY}l14 -9v18Z`}></path>
+
+    {
+      markers.map((m) => (
+        <g>
+          <path class="m-stem" d={`M${m.x} ${lineY}V${m.y + (m.up ? 15 : -15)}`} />
+          <path class="m-ink" d={circle(m.x, lineY, 5)} />
+          <path class="m-marker" d={diamond(m.x, m.y, 32, 32)} />
+          <text class="m-num" x={m.x} y={m.y + 1.5} text-anchor="middle" dominant-baseline="central">
+            {m.n}
+          </text>
+          <text class="m-label m-miles" x={m.x} y={m.up ? m.y - 26 : m.y + 34} text-anchor="middle">
+            {m.miles} MI
+          </text>
+        </g>
+      ))
+    }
+
+    <path class="m-ring" d={circle(cx, lineY, 40) + circle(cx, lineY, 48)}></path>
+    <path class="m-land" d={circle(cx, lineY, 36)}></path>
+    <path class="m-gold" d={diamond(cx, lineY, 34, 34)}></path>
+    <text class="m-label m-strong" x={cx} y={lineY + 78} text-anchor="middle">{site.name.toUpperCase()}</text>
+    <text class="m-label m-note" x={cx} y={lineY + 100} text-anchor="middle">{site.address.street.toUpperCase()}</text>
+
+    <path class="m-gold" d={star}></path>
+    <text class="m-label m-strong" x="748" y="122" text-anchor="middle">N</text>
+    <text class="m-label m-note" x="40" y={H - 40}>← NEW YORK CITY · 45 MIN</text>
+    <text class="m-label m-note" x="40" y={H - 18}>SCHEMATIC · DISTANCES BY ROAD</text>
+  </svg>
+</figure>
+
+<style>
+  .area-map {
+    overflow-x: auto;
+    box-shadow: 0 0 0 1px var(--color-rule-soft);
+  }
+  .area-map svg {
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 40rem) {
+    .area-map svg {
+      min-width: 34rem;
+    }
+  }
+  .m-land {
+    fill: var(--plan-paper);
+  }
+  .m-water {
+    fill: var(--plan-glass);
+  }
+  .m-wave {
+    fill: none;
+    stroke: var(--plan-hedge);
+    stroke-width: 1.2;
+    opacity: 0.7;
+  }
+  .m-road-casing {
+    fill: none;
+    stroke: var(--plan-ink);
+    stroke-width: 10;
+  }
+  .m-road {
+    fill: none;
+    stroke: var(--plan-gold);
+    stroke-width: 5;
+  }
+  .m-tick {
+    fill: none;
+    stroke: var(--plan-paper);
+    stroke-width: 1.5;
+  }
+  .m-stem {
+    fill: none;
+    stroke: var(--plan-ink);
+    stroke-width: 1.5;
+  }
+  .m-ring {
+    fill: none;
+    stroke: var(--plan-gold);
+    stroke-width: 1.5;
+  }
+  .m-gold {
+    fill: var(--plan-gold);
+  }
+  .m-ink {
+    fill: var(--plan-ink);
+  }
+  .m-marker {
+    fill: var(--color-jewel);
+    stroke: var(--plan-gold);
+    stroke-width: 2;
+  }
+  :global([data-theme='dark']) .m-marker {
+    fill: var(--jewel-800);
+  }
+  .m-num {
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 700;
+    fill: var(--ivory-50);
+  }
+  .m-label {
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    fill: var(--plan-text);
+  }
+  .m-strong {
+    font-size: 18px;
+  }
+  .m-miles {
+    font-size: 13px;
+  }
+  .m-note {
+    font-size: 12px;
+  }
+  .m-water-label {
+    letter-spacing: 0.5em;
+  }
+</style>

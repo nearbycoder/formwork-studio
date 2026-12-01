@@ -1,0 +1,119 @@
+---
+/**
+ * A space seen through a stepped deco doorway: the vignette (or photo), the
+ * name, setting and capacities.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Vignette from './Vignette.astro';
+import { url } from '../lib/url';
+import { formatNumber, settingLabel } from '../lib/format';
+
+interface Props {
+  space: CollectionEntry<'spaces'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { space, headingLevel = 'h3' } = Astro.props;
+const { title, summary, setting, capacity, area, vignette, photo, photoAlt } = space.data;
+const Heading = headingLevel;
+---
+
+<article class="space-card">
+  <Vignette name={vignette} shape="arch" photo={photo} photoAlt={photoAlt ?? title} />
+  <div class="space-body">
+    <p class="kicker">{settingLabel(setting)}</p>
+    <Heading class="space-title">
+      <a href={url(`/spaces/${space.id}/`)}>{title}</a>
+    </Heading>
+    <p class="space-summary">{summary}</p>
+    <dl class="space-stats tabular">
+      <div>
+        <dt>Seated</dt>
+        <dd>{capacity.seated}</dd>
+      </div>
+      <div>
+        <dt>Standing</dt>
+        <dd>{capacity.standing}</dd>
+      </div>
+      <div>
+        <dt>Sq ft</dt>
+        <dd>{formatNumber(area)}</dd>
+      </div>
+    </dl>
+  </div>
+</article>
+
+<style>
+  .space-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-s);
+    text-align: center;
+  }
+  .space-card :global(.vignette) {
+    width: min(100%, 22rem);
+    margin-inline: auto;
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .space-card:hover :global(.vignette) {
+    transform: translateY(-4px);
+  }
+  .space-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .space-title {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .space-title a {
+    text-decoration: none;
+  }
+  /* The whole card is clickable; the heading link carries the name. */
+  .space-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .space-title a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .space-summary {
+    max-width: 34ch;
+    margin-bottom: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .space-stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    margin-top: auto;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .space-stats div {
+    padding: 0.55rem 1rem 0.45rem;
+  }
+  .space-stats div + div {
+    border-left: 1px solid var(--color-rule-soft);
+  }
+  .space-stats dt {
+    font-family: var(--font-ui);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .space-stats dd {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.2;
+    color: var(--color-metal-text);
+  }
+</style>

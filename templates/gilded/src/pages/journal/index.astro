@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const [lead, ...rest] = posts;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="The journal"
+  description="Real weddings, galas and celebrations at the estate — the details, the vendors and the moments worth remembering."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="The journal"
+    title="Real weddings <em>&amp; events</em>"
+    lede="Ceremonies in the garden, galas in the Ballroom and parties in the Salon — told with the couples and hosts who planned them."
+    crumbs={[{ label: 'Journal' }]}
+  >
+    <p class="feed">
+      <a class="link-arrow" href={url('/rss.xml')}><Icon name="rss" /> Subscribe by RSS</a>
+    </p>
+  </PageHeader>
+
+  <section class="container" aria-label="Stories">
+    {
+      lead && (
+        <div class="lead">
+          <JournalCard post={lead} variant="lead" headingLevel="h2" />
+        </div>
+      )
+    }
+    <div class="archive">
+      {rest.map((p) => <JournalCard post={p} headingLevel="h2" />)}
+    </div>
+  </section>
+
+  <CtaBand title="Your story could be next" />
+</BaseLayout>
+
+<style>
+  .feed {
+    margin-top: var(--space-2xs);
+  }
+  .lead {
+    max-width: 64rem;
+    margin: 0 auto var(--space-2xl);
+    padding-bottom: var(--space-2xl);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .archive {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-l);
+  }
+  @media (max-width: 64rem) {
+    .archive {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .archive {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

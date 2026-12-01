@@ -1,0 +1,108 @@
+---
+/** A journal story: vignette (or cover photo), hosts, title and date. */
+import { getEntry, type CollectionEntry } from 'astro:content';
+import Vignette from './Vignette.astro';
+import { url } from '../lib/url';
+import { formatMonth, isoDate } from '../lib/format';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  headingLevel?: 'h2' | 'h3';
+  variant?: 'card' | 'lead';
+}
+const { post, headingLevel = 'h3', variant = 'card' } = Astro.props;
+const event = await getEntry(post.data.event);
+const Heading = headingLevel;
+const when = post.data.eventDate ?? post.data.date;
+---
+
+<article class:list={['journal-card', `journal-${variant}`]}>
+  <Vignette
+    name={post.data.vignette}
+    shape={variant === 'lead' ? 'round' : 'rect'}
+    photo={post.data.cover}
+    photoAlt={post.data.coverAlt ?? post.data.title}
+  />
+  <div class="journal-body">
+    <p class="kicker">{event?.data.label} · <time datetime={isoDate(when)}>{formatMonth(when)}</time></p>
+    <Heading class="journal-title">
+      <a href={url(`/journal/${post.id}/`)}>{post.data.title}</a>
+    </Heading>
+    <p class="journal-hosts">{post.data.hosts}{post.data.guests && ` · ${post.data.guests} guests`}</p>
+    {variant === 'lead' && <p class="journal-desc">{post.data.description}</p>}
+  </div>
+</article>
+
+<style>
+  .journal-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    text-align: center;
+  }
+  .journal-card :global(.vignette) {
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .journal-card:hover :global(.vignette) {
+    transform: scale(1.015);
+  }
+  .journal-body {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xs);
+  }
+  .journal-title {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .journal-title a {
+    text-decoration: none;
+  }
+  .journal-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .journal-title a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .journal-hosts {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .journal-lead {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: var(--space-xl);
+    text-align: left;
+  }
+  .journal-lead .journal-body {
+    justify-items: start;
+  }
+  .journal-lead .journal-title {
+    font-size: var(--step-4);
+  }
+  .journal-desc {
+    font-size: var(--step-1);
+    font-weight: 300;
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 48rem) {
+    .journal-lead {
+      grid-template-columns: minmax(0, 1fr);
+      text-align: center;
+      gap: var(--space-m);
+    }
+    .journal-lead .journal-body {
+      justify-items: center;
+    }
+    .journal-lead :global(.vignette) {
+      width: min(100%, 24rem);
+      margin-inline: auto;
+    }
+  }
+</style>

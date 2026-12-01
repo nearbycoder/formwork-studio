@@ -1,0 +1,256 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Vignette from '../../components/Vignette.astro';
+import Timeline from '../../components/Timeline.astro';
+import SpaceCard from '../../components/SpaceCard.astro';
+import PackageCard from '../../components/PackageCard.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { roman } from '../../lib/format';
+import { site } from '../../site.config';
+import { breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events');
+  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+
+interface Props {
+  event: CollectionEntry<'events'>;
+}
+const { event } = Astro.props;
+const { Content } = await render(event);
+const d = event.data;
+const spaces = await getEntries(d.spaces);
+const packages = (await getCollection('packages', (p) => p.data.events.some((e) => e.id === event.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const stories = (await getCollection('journal', ({ data }) => data.event.id === event.id && (import.meta.env.DEV || !data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/events/${event.id}/`, Astro.site);
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Events', url: absoluteUrl('/events/', Astro.site) },
+    { name: d.label, url: pageUrl },
+  ]),
+  ...(d.faqs.length ? [faqSchema(d.faqs)] : []),
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <PageHeader kicker={d.kicker} title={d.title} lede={d.summary} crumbs={[{ label: 'Events', href: '/events/' }, { label: d.label }]}>
+    <div class="head-actions">
+      <a class="button button-primary" href={url(`/enquire/?event=${event.id}`)}>
+        <Icon name="calendar" />
+        Check availability
+      </a>
+      <a class="button" href={url('/packages/')}>Packages &amp; pricing</a>
+    </div>
+  </PageHeader>
+
+  <section class="container intro">
+    <Vignette name={d.vignette} shape="round" photo={d.photo} photoAlt={d.photoAlt ?? d.title} eager />
+    <div class="intro-copy">
+      <div class="prose prose-initial">
+        <Content />
+      </div>
+      {
+        d.occasions.length > 0 && (
+          <ul class="chips" aria-label="Occasions we host">
+            {d.occasions.map((o) => (
+              <li class="chip">{o}</li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    d.highlights.length > 0 && (
+      <section class="section container" aria-labelledby="why-title">
+        <SectionHead kicker="Why here" title={`${d.label} <em>at ${site.name}</em>`} id="why-title" />
+        <ol class="highlights">
+          {d.highlights.map((h, i) => (
+            <li class="frame">
+              <span class="numeral" aria-hidden="true">
+                {roman(i + 1)}
+              </span>
+              <h3>{h.title}</h3>
+              <p>{h.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+
+  {
+    d.timeline.length > 0 && (
+      <section class="section day" aria-labelledby="day-title">
+        <div class="container">
+          <SectionHead kicker="A sample running order" title="The shape <em>of the day</em>" id="day-title" />
+          <Timeline items={d.timeline} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    spaces.length > 0 && (
+      <section class="section container" aria-labelledby="where-title">
+        <SectionHead kicker="Where it happens" title="Recommended <em>spaces</em>" id="where-title" />
+        <div class="card-grid">
+          {spaces.map((s) => (
+            <SpaceCard space={s} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    packages.length > 0 && (
+      <section class="section container" aria-labelledby="packages-title">
+        <SectionHead kicker="Packages" title={`Packages for <em>${d.label.toLowerCase()}</em>`} id="packages-title" />
+        <div class="card-grid packages">
+          {packages.map((p) => (
+            <PackageCard pkg={p} />
+          ))}
+        </div>
+        <p class="center more">
+          <a class="link-arrow" href={url('/packages/')}>
+            Seasonal rates &amp; comparison <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </section>
+    )
+  }
+
+  {
+    stories.length > 0 && (
+      <section class="section container" aria-labelledby="stories-title">
+        <SectionHead kicker="From the journal" title="Real <em>stories</em>" id="stories-title" />
+        <div class="card-grid">
+          {stories.map((p) => (
+            <JournalCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.faqs.length > 0 && (
+      <section class="section container-narrow" aria-labelledby="event-faq-title">
+        <SectionHead kicker="Questions" title="Good <em>to know</em>" id="event-faq-title" />
+        <FaqList items={d.faqs} />
+        <p class="center more">
+          <a class="link-arrow" href={url('/faq/')}>
+            All questions <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-2xs);
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(14rem, 24rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    max-width: 68rem;
+  }
+  .intro .prose {
+    max-width: none;
+  }
+  .intro .chips {
+    margin-top: var(--space-l);
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+  .highlights li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-l) var(--space-m);
+    background: var(--color-bg-raised);
+    text-align: center;
+  }
+  .numeral {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--color-metal-text);
+  }
+  .highlights h3 {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .highlights p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .day {
+    background: var(--color-bg-sunken);
+    border-block: 1px solid var(--color-rule-soft);
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .card-grid.packages {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-m);
+  }
+  .more {
+    margin-top: var(--space-xl);
+  }
+  @media (max-width: 64rem) {
+    .highlights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 48rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-l);
+    }
+    .intro > :global(.vignette) {
+      width: min(100%, 22rem);
+      margin-inline: auto;
+    }
+    .highlights {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,304 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Vignette from '../../components/Vignette.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import FloorPlan from '../../components/FloorPlan.astro';
+import FaqList from '../../components/FaqList.astro';
+import SpaceCard from '../../components/SpaceCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Ornament from '../../components/Ornament.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatNumber, settingLabel } from '../../lib/format';
+import { breadcrumbSchema, faqSchema, spaceSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const spaces = await getCollection('spaces');
+  return spaces.map((space) => ({ params: { slug: space.id }, props: { space } }));
+}
+
+interface Props {
+  space: CollectionEntry<'spaces'>;
+}
+const { space } = Astro.props;
+const { Content } = await render(space);
+const d = space.data;
+const others = (await getCollection('spaces', (s) => s.id !== space.id)).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+
+const pageUrl = absoluteUrl(`/spaces/${space.id}/`, Astro.site);
+const jsonLd = [
+  spaceSchema({
+    name: d.title,
+    description: d.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/spaces/${space.id}.png`, Astro.site),
+    capacity: d.capacity.standing,
+    area: d.area,
+    features: d.features,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Spaces', url: absoluteUrl('/spaces/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+  ...(d.faqs.length ? [faqSchema(d.faqs)] : []),
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <header class="container space-head">
+    <Breadcrumbs items={[{ label: 'Spaces', href: '/spaces/' }, { label: d.title }]} />
+    <p class="kicker kicker-flanked">{settingLabel(d.setting)}</p>
+    <h1>{d.title}</h1>
+    <p class="lede">{d.summary}</p>
+  </header>
+
+  <section class="container triptych" aria-label={`${d.title} at a glance`}>
+    <dl class="spec">
+      <div>
+        <dt>Seated</dt>
+        <dd class="tabular">{d.capacity.seated}</dd>
+      </div>
+      <div>
+        <dt>Ceremony</dt>
+        <dd class="tabular">{d.capacity.ceremony ?? '—'}</dd>
+      </div>
+    </dl>
+    <Vignette name={d.vignette} shape="arch" photo={d.photo} photoAlt={d.photoAlt ?? d.title} eager />
+    <dl class="spec">
+      <div>
+        <dt>Standing</dt>
+        <dd class="tabular">{d.capacity.standing}</dd>
+      </div>
+      <div>
+        <dt>Floor area</dt>
+        <dd class="tabular">{formatNumber(d.area)}<span class="unit"> sq ft</span></dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="container head-actions">
+    <a class="button button-primary" href={url(`/enquire/?space=${space.id}`)}>
+      <Icon name="calendar" />
+      Check availability
+    </a>
+    <a class="button" href="#floor-plan">See the floor plan</a>
+  </div>
+
+  <section class="section container space-body">
+    <div class="prose prose-initial">
+      <Content />
+    </div>
+    <aside class="space-aside frame" aria-labelledby="features-title">
+      <h2 id="features-title" class="kicker">Features</h2>
+      <ul class="diamond-list">
+        {d.features.map((f) => <li>{f}</li>)}
+      </ul>
+      {
+        d.ceiling && (
+          <p class="aside-note">
+            <strong>Ceiling</strong> {d.ceiling}
+          </p>
+        )
+      }
+      {
+        d.bestFor.length > 0 && (
+          <>
+            <h2 class="kicker">Best for</h2>
+            <ul class="chips">
+              {d.bestFor.map((b) => (
+                <li class="chip">{b}</li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      {
+        d.weatherPlan && (
+          <p class="aside-note">
+            <strong>Wet-weather plan</strong> {d.weatherPlan}
+          </p>
+        )
+      }
+    </aside>
+  </section>
+
+  <section id="floor-plan" class="section plan-section" aria-labelledby="plan-title">
+    <div class="container">
+      <SectionHead kicker="Drawn to scale" title="The floor <em>plan</em>" id="plan-title">
+        <p>One way to set the room. Ask us for alternative layouts or a dimensioned file for your planner.</p>
+      </SectionHead>
+      <FloorPlan space={space} />
+    </div>
+  </section>
+
+  {
+    d.faqs.length > 0 && (
+      <section class="section container-narrow" aria-labelledby="space-faq-title">
+        <SectionHead kicker="Good to know" title={`About ${d.title.replace(/^The /, 'the ')}`} id="space-faq-title" />
+        <FaqList items={d.faqs} />
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="others-title">
+    <SectionHead kicker="Also at the estate" title="More <em>spaces</em>" id="others-title" />
+    <div class="other-grid">
+      {others.map((s) => <SpaceCard space={s} />)}
+    </div>
+    <div class="all-link" aria-hidden="true"><Ornament name="divider" /></div>
+    <p class="center">
+      <a class="link-arrow" href={url('/spaces/')}>All spaces <span aria-hidden="true">→</span></a>
+    </p>
+  </section>
+
+  <CtaBand title={`Hold ${d.title.replace(/^The /, 'the ')} for your date`} />
+</BaseLayout>
+
+<style>
+  .space-head {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-xl) var(--space-l);
+    text-align: center;
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+  }
+  .space-head .lede {
+    max-width: 44rem;
+  }
+  .triptych {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xl);
+  }
+  .spec {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .spec div {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding-block: var(--space-s);
+    border-block: 1px solid var(--color-rule);
+    text-align: center;
+  }
+  .spec dt {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .spec dd {
+    order: -1;
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    line-height: 1;
+    color: var(--color-metal-text);
+  }
+  .unit {
+    font-size: 0.4em;
+    letter-spacing: 0.04em;
+  }
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .space-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .space-body .prose {
+    max-width: none;
+  }
+  .space-aside {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    background: var(--color-bg-raised);
+  }
+  .space-aside .diamond-list {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .space-aside h2:not(:first-child) {
+    margin-top: var(--space-2xs);
+  }
+  .aside-note {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .aside-note strong {
+    display: block;
+    color: var(--color-text);
+  }
+  .plan-section {
+    background: var(--color-bg-sunken);
+    border-block: 1px solid var(--color-rule-soft);
+  }
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .all-link {
+    width: min(16rem, 60%);
+    margin: var(--space-xl) auto var(--space-s);
+  }
+  @media (max-width: 64rem) {
+    .triptych {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-m);
+    }
+    .triptych > :global(.vignette) {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      width: min(100%, 22rem);
+      margin-inline: auto;
+    }
+    .space-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .other-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .other-grid > :global(:nth-child(3)) {
+      display: none;
+    }
+  }
+  @media (max-width: 30rem) {
+    .spec dd {
+      font-size: var(--step-4);
+    }
+    .unit {
+      display: block;
+      font-size: 0.45em;
+      margin-top: 0.2em;
+    }
+  }
+  @media (max-width: 40rem) {
+    .other-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .other-grid > :global(:nth-child(3)) {
+      display: grid;
+    }
+  }
+</style>

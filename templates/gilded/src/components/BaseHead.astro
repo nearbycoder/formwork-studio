@@ -1,0 +1,82 @@
+---
+/**
+ * <head> contents: SEO meta, Open Graph / Twitter cards, canonical URL,
+ * fonts, favicons, RSS discovery, JSON-LD and the no-flash theme script.
+ */
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { ogKeyFromPath } from '../lib/og-routes';
+
+export interface SeoProps {
+  title?: string;
+  description?: string;
+  /** Override the generated social image (absolute URL or site path). */
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  publishedTime?: Date;
+}
+
+const { title, description = site.description, image, type = 'website', noindex = false, jsonLd, publishedTime } =
+  Astro.props as SeoProps;
+
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.descriptor}, est. ${site.founded}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Pages excluded from indexing (e.g. 404) reuse the home page's social image.
+const ogKey = noindex ? 'index' : ogKeyFromPath(Astro.url.pathname);
+const ogImage = new URL(image ?? url(`/og/${ogKey}.png`), Astro.site);
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta name="generator" content={Astro.generator} />
+
+<link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+<link rel="alternate" type="application/rss+xml" title={`${site.name} — Journal`} href={url('/rss.xml')} />
+<link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+<meta name="theme-color" content="#f7f1e3" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0b0a08" media="(prefers-color-scheme: dark)" />
+
+<!-- Open Graph / Twitter -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.locale} />
+<meta property="og:title" content={title ?? site.name} />
+<meta property="og:description" content={description} />
+{!noindex && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title ?? site.name} />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title ?? site.name} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<Font cssVariable="--font-limelight" preload />
+<Font cssVariable="--font-josefin" preload={[{ style: 'normal' }]} />
+
+<script is:inline>
+  // Apply the saved or system colour theme before first paint (prevents a flash).
+  (() => {
+    const root = document.documentElement;
+    let stored = null;
+    try {
+      stored = localStorage.getItem('gilded-theme');
+    } catch (e) {}
+    const pref = stored || root.dataset.defaultTheme;
+    const dark = pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.dataset.theme = dark ? 'dark' : 'light';
+  })();
+</script>
+
+{schemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}

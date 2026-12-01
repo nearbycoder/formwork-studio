@@ -1,0 +1,155 @@
+---
+/**
+ * <FloorPlan> — a to-scale plan drawn from a space's `plan` frontmatter
+ * (see src/lib/floorplan.ts), with a text legend that describes the drawing
+ * for everyone, including screen-reader users.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { drawPlan } from '../lib/floorplan';
+import { formatNumber } from '../lib/format';
+
+interface Props {
+  space: CollectionEntry<'spaces'>;
+  /** Show the legend beside the drawing. */
+  legend?: boolean;
+}
+const { space, legend = true } = Astro.props;
+const { plan, title } = space.data;
+const drawing = drawPlan(plan, `fp-${space.id}`);
+const [w, h] = drawing.viewBox;
+const summary = `Floor plan of ${title}, ${plan.width} by ${plan.depth} feet: ${drawing.legend.join('; ')}.`;
+---
+
+<figure class:list={['floor-plan', { 'with-legend': legend }]}>
+  <div class="plan-sheet" tabindex="0" role="region" aria-label={`${title} floor plan (scrolls sideways on small screens)`}>
+    <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={summary} set:html={drawing.markup} />
+  </div>
+  {
+    legend && (
+      <figcaption class="plan-legend">
+        <p class="kicker">{title}</p>
+        <p class="plan-size tabular">
+          {plan.width} × {plan.depth} ft · {formatNumber(plan.width * plan.depth)} sq ft
+        </p>
+        <ul class="diamond-list">
+          {drawing.legend.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <p class="disclaimer">Plans are illustrative and not to be used for construction. Ask us for a dimensioned CAD file.</p>
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .floor-plan {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .floor-plan.with-legend {
+    grid-template-columns: minmax(0, 2.2fr) minmax(14rem, 1fr);
+    align-items: center;
+  }
+  .plan-sheet {
+    overflow-x: auto;
+    box-shadow: 0 0 0 1px var(--color-rule-soft);
+  }
+  .plan-sheet svg {
+    width: 100%;
+    min-width: 36rem;
+    height: auto;
+  }
+  .plan-legend {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .plan-size {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .plan-legend .diamond-list {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .floor-plan :global(.fp-paper) {
+    fill: var(--plan-paper);
+  }
+  .floor-plan :global(.fp-floor) {
+    fill: var(--plan-floor);
+  }
+  .floor-plan :global(.fp-wall) {
+    fill: var(--plan-ink);
+  }
+  .floor-plan :global(.fp-line) {
+    fill: none;
+    stroke: var(--plan-ink);
+    stroke-width: 1.6;
+  }
+  .floor-plan :global(.fp-hair) {
+    fill: none;
+    stroke: var(--plan-ink);
+    stroke-width: 0.9;
+    opacity: 0.75;
+  }
+  .floor-plan :global(.fp-gold) {
+    fill: var(--plan-gold);
+  }
+  .floor-plan :global(.fp-gold-line) {
+    fill: none;
+    stroke: var(--plan-gold);
+    stroke-width: 2.4;
+  }
+  .floor-plan :global(.fp-zone) {
+    fill: var(--plan-zone);
+  }
+  .floor-plan :global(.fp-walk) {
+    fill: var(--plan-zone);
+    opacity: 0.6;
+  }
+  .floor-plan :global(.fp-glass) {
+    fill: var(--plan-glass);
+  }
+  .floor-plan :global(.fp-table) {
+    fill: var(--plan-paper);
+    stroke: var(--plan-ink);
+    stroke-width: 1.2;
+  }
+  .floor-plan :global(.fp-seat) {
+    fill: var(--plan-gold);
+  }
+  .floor-plan :global(.fp-hedge) {
+    fill: none;
+    stroke: var(--plan-hedge);
+    stroke-width: 2;
+  }
+  .floor-plan :global(.fp-frame) {
+    fill: none;
+    stroke: var(--plan-gold);
+    stroke-width: 1.5;
+  }
+  .floor-plan :global(.fp-parquet-bg) {
+    fill: var(--plan-zone);
+  }
+  .floor-plan :global(.fp-parquet-line) {
+    fill: none;
+    stroke: var(--plan-gold);
+    stroke-width: 0.8;
+  }
+  .floor-plan :global(.fp-label) {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    fill: var(--plan-text);
+  }
+  .floor-plan :global(.fp-label-strong) {
+    font-size: 15px;
+  }
+  @media (max-width: 56rem) {
+    .floor-plan.with-legend {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

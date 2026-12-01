@@ -1,0 +1,333 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import AreaMap from '../components/AreaMap.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, eventVenueSchema } from '../lib/schema';
+
+const places = (await getCollection('accommodation')).sort((a, b) => a.data.order - b.data.order);
+
+/** Directions — edit these for your own venue. */
+const directions = [
+  {
+    icon: 'car',
+    title: 'By car',
+    text: 'From New York City, take the Long Island Expressway to exit 41N, then Route 106 north and Route 25A east to Lantern Hill Road — about 45 minutes outside rush hour.',
+  },
+  {
+    icon: 'train',
+    title: 'By train',
+    text: 'Ellery Cove station is on the Oyster Bay branch, about an hour from Penn Station. Taxis wait at the station, and we run a shuttle for evening events.',
+  },
+  {
+    icon: 'plane',
+    title: 'By air',
+    text: 'LaGuardia and JFK are both about 50 minutes away by car; Long Island MacArthur is 35 minutes. Ask us about car services for out-of-town guests.',
+  },
+  {
+    icon: 'shuttle',
+    title: 'Parking & shuttles',
+    text: 'Free parking for 120 cars, valet service with some packages, accessible spaces at the door and a coach bay for shuttles from the hotels below.',
+  },
+] as const;
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Visit', url: absoluteUrl('/visit/', Astro.site) },
+  ]),
+  eventVenueSchema(absoluteUrl('/', Astro.site)),
+];
+---
+
+<BaseLayout
+  title="Getting here & where to stay"
+  description={`How to reach ${site.name} by car, train and air, parking and shuttles, and hotels with room blocks for your guests near ${site.address.locality}.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Visit"
+    title="Getting here <em>&amp; where to stay</em>"
+    lede={`${site.name} sits on four acres above the water in ${site.address.locality}, forty-five minutes from Manhattan.`}
+    crumbs={[{ label: 'Visit' }]}
+  />
+
+  <section class="container address-row" aria-labelledby="address-title">
+    <div class="address frame">
+      <h2 id="address-title" class="kicker">The address</h2>
+      <address>
+        <span class="addr-name">{site.name}</span>
+        {site.address.street}
+        <br />
+        {site.address.locality}, {site.address.region}
+        {site.address.postalCode}
+      </address>
+      <p class="meta">{site.contact.tours}</p>
+      <a class="button" href={site.address.mapUrl} rel="noopener">
+        <Icon name="pin" />
+        Get directions
+      </a>
+    </div>
+    <ul class="directions">
+      {
+        directions.map((d) => (
+          <li>
+            <Icon name={d.icon} size="28" />
+            <h3>{d.title}</h3>
+            <p>{d.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container" aria-labelledby="stay-title">
+    <SectionHead kicker="Where to stay" title="Hotels <em>&amp; inns nearby</em>" id="stay-title">
+      <p>Room blocks are held for our couples’ guests at the hotels marked below. Mention {site.name} when you book.</p>
+    </SectionHead>
+    <div class="stay-grid">
+      <AreaMap places={places} />
+      <ol class="places">
+        {
+          places.map((p, i) => (
+            <li>
+              <span class="pin" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div>
+                <h3>{p.data.name}</h3>
+                <p class="place-kind">
+                  {p.data.kind} · {p.data.miles} mi · {p.data.minutes} min
+                  {p.data.rooms && ` · ${p.data.rooms} rooms`}
+                </p>
+                <p class="place-desc">{p.data.description}</p>
+                <ul class="place-tags">
+                  {p.data.roomBlock && <li>Room block</li>}
+                  {p.data.shuttle && <li>Guest shuttle</li>}
+                </ul>
+                <p class="place-links">
+                  {p.data.website && (
+                    <a href={p.data.website} rel="noopener">
+                      Website<span class="visually-hidden"> of {p.data.name}</span>
+                    </a>
+                  )}
+                  {p.data.phone && (
+                    <a class="tabular" href={`tel:${p.data.phone.replace(/[^+\d]/g, '')}`}>
+                      {p.data.phone}
+                    </a>
+                  )}
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section amenities-band surface-night" aria-labelledby="amenities-title">
+    <div class="container">
+      <SectionHead kicker="On the estate" title="Comforts <em>for every guest</em>" id="amenities-title" />
+      <ul class="amenities">
+        {site.amenities.map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand title="Come and see the house" />
+</BaseLayout>
+
+<style>
+  .address-row {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.6fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .address {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xl) var(--space-l);
+    background: var(--color-bg-raised);
+    text-align: center;
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .addr-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.2;
+  }
+  .directions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .directions li {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-rule);
+  }
+  .directions :global(svg) {
+    color: var(--color-metal-text);
+  }
+  .directions h3 {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .directions p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .stay-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .stay-grid > :global(.area-map) {
+    position: sticky;
+    top: var(--space-m);
+  }
+  .places {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .places > li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .pin {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding-top: 0.15rem;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    color: var(--ivory-50);
+    isolation: isolate;
+  }
+  .pin::before {
+    content: '';
+    position: absolute;
+    inset: 0.4rem;
+    z-index: -1;
+    background: var(--color-jewel);
+    box-shadow: 0 0 0 2px var(--color-metal);
+    transform: rotate(45deg);
+  }
+  :global([data-theme='dark']) .pin::before {
+    background: var(--jewel-800);
+  }
+  .places h3 {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .place-kind {
+    margin-top: 0.2rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .place-desc {
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .place-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .place-tags li {
+    padding: 0.3em 0.7em 0.2em;
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-metal-text);
+  }
+  .place-tags:empty {
+    display: none;
+  }
+  .place-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+    margin-top: 0.4rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .place-links a {
+    display: inline-block;
+    padding-block: 0.3rem;
+    color: var(--color-accent);
+  }
+  .amenities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s) var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .amenities li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding-block: var(--space-2xs);
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .amenities li::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-metal);
+    transform: rotate(45deg) translateY(-0.1rem);
+  }
+  @media (max-width: 64rem) {
+    .address-row,
+    .stay-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stay-grid > :global(.area-map) {
+      position: static;
+    }
+    .amenities {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .directions,
+    .amenities {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

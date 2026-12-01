@@ -1,0 +1,125 @@
+---
+/** A package as a programme card: guests, hours, spaces and "from" price. */
+import { getEntries, type CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatMoney } from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props {
+  pkg: CollectionEntry<'packages'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { pkg, headingLevel = 'h3' } = Astro.props;
+const { name, tagline, featured, guests, hours, rates } = pkg.data;
+const spaces = await getEntries(pkg.data.spaces);
+const from = Math.min(...Object.values(rates).flatMap((r) => [r.friday, r.saturday, r.sunday]));
+const Heading = headingLevel;
+---
+
+<article class:list={['package-card frame', { 'surface-jewel featured': featured }]}>
+  {featured && <p class="badge-top">Most booked</p>}
+  <Heading class="package-name">{name}</Heading>
+  <p class="package-tagline">{tagline}</p>
+  <p class="package-price">
+    <span class="from">Venue from</span>
+    <span class="amount tabular">{formatMoney(from)}</span>
+  </p>
+  <ul class="package-facts">
+    <li><Icon name="guests" /> {guests.min}–{guests.max} guests</li>
+    <li><Icon name="clock" /> {hours} hours</li>
+  </ul>
+  <ul class="package-spaces diamond-list">
+    {spaces.map((s) => <li>{s.data.title}</li>)}
+  </ul>
+  <a class:list={['button', { 'button-primary': featured }]} href={url(`/enquire/?package=${pkg.id}`)}>
+    Enquire<span class="visually-hidden"> about {name}</span>
+  </a>
+</article>
+
+<style>
+  .package-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xl) var(--space-m) var(--space-l);
+    background: var(--color-bg-raised);
+    text-align: center;
+  }
+  .package-card.featured {
+    --frame-color: var(--color-metal);
+    background: var(--color-bg);
+  }
+  .badge-top {
+    margin-top: calc(var(--space-m) * -1);
+    padding: 0.4em 1em 0.3em;
+    border: 1px solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-metal-text);
+  }
+  .package-name {
+    font-size: var(--step-2);
+    line-height: 1.1;
+  }
+  .package-tagline {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 30ch;
+  }
+  .package-price {
+    display: grid;
+    padding-block: var(--space-2xs);
+  }
+  .from {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .amount {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.1;
+    color: var(--color-metal-text);
+  }
+  .package-facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem 1.2rem;
+    padding: 0.6rem 0 0.45rem;
+    border-block: 1px solid var(--color-rule);
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .package-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .package-facts :global(svg) {
+    color: var(--color-metal-text);
+    margin-top: -0.2em;
+  }
+  .package-spaces {
+    align-self: stretch;
+    text-align: left;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    padding-inline: var(--space-xs);
+  }
+  .package-card .button {
+    margin-top: auto;
+  }
+  .package-spaces {
+    margin-bottom: var(--space-s);
+  }
+</style>

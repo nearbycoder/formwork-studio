@@ -1,0 +1,309 @@
+---
+import { getCollection, getEntries, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Vignette from '../../components/Vignette.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Ornament from '../../components/Ornament.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, formatMonth, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const event = await getEntry(d.event);
+const spaces = await getEntries(d.spaces);
+const vendors = await getEntries(d.vendors);
+const more = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: d.date,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedTime={d.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article>
+    <header class="container-narrow story-head">
+      <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label: d.hosts }]} />
+      <p class="kicker kicker-flanked">{event?.data.label} · {formatMonth(d.eventDate ?? d.date)}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p class="meta byline">
+        <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+        <span>{readingTime(post.body)} min read</span>
+      </p>
+    </header>
+
+    <div class="cover">
+      <Vignette name={d.vignette} shape="round" photo={d.cover} photoAlt={d.coverAlt ?? d.title} eager sizes="(max-width: 40rem) 92vw, 480px" />
+    </div>
+
+    <div class="container story-grid">
+      <div class="prose prose-initial story-body">
+        <Content />
+      </div>
+      <aside class="details frame" aria-labelledby="details-title">
+        <h2 id="details-title" class="kicker">The details</h2>
+        <dl>
+          <div>
+            <dt>Hosts</dt>
+            <dd>{d.hosts}</dd>
+          </div>
+          {
+            d.eventDate && (
+              <div>
+                <dt>Date</dt>
+                <dd>
+                  <time datetime={isoDate(d.eventDate)}>{formatDate(d.eventDate)}</time>
+                </dd>
+              </div>
+            )
+          }
+          {
+            d.guests && (
+              <div>
+                <dt>Guests</dt>
+                <dd class="tabular">{d.guests}</dd>
+              </div>
+            )
+          }
+          {
+            spaces.length > 0 && (
+              <div>
+                <dt>Spaces</dt>
+                <dd>
+                  <ul>
+                    {spaces.map((s) => (
+                      <li>
+                        <a href={url(`/spaces/${s.id}/`)}>{s.data.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+          {
+            vendors.length > 0 && (
+              <div>
+                <dt>With thanks to</dt>
+                <dd>
+                  <ul class="credits">
+                    {vendors.map((v) => (
+                      <li>
+                        <a href={url(`/vendors/#${v.id}`)}>{v.data.name}</a>
+                        <span>{v.data.category}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+    </div>
+
+    {
+      d.tags.length > 0 && (
+        <div class="container-narrow">
+          <ul class="chips tags" aria-label="Topics">
+            {d.tags.map((t) => (
+              <li class="chip">{t}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </article>
+
+  <div class="end-ornament" aria-hidden="true"><Ornament name="divider" /></div>
+
+  {
+    more.length > 0 && (
+      <section class="section container" aria-labelledby="more-title">
+        <SectionHead kicker="The journal" title="More <em>stories</em>" id="more-title" />
+        <div class="more-grid">
+          {more.map((p) => (
+            <JournalCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Reading progress bar driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--color-metal);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 50;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+  .story-head {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-xl) var(--space-l);
+    text-align: center;
+  }
+  h1 {
+    font-size: var(--step-5);
+    line-height: 1.08;
+  }
+  .byline {
+    display: flex;
+    gap: 1.2em;
+  }
+  .byline span::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-right: 1.2em;
+    background: var(--color-metal);
+    transform: rotate(45deg) translateY(-0.2em);
+  }
+  .cover {
+    width: min(100% - 2 * var(--gutter), 26rem);
+    margin: 0 auto var(--space-2xl);
+  }
+  .story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+    gap: var(--space-2xl);
+    align-items: start;
+    max-width: 68rem;
+  }
+  .story-body {
+    max-width: none;
+  }
+  .details {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-m);
+    background: var(--color-bg-raised);
+  }
+  .details dl {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .details dt {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .details dd {
+    font-size: var(--step--1);
+  }
+  .details ul {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0;
+    list-style: none;
+  }
+  .details a {
+    color: var(--color-accent);
+  }
+  .credits li {
+    display: grid;
+  }
+  .credits span {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .tags {
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+  .end-ornament {
+    width: min(18rem, 60%);
+    margin: var(--space-2xl) auto 0;
+  }
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  @media (max-width: 60rem) {
+    .story-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: var(--container-narrow);
+    }
+    .details {
+      position: static;
+    }
+    .more-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .more-grid > :global(:nth-child(3)) {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .more-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .more-grid > :global(:nth-child(3)) {
+      display: grid;
+    }
+  }
+</style>

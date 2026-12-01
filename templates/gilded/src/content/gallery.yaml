@@ -1,0 +1,71 @@
+# The gallery. Each item shows an illustrated vignette until you add a photo:
+#   photo: ./gallery/ballroom.jpg    (path relative to this file)
+#   photoAlt: The Grand Ballroom set for dinner, chandeliers lit
+- id: ballroom-chandeliers
+  title: The Ballroom chandeliers
+  caption: Three 1926 Bohemian crystal chandeliers, restored drop by drop in 2019.
+  vignette: chandelier
+  space: grand-ballroom
+  order: 1
+- id: garden-gates
+  title: The gilded gates
+  caption: The wrought-iron gates between the Fountain Court and the Walled Garden.
+  vignette: gate
+  space: walled-garden
+  order: 2
+- id: champagne-tower
+  title: A champagne tower in the Salon
+  caption: Coupes stacked four high on the zinc bar of the Mirror Salon.
+  vignette: champagne
+  space: mirror-salon
+  order: 3
+- id: the-fountain
+  title: The fountain at dusk
+  caption: The three-tier limestone fountain, lit as the festoon lights come on.
+  vignette: fountain
+  space: fountain-court
+  order: 4
+- id: the-orangery
+  title: The Orangery
+  caption: Lemon trees in Versailles planters under the glass lantern roof.
+  vignette: glasshouse
+  space: orangery
+  order: 5
+- id: the-library
+  title: The Library fireplace
+  caption: The sunburst mirror above the carved marble fireplace.
+  vignette: library
+  space: library
+  order: 6
+- id: the-cake
+  title: Four tiers of deco
+  caption: A cake from Sugar & Gilt, piped with chevrons and fans.
+  vignette: cake
+  order: 7
+- id: the-front
+  title: The front of the house
+  caption: The 1926 façade, lit for a winter wedding.
+  vignette: facade
+  order: 8
+- id: the-bouquet
+  title: Calla lilies
+  caption: A bridal bouquet of calla lilies from Wild Thistle Floral Studio.
+  vignette: bouquet
+  order: 9
+- id: the-band
+  title: The late set
+  caption: The Harbor Lights Orchestra playing Gershwin past midnight.
+  vignette: gramophone
+  space: grand-ballroom
+  order: 10
+- id: the-gala
+  title: A gala for the city
+  caption: Searchlights on the lawn for the Halvorsen Foundation winter gala.
+  vignette: skyline
+  order: 11
+- id: the-finale
+  title: The finale
+  caption: Fireworks over the south lawn at the end of a seventieth birthday.
+  vignette: fireworks
+  space: fountain-court
+  order: 12

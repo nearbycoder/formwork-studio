@@ -1,0 +1,116 @@
+---
+/** Package comparison: inclusions (rows) × packages (columns). */
+import { getCollection } from 'astro:content';
+
+const inclusions = (await getCollection('inclusions')).sort((a, b) => a.data.order - b.data.order);
+const packages = (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+const known = new Set(inclusions.map((i) => i.id));
+for (const p of packages) {
+  for (const key of Object.keys(p.data.includes)) {
+    if (!known.has(key)) throw new Error(`packages.yaml: "${p.id}" includes "${key}", which isn't listed in inclusions.yaml.`);
+  }
+}
+---
+
+<div class="table-scroll compare-scroll" tabindex="0" role="region" aria-labelledby="compare-caption">
+  <table class="deco-table compare-table">
+    <caption id="compare-caption" class="visually-hidden">What each package includes</caption>
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Included</span></th>
+        {
+          packages.map((p) => (
+            <th scope="col" class:list={{ featured: p.data.featured }}>
+              {p.data.name}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        inclusions.map((row) => (
+          <tr>
+            <th scope="row">
+              {row.data.label}
+              {row.data.detail && <span class="row-detail">{row.data.detail}</span>}
+            </th>
+            {packages.map((p) => {
+              const v = p.data.includes[row.id];
+              return (
+                <td class:list={{ featured: p.data.featured }}>
+                  {v === true ? (
+                    <span class="yes">
+                      <span class="gem" aria-hidden="true" />
+                      <span class="visually-hidden">Included</span>
+                    </span>
+                  ) : v === false || v === undefined ? (
+                    <span class="no">
+                      <span aria-hidden="true">—</span>
+                      <span class="visually-hidden">Not included</span>
+                    </span>
+                  ) : (
+                    <span class="value">{v}</span>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .compare-table {
+    min-width: 46rem;
+  }
+  .compare-table thead th {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--color-text);
+    white-space: normal;
+  }
+  .compare-table thead th:first-child {
+    width: 30%;
+  }
+  .compare-table th[scope='row'] {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    font-weight: 600;
+    background: var(--color-bg-sunken);
+  }
+  .row-detail {
+    display: block;
+    font-size: var(--step--2);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  .compare-table td {
+    text-align: center;
+    vertical-align: middle;
+  }
+  .compare-table .featured {
+    background: color-mix(in srgb, var(--color-metal) 10%, transparent);
+  }
+  .gem {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--color-metal-text);
+    transform: rotate(45deg);
+  }
+  .no {
+    color: var(--color-text-muted);
+  }
+  .value {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+</style>

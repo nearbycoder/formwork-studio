@@ -1,0 +1,76 @@
+---
+/** "Check your date" band: a jewel-coloured panel inside a double frame. */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Ornament from './Ornament.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Is your date still free?',
+  text = 'Tell us your date, your guest count and what you’re celebrating. We’ll check the calendar and invite you for a private tour.',
+} = Astro.props;
+---
+
+<section class="cta-band container" aria-labelledby="cta-title">
+  <div class="cta-inner surface-jewel frame">
+    <div class="cta-fan" aria-hidden="true"><Ornament name="keystone" shimmer /></div>
+    <h2 id="cta-title">{title}</h2>
+    <p>{text}</p>
+    <div class="cta-actions">
+      <a class="button button-primary" href={url(site.cta.href)}>
+        <Icon name="calendar" />
+        {site.cta.label}
+      </a>
+      <a class="button" href={`tel:${site.contact.phoneHref}`}>
+        <Icon name="phone" />
+        <span class="tabular">{site.contact.phone}</span>
+      </a>
+    </div>
+    <p class="cta-note">{site.contact.tours}</p>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    margin-top: var(--space-2xl);
+  }
+  .cta-inner {
+    --frame-color: var(--color-metal);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding: var(--space-xl) var(--space-l);
+    text-align: center;
+    background: radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--jewel-600) 55%, transparent), transparent 70%), var(--color-bg);
+  }
+  .cta-fan {
+    width: 9rem;
+  }
+  h2 {
+    font-size: var(--step-5);
+    line-height: 1.05;
+  }
+  .cta-inner > p {
+    max-width: 40rem;
+    color: var(--color-text-soft);
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-2xs);
+  }
+  .cta-note {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted) !important;
+  }
+</style>

@@ -1,0 +1,238 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Vignette from '../components/Vignette.astro';
+import Crest from '../components/Crest.astro';
+import Testimonial from '../components/Testimonial.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const testimonials = await getCollection('testimonials');
+
+/** The house's history — edit these entries for your own venue. */
+const history = [
+  { year: '1926', title: 'A house for parties', text: 'Shipping heir Harlan Whitcombe and his wife Margaret build the house and its ballroom, opening it with a New Year’s Eve party for four hundred.' },
+  { year: '1927', title: 'The Walled Garden', text: 'The rose garden is laid out for the Whitcombes’ silver wedding anniversary, with the fountain at its heart.' },
+  { year: '1931', title: 'The Orangery', text: 'Margaret Whitcombe adds a glass orangery so the lemon trees can survive a Long Island winter.' },
+  { year: '1956', title: 'Debutantes & dances', text: 'The Ballroom hosts the North Shore’s debutante balls through the fifties and sixties.' },
+  { year: '2019', title: 'The restoration', text: 'A three-year restoration recasts the plasterwork, re-gilds the ceiling and rewires all three chandeliers.' },
+  { year: 'Today', title: 'One event a day', text: 'The house hosts weddings, galas and celebrations — never more than one a day, so each one has the house to itself.' },
+];
+
+const principles = [
+  { title: 'Restored, not reinvented', text: 'Every change to the house is reversible, and every original detail is kept — down to the light switches.' },
+  { title: 'One celebration a day', text: 'No double bookings, no shared hallways. When the house is yours, it is entirely yours.' },
+  { title: 'A gentler footprint', text: 'Renewable electricity, a composting kitchen garden and gardens planted for bees as well as brides.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'The Estate', url: absoluteUrl('/about/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="The estate"
+  description={`The story of ${site.name}: a 1926 ballroom and garden estate built for parties, restored in 2019 and run by a small team who host one event a day.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="The estate"
+    title={`A house built <em>for parties</em>`}
+    lede={`${site.name} opened on New Year’s Eve ${site.founded}. A century later, it still does one thing better than anywhere else on the North Shore: a very good party.`}
+    crumbs={[{ label: 'The Estate' }]}
+  />
+
+  <section class="container story" aria-labelledby="history-title">
+    <div class="story-art">
+      <Vignette name="facade" shape="arch" label={`The front of ${site.name}, lit at night`} eager />
+    </div>
+    <div>
+      <h2 id="history-title" class="kicker">A century in six chapters</h2>
+      <ol class="history">
+        {
+          history.map((h) => (
+            <li>
+              <p class="year tabular">{h.year}</p>
+              <div>
+                <h3>{h.title}</h3>
+                <p>{h.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section principles-band surface-jewel" aria-labelledby="principles-title">
+    <div class="container">
+      <SectionHead kicker="How we work" title="Three <em>house rules</em>" id="principles-title" />
+      <ul class="principles">
+        {
+          principles.map((p) => (
+            <li>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="team-title">
+    <SectionHead kicker="The team" title="The people <em>behind the party</em>" id="team-title" />
+    <ul class="team">
+      {
+        team.map((t) => (
+          <li>
+            <Crest size="md" />
+            <h3>{t.data.name}</h3>
+            <p class="role">{t.data.role}</p>
+            <p class="bio">{t.data.bio}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    testimonials[2] && (
+      <section class="section container" aria-label="A guest remembers">
+        <Testimonial quote={testimonials[2].data.quote} attribution={testimonials[2].data.attribution} context={testimonials[2].data.context} />
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .story-art {
+    position: sticky;
+    top: var(--space-m);
+  }
+  .history {
+    display: grid;
+    gap: 0;
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .history li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--color-rule);
+  }
+  .year {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    white-space: nowrap;
+    line-height: 1;
+    color: var(--color-metal-text);
+  }
+  .history h3 {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .history p:not(.year) {
+    margin-top: 0.3rem;
+    color: var(--color-text-soft);
+  }
+  .principles-band {
+    margin-top: var(--space-2xl);
+  }
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .principles li {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-rule);
+    text-align: center;
+  }
+  .principles h3 {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .principles p {
+    color: var(--color-text-soft);
+  }
+  .team {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .team li {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-2xs);
+    text-align: center;
+  }
+  .team h3 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .role {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-metal-text);
+  }
+  .bio {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 64rem) {
+    .team {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 52rem) {
+    .story {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .story-art {
+      position: static;
+      width: min(100%, 22rem);
+      margin-inline: auto;
+    }
+    .principles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 30rem) {
+    .history li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xs);
+    }
+    .team {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+/**
+ * <Ornament> — the deco fans, sunbursts, columns and dividers (see src/lib/ornaments.ts).
+ *
+ * Coloured from the theme's metal tokens. With `shimmer`, a soft highlight
+ * sweeps across the gold every few seconds: a transform-only animation masked
+ * to the ornament's own shapes, so it never touches text, and it is switched
+ * off for visitors who prefer reduced motion.
+ *
+ * Usage: <Ornament name="divider" shimmer />
+ */
+import { ornament, type OrnamentName } from '../lib/ornaments';
+import { nextId, r2 } from '../lib/geometry';
+
+interface Props {
+  name: OrnamentName;
+  shimmer?: boolean;
+  class?: string;
+}
+const { name, shimmer = false, class: className } = Astro.props;
+const art = ornament(name);
+const [w, h] = art.viewBox;
+const id = nextId('orn');
+const glint = shimmer
+  ? `<defs><linearGradient id="${id}-g" x1="0" x2="1" y1="0" y2="0.18"><stop offset="0" class="o-gs" stop-opacity="0"/><stop offset=".5" class="o-gs" stop-opacity=".95"/><stop offset="1" class="o-gs" stop-opacity="0"/></linearGradient><mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><g class="o-mask">${art.markup}</g></mask></defs><g mask="url(#${id}-m)"><rect class="o-glint" x="${r2(-w * 0.4)}" y="0" width="${r2(w * 0.4)}" height="${h}" fill="url(#${id}-g)"/></g>`
+  : '';
+---
+
+<svg
+  class:list={['ornament', `ornament-${name}`, { shimmer }, className]}
+  viewBox={`0 0 ${w} ${h}`}
+  width={w}
+  height={h}
+  aria-hidden="true"
+  focusable="false"
+  set:html={art.markup + glint}
+/>

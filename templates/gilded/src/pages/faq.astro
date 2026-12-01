@@ -1,0 +1,135 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { slugify } from '../lib/text';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['Booking & deposits', 'Your day', 'Food & drink', 'Guests & accessibility', 'Suppliers & styling'] as const;
+const groups = categories
+  .map((category) => ({
+    category,
+    id: slugify(category),
+    items: faqs.filter((f) => f.data.category === category).map((f) => ({ q: f.data.question, a: f.data.answer })),
+  }))
+  .filter((g) => g.items.length > 0);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions & answers', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+  faqSchema(groups.flatMap((g) => g.items)),
+];
+---
+
+<BaseLayout
+  title="Questions & answers"
+  description="Deposits and payments, curfews and music, catering and bar, accessibility, parking and vendors — answers to the questions couples and planners ask most."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="FAQ"
+    title="Questions <em>&amp; answers</em>"
+    lede="Deposits, curfews, catering and accessibility: the questions we’re asked most often, answered plainly."
+    crumbs={[{ label: 'Questions & answers' }]}
+  >
+    <nav class="jump" aria-label="Question categories">
+      <ul class="chips">
+        {
+          groups.map((g) => (
+            <li>
+              <a class="chip" href={`#${g.id}`}>
+                {g.category}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="container groups">
+    {
+      groups.map((g) => (
+        <section id={g.id} class="group" aria-labelledby={`${g.id}-title`}>
+          <h2 id={`${g.id}-title`}>{g.category}</h2>
+          <FaqList items={g.items} />
+        </section>
+      ))
+    }
+    <aside class="still frame">
+      <Icon name="mail" size="28" />
+      <h2>Still wondering?</h2>
+      <p>
+        Call the events office on <a class="tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>, email
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> or <a href={url('/enquire/')}>send an enquiry</a>.
+      </p>
+    </aside>
+  </div>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .jump {
+    margin-top: var(--space-xs);
+  }
+  .jump .chips {
+    justify-content: center;
+  }
+  .groups {
+    display: grid;
+    gap: var(--space-2xl);
+    max-width: 68rem;
+  }
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: var(--space-l);
+    align-items: start;
+    scroll-margin-top: var(--space-m);
+  }
+  .group h2 {
+    position: sticky;
+    top: var(--space-m);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .still {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-l) var(--space-xl);
+    text-align: center;
+    background: var(--color-bg-raised);
+  }
+  .still :global(svg) {
+    color: var(--color-metal-text);
+  }
+  .still h2 {
+    font-size: var(--step-3);
+  }
+  .still p {
+    max-width: 40rem;
+    color: var(--color-text-soft);
+  }
+  .still a {
+    color: var(--color-accent);
+  }
+  @media (max-width: 52rem) {
+    .group {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+    .group h2 {
+      position: static;
+    }
+  }
+</style>

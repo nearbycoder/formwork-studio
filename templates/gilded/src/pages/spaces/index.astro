@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import SpaceCard from '../../components/SpaceCard.astro';
+import TourCard from '../../components/TourCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatNumber, settingLabel } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Spaces', url: absoluteUrl('/spaces/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="The spaces"
+  description="A 1926 ballroom, a walled rose garden, an orangery, a library, a mirrored cocktail salon and a fountain court — capacities, floor plans and features for every space."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="The spaces"
+    title="The rooms <em>&amp; the gardens</em>"
+    lede="Six spaces for twenty to four hundred guests. Use one for an intimate dinner, or move your guests through three in a single evening."
+    crumbs={[{ label: 'Spaces' }]}
+  />
+
+  <section class="container" aria-label="All spaces">
+    <div class="space-grid">
+      {spaces.map((s) => <SpaceCard space={s} headingLevel="h2" />)}
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="glance-title">
+    <SectionHead kicker="At a glance" title="Capacities <em>compared</em>" id="glance-title">
+      <p>Maximum numbers for each layout. Your coordinator will confirm the right room for your guest list.</p>
+    </SectionHead>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="capacity-caption">
+      <table class="deco-table glance">
+        <caption id="capacity-caption" class="visually-hidden">Capacity of each space by layout</caption>
+        <thead>
+          <tr>
+            <th scope="col">Space</th>
+            <th scope="col">Setting</th>
+            <th scope="col">Seated</th>
+            <th scope="col">Standing</th>
+            <th scope="col">Ceremony</th>
+            <th scope="col">Area</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            spaces.map((s) => (
+              <tr>
+                <th scope="row">
+                  <a href={url(`/spaces/${s.id}/`)}>{s.data.title}</a>
+                </th>
+                <td>{settingLabel(s.data.setting)}</td>
+                <td class="num">{s.data.capacity.seated}</td>
+                <td class="num">{s.data.capacity.standing}</td>
+                <td class="num">{s.data.capacity.ceremony ?? '—'}</td>
+                <td class="num">{formatNumber(s.data.area)} sq ft</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="container">
+    <TourCard />
+  </div>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .space-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-l);
+  }
+  .glance {
+    min-width: 44rem;
+  }
+  .glance th[scope='row'] {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+  }
+  .glance th[scope='row'] a {
+    text-decoration: none;
+  }
+  .glance th[scope='row'] a:hover {
+    text-decoration: underline;
+  }
+  .glance .num {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--color-metal-text);
+  }
+  @media (max-width: 64rem) {
+    .space-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .space-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "/",
+    "/spaces/",
+    "/spaces/grand-ballroom/",
+    "/events/",
+    "/events/weddings/",
+    "/packages/",
+    "/enquire/",
+    "/gallery/",
+    "/vendors/",
+    "/journal/",
+    "/journal/eleanors-seventieth/",
+    "/faq/",
+    "/visit/",
+    "/about/",
+    "/legal/accessibility/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/spaces/grand-ballroom/", "/events/weddings/", "/packages/", "/enquire/", "/journal/eleanors-seventieth/", "/gallery/"]
+}

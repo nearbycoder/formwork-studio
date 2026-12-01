@@ -1,0 +1,613 @@
+/* ==========================================================================
+   Gilded — global styles
+   Reset, base typography, layout primitives and the shared deco vocabulary:
+   double frames with corner flourishes, gold rules, spaced capitals, buttons,
+   tables and prose. Component-specific styles live inside each .astro file.
+   ========================================================================== */
+
+@import './tokens.css';
+
+/* Reset ------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--space-l);
+  background: var(--color-bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 400;
+  line-height: var(--leading-normal);
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+p,
+li,
+dd,
+dt,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+/* Display words are long and wide: let them break rather than overflow on the narrowest phones. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  /* Limelight has a single weight — never let the browser fake bold. */
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+  letter-spacing: 0.01em;
+}
+p {
+  text-wrap: pretty;
+}
+strong,
+b {
+  font-weight: 650;
+}
+::selection {
+  background: var(--color-selection);
+  color: var(--color-text);
+}
+
+/* Links & focus ------------------------------------------------------------ */
+a {
+  color: inherit;
+  text-decoration-color: var(--color-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* View transitions between pages (progressive enhancement) */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Accessibility helpers ---------------------------------------------------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-2xs) var(--space-s);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: var(--space-2xs);
+  color: var(--color-on-primary);
+}
+
+/* Layout primitives -------------------------------------------------------- */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container));
+  margin-inline: auto;
+}
+.container-narrow {
+  width: min(100% - 2 * var(--gutter), var(--container-narrow));
+  margin-inline: auto;
+}
+.section {
+  padding-block: var(--space-2xl);
+}
+.section-tight {
+  padding-block: var(--space-xl);
+}
+.center {
+  text-align: center;
+}
+
+/* The deco frame ------------------------------------------------------------
+   A double gold rule with stepped corner flourishes, drawn with CSS masks so it
+   follows the theme colour. Add `.frame` to any block with some padding. */
+.frame {
+  position: relative;
+  --corner: 40px;
+  --frame-color: var(--color-rule);
+}
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--frame-color);
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg%3E%3Cpath d='M40 .5H12.5v12H.5V40M40 6.5H18.5v12h-12V40' fill='none' stroke='%23000'/%3E%3Cpath d='M6.5 2l4.5 4.5-4.5 4.5L2 6.5zM23.5 20l3.5 3.5-3.5 3.5-3.5-3.5z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg transform='matrix(-1 0 0 1 40 0)'%3E%3Cpath d='M40 .5H12.5v12H.5V40M40 6.5H18.5v12h-12V40' fill='none' stroke='%23000'/%3E%3Cpath d='M6.5 2l4.5 4.5-4.5 4.5L2 6.5zM23.5 20l3.5 3.5-3.5 3.5-3.5-3.5z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg transform='matrix(1 0 0 -1 0 40)'%3E%3Cpath d='M40 .5H12.5v12H.5V40M40 6.5H18.5v12h-12V40' fill='none' stroke='%23000'/%3E%3Cpath d='M6.5 2l4.5 4.5-4.5 4.5L2 6.5zM23.5 20l3.5 3.5-3.5 3.5-3.5-3.5z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg transform='matrix(-1 0 0 -1 40 40)'%3E%3Cpath d='M40 .5H12.5v12H.5V40M40 6.5H18.5v12h-12V40' fill='none' stroke='%23000'/%3E%3Cpath d='M6.5 2l4.5 4.5-4.5 4.5L2 6.5zM23.5 20l3.5 3.5-3.5 3.5-3.5-3.5z'/%3E%3C/g%3E%3C/svg%3E");
+  --edge: linear-gradient(#000 0 0);
+  -webkit-mask:
+    var(--corner-tl) top left / 40px 40px no-repeat,
+    var(--corner-tr) top right / 40px 40px no-repeat,
+    var(--corner-bl) bottom left / 40px 40px no-repeat,
+    var(--corner-br) bottom right / 40px 40px no-repeat,
+    var(--edge) top 0 left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) top 6px left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) bottom 0 left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) bottom 6px left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) left 0 top 40px / 1px calc(100% - 80px) no-repeat,
+    var(--edge) left 6px top 40px / 1px calc(100% - 80px) no-repeat,
+    var(--edge) right 0 top 40px / 1px calc(100% - 80px) no-repeat,
+    var(--edge) right 6px top 40px / 1px calc(100% - 80px) no-repeat;
+  mask:
+    var(--corner-tl) top left / 40px 40px no-repeat,
+    var(--corner-tr) top right / 40px 40px no-repeat,
+    var(--corner-bl) bottom left / 40px 40px no-repeat,
+    var(--corner-br) bottom right / 40px 40px no-repeat,
+    var(--edge) top 0 left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) top 6px left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) bottom 0 left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) bottom 6px left 40px / calc(100% - 80px) 1px no-repeat,
+    var(--edge) left 0 top 40px / 1px calc(100% - 80px) no-repeat,
+    var(--edge) left 6px top 40px / 1px calc(100% - 80px) no-repeat,
+    var(--edge) right 0 top 40px / 1px calc(100% - 80px) no-repeat,
+    var(--edge) right 6px top 40px / 1px calc(100% - 80px) no-repeat;
+}
+
+/* Gold rules ------------------------------------------------------------------ */
+.rule {
+  border: 0;
+  height: 1px;
+  background: var(--color-rule);
+}
+.rule-double {
+  border: 0;
+  height: 5px;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+/* Labels & meta text --------------------------------------------------------- */
+.kicker {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-metal-text);
+}
+/* Spaced capitals flanked by small diamonds: ◆ KICKER ◆ */
+.kicker-flanked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+}
+.kicker-flanked::before,
+.kicker-flanked::after {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  flex: none;
+  background: var(--color-metal);
+  transform: rotate(45deg) translateY(-0.08em);
+}
+.meta {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+.caps {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  font-weight: 300;
+  color: var(--color-text-soft);
+}
+.tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* Buttons ---------------------------------------------------------------------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  min-height: 3rem;
+  /* Josefin Sans sits high on its line: a little extra top padding centres the capitals. */
+  padding: 0.92em 1.6em 0.78em;
+  border: 1px solid var(--color-rule);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.15;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 3px var(--color-bg), inset 0 0 0 4px color-mix(in srgb, var(--color-rule) 55%, transparent);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.button:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-metal) 14%, transparent);
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px var(--color-rule);
+}
+.button-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: inset 0 0 0 3px var(--color-primary), inset 0 0 0 4px var(--metal-300);
+}
+:root[data-theme='dark'] .button-primary,
+.surface-night .button-primary,
+.surface-jewel .button-primary {
+  box-shadow: inset 0 0 0 3px var(--color-primary), inset 0 0 0 4px var(--color-on-primary);
+}
+.button-primary:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+  box-shadow: inset 0 0 0 3px var(--color-primary-hover), inset 0 0 0 4px var(--metal-300);
+}
+:root[data-theme='dark'] .button-primary:hover,
+.surface-night .button-primary:hover,
+.surface-jewel .button-primary:hover {
+  box-shadow: inset 0 0 0 3px var(--color-primary-hover), inset 0 0 0 4px var(--color-on-primary);
+}
+.button svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  margin-top: -0.18em;
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-accent);
+}
+.link-arrow:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.link-arrow span[aria-hidden] {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.link-arrow:hover span[aria-hidden] {
+  transform: translateX(4px);
+}
+
+/* Chips & badges ------------------------------------------------------------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.5em 1em 0.38em;
+  border: 1px solid var(--color-rule);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+  text-decoration: none;
+}
+a.chip:hover {
+  background: color-mix(in srgb, var(--color-metal) 16%, transparent);
+  color: var(--color-text);
+}
+.badge {
+  display: inline-block;
+  padding: 0.42em 0.8em 0.3em;
+  background: var(--color-jewel);
+  color: var(--ivory-100);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+:root[data-theme='dark'] .badge {
+  background: var(--jewel-800);
+}
+
+/* Lists with diamond bullets ------------------------------------------------- */
+.diamond-list {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0;
+  list-style: none;
+}
+.diamond-list li {
+  position: relative;
+  padding-left: 1.5em;
+}
+.diamond-list li::before {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.55em;
+  width: 0.48em;
+  height: 0.48em;
+  background: var(--color-metal);
+  transform: rotate(45deg);
+}
+
+/* Tables ----------------------------------------------------------------------- */
+.table-scroll {
+  /* Positioned, so visually hidden labels inside the table are clipped with it. */
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.table-scroll:focus-visible {
+  outline-offset: 2px;
+}
+.deco-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.deco-table caption {
+  caption-side: top;
+  padding-bottom: var(--space-s);
+  text-align: left;
+}
+.deco-table th,
+.deco-table td {
+  padding: 0.85em 0.9em 0.7em;
+  border-bottom: 1px solid var(--color-rule-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.deco-table thead th {
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--color-rule), inset 0 -5px 0 var(--color-bg), inset 0 -6px 0 var(--color-rule);
+  padding-bottom: 1em;
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-metal-text);
+  white-space: nowrap;
+}
+.deco-table tbody th {
+  font-weight: 600;
+}
+
+/* Prose (journal, spaces, legal pages) ------------------------------------------ */
+.prose {
+  max-width: var(--measure);
+  font-size: var(--step-0);
+  color: var(--color-text-soft);
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose h2 {
+  font-size: var(--step-3);
+  margin-top: 1.8em;
+  color: var(--color-text);
+}
+.prose h3 {
+  font-size: var(--step-2);
+  margin-top: 1.6em;
+  color: var(--color-text);
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.6em;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose li + li {
+  margin-top: 0.45em;
+}
+.prose li::marker {
+  color: var(--color-metal-text);
+}
+.prose blockquote {
+  padding: var(--space-s) 0 var(--space-s) var(--space-m);
+  border-left: 1px solid var(--color-rule);
+  box-shadow: inset 5px 0 0 var(--color-bg), inset 6px 0 0 var(--color-rule);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.3;
+  color: var(--color-text);
+}
+.prose a {
+  color: var(--color-accent);
+}
+.prose hr {
+  border: 0;
+  height: 5px;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  margin-block: 2.2em;
+}
+.prose strong {
+  color: var(--color-text);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+}
+.prose th,
+.prose td {
+  padding: 0.6em 0.5em;
+  border-bottom: 1px solid var(--color-rule-soft);
+  text-align: left;
+}
+.prose-initial > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 4.1em;
+  line-height: 0.86;
+  padding: 0.04em 0.12em 0 0;
+  color: var(--color-metal-text);
+}
+
+/* Disclaimers ------------------------------------------------------------------ */
+.disclaimer {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* Ornaments (see components/Ornament.astro) ------------------------------------ */
+.ornament {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ornament .o-line {
+  fill: none;
+  stroke: var(--orn, var(--color-metal));
+  stroke-width: var(--orn-stroke, 1.25px);
+  vector-effect: non-scaling-stroke;
+}
+.ornament .o-fill {
+  fill: var(--orn, var(--color-metal));
+}
+.ornament .o-soft {
+  fill: var(--orn-soft, color-mix(in srgb, var(--color-metal) 22%, transparent));
+}
+.ornament .o-mask .o-line {
+  stroke: #fff;
+}
+.ornament .o-mask .o-fill,
+.ornament .o-mask .o-soft {
+  fill: #fff;
+}
+.ornament .o-gs {
+  stop-color: var(--color-metal-hi);
+}
+.ornament .o-glint {
+  transform-box: view-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ornament.shimmer .o-glint {
+    animation: glint var(--shimmer-duration) var(--ease-in-out) 1.8s infinite;
+  }
+}
+@keyframes glint {
+  0% {
+    transform: translateX(0);
+  }
+  32%,
+  100% {
+    transform: translateX(140%);
+  }
+}

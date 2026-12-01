@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Ornament from '../components/Ornament.astro';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found">
+    <div class="nf-fan" aria-hidden="true"><Ornament name="keystone" shimmer /></div>
+    <p class="kicker kicker-flanked">Error 404</p>
+    <h1>This door leads <em>nowhere at all.</em></h1>
+    <p class="lede">The page may have moved, or the link may be out of date. Let us show you back to the party.</p>
+    <div class="actions">
+      <a class="button button-primary" href={url('/')}>Return to the house</a>
+      <a class="button" href={url('/spaces/')}>See the spaces</a>
+    </div>
+    <p class="meta">
+      Or call the events office on <a class="tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-2xl) var(--space-xl);
+    text-align: center;
+  }
+  .nf-fan {
+    width: 9rem;
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    max-width: 16ch;
+  }
+  h1 em {
+    display: block;
+    font-style: normal;
+    color: var(--color-metal-text);
+  }
+  .lede {
+    max-width: 36rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-block: var(--space-s);
+  }
+  .meta a {
+    color: var(--color-accent);
+  }
+</style>

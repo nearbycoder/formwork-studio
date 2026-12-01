@@ -1,0 +1,42 @@
+# Rows of the package comparison table, top to bottom.
+# Each package in packages.yaml sets these ids to true, false or a short value.
+- id: hours
+  label: Hours of exclusive use
+  order: 1
+- id: ceremony
+  label: Ceremony site
+  order: 2
+- id: furniture
+  label: Tables, gilt chairs & ivory linens
+  order: 3
+- id: coordinator
+  label: Event coordinator
+  detail: Plans with you and runs the day
+  order: 4
+- id: suites
+  label: Bridal suite & groom's lounge
+  order: 5
+- id: tasting
+  label: Menu tasting
+  order: 6
+- id: toast
+  label: Champagne toast
+  order: 7
+- id: rehearsal
+  label: Rehearsal time
+  order: 8
+- id: weather
+  label: Wet-weather plan
+  order: 9
+- id: late
+  label: Late licence until 1am
+  order: 10
+- id: valet
+  label: Valet parking
+  order: 11
+- id: overnight
+  label: Overnight suite for two
+  order: 12
+- id: weekend
+  label: Welcome party & farewell brunch
+  order: 13

@@ -1,0 +1,505 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Ornament from '../components/Ornament.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SpaceCard from '../components/SpaceCard.astro';
+import EventCard from '../components/EventCard.astro';
+import PackageCard from '../components/PackageCard.astro';
+import JournalCard from '../components/JournalCard.astro';
+import Timeline from '../components/Timeline.astro';
+import Testimonial from '../components/Testimonial.astro';
+import Vignette from '../components/Vignette.astro';
+import TourCard from '../components/TourCard.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatMoney } from '../lib/format';
+import { eventVenueSchema } from '../lib/schema';
+
+const spaces = (await getCollection('spaces')).sort((a, b) => a.data.order - b.data.order);
+const events = (await getCollection('events')).sort((a, b) => a.data.order - b.data.order);
+const packages = (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+const gallery = (await getCollection('gallery')).sort((a, b) => a.data.order - b.data.order);
+const testimonials = await getCollection('testimonials');
+const faqs = (await getCollection('faqs')).filter((f) => f.data.featured).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const weddings = await getEntry('events', 'weddings');
+const fromPrice = Math.min(...packages.flatMap((p) => Object.values(p.data.rates).flatMap((r) => [r.friday, r.saturday, r.sunday])));
+
+// The centre panel of the triptych is raised: put the second event type in the middle.
+const triptych = events.length === 3 ? events : events.slice(0, 3);
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = eventVenueSchema(siteUrl, {
+  image: absoluteUrl('/og/index.png', Astro.site),
+  spaces: spaces.map((s) => ({
+    name: s.data.title,
+    url: absoluteUrl(`/spaces/${s.id}/`, Astro.site),
+    maximumAttendeeCapacity: s.data.capacity.standing,
+  })),
+});
+
+const stats = [
+  { value: String(site.founded), label: 'The year it opened' },
+  { value: String(site.capacity.max), label: 'Guests at a party' },
+  { value: String(spaces.length), label: 'Event spaces' },
+  { value: String(site.capacity.acres), label: 'Acres of garden' },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-stage">
+      <div class="hero-column" aria-hidden="true"><Ornament name="column" /></div>
+      <div class="portal">
+        <div class="portal-frame" aria-hidden="true">
+          <div class="portal-sun"><Ornament name="sunrise" shimmer /></div>
+        </div>
+        <div class="portal-content">
+          <div class="portal-fan" aria-hidden="true"><Ornament name="keystone" shimmer /></div>
+          <p class="kicker kicker-flanked"><span class="hero-descriptor">{site.descriptor} ·&nbsp;</span>Est. {site.founded}</p>
+          <h1 id="hero-title">A gilded age, <em>reserved for&nbsp;you.</em></h1>
+          <p class="lede">
+            A 1926 ballroom, a walled rose garden and six rooms of original deco detail on the North Shore — for weddings,
+            galas and celebrations of up to {site.capacity.max} guests.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href={url(site.cta.href)}>
+              <Icon name="calendar" />
+              {site.cta.label}
+            </a>
+            <a class="button" href={url('/spaces/')}>Explore the spaces</a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-column" aria-hidden="true"><Ornament name="column" /></div>
+    </div>
+  </section>
+
+  <section class="stats surface-jewel" aria-label="The estate in numbers">
+    <dl class="container stat-row">
+      {
+        stats.map((s) => (
+          <div class="stat">
+            <dt>{s.label}</dt>
+            <dd class="tabular">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section container" aria-labelledby="spaces-title">
+    <SectionHead kicker="The spaces" title="The rooms &amp; <em>the gardens</em>" id="spaces-title" shimmer>
+      <p>Six spaces for twenty to four hundred guests, each with its own character — and its own floor plan, drawn to scale.</p>
+    </SectionHead>
+    <div class="space-grid">
+      {spaces.map((s) => <SpaceCard space={s} />)}
+    </div>
+    <p class="more">
+      <a class="link-arrow" href={url('/spaces/')}>Compare every space <span aria-hidden="true">→</span></a>
+    </p>
+  </section>
+
+  <section class="section container" aria-labelledby="events-title">
+    <SectionHead kicker="Occasions" title="Weddings, galas <em>&amp; celebrations</em>" id="events-title" />
+    <div class="triptych">
+      {triptych.map((e, i) => <EventCard event={e} feature={i === 1} />)}
+    </div>
+  </section>
+
+  {
+    weddings && weddings.data.timeline.length > 0 && (
+      <section class="section day" aria-labelledby="day-title">
+        <div class="container">
+          <SectionHead kicker="A wedding day" title="The shape <em>of the day</em>" id="day-title">
+            <p>A sample running order for a Saturday in June. Your coordinator will shape yours around you.</p>
+          </SectionHead>
+          <Timeline items={weddings.data.timeline} />
+          <p class="more">
+            <a class="link-arrow" href={url('/events/weddings/')}>
+              Weddings at {site.name} <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    testimonials[0] && (
+      <section class="section container" aria-label="What our couples say">
+        <Testimonial quote={testimonials[0].data.quote} attribution={testimonials[0].data.attribution} context={testimonials[0].data.context} />
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="packages-title">
+    <SectionHead kicker="Packages" title={`Venue packages <em>from ${formatMoney(fromPrice)}</em>`} id="packages-title">
+      <p>Seasonal rates for Fridays, Saturdays and Sundays, with food &amp; beverage minimums and everything that’s included.</p>
+    </SectionHead>
+    <div class="package-grid">
+      {packages.map((p) => <PackageCard pkg={p} />)}
+    </div>
+    <p class="more">
+      <a class="link-arrow" href={url('/packages/')}>Rates &amp; comparison <span aria-hidden="true">→</span></a>
+    </p>
+  </section>
+
+  <section class="section gallery-strip" aria-labelledby="gallery-title">
+    <div class="container">
+      <SectionHead kicker="Gallery" title="Scenes <em>from the house</em>" id="gallery-title" />
+      <ul class="strip">
+        {
+          gallery.slice(0, 4).map((g, i) => (
+            <li>
+              <figure>
+                <Vignette name={g.data.vignette} shape={i % 3 === 0 ? 'round' : 'arch'} photo={g.data.photo} photoAlt={g.data.photoAlt} label={g.data.title} />
+                <figcaption>{g.data.title}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="more">
+        <a class="link-arrow" href={url('/gallery/')}>The full gallery <span aria-hidden="true">→</span></a>
+      </p>
+      <TourCard />
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section container" aria-labelledby="journal-title">
+        <SectionHead kicker="The journal" title="Real weddings <em>&amp; events</em>" id="journal-title" />
+        <div class="journal-lead-wrap">
+          <JournalCard post={posts[0]} variant="lead" />
+        </div>
+        <div class="journal-grid">
+          {posts.slice(1, 4).map((p) => (
+            <JournalCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section container faq-teaser" aria-labelledby="faq-title">
+    <SectionHead kicker="Good to know" title="Questions <em>&amp; answers</em>" id="faq-title" />
+    <div class="faq-wrap">
+      <FaqList items={faqs.map((f) => ({ q: f.data.question, a: f.data.answer }))} />
+      <p class="more">
+        <a class="link-arrow" href={url('/faq/')}>Every question <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Hero: a stepped deco portal between two fluted columns ---------------- */
+  .hero {
+    padding-top: var(--space-l);
+  }
+  .hero-stage {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 4.5rem;
+    gap: var(--space-l);
+    align-items: end;
+  }
+  .hero-column :global(.ornament) {
+    width: 100%;
+    max-height: 34rem;
+  }
+  .portal {
+    --s: clamp(12px, 1.6vw, 24px);
+    --stepped: polygon(
+      0 100%,
+      0 calc(var(--s) * 3),
+      var(--s) calc(var(--s) * 3),
+      var(--s) calc(var(--s) * 2),
+      calc(var(--s) * 2) calc(var(--s) * 2),
+      calc(var(--s) * 2) var(--s),
+      calc(var(--s) * 3) var(--s),
+      calc(var(--s) * 3) 0,
+      calc(100% - var(--s) * 3) 0,
+      calc(100% - var(--s) * 3) var(--s),
+      calc(100% - var(--s) * 2) var(--s),
+      calc(100% - var(--s) * 2) calc(var(--s) * 2),
+      calc(100% - var(--s)) calc(var(--s) * 2),
+      calc(100% - var(--s)) calc(var(--s) * 3),
+      100% calc(var(--s) * 3),
+      100% 100%
+    );
+    position: relative;
+    isolation: isolate;
+    max-width: 62rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .portal::before,
+  .portal::after,
+  .portal-frame,
+  .portal-frame::before {
+    content: '';
+    position: absolute;
+    clip-path: var(--stepped);
+  }
+  .portal::before {
+    inset: 0;
+    z-index: -3;
+    background: var(--color-rule);
+  }
+  .portal::after {
+    inset: 1px 1px 0;
+    z-index: -2;
+    background: var(--color-bg);
+  }
+  .portal-frame {
+    inset: 9px 9px 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--color-rule);
+  }
+  .portal-frame::before {
+    inset: 1px 1px 0;
+    background:
+      radial-gradient(ellipse 75% 60% at 50% 100%, var(--color-glow), transparent 72%),
+      var(--color-bg-raised);
+  }
+  .portal-sun {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(100%, 40rem);
+    transform: translateX(-50%);
+  }
+  .portal-sun :global(.ornament) {
+    --orn-soft: color-mix(in srgb, var(--color-metal) 14%, transparent);
+    --orn: color-mix(in srgb, var(--color-metal) 60%, transparent);
+  }
+  .portal-content {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding: calc(var(--s) * 2.2) clamp(1.25rem, 6vw, 5rem) clamp(3rem, 8vw, 6.5rem);
+    text-align: center;
+  }
+  .portal-fan {
+    width: clamp(6rem, 12vw, 9rem);
+    margin-bottom: var(--space-2xs);
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: 1.02;
+    letter-spacing: 0.005em;
+    max-width: 15ch;
+  }
+  h1 em {
+    display: block;
+    font-style: normal;
+    color: var(--color-metal-text);
+  }
+  .hero .lede {
+    max-width: 40rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-2xs);
+  }
+
+  /* Stats band ------------------------------------------------------------ */
+  .stats {
+    border-block: 1px solid var(--color-rule);
+    box-shadow: inset 0 5px 0 var(--color-bg), inset 0 6px 0 var(--color-rule), inset 0 -5px 0 var(--color-bg), inset 0 -6px 0 var(--color-rule);
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: var(--space-l);
+  }
+  .stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding-inline: var(--space-s);
+    text-align: center;
+  }
+  .stat + .stat::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10%;
+    bottom: 10%;
+    width: 1px;
+    background: var(--color-rule-soft);
+  }
+  .stat + .stat::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-metal);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .stat dd {
+    order: -1;
+    font-family: var(--font-display);
+    font-size: var(--step-6);
+    line-height: 1;
+    color: var(--color-metal-text);
+  }
+  .stat dt {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+  }
+
+  /* Sections ------------------------------------------------------------------ */
+  .space-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-l);
+  }
+  .more {
+    margin-top: var(--space-xl);
+    text-align: center;
+  }
+  .triptych {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    align-items: center;
+  }
+  .triptych > :global(.feature) {
+    padding-block: var(--space-2xl);
+  }
+  .day {
+    background: var(--color-bg-sunken);
+    border-block: 1px solid var(--color-rule-soft);
+  }
+  .package-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    align-items: stretch;
+  }
+  .gallery-strip {
+    background: var(--color-bg-sunken);
+    border-block: 1px solid var(--color-rule-soft);
+  }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  /* A symmetrical stagger: the outer pictures sit lower than the centre pair. */
+  .strip li:first-child,
+  .strip li:last-child {
+    margin-top: var(--space-xl);
+  }
+  .strip figure {
+    display: grid;
+    gap: var(--space-xs);
+    text-align: center;
+  }
+  .strip figcaption {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .gallery-strip :global(.tour-card) {
+    margin-top: var(--space-xl);
+  }
+  .journal-lead-wrap {
+    max-width: 64rem;
+    margin: 0 auto var(--space-2xl);
+  }
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .faq-wrap {
+    max-width: 50rem;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 64rem) {
+    .space-grid,
+    .journal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .package-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .triptych {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 34rem;
+      margin-inline: auto;
+    }
+    .triptych > :global(.feature) {
+      padding-block: var(--space-xl) var(--space-l);
+    }
+    .stat-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-l);
+    }
+    .stat:nth-child(3)::before,
+    .stat:nth-child(3)::after {
+      display: none;
+    }
+    .strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .strip li:first-child,
+    .strip li:last-child {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 30rem) {
+    .hero-descriptor {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) {
+    .hero-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-column {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .space-grid,
+    .journal-grid,
+    .package-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .strip li:first-child,
+    .strip li:last-child {
+      margin-top: 0;
+    }
+  }
+</style>

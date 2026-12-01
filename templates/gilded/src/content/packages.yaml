@@ -1,0 +1,125 @@
+# Venue packages. Prices are whole dollars (see `currency` in site.config.ts).
+# rates    = venue fee by season id (seasons.yaml) and day
+# minimums = food & beverage minimum spend by season id and day
+# includes = comparison table values: true, false or a short text value
+- id: the-salon
+  name: The Salon
+  tagline: An intimate dinner, elopement or party in the Library or the Mirror Salon.
+  order: 1
+  events: [weddings, celebrations, corporate]
+  spaces: [library, mirror-salon]
+  guests: { min: 12, max: 60 }
+  hours: 6
+  rates:
+    peak: { friday: 3500, saturday: 4500, sunday: 3000 }
+    shoulder: { friday: 2800, saturday: 3600, sunday: 2400 }
+    winter: { friday: 2200, saturday: 2800, sunday: 1800 }
+  minimums:
+    peak: { friday: 6000, saturday: 8000, sunday: 5000 }
+    shoulder: { friday: 5000, saturday: 6500, sunday: 4000 }
+    winter: { friday: 4000, saturday: 5000, sunday: 3500 }
+  includes:
+    hours: 6 hours
+    ceremony: Library or Salon
+    furniture: true
+    coordinator: Day-of
+    suites: false
+    tasting: false
+    toast: true
+    rehearsal: false
+    weather: Indoors
+    late: false
+    valet: false
+    overnight: false
+    weekend: false
+- id: the-garden-party
+  name: The Garden Party
+  tagline: A ceremony in the Walled Garden, cocktails by the fountain and dinner in the Orangery.
+  order: 2
+  events: [weddings, celebrations]
+  spaces: [walled-garden, fountain-court, orangery]
+  guests: { min: 40, max: 90 }
+  hours: 8
+  rates:
+    peak: { friday: 7500, saturday: 9500, sunday: 6500 }
+    shoulder: { friday: 6000, saturday: 7500, sunday: 5000 }
+    winter: { friday: 4500, saturday: 5500, sunday: 4000 }
+  minimums:
+    peak: { friday: 12000, saturday: 15000, sunday: 10000 }
+    shoulder: { friday: 10000, saturday: 12000, sunday: 8000 }
+    winter: { friday: 8000, saturday: 9500, sunday: 7000 }
+  includes:
+    hours: 8 hours
+    ceremony: Walled Garden
+    furniture: true
+    coordinator: From booking
+    suites: true
+    tasting: For two
+    toast: true
+    rehearsal: 1 hour
+    weather: true
+    late: false
+    valet: false
+    overnight: false
+    weekend: false
+- id: the-grand-ballroom
+  name: The Grand Ballroom
+  tagline: Our signature day — garden ceremony, Fountain Court cocktails, dinner and dancing in the Ballroom.
+  order: 3
+  featured: true
+  events: [weddings, corporate, celebrations]
+  spaces: [walled-garden, fountain-court, grand-ballroom]
+  guests: { min: 100, max: 240 }
+  hours: 10
+  rates:
+    peak: { friday: 11500, saturday: 14500, sunday: 9500 }
+    shoulder: { friday: 9000, saturday: 11500, sunday: 7500 }
+    winter: { friday: 7000, saturday: 8500, sunday: 6000 }
+  minimums:
+    peak: { friday: 20000, saturday: 26000, sunday: 17000 }
+    shoulder: { friday: 16000, saturday: 21000, sunday: 14000 }
+    winter: { friday: 13000, saturday: 16000, sunday: 11000 }
+  includes:
+    hours: 10 hours
+    ceremony: Walled Garden
+    furniture: true
+    coordinator: From booking
+    suites: true
+    tasting: For four
+    toast: true
+    rehearsal: 1 hour
+    weather: true
+    late: true
+    valet: true
+    overnight: false
+    weekend: false
+- id: the-full-estate
+  name: The Full Estate
+  tagline: Every room and garden, exclusively yours — with a welcome party and farewell brunch.
+  order: 4
+  events: [weddings, corporate]
+  spaces: [grand-ballroom, walled-garden, fountain-court, orangery, library, mirror-salon]
+  guests: { min: 150, max: 400 }
+  hours: 12
+  rates:
+    peak: { friday: 18000, saturday: 24000, sunday: 16000 }
+    shoulder: { friday: 15000, saturday: 19500, sunday: 13000 }
+    winter: { friday: 12000, saturday: 15000, sunday: 10000 }
+  minimums:
+    peak: { friday: 32000, saturday: 40000, sunday: 28000 }
+    shoulder: { friday: 26000, saturday: 33000, sunday: 23000 }
+    winter: { friday: 21000, saturday: 26000, sunday: 18000 }
+  includes:
+    hours: 12 hours
+    ceremony: Any space
+    furniture: true
+    coordinator: From booking
+    suites: true
+    tasting: For six
+    toast: true
+    rehearsal: 2 hours
+    weather: true
+    late: true
+    valet: true
+    overnight: true
+    weekend: true

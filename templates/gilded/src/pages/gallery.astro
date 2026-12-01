@@ -1,0 +1,145 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Vignette from '../components/Vignette.astro';
+import TourCard from '../components/TourCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const items = await Promise.all(
+  (await getCollection('gallery'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (item) => ({ item, space: item.data.space ? await getEntry(item.data.space) : undefined })),
+);
+// Shapes repeat in a symmetrical rhythm across each row of three: arch · window · arch.
+const shapes = ['arch', 'round', 'arch'] as const;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Gallery', url: absoluteUrl('/gallery/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Gallery"
+  description="Scenes from the estate: the Ballroom chandeliers, the gilded garden gates, champagne in the Mirror Salon, the fountain at dusk and more."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Gallery"
+    title="Scenes <em>from the house</em>"
+    lede="The chandeliers, the gates, the fountain at dusk — a few of the views your photographer will want, drawn in gold."
+    crumbs={[{ label: 'Gallery' }]}
+  />
+
+  <section class="container" aria-label="Gallery">
+    <ul class="gallery">
+      {
+        items.map(({ item, space }, i) => (
+          <li>
+            <figure>
+              <Vignette
+                name={item.data.vignette}
+                shape={shapes[i % 3]}
+                photo={item.data.photo}
+                photoAlt={item.data.photoAlt}
+                label={`${item.data.title}: ${item.data.caption}`}
+              />
+              <figcaption>
+                <span class="g-title">{item.data.title}</span>
+                <span class="g-caption">{item.data.caption}</span>
+                {space && (
+                  <a class="g-space" href={url(`/spaces/${space.id}/`)}>
+                    {space.data.title} <span aria-hidden="true">→</span>
+                  </a>
+                )}
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <div class="container tour">
+    <TourCard />
+  </div>
+
+  <CtaBand title="See it in person" />
+</BaseLayout>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-xl);
+    padding: 0;
+    list-style: none;
+  }
+  /* The centre column sits a little higher, like the middle panel of a triptych. */
+  .gallery li:nth-child(3n + 1),
+  .gallery li:nth-child(3n) {
+    padding-top: var(--space-xl);
+  }
+  figure {
+    display: grid;
+    gap: var(--space-s);
+    text-align: center;
+  }
+  figcaption {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+  }
+  .g-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .g-caption {
+    max-width: 32ch;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .g-space {
+    margin-top: 0.3rem;
+    padding-block: 0.3rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .g-space:hover {
+    text-decoration: underline;
+  }
+  .tour {
+    margin-top: var(--space-2xl);
+  }
+  @media (max-width: 64rem) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gallery li:nth-child(n) {
+      padding-top: 0;
+    }
+    .gallery li:nth-child(even) {
+      padding-top: var(--space-xl);
+    }
+  }
+  @media (max-width: 40rem) {
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gallery li:nth-child(even) {
+      padding-top: 0;
+    }
+    .gallery :global(.vignette) {
+      width: min(100%, 22rem);
+      margin-inline: auto;
+    }
+  }
+</style>

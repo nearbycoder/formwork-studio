@@ -5,21 +5,22 @@ niche: Wedding & event venues
 audience: Wedding venues, estates, ballrooms and event spaces
 tagline: "Make an entrance."
 pitch: "An art-deco template for event venues — spaces with capacities and floor plans, packages and seasonal pricing, real weddings and a detailed availability enquiry."
-demoBusiness: A ballroom & garden estate
-room: { bg: '#f7f2e6', ink: '#121410', muted: '#55574d', accent: '#b08d3c', accentText: '#7a5e1f' }
+demoBusiness: The Wrenfield — Ballroom & Gardens (Long Island, NY)
+room: { bg: '#f7f1e3', ink: '#15120d', muted: '#5b5244', accent: '#b38d45', accentText: '#7a5b17' }
 pages:
-  - Home
-  - Spaces + space pages with floor plans
-  - Weddings, corporate & celebrations
-  - Packages & pricing
+  - Home with a stepped-arch hero and the shape of the day
+  - Spaces + 6 space pages with to-scale floor plans
+  - Weddings, corporate & galas, celebrations
+  - Packages with a season switch and comparison table
   - Availability enquiry
-  - Real weddings with RSS
-  - Preferred vendors
-  - FAQ, privacy, accessibility, 404
-collections: [Spaces, Packages, Stories, Vendors]
+  - Gallery with virtual tour, preferred vendors
+  - Journal of real events with RSS
+  - FAQ, visit & hotels map, the estate, privacy, accessibility, 404
+collections: [Spaces, Events, Journal, Seasons, Packages, Inclusions, Vendors, Gallery, FAQs, Accommodation]
 features:
-  - Light and dark modes with three colour presets
-  - Original artwork generated in code — no stock licensing
+  - Ivory "daytime" and black-and-gold "gala night" modes; emerald, sapphire and rose-gold presets
+  - Fourteen deco scenes, ornaments and floor plans drawn in code
+  - A gentle gold shimmer on ornaments that switches off for reduced motion
   - Content in Markdown and MDX collections
   - Generated Open Graph image for every page
   - Structured data, sitemap and RSS

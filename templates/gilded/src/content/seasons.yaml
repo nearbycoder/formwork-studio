@@ -1,0 +1,16 @@
+# Seasons used by the rate card on the Packages page.
+# The id is what packages.yaml uses in `rates` and `minimums`.
+- id: peak
+  name: Peak season
+  months: May–October
+  order: 1
+  note: December holiday weekends are also priced as peak.
+- id: shoulder
+  name: Shoulder season
+  months: April & November
+  order: 2
+- id: winter
+  name: Winter season
+  months: December–March
+  order: 3
+  note: The Walled Garden and Fountain Court are dressed for winter, with heaters and lanterns.

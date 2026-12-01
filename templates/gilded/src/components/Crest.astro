@@ -1,0 +1,55 @@
+---
+/**
+ * The venue's crest: the monogram from site.config.ts set inside a stepped
+ * octagon with a crowning fan. Purely decorative — the link around it carries
+ * the accessible name.
+ */
+import Ornament from './Ornament.astro';
+import { site } from '../site.config';
+
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  shimmer?: boolean;
+}
+const { size = 'md', shimmer = false } = Astro.props;
+---
+
+<span class:list={['crest', `crest-${size}`]} aria-hidden="true">
+  <Ornament name="crest" shimmer={shimmer} />
+  <span class="crest-letter">{site.monogram}</span>
+</span>
+
+<style>
+  .crest {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 4rem;
+    aspect-ratio: 1;
+    flex: none;
+  }
+  .crest-sm {
+    width: 3rem;
+  }
+  .crest-lg {
+    width: 6.5rem;
+  }
+  .crest :global(.ornament) {
+    position: absolute;
+    inset: 0;
+  }
+  .crest-letter {
+    position: relative;
+    margin-top: 0.34em;
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    line-height: 1;
+    color: var(--color-metal-text);
+  }
+  .crest-sm .crest-letter {
+    font-size: 1.4rem;
+  }
+  .crest-lg .crest-letter {
+    font-size: 2.9rem;
+  }
+</style>

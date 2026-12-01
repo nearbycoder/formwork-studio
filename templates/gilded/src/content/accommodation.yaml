@@ -1,0 +1,56 @@
+# Hotels and inns near the venue, shown on /visit/.
+- id: ellery-cove-hotel
+  name: The Ellery Cove Hotel
+  kind: Hotel
+  description: A restored 1910 harbour hotel with a rooftop bar and a free shuttle to the estate for wedding guests.
+  miles: 1.8
+  minutes: 6
+  rooms: 84
+  roomBlock: true
+  shuttle: true
+  website: https://elleryhotel.example/
+  phone: (631) 555-0160
+  order: 1
+- id: lantern-hill-inn
+  name: Lantern Hill Inn
+  kind: Inn
+  description: Twelve rooms in a shingled farmhouse at the bottom of our drive — guests can walk to the party.
+  miles: 0.4
+  minutes: 2
+  rooms: 12
+  roomBlock: true
+  website: https://lanternhillinn.example/
+  phone: (631) 555-0161
+  order: 2
+- id: harbor-house
+  name: The Harbor House
+  kind: Bed & breakfast
+  description: A captain's house on the water with famous breakfasts — popular with wedding parties for the night before.
+  miles: 2.3
+  minutes: 7
+  rooms: 7
+  website: https://harborhouse.example/
+  phone: (631) 555-0162
+  order: 3
+- id: bayview-suites
+  name: Bayview Suites
+  kind: Hotel
+  description: Modern suites with kitchenettes, a pool and plenty of parking; good for families and larger groups.
+  miles: 4.5
+  minutes: 11
+  rooms: 140
+  roomBlock: true
+  shuttle: true
+  website: https://bayviewsuites.example/
+  phone: (631) 555-0163
+  order: 4
+- id: dune-cottages
+  name: Dune Road Cottages
+  kind: Cottages
+  description: Six cedar cottages by the beach, each sleeping four to eight — perfect for a weekend wedding.
+  miles: 3.1
+  minutes: 9
+  rooms: 6
+  website: https://dunecottages.example/
+  phone: (631) 555-0164
+  order: 5

@@ -1,0 +1,21 @@
+# The events team, shown on /about/.
+- id: odette-marchand
+  name: Odette Marchand
+  role: Estate director
+  bio: Odette led the restoration of the house in 2019 and still knows where every one of the 6,000 chandelier drops belongs.
+  order: 1
+- id: julian-okoye
+  name: Julian Okoye
+  role: Head of weddings
+  bio: Julian has coordinated more than four hundred weddings at the Wrenfield, and has a rain plan for every one of them.
+  order: 2
+- id: priya-castellanos
+  name: Priya Castellanos
+  role: Corporate & galas manager
+  bio: Priya spent ten years producing galas in Manhattan hotels before she came to the North Shore for the gardens.
+  order: 3
+- id: rafael-montez
+  name: Rafael Montez
+  role: Head gardener
+  bio: Rafael plans the planting around the wedding calendar, so the Walled Garden is never between seasons on your day.
+  order: 4

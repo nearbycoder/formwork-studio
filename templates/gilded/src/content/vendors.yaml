@@ -1,0 +1,133 @@
+# Preferred vendors, grouped by category on /vendors/.
+# Journal stories credit vendors by id (see `vendors:` in their frontmatter).
+- id: halden-rowe-catering
+  name: Halden & Rowe Catering
+  category: Catering
+  badge: Resident caterer
+  description: Seasonal Long Island menus, from passed canapés to a seven-course gala dinner. They know the Ballroom's service corridors better than we do.
+  based: Ellery Cove
+  website: https://haldenrowe.example/
+  phone: (631) 555-0141
+  order: 1
+- id: saffron-table
+  name: Saffron Table Events
+  category: Catering
+  description: South Asian, Persian and Mediterranean feasts for weddings of every size, including multi-day celebrations.
+  based: Huntington
+  website: https://saffrontable.example/
+  phone: (631) 555-0142
+  order: 2
+- id: shalom-kosher
+  name: Shalom & Co. Kosher Catering
+  category: Catering
+  badge: Kosher supervised
+  description: Glatt kosher catering under rabbinical supervision, with their own kitchen equipment brought on site.
+  based: Great Neck
+  website: https://shalomkosher.example/
+  phone: (516) 555-0143
+  order: 3
+- id: wild-thistle
+  name: Wild Thistle Floral Studio
+  category: Florists
+  description: Loose, garden-gathered arrangements that echo the Walled Garden — and a ceremony arch that has become a house signature.
+  based: Oyster Bay
+  website: https://wildthistle.example/
+  phone: (516) 555-0144
+  order: 1
+- id: fernwood-flowers
+  name: Fernwood Flowers
+  category: Florists
+  description: Grand, sculptural installations for the Ballroom — suspended florals, candelabra and table-length runners.
+  based: Manhattan
+  website: https://fernwoodflowers.example/
+  phone: (212) 555-0145
+  order: 2
+- id: ruth-adair
+  name: Ruth Adair Photography
+  category: Photography
+  description: Editorial, film-inspired wedding photography. Ruth has photographed more than ninety weddings at the Wrenfield.
+  based: Ellery Cove
+  website: https://ruthadair.example/
+  email: studio@ruthadair.example
+  order: 1
+- id: silverline
+  name: Silverline Photographic
+  category: Photography
+  description: A two-photographer team for galas and large weddings, with same-night slideshows and a portrait booth.
+  based: Brooklyn
+  website: https://silverline.example/
+  phone: (718) 555-0146
+  order: 2
+- id: reel-and-ribbon
+  name: Reel & Ribbon Films
+  category: Film
+  description: Short, cinematic wedding films and live-streaming for guests who can't make the trip.
+  based: Long Island City
+  website: https://reelandribbon.example/
+  phone: (718) 555-0147
+  order: 1
+- id: harbor-lights-orchestra
+  name: The Harbor Lights Orchestra
+  category: Music & entertainment
+  badge: Resident band
+  description: A twelve-piece dance orchestra playing everything from Gershwin to the present day, with a string quartet for ceremonies.
+  based: Ellery Cove
+  website: https://harborlights.example/
+  phone: (631) 555-0148
+  order: 1
+- id: marisol-vega
+  name: DJ Marisol Vega
+  category: Music & entertainment
+  description: An open-format DJ who reads a room beautifully — and plays alongside live musicians for the late set.
+  based: Queens
+  website: https://marisolvega.example/
+  phone: (718) 555-0149
+  order: 2
+- id: evergold-events
+  name: Evergold Events
+  category: Planning & design
+  description: Full planning and design for weddings and galas, from the first budget to the last thank-you note.
+  based: Manhattan
+  website: https://evergold.example/
+  email: hello@evergold.example
+  order: 1
+- id: sugar-and-gilt
+  name: Sugar & Gilt Patisserie
+  category: Cakes & sweets
+  description: Tiered cakes with hand-piped deco detailing, plus dessert tables, macaron towers and late-night doughnuts.
+  based: Huntington
+  website: https://sugarandgilt.example/
+  phone: (631) 555-0150
+  order: 1
+- id: lumiere-beauty
+  name: Lumière Beauty Collective
+  category: Hair & makeup
+  description: Bridal hair and makeup for the whole party, on site in the bridal suite from early morning.
+  based: Garden City
+  website: https://lumierebeauty.example/
+  phone: (516) 555-0151
+  order: 1
+- id: letterpress-and-lace
+  name: Letterpress & Lace
+  category: Stationery
+  description: Hand-set letterpress invitations, menus and place cards — gold foil a speciality.
+  based: Sag Harbor
+  website: https://letterpresslace.example/
+  email: studio@letterpresslace.example
+  order: 1
+- id: stagecraft
+  name: Stagecraft Lighting & Rentals
+  category: Rentals & lighting
+  description: Uplighting, pin-spots, dance-floor monograms, lounge furniture and marquees for the Walled Garden.
+  based: Hauppauge
+  website: https://stagecraftrentals.example/
+  phone: (631) 555-0152
+  order: 1
+- id: north-shore-motors
+  name: North Shore Vintage Motors
+  category: Transport
+  description: A fleet of restored 1920s and 1930s touring cars, with chauffeurs in livery, for arrivals and grand exits.
+  based: Glen Cove
+  website: https://northshoremotors.example/
+  phone: (516) 555-0153
+  order: 1

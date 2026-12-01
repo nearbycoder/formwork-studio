@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import PackageCard from '../components/PackageCard.astro';
+import RateCard from '../components/RateCard.astro';
+import CompareTable from '../components/CompareTable.astro';
+import SampleNotice from '../components/SampleNotice.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, offerCatalogSchema } from '../lib/schema';
+
+const packages = (await getCollection('packages')).sort((a, b) => a.data.order - b.data.order);
+const pageUrl = absoluteUrl('/packages/', Astro.site);
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Packages & pricing', url: pageUrl },
+  ]),
+  offerCatalogSchema(
+    absoluteUrl('/', Astro.site),
+    pageUrl,
+    packages.map((p) => ({
+      name: p.data.name,
+      description: p.data.tagline,
+      price: Math.min(...Object.values(p.data.rates).flatMap((r) => [r.friday, r.saturday, r.sunday])),
+    })),
+  ),
+];
+
+const notes = [
+  {
+    title: 'The venue fee',
+    text: 'Covers exclusive use of the spaces in your package, our furniture and linens, your coordinator and the house team on the day.',
+  },
+  {
+    title: 'Food & beverage minimum',
+    text: 'The least you agree to spend with your caterer and bar, before tax and service. Most menus exceed it; if yours doesn’t, the difference is a room fee.',
+  },
+  {
+    title: 'Deposits & payments',
+    text: site.notices.deposit,
+  },
+];
+---
+
+<BaseLayout
+  title="Packages & pricing"
+  description="Venue packages with seasonal Friday, Saturday and Sunday rates, food & beverage minimums and a side-by-side comparison of everything included."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Packages"
+    title="Packages <em>&amp; pricing</em>"
+    lede="Four ways to have the house, priced by season and day of the week. Every package includes your coordinator, our furniture and a champagne toast."
+    crumbs={[{ label: 'Packages & pricing' }]}
+  />
+
+  <section class="container" aria-label="Packages">
+    <div class="package-grid">
+      {packages.map((p) => <PackageCard pkg={p} headingLevel="h2" />)}
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="rates-title">
+    <SectionHead kicker="Rate card" title="Seasonal <em>rates</em>" id="rates-title">
+      <p>Venue fees and food &amp; beverage minimums by season and day. Choose a season to compare.</p>
+    </SectionHead>
+    <RateCard />
+    <p class="disclaimer price-note">{site.notices.pricing}</p>
+  </section>
+
+  <section class="section compare" aria-labelledby="compare-title">
+    <div class="container">
+      <SectionHead kicker="Side by side" title="What’s <em>included</em>" id="compare-title" />
+      <CompareTable />
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="notes-title">
+    <SectionHead kicker="How pricing works" title="The <em>fine print</em>" id="notes-title" />
+    <div class="notes">
+      {
+        notes.map((n) => (
+          <div class="note frame">
+            <h3>{n.title}</h3>
+            <p>{n.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="sample">
+      <SampleNotice text="The packages, prices and payment terms on this page are sample figures supplied with the template. Replace them with your own and have your contract terms reviewed before publishing." />
+    </div>
+  </section>
+
+  <CtaBand title="Ask for a tailored quote" />
+</BaseLayout>
+
+<style>
+  .package-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .price-note {
+    max-width: 48rem;
+    margin: var(--space-m) auto 0;
+    text-align: center;
+  }
+  .compare {
+    background: var(--color-bg-sunken);
+    border-block: 1px solid var(--color-rule-soft);
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .note {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-l) var(--space-m);
+    background: var(--color-bg-raised);
+    text-align: center;
+  }
+  .note h3 {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .note p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .sample {
+    max-width: 52rem;
+    margin: var(--space-xl) auto 0;
+  }
+  @media (max-width: 64rem) {
+    .package-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 36rem;
+      margin-inline: auto;
+    }
+  }
+  @media (max-width: 40rem) {
+    .package-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

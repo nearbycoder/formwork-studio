@@ -1,0 +1,37 @@
+---
+/**
+ * Shown only on the public demo (when PUBLIC_DEMO_STORE_URL is set at build time).
+ * It renders nothing in your own builds — you can delete this file safely.
+ */
+const storeUrl = import.meta.env.PUBLIC_DEMO_STORE_URL as string | undefined;
+---
+
+{
+  storeUrl && (
+    <aside class="demo-banner surface-night" aria-label="Template demo">
+      <p>
+        You're viewing a live demo of <strong>Gilded</strong>, a wedding &amp; event venue template by Formwork.{' '}
+        <a href={storeUrl}>Get the template</a>
+      </p>
+    </aside>
+  )
+}
+
+<style>
+  .demo-banner {
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: 0.6rem var(--gutter) 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .demo-banner a {
+    color: var(--color-accent);
+    font-weight: 700;
+    margin-left: 0.4em;
+  }
+  .demo-banner a:hover {
+    color: var(--color-accent-hover);
+  }
+</style>

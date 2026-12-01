@@ -1,0 +1,122 @@
+---
+/**
+ * "The shape of the day": a symmetrical timeline down a central gold axis,
+ * entries alternating left and right (stacked on small screens).
+ */
+interface Props {
+  items: { time: string; title: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ol class="timeline">
+  {
+    items.map((item) => (
+      <li>
+        <p class="time tabular">{item.time}</p>
+        <div class="entry">
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: var(--space-m);
+    max-width: 60rem;
+    margin-inline: auto;
+    padding: 0;
+    list-style: none;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    transform: translateX(-50%);
+    border-left: 1px solid var(--color-rule);
+    border-right: 1px solid var(--color-rule);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2xl);
+    align-items: baseline;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0.5rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    background: var(--color-metal);
+    box-shadow: 0 0 0 4px var(--color-bg), 0 0 0 5px var(--color-rule);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .time {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--color-metal-text);
+    text-align: right;
+  }
+  .entry h3 {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .entry p {
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 36ch;
+  }
+  .timeline li:nth-child(even) .time {
+    order: 2;
+    text-align: left;
+  }
+  .timeline li:nth-child(even) .entry {
+    order: 1;
+    text-align: right;
+    justify-self: end;
+  }
+  .timeline li:nth-child(even) .entry p {
+    margin-left: auto;
+  }
+  @media (max-width: 40rem) {
+    .timeline::before {
+      left: 0.45rem;
+    }
+    .timeline li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+      padding-left: 2.2rem;
+    }
+    .timeline li::before {
+      left: 0.45rem;
+      top: 0.35rem;
+    }
+    .time,
+    .timeline li:nth-child(even) .time {
+      order: 0;
+      text-align: left;
+      font-size: var(--step-2);
+    }
+    .timeline li:nth-child(even) .entry {
+      order: 1;
+      text-align: left;
+      justify-self: start;
+    }
+    .timeline li:nth-child(even) .entry p {
+      margin-left: 0;
+    }
+  }
+</style>

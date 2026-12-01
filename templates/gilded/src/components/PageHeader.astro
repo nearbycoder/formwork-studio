@@ -1,0 +1,107 @@
+---
+/**
+ * Interior page header: a centred proscenium with a rising sunburst, fluted
+ * columns either side (desktop) and a gold divider. `title` may contain <em>
+ * for the gold accent word.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import Ornament from './Ornament.astro';
+
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { kicker, title, lede, crumbs } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="ph-sun" aria-hidden="true"><Ornament name="sunrise" shimmer /></div>
+  <div class="container ph-inner">
+    <div class="ph-column" aria-hidden="true"><Ornament name="column" /></div>
+    <div class="ph-content">
+      {crumbs && <Breadcrumbs items={crumbs} />}
+      <p class="kicker kicker-flanked">{kicker}</p>
+      <h1 set:html={title} />
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+      <div class="ph-divider" aria-hidden="true"><Ornament name="divider" /></div>
+    </div>
+    <div class="ph-column" aria-hidden="true"><Ornament name="column" /></div>
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-xl) var(--space-l);
+    margin-bottom: var(--space-xl);
+    border-bottom: 1px solid var(--color-rule-soft);
+    background: radial-gradient(ellipse 60% 70% at 50% 100%, var(--color-glow), transparent 70%);
+  }
+  .ph-sun {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(820px, 125vw);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .ph-sun :global(.ornament) {
+    --orn-soft: color-mix(in srgb, var(--color-metal) 13%, transparent);
+    --orn: color-mix(in srgb, var(--color-metal) 45%, transparent);
+  }
+  .ph-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+    gap: var(--space-l);
+    align-items: stretch;
+  }
+  .ph-column {
+    display: flex;
+    align-items: flex-end;
+  }
+  .ph-column :global(.ornament) {
+    width: 100%;
+    max-height: 22rem;
+  }
+  .ph-content {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .ph-content :global(.breadcrumbs) {
+    margin-bottom: var(--space-2xs);
+  }
+  h1 {
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: 0.01em;
+    max-width: 18ch;
+  }
+  h1 :global(em) {
+    font-style: normal;
+    color: var(--color-metal-text);
+  }
+  .lede {
+    max-width: 44rem;
+  }
+  .ph-divider {
+    width: min(20rem, 80%);
+    margin-top: var(--space-xs);
+  }
+  @media (max-width: 52rem) {
+    .ph-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ph-column {
+      display: none;
+    }
+  }
+</style>

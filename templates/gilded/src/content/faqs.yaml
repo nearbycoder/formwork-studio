@@ -1,0 +1,96 @@
+# Questions & answers, grouped by category on /faq/.
+# These are sample answers — replace them with your own terms.
+- id: deposit
+  question: How much is the deposit, and when is the balance due?
+  answer: A 25% non-refundable deposit and a signed agreement hold your date. A second payment of 25% is due six months before your event, and the balance 30 days before. We accept bank transfer, check and card (card payments carry a 3% fee).
+  category: Booking & deposits
+  order: 1
+  featured: true
+- id: hold
+  question: Can you hold a date while we decide?
+  answer: We can place a courtesy hold on a date for seven days after your tour, with no obligation. If another couple asks about the same date, we'll call you first.
+  category: Booking & deposits
+  order: 2
+- id: postpone
+  question: What happens if we need to postpone or cancel?
+  answer: You may move your date once, up to 120 days before the event, to any available date within 12 months — your payments transfer in full. Cancellations follow the schedule in your agreement; we strongly recommend event insurance.
+  category: Booking & deposits
+  order: 3
+- id: tours
+  question: Can we visit before we book?
+  answer: Please do. Private tours run Tuesday to Sunday by appointment and take about an hour. On some weekends we also hold open evenings, when the Ballroom is dressed for a wedding.
+  category: Booking & deposits
+  order: 4
+- id: curfew
+  question: What time does the music have to stop?
+  answer: Amplified music ends at midnight, and all guests depart by 12:30am. With the late licence (included in some packages) the bar and dance floor stay open until 1am. Outdoor amplified music finishes at 10pm out of respect for our neighbours.
+  category: Your day
+  order: 1
+  featured: true
+- id: access-times
+  question: When can our vendors set up?
+  answer: Your vendors have access from 10am on the day (from 8am with the Full Estate). Everything must be collected by midnight, or by 10am the next morning by arrangement.
+  category: Your day
+  order: 2
+- id: rain
+  question: What if it rains?
+  answer: Every outdoor space has an indoor alternative, already dressed for you. We make the call together 48 hours before, and can make it again on the morning if the forecast changes.
+  category: Your day
+  order: 3
+- id: rehearsal
+  question: Can we have a rehearsal?
+  answer: Yes — most packages include a one-hour rehearsal, usually on the Thursday or Friday before, subject to other events.
+  category: Your day
+  order: 4
+- id: catering
+  question: Do we have to use your caterer?
+  answer: You may choose any caterer on our preferred list, or bring another licensed, insured caterer for a kitchen fee of $1,500. Kosher, halal and other specialist caterers are welcome.
+  category: Food & drink
+  order: 1
+  featured: true
+- id: minimum
+  question: What is a food & beverage minimum?
+  answer: It's the least you agree to spend on catering and bar for your event, before tax and service charge. If your menu comes to more, you simply pay for your menu; if less, the difference is charged as a room fee.
+  category: Food & drink
+  order: 2
+- id: dietary
+  question: Can you cater for dietary requirements?
+  answer: All of our preferred caterers handle allergies and dietary needs, from vegan and gluten-free menus to fully nut-free kitchens. Just let your coordinator know.
+  category: Food & drink
+  order: 3
+- id: cake
+  question: Can we bring our own cake?
+  answer: Yes. Cakes from licensed bakers are welcome; your caterer will cut and plate it for a small per-guest fee.
+  category: Food & drink
+  order: 4
+- id: accessibility
+  question: Is the venue accessible?
+  answer: Every event floor is step-free, with a lift from the lobby to the Ballroom and the bridal suite, accessible restrooms on both floors and firm paths through the gardens. Accessible parking is right beside the main entrance.
+  category: Guests & accessibility
+  order: 1
+  featured: true
+- id: parking
+  question: Is there parking?
+  answer: There is free parking for 120 cars, valet service with some packages and a coach bay for shuttles. A shuttle from Ellery Cove station can be arranged for evening events.
+  category: Guests & accessibility
+  order: 2
+- id: children
+  question: Are children welcome?
+  answer: Of course. We can set aside the Library as a quiet room, and our caterers offer children's menus.
+  category: Guests & accessibility
+  order: 3
+- id: hotels
+  question: Where can our guests stay?
+  answer: Several hotels and inns nearby offer room blocks for Wrenfield guests, and two run shuttles to the estate. See our Visit page for the full list.
+  category: Guests & accessibility
+  order: 4
+- id: vendors
+  question: Can we use vendors who aren't on your list?
+  answer: Yes. Outside vendors need to send us proof of liability insurance and attend a site visit before the event. Our preferred vendors already know the house, which makes the day run smoothly.
+  category: Suppliers & styling
+  order: 1
+- id: decor
+  question: Are there any decoration rules?
+  answer: Candles must be enclosed in glass or hurricanes, confetti must be biodegradable (dried petals are perfect) and nothing may be fixed to the walls. Sparkler exits are welcome on the front steps.
+  category: Suppliers & styling
+  order: 2

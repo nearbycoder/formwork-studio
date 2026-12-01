@@ -1,0 +1,37 @@
+---
+/** "Sample text" notice for policy pages and prices. */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  text?: string;
+}
+const { text = site.notices.sample } = Astro.props;
+---
+
+<aside class="sample-notice" aria-label="Sample text notice">
+  <Icon name="info" size="20" />
+  <p><strong>Sample text — please review.</strong> {text}</p>
+</aside>
+
+<style>
+  .sample-notice {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: var(--space-s) var(--space-m);
+    border: 1px dashed var(--color-rule);
+    background: var(--color-bg-raised);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-text-soft);
+  }
+  .sample-notice :global(svg) {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--color-metal-text);
+  }
+  .sample-notice strong {
+    color: var(--color-text);
+  }
+</style>

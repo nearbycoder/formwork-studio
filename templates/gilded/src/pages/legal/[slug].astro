@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SampleNotice from '../../components/SampleNotice.astro';
+import { formatDate, isoDate } from '../../lib/format';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: page.data.title, url: absoluteUrl(`/legal/${page.id}/`, Astro.site) },
+]);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description} jsonLd={jsonLd}>
+  <PageHeader kicker="Legal" title={page.data.title} lede={page.data.description} crumbs={[{ label: page.data.title }]}>
+    {
+      page.data.updated && (
+        <p class="meta">
+          Last updated <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time>
+        </p>
+      )
+    }
+  </PageHeader>
+  <div class="container-narrow policy">
+    {page.data.sample && <SampleNotice />}
+    <div class="prose">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .policy {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .policy .prose {
+    max-width: none;
+  }
+</style>

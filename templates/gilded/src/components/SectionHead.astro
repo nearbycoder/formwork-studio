@@ -1,0 +1,53 @@
+---
+/**
+ * Centred section heading: flanked kicker, display title, a gold divider with
+ * an optional shimmer, and an optional intro or link (default slot).
+ */
+import Ornament from './Ornament.astro';
+
+interface Props {
+  kicker: string;
+  title: string;
+  id?: string;
+  shimmer?: boolean;
+  level?: 'h2' | 'h3';
+}
+const { kicker, title, id, shimmer = false, level = 'h2' } = Astro.props;
+const Heading = level;
+---
+
+<div class="section-head">
+  <p class="kicker kicker-flanked">{kicker}</p>
+  <Heading id={id} set:html={title} />
+  <div class="sh-divider" aria-hidden="true"><Ornament name="divider" shimmer={shimmer} /></div>
+  <slot />
+</div>
+
+<style>
+  .section-head {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xs);
+    max-width: 48rem;
+    margin: 0 auto var(--space-xl);
+    text-align: center;
+  }
+  .section-head :global(h2),
+  .section-head :global(h3) {
+    font-size: var(--step-5);
+    line-height: 1.06;
+  }
+  .section-head :global(h2 em),
+  .section-head :global(h3 em) {
+    font-style: normal;
+    color: var(--color-metal-text);
+  }
+  .sh-divider {
+    width: min(18rem, 76%);
+    margin-block: var(--space-3xs) var(--space-2xs);
+  }
+  .section-head :global(p:not(.kicker)) {
+    max-width: 40rem;
+    color: var(--color-text-soft);
+  }
+</style>

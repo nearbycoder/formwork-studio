@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const steps = [
+  { title: 'We check the calendar', text: 'Within one business day we’ll confirm whether your date is free, and suggest alternatives if it isn’t.' },
+  { title: 'Come for a private tour', text: 'Walk the house with a coordinator, see the rooms dressed and talk through your plans.' },
+  { title: 'Hold your date', text: 'A signed agreement and 25% deposit secure the date. Then the fun begins.' },
+];
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Check availability', url: absoluteUrl('/enquire/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Check availability"
+  description={`Check availability for your wedding, gala or celebration at ${site.name}: tell us your date, guest count and budget, and we’ll reply within one business day.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    kicker="Availability"
+    title="Check <em>your date</em>"
+    lede="Tell us a little about your event. We reply to every enquiry within one business day — and there’s no obligation."
+    crumbs={[{ label: 'Check availability' }]}
+  />
+
+  <div class="container enquire-grid">
+    <section class="form-panel frame" aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden">Availability enquiry form</h2>
+      <EnquiryForm />
+    </section>
+
+    <aside class="enquire-side" aria-label="What happens next and contact details">
+      <div class="side-block">
+        <h2 class="kicker">What happens next</h2>
+        <ol class="steps">
+          {
+            steps.map((s, i) => (
+              <li>
+                <span class="step-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="side-block">
+        <h2 class="kicker">Rather talk?</h2>
+        <a class="big-phone tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+        <a class="side-link" href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+        <p class="side-link"><Icon name="clock" /> {site.contact.hours}</p>
+        <p class="side-link"><Icon name="calendar" /> {site.contact.tours}</p>
+      </div>
+      <div class="side-block">
+        <h2 class="kicker">Before you enquire</h2>
+        <ul class="diamond-list">
+          <li><a href={url('/packages/')}>Packages &amp; seasonal rates</a></li>
+          <li><a href={url('/spaces/')}>Capacities &amp; floor plans</a></li>
+          <li><a href={url('/faq/')}>Deposits, curfews &amp; catering</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .enquire-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .form-panel {
+    padding: var(--space-xl) clamp(1.25rem, 4vw, 3rem);
+    background: var(--color-bg-raised);
+  }
+  .enquire-side {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .side-block {
+    display: grid;
+    gap: var(--space-xs);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-rule);
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+  }
+  .step-num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    padding-top: 0.15rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--color-metal-text);
+  }
+  .step-num::before {
+    content: '';
+    position: absolute;
+    inset: 0.42rem;
+    border: 1px solid var(--color-rule);
+    transform: rotate(45deg);
+  }
+  .steps h3 {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .steps p {
+    margin-top: 0.2rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .big-phone {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    color: var(--color-metal-text);
+    text-decoration: none;
+  }
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+  a.side-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .side-link :global(svg) {
+    flex: none;
+    color: var(--color-metal-text);
+    margin-top: -0.15em;
+  }
+  .enquire-side .diamond-list {
+    font-size: var(--step--1);
+  }
+  .enquire-side .diamond-list a {
+    color: var(--color-accent);
+  }
+  @media (max-width: 60rem) {
+    .enquire-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

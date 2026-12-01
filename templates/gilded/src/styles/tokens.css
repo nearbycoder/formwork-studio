@@ -1,0 +1,278 @@
+/* ==========================================================================
+   Gilded — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --font-*,
+   --step-*, --space-*, --v-*, --plan-*), so re-theming the site is a matter of
+   editing this file.
+
+   1. Primitives        ivory, ink, onyx and champagne neutrals
+   2. Preset families   --metal-* (gold) and --jewel-* (emerald) — presets swap these
+   3. Semantic tokens   light mode, "daytime" (default)
+   4. Dark mode         [data-theme="dark"], "gala night"
+   5. Surfaces          .surface-night (black & gold) and .surface-jewel bands
+   6. Colour presets    [data-preset="sapphire" | "rose-gold"]
+   7. Type, space, layout, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --ivory-50: #fffbf2;
+  --ivory-100: #f7f1e3;
+  --ivory-200: #eee5cf;
+  --ivory-300: #ddd0b2;
+  --ink-900: #15120d;
+  --ink-800: #2a251c;
+  --ink-700: #3d3528;
+  --ink-600: #5c5240;
+  --onyx-990: #050403;
+  --onyx-950: #0b0a08;
+  --onyx-900: #15130f;
+  --onyx-850: #1c1914;
+  --onyx-800: #262219;
+  --onyx-700: #3a3428;
+  --champagne-100: #f2e8d3;
+  --champagne-200: #d5c8ab;
+  --champagne-300: #c2b494;
+  --champagne-400: #a99c7f;
+
+  /* 2. Preset families (emerald & gold) ----------------------------------- */
+  --metal-200: #f0e1b5;
+  --metal-300: #e6cf96;
+  --metal-400: #d6b46b;
+  --metal-500: #c09a52;
+  --metal-600: #b38d45;
+  --metal-700: #7a5b17;
+  --metal-800: #5e4510;
+
+  --jewel-950: #06201a;
+  --jewel-900: #0b2d24;
+  --jewel-800: #0d4a3a;
+  --jewel-700: #12604b;
+  --jewel-600: #1a7a60;
+  --jewel-300: #7fcfac;
+  --jewel-200: #b2e3cc;
+  --jewel-100: #dcefe5;
+
+  /* 3. Semantic tokens — light, "daytime" ---------------------------------- */
+  --color-bg: var(--ivory-100);
+  --color-bg-raised: var(--ivory-50);
+  --color-bg-sunken: var(--ivory-200);
+  --color-text: var(--ink-900);
+  --color-text-soft: var(--ink-700);
+  --color-text-muted: var(--ink-600);
+  /* Form controls and other UI borders (≥ 3:1 against the background). */
+  --color-border: var(--ink-600);
+  /* Decorative gold hairlines and frames. */
+  --color-rule: var(--metal-600);
+  --color-rule-soft: var(--ivory-300);
+  /* Ornaments (fans, sunbursts, frames) — decorative, never used for text. */
+  --color-metal: var(--metal-600);
+  /* Gold that carries text: kickers, prices, numerals (≥ 4.5:1). */
+  --color-metal-text: var(--metal-700);
+  /* The highlight that sweeps across ornaments. */
+  --color-metal-hi: var(--metal-200);
+  --color-jewel: var(--jewel-800);
+  --color-jewel-text: var(--jewel-800);
+  --color-accent: var(--jewel-800);
+  --color-accent-hover: var(--jewel-950);
+  --color-primary: var(--jewel-800);
+  --color-primary-hover: var(--jewel-950);
+  --color-on-primary: var(--ivory-100);
+  --color-focus: var(--jewel-800);
+  --color-selection: #ecdcae;
+  --color-ok: #1d5e3c;
+  --color-error: #9b2c1f;
+  --color-glow: color-mix(in srgb, var(--metal-300) 40%, transparent);
+
+  /* Illustrations (vignettes): an emerald poster with gold, by daylight. */
+  --v-ground: var(--jewel-800);
+  --v-glow: var(--jewel-600);
+  --v-ray: var(--jewel-700);
+  --v-shade: var(--jewel-900);
+  --v-mid: var(--jewel-700);
+  --v-glass: color-mix(in srgb, var(--jewel-600) 55%, transparent);
+  --v-gold: var(--metal-400);
+  --v-pale: var(--metal-200);
+  --v-ivory: var(--ivory-50);
+
+  /* Floor plans: ivory drawing paper with ink and gold. */
+  --plan-paper: var(--ivory-50);
+  --plan-floor: var(--ivory-100);
+  --plan-ink: var(--ink-800);
+  --plan-gold: var(--metal-600);
+  --plan-zone: color-mix(in srgb, var(--metal-400) 22%, transparent);
+  --plan-glass: color-mix(in srgb, var(--jewel-300) 45%, transparent);
+  --plan-hedge: var(--jewel-700);
+  --plan-text: var(--ink-800);
+
+  color-scheme: light;
+
+  /* 7. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-limelight), 'Didot', Georgia, serif;
+  --font-text: var(--font-josefin), 'Futura', 'Century Gothic', Arial, sans-serif;
+  --font-ui: var(--font-josefin), 'Futura', 'Century Gothic', Arial, sans-serif;
+
+  --step--2: clamp(0.8rem, 0.78rem + 0.09vw, 0.86rem);
+  --step--1: clamp(0.92rem, 0.89rem + 0.13vw, 1rem);
+  --step-0: clamp(1.09rem, 1.05rem + 0.2vw, 1.22rem);
+  --step-1: clamp(1.26rem, 1.18rem + 0.37vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.36rem + 0.62vw, 1.9rem);
+  --step-3: clamp(1.78rem, 1.55rem + 1.02vw, 2.45rem);
+  --step-4: clamp(2.05rem, 1.68rem + 1.65vw, 3.15rem);
+  --step-5: clamp(2.1rem, 1.55rem + 2.67vw, 4.1rem);
+  --step-6: clamp(2.3rem, 1.35rem + 4.44vw, 5.5rem);
+  --step-7: clamp(2.9rem, 1.5rem + 6.2vw, 7rem);
+
+  --leading-tight: 1.04;
+  --leading-snug: 1.16;
+  --leading-normal: 1.62;
+  --tracking-caps: 0.22em;
+  --tracking-wide: 0.34em;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.23rem + 0.07vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.47rem + 0.15vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.22vw, 0.9rem);
+  --space-s: clamp(1rem, 0.93rem + 0.3vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.44vw, 1.8rem);
+  --space-l: clamp(2rem, 1.87rem + 0.59vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.89vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.22vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.83rem + 5.19vw, 8.5rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 80rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --measure: 66ch;
+  --hairline: 1px;
+  --frame-gap: 6px;
+  --radius: 0;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 160ms;
+  --duration: 320ms;
+  --shimmer-duration: 9s;
+}
+
+/* 4. Dark mode — "gala night" ------------------------------------------------ */
+:root[data-theme='dark'],
+.surface-night {
+  --color-bg: var(--onyx-950);
+  --color-bg-raised: var(--onyx-900);
+  --color-bg-sunken: var(--onyx-850);
+  --color-text: var(--champagne-100);
+  --color-text-soft: var(--champagne-200);
+  --color-text-muted: var(--champagne-400);
+  --color-border: var(--champagne-400);
+  --color-rule: var(--metal-500);
+  --color-rule-soft: var(--onyx-700);
+  --color-metal: var(--metal-500);
+  --color-metal-text: var(--metal-400);
+  --color-metal-hi: var(--metal-200);
+  --color-jewel: var(--jewel-900);
+  --color-jewel-text: var(--jewel-300);
+  --color-accent: var(--metal-400);
+  --color-accent-hover: var(--metal-200);
+  --color-primary: var(--metal-400);
+  --color-primary-hover: var(--metal-200);
+  --color-on-primary: var(--onyx-950);
+  --color-focus: var(--metal-300);
+  --color-selection: #4a3d1f;
+  --color-ok: #8fd3a8;
+  --color-error: #f2a08f;
+  --color-glow: color-mix(in srgb, var(--jewel-700) 45%, transparent);
+
+  --v-ground: var(--jewel-950);
+  --v-glow: var(--jewel-800);
+  --v-ray: var(--jewel-900);
+  --v-shade: var(--onyx-990);
+  --v-mid: var(--jewel-900);
+  --v-glass: color-mix(in srgb, var(--jewel-700) 45%, transparent);
+  --v-gold: var(--metal-400);
+  --v-pale: var(--metal-200);
+  --v-ivory: var(--champagne-100);
+
+  --plan-paper: var(--onyx-900);
+  --plan-floor: var(--onyx-850);
+  --plan-ink: var(--champagne-200);
+  --plan-gold: var(--metal-400);
+  --plan-zone: color-mix(in srgb, var(--metal-400) 16%, transparent);
+  --plan-glass: color-mix(in srgb, var(--jewel-300) 30%, transparent);
+  --plan-hedge: var(--jewel-300);
+  --plan-text: var(--champagne-100);
+
+  color-scheme: dark;
+}
+
+/* 5. Surfaces ------------------------------------------------------------------
+   .surface-night  black and gold in both modes (footer, gala bands)
+   .surface-jewel  an emerald band (sapphire or garnet with the other presets) */
+.surface-night,
+.surface-jewel {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+.surface-jewel {
+  --color-bg: var(--jewel-800);
+  --color-bg-raised: var(--jewel-900);
+  --color-bg-sunken: var(--jewel-900);
+  --color-text: var(--ivory-100);
+  --color-text-soft: #e9e1cd;
+  --color-text-muted: #d2c7ab;
+  --color-border: var(--metal-300);
+  --color-rule: var(--metal-400);
+  --color-rule-soft: color-mix(in srgb, var(--ivory-100) 22%, transparent);
+  --color-metal: var(--metal-400);
+  --color-metal-text: var(--metal-300);
+  --color-metal-hi: var(--ivory-50);
+  --color-accent: var(--metal-300);
+  --color-accent-hover: var(--ivory-50);
+  --color-primary: var(--metal-300);
+  --color-primary-hover: var(--metal-200);
+  --color-on-primary: var(--jewel-950);
+  --color-focus: var(--metal-200);
+  --color-selection: var(--jewel-600);
+
+  color-scheme: dark;
+}
+:root[data-theme='dark'] .surface-jewel {
+  --color-bg: var(--jewel-900);
+  --color-bg-raised: var(--jewel-950);
+  --color-bg-sunken: var(--jewel-950);
+}
+
+/* 6. Colour presets -------------------------------------------------------------
+   A preset only swaps the metal and jewel families; the semantic tokens above
+   follow automatically in both modes. */
+:root[data-preset='sapphire'] {
+  --jewel-950: #07142b;
+  --jewel-900: #0c1f40;
+  --jewel-800: #173a6b;
+  --jewel-700: #1f4c8a;
+  --jewel-600: #2c62ad;
+  --jewel-300: #9cbcf0;
+  --jewel-200: #c1d4f5;
+  --jewel-100: #dde7f8;
+}
+:root[data-preset='rose-gold'] {
+  --metal-200: #f6dccf;
+  --metal-300: #ecc0ad;
+  --metal-400: #e0a990;
+  --metal-500: #c98a74;
+  --metal-600: #b5715b;
+  --metal-700: #8a4632;
+  --metal-800: #6b3324;
+
+  --jewel-950: #1c070e;
+  --jewel-900: #2c0e18;
+  --jewel-800: #5b1a2c;
+  --jewel-700: #74233a;
+  --jewel-600: #8f3049;
+  --jewel-300: #f0a7b8;
+  --jewel-200: #f6c9d3;
+  --jewel-100: #fbe5ea;
+}

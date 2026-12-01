@@ -1,0 +1,87 @@
+---
+/** An event type as a framed panel with its emblem. */
+import type { CollectionEntry } from 'astro:content';
+import Ornament from './Ornament.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  event: CollectionEntry<'events'>;
+  headingLevel?: 'h2' | 'h3';
+  /** The centre panel of a triptych is raised and set on the jewel colour. */
+  feature?: boolean;
+}
+const { event, headingLevel = 'h3', feature = false } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class:list={['event-card frame', { 'surface-jewel': feature, feature }]}>
+  <div class="emblem" aria-hidden="true"><Ornament name={event.data.emblem} /></div>
+  <Heading class="event-title">
+    <a href={url(`/events/${event.id}/`)}>{event.data.label}</a>
+  </Heading>
+  <p class="event-summary">{event.data.summary}</p>
+  <ul class="event-occasions">
+    {event.data.occasions.slice(0, 4).map((o) => <li>{o}</li>)}
+  </ul>
+  <span class="link-arrow" aria-hidden="true">Explore <span>→</span></span>
+</article>
+
+<style>
+  .event-card {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-xl) var(--space-l) var(--space-l);
+    background: var(--color-bg-raised);
+    text-align: center;
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .event-card.feature {
+    background: var(--color-bg);
+  }
+  .event-card:hover {
+    transform: translateY(-4px);
+  }
+  .emblem {
+    width: 5.5rem;
+    margin-bottom: var(--space-2xs);
+  }
+  .event-title {
+    font-size: var(--step-3);
+    line-height: 1.08;
+  }
+  .event-title a {
+    text-decoration: none;
+  }
+  .event-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .event-summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    max-width: 36ch;
+  }
+  .event-occasions {
+    display: grid;
+    gap: 0.35rem;
+    margin-block: var(--space-2xs) var(--space-xs);
+    padding: var(--space-xs) 0 0;
+    border-top: 1px solid var(--color-rule-soft);
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .event-card:hover .link-arrow > span {
+    transform: translateX(4px);
+  }
+  .link-arrow > span {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+</style>

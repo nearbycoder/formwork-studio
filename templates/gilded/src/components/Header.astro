@@ -1,0 +1,466 @@
+---
+/**
+ * The symmetrical deco header: navigation split either side of the crest, a
+ * utility bar above, and a double gold rule beneath. Below 64rem the links
+ * move into a full-screen menu (Popover API — no JavaScript).
+ */
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Crest from './Crest.astro';
+import Ornament from './Ornament.astro';
+
+const path = Astro.url.pathname;
+const half = Math.ceil(site.nav.length / 2);
+const left = site.nav.slice(0, half);
+const right = site.nav.slice(half);
+---
+
+<header class="site-header">
+  <div class="utility">
+    <div class="container utility-inner">
+      <p class="utility-note">
+        <span>Est. {site.founded}</span>
+        <span class="utility-place">{site.address.area}</span>
+      </p>
+      <div class="utility-actions">
+        <a class="utility-phone tabular" href={`tel:${site.contact.phoneHref}`}>
+          <Icon name="phone" size="15" />
+          <span class="visually-hidden">Call the events office: </span>
+          <span>{site.contact.phone}</span>
+        </a>
+        <a class="utility-cta" href={url(site.cta.href)}>{site.cta.label}<span aria-hidden="true">→</span></a>
+        <ThemeToggle />
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <nav class="primary-nav" aria-label="Primary">
+      <ul class="nav-side nav-left">
+        {
+          left.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="brand" href={url('/')}>
+        <Crest />
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-descriptor">{site.descriptor}<span class="visually-hidden">, home page</span></span>
+      </a>
+      <ul class="nav-side nav-right">
+        {
+          right.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="mobile-bar">
+      <button class="menu-button" type="button" popovertarget="site-menu">
+        <Icon name="menu" size="20" />
+        <span>Menu</span>
+      </button>
+      <a class="brand brand-compact" href={url('/')}>
+        <Crest size="sm" />
+        <span class="brand-name">{site.name}<span class="visually-hidden">, home page</span></span>
+      </a>
+      <a class="enquire-link" href={url(site.cta.href)}>
+        <Icon name="calendar" size="20" />
+        <span>Enquire</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="header-rule" aria-hidden="true">
+    <span class="rule-line"></span>
+    <span class="rule-gem"></span>
+    <span class="rule-line"></span>
+  </div>
+
+  <div id="site-menu" class="site-menu" popover>
+    <div class="menu-head">
+      <span class="kicker">{site.name}</span>
+      <button class="menu-close" type="button" popovertarget="site-menu" popovertargetaction="hide">
+        <Icon name="close" size="20" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <Ornament name="keystone" class="menu-fan" />
+    <nav aria-label="Menu">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="menu-foot">
+      <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label}</a>
+      <a class="meta tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+      <p class="meta">{site.contact.tours}</p>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+  }
+  .utility {
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .utility-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 2.9rem;
+  }
+  .utility-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1em;
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  .utility-note span + span::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-right: 1em;
+    background: var(--color-metal);
+    transform: rotate(45deg) translateY(-0.2em);
+  }
+  .utility-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .utility-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    padding-inline: 0.3em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .utility-phone :global(svg) {
+    color: var(--color-metal-text);
+    margin-top: -0.2em;
+  }
+
+  .primary-nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-m);
+    padding-block: var(--space-s) var(--space-xs);
+  }
+  .nav-side {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.2rem, 1.2vw, 1.4rem);
+    padding: 0;
+    list-style: none;
+  }
+  .nav-left {
+    justify-content: flex-end;
+  }
+  .nav-right {
+    justify-content: flex-start;
+  }
+  .nav-side a {
+    position: relative;
+    display: block;
+    padding: 0.85rem 0.55rem 0.7rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-side a::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.25rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--color-metal);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .nav-side a:hover::after,
+  .nav-side a[aria-current='page']::after {
+    transform: translateX(-50%) rotate(45deg) scale(1);
+  }
+  .nav-side a[aria-current='page'] {
+    color: var(--color-metal-text);
+  }
+
+  .brand {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .brand:hover {
+    color: var(--color-text);
+  }
+  .brand-name {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .brand-descriptor {
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-metal-text);
+    white-space: nowrap;
+  }
+
+  .header-rule {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.6rem;
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin-inline: auto;
+  }
+  .rule-line {
+    height: 5px;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .rule-gem {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--color-metal);
+    transform: rotate(45deg);
+    box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px var(--color-rule);
+  }
+
+  .utility-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.75rem;
+    padding: 0.2em 0.6em 0;
+    font-weight: 600;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--color-metal-text);
+    border-left: 1px solid var(--color-rule-soft);
+    border-right: 1px solid var(--color-rule-soft);
+  }
+  .utility-cta span {
+    transition: transform var(--duration-fast) var(--ease-out);
+    margin-top: -0.15em;
+  }
+  .utility-cta:hover span {
+    transform: translateX(3px);
+  }
+  .mobile-bar {
+    display: none;
+  }
+  .site-menu {
+    display: none;
+  }
+
+  @media (max-width: 82rem) {
+    .nav-side a {
+      padding-inline: 0.35rem;
+      letter-spacing: 0.16em;
+    }
+  }
+  @media (max-width: 70rem) {
+    .primary-nav {
+      gap: var(--space-xs);
+    }
+    .nav-side {
+      gap: 0;
+    }
+    .nav-side a {
+      font-size: var(--step--2);
+    }
+  }
+
+  @media (max-width: 64rem) {
+    .utility-place {
+      display: none;
+    }
+    .primary-nav {
+      display: none;
+    }
+    .mobile-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: var(--space-xs);
+      padding-block: var(--space-xs);
+    }
+    .menu-button,
+    .enquire-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 2.75rem;
+      padding: 0.6rem 0.2rem 0.45rem;
+      border: 0;
+      background: none;
+      font-family: var(--font-ui);
+      font-size: var(--step--2);
+      font-weight: 600;
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--color-text);
+      cursor: pointer;
+    }
+    .menu-button :global(svg),
+    .enquire-link :global(svg) {
+      color: var(--color-metal-text);
+      margin-top: -0.2em;
+    }
+    .menu-button {
+      justify-self: start;
+    }
+    .enquire-link {
+      justify-self: end;
+    }
+    .brand-compact {
+      gap: 0;
+    }
+    .brand-compact .brand-name {
+      font-size: var(--step-1);
+      margin-top: 0.2rem;
+    }
+    .utility-cta {
+      display: none;
+    }
+
+    .site-menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-m);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: var(--space-s) var(--gutter) var(--space-xl);
+      border: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+      text-align: center;
+    }
+    .menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      align-self: stretch;
+      padding-bottom: var(--space-2xs);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .menu-close {
+      display: inline-grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid var(--color-rule);
+      background: none;
+      color: var(--color-text);
+      cursor: pointer;
+    }
+    .site-menu :global(.menu-fan) {
+      width: 9rem;
+    }
+    .site-menu ul {
+      display: grid;
+      gap: 0.15rem;
+      padding: 0;
+      list-style: none;
+    }
+    .site-menu ul a {
+      display: block;
+      padding: 0.35rem 1rem;
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      line-height: 1.2;
+      text-decoration: none;
+    }
+    .site-menu ul a[aria-current='page'] {
+      color: var(--color-metal-text);
+    }
+    .menu-foot {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-2xs);
+      padding-top: var(--space-s);
+      border-top: 1px solid var(--color-rule-soft);
+    }
+    .menu-foot a.meta {
+      font-size: var(--step-0);
+      color: var(--color-text);
+      text-decoration: none;
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+  @media (max-width: 26rem) {
+    .menu-button span,
+    .enquire-link span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .menu-button,
+    .enquire-link {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+  }
+</style>

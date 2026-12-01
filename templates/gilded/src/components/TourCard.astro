@@ -1,0 +1,65 @@
+---
+/**
+ * Virtual tour card. Shows the 360° tour link from site.config.ts →
+ * virtualTour.url; without one, it invites visitors to book a private tour.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import Ornament from './Ornament.astro';
+
+const tour = site.virtualTour;
+---
+
+<aside class="tour-card surface-night frame" aria-labelledby="tour-title">
+  <div class="tour-sun" aria-hidden="true"><Ornament name="medallion" shimmer /></div>
+  <div class="tour-copy">
+    <p class="kicker">Virtual tour</p>
+    <h2 id="tour-title">{tour.url ? 'Walk the house from home' : 'See it for yourself'}</h2>
+    <p>{tour.url ? tour.note : site.contact.tours}</p>
+  </div>
+  {
+    tour.url ? (
+      <a class="button button-primary" href={tour.url} rel="noopener">
+        <Icon name="tour" />
+        {tour.label}
+      </a>
+    ) : (
+      <a class="button button-primary" href={url(site.cta.href)}>
+        <Icon name="calendar" />
+        Book a private tour
+      </a>
+    )
+  }
+</aside>
+
+<style>
+  .tour-card {
+    --frame-color: var(--color-metal);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-l) var(--space-xl);
+  }
+  .tour-sun {
+    width: 5.5rem;
+  }
+  h2 {
+    margin-top: 0.3rem;
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .tour-copy p:last-child {
+    margin-top: 0.4rem;
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 52rem) {
+    .tour-card {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      text-align: center;
+      padding: var(--space-l) var(--space-m);
+    }
+  }
+</style>
