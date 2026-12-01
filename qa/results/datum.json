@@ -3,26 +3,26 @@
   "formFactor": "mobile",
   "source": "local",
   "runs": 3,
-  "measuredAt": "2026-12-01T07:12:28.840Z",
+  "measuredAt": "2026-12-01T08:18:27.116Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
       "path": "/",
-      "performance": 98,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "path": "/projects/",
-      "performance": 98,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "path": "/projects/tidewater-library/",
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100

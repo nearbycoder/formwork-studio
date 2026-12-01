@@ -3,12 +3,12 @@
   "formFactor": "mobile",
   "source": "local",
   "runs": 3,
-  "measuredAt": "2026-12-01T07:24:39.652Z",
+  "measuredAt": "2026-12-01T08:30:37.864Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
       "path": "/",
-      "performance": 98,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
@@ -22,28 +22,28 @@
     },
     {
       "path": "/dining/",
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "path": "/journal/tide-pool-primer/",
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "path": "/book/",
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
       "path": "/getting-here/",
-      "performance": 99,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100

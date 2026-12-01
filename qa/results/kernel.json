@@ -3,12 +3,12 @@
   "formFactor": "mobile",
   "source": "local",
   "runs": 3,
-  "measuredAt": "2026-12-01T07:34:24.258Z",
+  "measuredAt": "2026-12-01T08:40:22.268Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
       "path": "/",
-      "performance": 98,
+      "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
