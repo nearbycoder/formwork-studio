@@ -1,0 +1,191 @@
+---
+/**
+ * Small data illustrations for services and client segments — each one a
+ * miniature chart of what the work is about. Decorative (aria-hidden); the
+ * colours come from the --chart-* tokens. Names are listed in src/lib/glyphs.ts.
+ */
+import { arcPath, smoothPath } from '../lib/charts';
+import type { GlyphName } from '../lib/glyphs';
+
+interface Props {
+  name: GlyphName;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+
+const grid = '<path class="gl-grid" d="M4 72H116M4 52H116M4 32H116M4 12H116"/>';
+const base = '<path class="gl-base" d="M4 72H116"/>';
+const bars = (heights: number[], x0: number, w: number, gap: number, cls = 'gl-bar') =>
+  heights.map((h, i) => `<rect class="${cls}" x="${x0 + i * (w + gap)}" y="${72 - h}" width="${w}" height="${h}"/>`).join('');
+const curve = (pts: [number, number][], cls: string) => `<path class="${cls}" d="${smoothPath(pts)}"/>`;
+
+const art: Record<GlyphName, string> = {
+  allocation: [
+    `<path class="gl-slice-1" d="${arcPath(60, 40, 32, 20, 0, 162)}"/>`,
+    `<path class="gl-slice-2" d="${arcPath(60, 40, 32, 20, 162, 252)}"/>`,
+    `<path class="gl-slice-3" d="${arcPath(60, 40, 32, 20, 252, 324)}"/>`,
+    `<path class="gl-slice-4" d="${arcPath(60, 40, 32, 20, 324, 360)}"/>`,
+    '<path class="gl-grid" d="M4 40H22M98 40H116"/>',
+  ].join(''),
+  planning: [
+    grid,
+    bars([18, 22, 21, 27, 30, 29, 35, 38, 42, 47], 8, 7, 4),
+    curve([[11, 46], [33, 42], [55, 35], [77, 30], [99, 22], [111, 16]], 'gl-accent-line'),
+    base,
+  ].join(''),
+  income: [
+    grid,
+    `<path class="gl-fill" d="${smoothPath([[4, 18], [30, 20], [60, 26], [90, 34], [116, 44]])}L116 72L4 72Z"/>`,
+    curve([[4, 18], [30, 20], [60, 26], [90, 34], [116, 44]], 'gl-line'),
+    bars([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 6, 5, 4.4, 'gl-bar-accent'),
+    base,
+  ].join(''),
+  tax: [
+    '<path class="gl-grid" d="M4 12H116M4 72H116"/>',
+    '<path class="gl-base" d="M4 44H116"/>',
+    ...[24, 14, 30, 18, 10, 26, 34, 16].map((h, i) => `<rect class="gl-bar" x="${8 + i * 13.5}" y="${44 - h}" width="8" height="${h}"/>`),
+    ...[[1, 14], [4, 22], [6, 12]].map(([i, h]) => `<rect class="gl-bar-accent" x="${8 + i * 13.5}" y="44" width="8" height="${h}"/>`),
+  ].join(''),
+  legacy: [
+    '<path class="gl-line" d="M60 14V30M60 30H30V46M60 30H90V46M30 46H16V64M30 46H44V64M90 46H76V64M90 46H104V64"/>',
+    '<circle class="gl-node-accent" cx="60" cy="12" r="5"/>',
+    '<circle class="gl-node" cx="30" cy="46" r="4"/>',
+    '<circle class="gl-node" cx="90" cy="46" r="4"/>',
+    ...[16, 44, 76, 104].map((x) => `<circle class="gl-node-open" cx="${x}" cy="66" r="3.5"/>`),
+  ].join(''),
+  equity: [
+    grid,
+    '<path class="gl-fill" d="M8 72V72H32V56H56V42H80V28H104V14H112V72Z"/>',
+    '<path class="gl-line" d="M8 72H32V56H56V42H80V28H104V14H112"/>',
+    '<path class="gl-dash" d="M32 72V56M56 72V42M80 72V28M104 72V14"/>',
+    ...[[32, 56], [56, 42], [80, 28], [104, 14]].map(([x, y]) => `<circle class="gl-node-accent" cx="${x}" cy="${y}" r="2.6"/>`),
+    base,
+  ].join(''),
+  executive: [
+    grid,
+    '<path class="gl-line" d="M6 60H26V54H46V47H66V40H86V32H106V24H114"/>',
+    bars([10, 14, 8, 18, 22], 18, 6, 14, 'gl-bar-accent'),
+    base,
+  ].join(''),
+  owner: [
+    grid,
+    `<path class="gl-fill" d="${smoothPath([[4, 68], [30, 64], [52, 52], [70, 32], [86, 20]])}L86 72L4 72Z"/>`,
+    curve([[4, 68], [30, 64], [52, 52], [70, 32], [86, 20]], 'gl-line'),
+    '<path class="gl-dash" d="M86 8V72"/>',
+    '<circle class="gl-node-accent" cx="86" cy="20" r="3.5"/>',
+    '<path class="gl-accent-line" d="M86 20H116"/>',
+    base,
+  ].join(''),
+  retiree: [
+    grid,
+    curve([[4, 16], [40, 22], [70, 34], [116, 40]], 'gl-line'),
+    curve([[4, 66], [40, 58], [70, 46], [116, 42]], 'gl-accent-line'),
+    '<path class="gl-dash" d="M70 6V72"/>',
+    '<circle class="gl-node" cx="70" cy="34" r="2.8"/>',
+    '<circle class="gl-node-accent" cx="70" cy="46" r="2.8"/>',
+    base,
+  ].join(''),
+  transition: [
+    grid,
+    curve([[4, 40], [22, 36], [40, 38], [52, 34]], 'gl-line'),
+    '<path class="gl-dash" d="M52 34L66 52"/>',
+    curve([[66, 52], [80, 46], [98, 36], [116, 22]], 'gl-accent-line'),
+    '<circle class="gl-node" cx="52" cy="34" r="3"/>',
+    '<circle class="gl-node-accent" cx="66" cy="52" r="3"/>',
+    base,
+  ].join(''),
+  family: [
+    '<rect class="gl-cell-1" x="6" y="8" width="56" height="64"/>',
+    '<rect class="gl-cell-2" x="64" y="8" width="50" height="30"/>',
+    '<rect class="gl-cell-3" x="64" y="40" width="24" height="32"/>',
+    '<rect class="gl-cell-4" x="90" y="40" width="24" height="32"/>',
+  ].join(''),
+};
+---
+
+<svg class:list={['glyph', className]} viewBox="0 0 120 80" aria-hidden="true" focusable="false" set:html={art[name]} />
+
+<style>
+  .glyph {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .glyph :global(.gl-grid) {
+    fill: none;
+    stroke: var(--chart-grid);
+    stroke-width: 1;
+  }
+  .glyph :global(.gl-base) {
+    fill: none;
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+  }
+  .glyph :global(.gl-line) {
+    fill: none;
+    stroke: var(--chart-1);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .glyph :global(.gl-accent-line) {
+    fill: none;
+    stroke: var(--chart-2);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .glyph :global(.gl-dash) {
+    fill: none;
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .glyph :global(.gl-fill) {
+    fill: var(--chart-1-fill);
+  }
+  .glyph :global(.gl-bar) {
+    fill: var(--chart-1);
+  }
+  .glyph :global(.gl-bar-accent) {
+    fill: var(--chart-2);
+  }
+  .glyph :global(.gl-node) {
+    fill: var(--chart-1);
+  }
+  .glyph :global(.gl-node-accent) {
+    fill: var(--chart-2);
+  }
+  .glyph :global(.gl-node-open) {
+    fill: var(--chart-surface);
+    stroke: var(--chart-1);
+    stroke-width: 1.5;
+  }
+  .glyph :global(.gl-slice-1) {
+    fill: var(--chart-1);
+  }
+  .glyph :global(.gl-slice-2) {
+    fill: var(--chart-2);
+  }
+  .glyph :global(.gl-slice-3) {
+    fill: var(--chart-3);
+  }
+  .glyph :global(.gl-slice-4) {
+    fill: var(--chart-5);
+  }
+  .glyph :global([class^='gl-slice']) {
+    stroke: var(--chart-surface);
+    stroke-width: 1.5;
+  }
+  .glyph :global(.gl-cell-1) {
+    fill: var(--chart-1);
+  }
+  .glyph :global(.gl-cell-2) {
+    fill: var(--chart-2);
+  }
+  .glyph :global(.gl-cell-3) {
+    fill: var(--chart-3);
+  }
+  .glyph :global(.gl-cell-4) {
+    fill: var(--chart-5);
+  }
+</style>

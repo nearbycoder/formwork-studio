@@ -1,0 +1,305 @@
+---
+/**
+ * Footer: firm details, navigation, client documents and the regulatory
+ * disclosures — all driven by site.config.ts (compliance) and the collections.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { configHref } from '../lib/links';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const offices = (await getCollection('offices')).sort((a, b) => Number(b.data.primary) - Number(a.data.primary));
+const year = new Date().getFullYear();
+const c = site.compliance;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="grid footer-grid">
+      <div class="footer-brand">
+        <a class="footer-home" href={url('/')} aria-label={`${site.name} — home`}><Logo size="large" descriptor={false} /></a>
+        <p class="footer-tagline">{site.tagline}</p>
+        <ul class="footer-contact mono">
+          <li><a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a></li>
+          <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+        </ul>
+        <div class="footer-offices">
+          {
+            offices.map((o) => (
+              <address>
+                <span class="label">{o.data.city}</span>
+                {o.data.street}
+                <br />
+                {o.data.locality}, {o.data.region} {o.data.postalCode}
+              </address>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav class="footer-col col-services" aria-labelledby="footer-services">
+        <h2 id="footer-services" class="label">Services</h2>
+        <ul>
+          {
+            services.map((s) => (
+              <li>
+                <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer-col col-firm" aria-labelledby="footer-firm">
+        <h2 id="footer-firm" class="label">The firm</h2>
+        <ul>
+          {
+            site.footerNav.map((item) => (
+              <li>
+                <a href={url(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer-col col-clients" aria-labelledby="footer-clients">
+        <h2 id="footer-clients" class="label">Clients &amp; documents</h2>
+        <ul>
+          {
+            site.portal.url && (
+              <li>
+                <a href={site.portal.url} rel="noopener">
+                  {site.portal.label} <Icon name="arrow-up-right" size="13" />
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <a href={configHref(c.formAdv.url)}>{c.formAdv.label} <Icon name="file" size="13" /></a>
+          </li>
+          <li>
+            <a href={configHref(c.formCrs.url)}>{c.formCrs.label} <Icon name="file" size="13" /></a>
+          </li>
+          <li>
+            <a href={c.iapd.url} rel="noopener">SEC adviser look-up <Icon name="arrow-up-right" size="13" /></a>
+          </li>
+          <li>
+            <a href={c.brokerCheck.url} rel="noopener">FINRA BrokerCheck <Icon name="arrow-up-right" size="13" /></a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <section class="grid disclosures" aria-labelledby="footer-disclosures">
+      <h2 id="footer-disclosures" class="label">Important information</h2>
+      <div class="disclosure-text disclaimer">
+        <p><strong>{c.registration}</strong></p>
+        <p>{c.general} <strong>{c.pastPerformance}</strong></p>
+        <p>
+          Charts and calculations on this site are hypothetical illustrations based on stated assumptions. {c.testimonialPolicy}
+          {c.stateNotice}
+        </p>
+        <p>
+          Firm CRD #<span class="mono">{c.firmCrd}</span> · SEC file #<span class="mono">{c.secFileNumber}</span>. Review our
+          <a href={configHref(c.formAdv.url)}>{c.formAdv.label}</a> and <a href={configHref(c.formCrs.url)}>{c.formCrs.label}</a>, and check
+          the background of our firm and advisers on <a href={c.iapd.url} rel="noopener">{c.iapd.label}</a> or
+          <a href={c.brokerCheck.url} rel="noopener">{c.brokerCheck.label}</a>.
+        </p>
+      </div>
+    </section>
+
+    <div class="footer-meta">
+      <p>© <span data-volatile>{year}</span> {site.legalName}</p>
+      <ul>
+        {
+          site.footerLinks.map((l) => (
+            <li>
+              <a href={url(l.href)}>{l.label}</a>
+            </li>
+          ))
+        }
+        {
+          site.social.map((s) => (
+            <li>
+              <a href={s.href} rel="me noopener">
+                {s.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-bg-sunken);
+    border-top: var(--hairline) solid var(--color-rule);
+    font-size: var(--step--1);
+  }
+  .footer-grid {
+    row-gap: var(--space-xl);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+  .footer-brand {
+    grid-column: 1 / span 5;
+  }
+  .col-services {
+    grid-column: 6 / span 3;
+  }
+  .col-firm {
+    grid-column: 9 / span 2;
+  }
+  .col-clients {
+    grid-column: 11 / span 2;
+  }
+  .footer-home {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .footer-home:hover {
+    color: var(--color-text);
+  }
+  .footer-tagline {
+    margin-block: var(--space-s) var(--space-m);
+    max-width: 34ch;
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+  }
+  .footer-contact {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-contact a {
+    text-decoration: none;
+  }
+  .footer-contact a:hover {
+    text-decoration: underline;
+  }
+  .footer-offices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-m);
+  }
+  address {
+    font-style: normal;
+    line-height: 1.55;
+    color: var(--color-text-soft);
+  }
+  address .label {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .footer-col h2 {
+    padding-bottom: var(--space-2xs);
+    margin-bottom: var(--space-xs);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .footer-col ul {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    text-decoration: none;
+    color: var(--color-text-soft);
+  }
+  .footer-col a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .footer-col :global(svg) {
+    color: var(--color-text-muted);
+  }
+
+  .disclosures {
+    padding-block: var(--space-l);
+    border-top: var(--hairline) solid var(--color-rule);
+    row-gap: var(--space-s);
+  }
+  .disclosures h2 {
+    grid-column: 1 / span 3;
+  }
+  .disclosure-text {
+    grid-column: 4 / span 9;
+    columns: 2 22rem;
+    column-gap: var(--grid-gap);
+  }
+  .disclosure-text p {
+    break-inside: avoid;
+    margin-bottom: 0.9em;
+  }
+  .disclosure-text a {
+    color: var(--color-text-soft);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-m) var(--space-l);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .footer-meta ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-meta a {
+    color: var(--color-text-soft);
+  }
+  .footer-meta a:hover {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 64rem) {
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+    .col-services {
+      grid-column: 1 / span 3;
+    }
+    .col-firm {
+      grid-column: 4 / span 2;
+    }
+    .col-clients {
+      grid-column: 6 / span 3;
+    }
+    .disclosures h2,
+    .disclosure-text {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 40rem) {
+    .col-services,
+    .col-firm,
+    .col-clients {
+      grid-column: 1 / -1;
+    }
+    .footer-grid {
+      row-gap: var(--space-l);
+    }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntries } from 'astro:content';
+import { url } from '../lib/url';
+import Portrait from './Portrait.astro';
+
+interface Props {
+  person: CollectionEntry<'team'>;
+  headingLevel?: 'h2' | 'h3';
+  /** Unique id suffix for the generated plate. */
+  variant?: string;
+}
+const { person, headingLevel = 'h3', variant = 'card' } = Astro.props;
+const d = person.data;
+const designations = await getEntries(d.designations);
+const letters = designations.map((x) => x.data.short).join(', ');
+const Heading = headingLevel;
+---
+
+<article class="adviser-card">
+  <a class="card-link" href={url(`/team/${person.id}/`)}>
+    <Portrait name={d.name} id={`${person.id}-${variant}`} photo={d.photo} photoAlt={d.photoAlt} caption={designations.map((x) => x.data.short).join(' · ')} />
+    <Heading class="name">
+      {d.name}
+      {letters && <span class="letters">, {letters}</span>}
+    </Heading>
+  </a>
+  <p class="role">{d.role}</p>
+  {d.crd && <p class="crd mono">CRD #{d.crd}</p>}
+</article>
+
+<style>
+  .adviser-card {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+  .card-link {
+    display: grid;
+    gap: var(--space-s);
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .card-link :global(.portrait) {
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .card-link:hover :global(.portrait) {
+    transform: translateY(-4px);
+  }
+  .card-link:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-accent-graphic);
+    text-underline-offset: 0.2em;
+  }
+  .card-link:hover {
+    color: var(--color-text);
+  }
+  .name {
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .letters {
+    font-weight: 400;
+    color: var(--color-text-soft);
+  }
+  .role {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    line-height: 1.4;
+  }
+  .crd {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+</style>

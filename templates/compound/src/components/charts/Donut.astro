@@ -1,0 +1,157 @@
+---
+/**
+ * Build-time donut chart with a legend. Slices are coloured from the
+ * --chart-* tokens in order; the legend carries the values as text.
+ */
+import { arcPath } from '../../lib/charts';
+
+interface Props {
+  slices: { label: string; value: number }[];
+  /** Accessible description of the chart. */
+  label: string;
+  /** Big text in the hole, e.g. "60/40". */
+  centerValue?: string;
+  centerLabel?: string;
+  /** Unit appended to legend values. */
+  unit?: string;
+  /** 'side' puts the legend beside the donut; 'below' under it. */
+  layout?: 'side' | 'below';
+  class?: string;
+}
+const { slices, label, centerValue, centerLabel, unit = '%', layout = 'below', class: className } = Astro.props;
+const total = slices.reduce((sum, s) => sum + s.value, 0) || 1;
+let angle = 0;
+const arcs = slices.map((s, i) => {
+  const start = angle;
+  const sweep = (s.value / total) * 360;
+  angle += sweep;
+  return { ...s, tone: (i % 6) + 1, d: arcPath(100, 100, 96, 62, start, start + sweep) };
+});
+---
+
+<div class:list={['donut', `layout-${layout}`, className]}>
+  <div class="donut-graphic" role="img" aria-label={label}>
+    <svg class="donut-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      {arcs.map((a) => <path class={`slice-${a.tone}`} d={a.d} />)}
+    </svg>
+    {
+      centerValue && (
+        <div class="donut-center" aria-hidden="true">
+          <span class="donut-value">{centerValue}</span>
+          {centerLabel && <span class="donut-caption">{centerLabel}</span>}
+        </div>
+      )
+    }
+  </div>
+  <ul class="donut-legend">
+    {
+      arcs.map((a) => (
+        <li class={`tone-${a.tone}`}>
+          <span class="legend-name">{a.label}</span>
+          <span class="legend-value">{`${a.value}${unit}`}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .donut {
+    display: grid;
+    gap: var(--space-m);
+    align-items: center;
+  }
+  .layout-side {
+    grid-template-columns: minmax(8rem, 13rem) 1fr;
+  }
+  .donut-graphic {
+    position: relative;
+    width: 100%;
+    max-width: 15rem;
+    aspect-ratio: 1;
+  }
+  .layout-below .donut-graphic {
+    margin-inline: auto;
+  }
+  .donut-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 0.15rem;
+  }
+  .donut-value {
+    font-size: var(--step-3);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .donut-caption {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .donut-legend {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .donut-legend li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-block: 0.45rem;
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .donut-legend li::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    flex: none;
+    align-self: center;
+    background: var(--tone);
+  }
+  .legend-name {
+    flex: 1;
+    color: var(--color-text-soft);
+  }
+  .legend-value {
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .tone-1 {
+    --tone: var(--chart-1);
+  }
+  .tone-2 {
+    --tone: var(--chart-2);
+  }
+  .tone-3 {
+    --tone: var(--chart-3);
+  }
+  .tone-4 {
+    --tone: var(--chart-4);
+  }
+  .tone-5 {
+    --tone: var(--chart-5);
+  }
+  .tone-6 {
+    --tone: var(--chart-grid);
+  }
+  @media (max-width: 30rem) {
+    .layout-side {
+      grid-template-columns: 1fr;
+    }
+    .layout-side .donut-graphic {
+      max-width: 12rem;
+    }
+  }
+</style>

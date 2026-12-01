@@ -1,0 +1,48 @@
+---
+/**
+ * Section heading on the 12-column grid: the index and label sit in the left
+ * margin columns, the title is offset into column 4, an optional link aligns
+ * right. `title` may contain simple inline HTML such as <em>.
+ */
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  index?: string;
+  label: string;
+  title: string;
+  lede?: string;
+  link?: { href: string; label: string };
+}
+const { id, index, label, title, lede, link } = Astro.props;
+---
+
+<div class="grid section-head">
+  <p class="section-index label">
+    {index && <span class="index-num">{index}</span>}
+    {label}
+  </p>
+  <h2 id={id} set:html={title} />
+  {
+    link && (
+      <a class="section-aside link-arrow" href={url(link.href)}>
+        {link.label}
+        <Icon name="arrow" />
+      </a>
+    )
+  }
+  {lede && <p class="section-lede">{lede}</p>}
+</div>
+
+<style>
+  .index-num {
+    display: inline-block;
+    min-width: 2.6em;
+    color: var(--color-accent);
+  }
+  h2 :global(em) {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+</style>

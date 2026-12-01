@@ -1,0 +1,146 @@
+---
+/**
+ * Adviser portrait. With a `photo` (from the team member's frontmatter) it
+ * renders a responsive <Picture>; without one it draws an engraved guilloché
+ * plate with the person's initials — unique per person, coloured by the theme.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { initials } from '../lib/format';
+import { rosette } from '../lib/guilloche';
+
+interface Props {
+  name: string;
+  /** Unique per page (e.g. "card", "profile") so several plates can share a page. */
+  id: string;
+  photo?: ImageMetadata;
+  photoAlt?: string;
+  /** Small line engraved at the foot of the plate, e.g. the designations. */
+  caption?: string;
+  /** Hide from assistive technology when the name is already next to it. */
+  decorative?: boolean;
+  loading?: 'eager' | 'lazy';
+  sizes?: string;
+}
+const { name, id, photo, photoAlt, caption, decorative = true, loading = 'lazy', sizes = '(max-width: 40rem) 90vw, 360px' } = Astro.props;
+const rings = rosette(name, 200, 232);
+const mark = initials(name);
+const uid = `g-${id}`.replace(/[^a-z0-9-]/gi, '-');
+---
+
+<div class="portrait">
+  {
+    photo ? (
+      <Picture
+        src={photo}
+        alt={decorative ? '' : (photoAlt ?? name)}
+        widths={[360, 720]}
+        sizes={sizes}
+        formats={['avif', 'webp']}
+        loading={loading}
+        class="portrait-photo"
+      />
+    ) : (
+      <svg
+        class="plate-svg"
+        viewBox="0 0 400 500"
+        role={decorative ? undefined : 'img'}
+        aria-label={decorative ? undefined : `Engraved monogram for ${name}`}
+        aria-hidden={decorative ? 'true' : undefined}
+        focusable="false"
+      >
+        <defs>
+          {rings.map((ring, i) => (
+            <path id={`${uid}-${i}`} d={ring.d} />
+          ))}
+        </defs>
+        <rect class="g-plate" width="400" height="500" />
+        <rect class="g-frame" x="14" y="14" width="372" height="472" />
+        <rect class="g-frame-inner" x="19" y="19" width="362" height="462" />
+        <path class="g-ticks" d="M200 14v10M200 476v10M14 232h10M376 232h10" />
+        {rings.map((ring, i) => (
+          <g class={`g-ring ${ring.className}`}>
+            {ring.rotations.map((deg) => (
+              <use href={`#${uid}-${i}`} transform={deg ? `rotate(${deg} 200 232)` : undefined} />
+            ))}
+          </g>
+        ))}
+        <circle class="g-seal" cx="200" cy="232" r="58" />
+        <circle class="g-seal-line" cx="200" cy="232" r="52" />
+        <text class="g-initials" x="200" y="232" text-anchor="middle" dominant-baseline="central">
+          {mark}
+        </text>
+        {caption && (
+          <text class="g-caption" x="200" y="440" text-anchor="middle">
+            {caption}
+          </text>
+        )}
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--color-brand);
+  }
+  .portrait :global(img),
+  .plate-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .g-plate {
+    fill: var(--color-brand);
+  }
+  .g-frame,
+  .g-frame-inner,
+  .g-ticks {
+    fill: none;
+    stroke: var(--brass-300);
+    stroke-width: 0.8;
+  }
+  .g-frame-inner {
+    stroke-width: 0.4;
+    opacity: 0.7;
+  }
+  .g-ring {
+    fill: none;
+    stroke-width: 0.55;
+  }
+  .g-outer {
+    stroke: var(--brass-300);
+    opacity: 0.8;
+  }
+  .g-inner {
+    stroke: var(--color-on-brand-soft);
+    opacity: 0.65;
+  }
+  .g-seal {
+    fill: var(--color-brand);
+    stroke: var(--brass-300);
+    stroke-width: 0.9;
+  }
+  .g-seal-line {
+    fill: none;
+    stroke: var(--brass-300);
+    stroke-width: 0.4;
+    stroke-dasharray: 1.5 2.5;
+  }
+  .g-initials {
+    fill: var(--color-on-brand);
+    font-family: var(--font-sans);
+    font-size: 46px;
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+  .g-caption {
+    fill: var(--brass-300);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 2px;
+  }
+</style>

@@ -1,0 +1,14 @@
+# Testimonials are OFF by default (site.config.ts → testimonials.enabled).
+# Under the SEC Marketing Rule (Rule 206(4)-1) each testimonial must say whether the
+# person is a client, whether they were compensated, and any material conflicts.
+# The entries below are fictional samples that show the required fields.
+- id: sample-one
+  quote: They took a drawer full of accounts and turned it into one plan we actually understand. For the first time, we know what we can spend.
+  attribution: Retired couple, Evanston
+  client: true
+  compensated: false
+- id: sample-two
+  quote: Our adviser modelled every option on my stock grants before each deadline. I stopped dreading vesting dates.
+  attribution: Technology executive, Chicago
+  client: true
+  compensated: false

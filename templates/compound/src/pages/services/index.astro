@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ServiceList from '../../components/ServiceList.astro';
+import ServiceMatrix from '../../components/ServiceMatrix.astro';
+import ScheduleCTA from '../../components/ScheduleCTA.astro';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Services', url: absoluteUrl('/services/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Services"
+  description="Wealth management, financial planning, retirement income, tax-aware investing, estate coordination and equity-compensation planning — under one fee-only relationship."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="Services"
+    index="01"
+    title="One plan for your <em>whole</em> financial life."
+    lede="Six disciplines, practised together. Wealth-management clients receive all of them for one asset-based fee; planning is also available on its own for a flat fee."
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  <section class="section container" aria-label="All services">
+    <ServiceList services={services} headingLevel="h2" />
+  </section>
+
+  <section class="section container" aria-labelledby="matrix-title">
+    <SectionHead
+      id="matrix-title"
+      index="02"
+      label="Who uses what"
+      title="The services each kind of client uses most."
+      lede="Every client receives a complete plan; these are the areas that usually take most of our time."
+    />
+    <ServiceMatrix />
+  </section>
+
+  <ScheduleCTA />
+</BaseLayout>

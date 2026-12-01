@@ -1,0 +1,98 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Show the "After hours" text label beside the icon. */
+  withLabel?: boolean;
+}
+const { withLabel = false } = Astro.props;
+---
+
+<button class:list={['theme-toggle', { 'with-label': withLabel }]} type="button" aria-pressed="false" data-theme-toggle>
+  <span class="toggle-icon">
+    <Icon name="moon" class="icon-moon" size="16" />
+    <Icon name="sun" class="icon-sun" size="16" />
+  </span>
+  <span class={withLabel ? 'toggle-text' : 'visually-hidden'}>Dark mode</span>
+</button>
+
+<script>
+  const STORAGE_KEY = 'compound-theme';
+  const root = document.documentElement;
+
+  function apply(theme: 'light' | 'dark') {
+    root.dataset.theme = theme;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+    });
+  }
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* storage unavailable — the choice lasts for this page view */
+      }
+    });
+  });
+
+  // Follow the operating system until the visitor makes an explicit choice.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
+    if (!stored && root.dataset.defaultTheme === 'system') apply(event.matches ? 'dark' : 'light');
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding: 0 0.4rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .toggle-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: var(--hairline) solid var(--color-rule-soft);
+    border-radius: 50%;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .theme-toggle:hover .toggle-icon {
+    border-color: currentColor;
+  }
+  .toggle-icon :global(svg) {
+    grid-area: 1 / 1;
+  }
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+</style>

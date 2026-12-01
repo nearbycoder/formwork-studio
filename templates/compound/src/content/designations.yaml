@@ -1,0 +1,42 @@
+# Professional designations. Advisers reference these by id in src/content/team/*.md.
+# Descriptions are general summaries — check each body's current usage rules
+# (for example, CFP Board's guidelines for the CFP® marks) before publishing.
+- id: cfp
+  short: CFP®
+  name: CERTIFIED FINANCIAL PLANNER®
+  issuer: CFP Board
+  description: Awarded by CFP Board to professionals who complete its education, examination, experience and ethics requirements, and who commit to act as a fiduciary when providing financial advice.
+  verifyUrl: https://www.cfp.net/verify-a-cfp-professional
+  order: 1
+- id: cfa
+  short: CFA
+  name: Chartered Financial Analyst®
+  issuer: CFA Institute
+  description: Awarded to investment professionals who pass three levels of examinations in portfolio management, financial analysis and ethics, and meet the institute's work-experience requirements.
+  verifyUrl: https://www.cfainstitute.org/
+  order: 2
+- id: cpa
+  short: CPA
+  name: Certified Public Accountant
+  issuer: State boards of accountancy
+  description: Licensed by a state board of accountancy after passing the Uniform CPA Examination and meeting education and experience requirements; CPAs complete continuing education every year.
+  verifyUrl: https://cpaverify.org/
+  order: 3
+- id: cepa
+  short: CEPA®
+  name: Certified Exit Planning Advisor
+  issuer: Exit Planning Institute
+  description: A credential covering business valuation, transition options and owner readiness, for advisers who help owners plan the sale or succession of a business.
+  order: 4
+- id: cdfa
+  short: CDFA®
+  name: Certified Divorce Financial Analyst®
+  issuer: Institute for Divorce Financial Analysts
+  description: A specialist credential in the financial issues of divorce, including the division of retirement assets, support and the tax consequences of settlement options.
+  order: 5
+- id: ea
+  short: EA
+  name: Enrolled Agent
+  issuer: Internal Revenue Service
+  description: Federally authorised by the IRS to represent taxpayers, after passing a three-part examination on individual and business tax, or through qualifying IRS experience.
+  order: 6

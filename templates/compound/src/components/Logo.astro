@@ -1,0 +1,91 @@
+---
+/**
+ * The firm's mark and wordmark. The mark is a square "statement" with a
+ * compounding curve drawn in brass — replace it with your own logo by editing
+ * this file (an inline SVG or an <img> both work).
+ */
+import { site } from '../site.config';
+
+interface Props {
+  /** Show the "Wealth Partners" descriptor beside the name. */
+  descriptor?: boolean;
+  size?: 'regular' | 'large';
+}
+const { descriptor = true, size = 'regular' } = Astro.props;
+// "Calder Reeve Wealth Partners, LLC" → "Wealth Partners"
+const tail = site.legalName
+  .replace(site.name, '')
+  .replace(/,?\s*(LLC|L\.L\.C\.|Inc\.?|LLP|Ltd\.?|PLLC)$/i, '')
+  .trim();
+---
+
+<span class:list={['logo', size]}>
+  <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <rect class="logo-plate" x="0" y="0" width="32" height="32"></rect>
+    <path class="logo-grid" d="M0 16H32M16 0V32"></path>
+    <path class="logo-curve" d="M5 26.5C12 26 18.5 22.5 27 5.5"></path>
+    <circle class="logo-dot" cx="27" cy="5.5" r="2.1"></circle>
+  </svg>
+  <span class="logo-name">{site.name}</span>
+  {descriptor && tail && <span class="logo-descriptor">{tail}</span>}
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    line-height: 1;
+  }
+  .logo-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+  }
+  .large .logo-mark {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .logo-plate {
+    fill: var(--color-brand);
+  }
+  :global([data-theme='dark']) .logo-plate {
+    fill: var(--color-bg-raised);
+    stroke: var(--color-rule-soft);
+  }
+  .logo-grid {
+    stroke: var(--color-on-brand-rule);
+    stroke-width: 0.75;
+    fill: none;
+  }
+  .logo-curve {
+    fill: none;
+    stroke: var(--brass-300);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .logo-dot {
+    fill: var(--brass-300);
+  }
+  .logo-name {
+    font-family: var(--font-sans);
+    font-size: 1.28rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .large .logo-name {
+    font-size: var(--step-3);
+    font-weight: 400;
+  }
+  .logo-descriptor {
+    padding-left: 0.7rem;
+    border-left: var(--hairline) solid var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+</style>

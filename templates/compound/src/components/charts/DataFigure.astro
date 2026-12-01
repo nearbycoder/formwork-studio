@@ -1,0 +1,228 @@
+---
+/**
+ * Renders a chart described in content frontmatter (see `figure` in
+ * src/content.config.ts): bars, lines or a donut.
+ *
+ *  variant="full"  — the article figure: title, chart, legend, note and a
+ *                    "Show the figures" data table for screen readers.
+ *  variant="plate" — the compact, decorative version used on article cards.
+ */
+import LineChart from './LineChart.astro';
+import BarList from './BarList.astro';
+import Donut from './Donut.astro';
+import { formatValue } from '../../lib/format';
+import { tickIndices } from '../../lib/charts';
+import { site } from '../../site.config';
+
+export interface FigureSpec {
+  kind: 'bars' | 'lines' | 'donut';
+  title: string;
+  caption?: string;
+  format: 'currency' | 'percent' | 'number' | 'years';
+  labels: string[];
+  series: { name: string; values: number[] }[];
+  hypothetical: boolean;
+}
+
+interface Props {
+  figure: FigureSpec;
+  variant?: 'full' | 'plate';
+  /** Figure number shown as "Fig. 1". */
+  number?: number;
+}
+const { figure, variant = 'full', number = 1 } = Astro.props;
+const fmt = (v: number) => formatValue(v, figure.format);
+const full = variant === 'full';
+
+const xTicks = tickIndices(figure.labels.length, full ? 7 : 3).map((index) => ({ index, label: figure.labels[index] }));
+
+const multi = figure.series.length > 1;
+const barRows = figure.labels.flatMap((label, i) =>
+  figure.series.map((s, k) => ({
+    label: multi ? `${label} — ${s.name}` : label,
+    value: s.values[i],
+    tone: ((k % 5) + 1) as 1 | 2 | 3 | 4 | 5,
+  })),
+);
+const tones = [1, 2, 3, 4, 5] as const;
+const lineSeries = figure.series.map((s, i) => ({
+  name: s.name,
+  values: s.values,
+  tone: tones[i % 5],
+  style: i === 0 ? ('strong' as const) : ('normal' as const),
+  area: i === 0 && figure.series.length === 1,
+}));
+const summary = `${figure.title}. ${figure.series
+  .map((s) => `${s.name}: ${figure.labels.map((l, i) => `${l} ${fmt(s.values[i])}`).join(', ')}`)
+  .join('. ')}.`;
+---
+
+{
+  full ? (
+    <figure class="plate data-figure">
+      <figcaption class="plate-head">
+        <span class="plate-title">
+          <b>Fig. {number}</b> — {figure.title}
+        </span>
+        {figure.hypothetical && <span class="label">Hypothetical</span>}
+      </figcaption>
+
+      {figure.kind === 'lines' && (
+        <>
+          <LineChart
+            series={lineSeries}
+            xTicks={xTicks}
+            format={fmt}
+            label={summary}
+            aspect="16 / 8"
+            aspectSmall="4 / 3.2"
+            endLabels={figure.series.length <= 3}
+            yLabels="inside"
+            draw
+          />
+          {multi && (
+            <ul class="chart-legend">
+              {lineSeries.map((s) => (
+                <li class={`swatch-${s.tone}`}>{s.name}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {figure.kind === 'bars' && (
+        <>
+          <BarList rows={barRows} format={fmt} label={figure.title} draw />
+          {multi && (
+            <ul class="chart-legend">
+              {figure.series.map((s, i) => (
+                <li class={`swatch-${(i % 5) + 1}`}>{s.name}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {figure.kind === 'donut' && (
+        <Donut
+          slices={figure.labels.map((label, i) => ({ label, value: figure.series[0].values[i] }))}
+          label={summary}
+          unit={figure.format === 'percent' ? '%' : ''}
+          layout="side"
+        />
+      )}
+
+      {(figure.caption || figure.hypothetical) && (
+        <p class="plate-note">
+          {figure.caption}
+          {figure.hypothetical && <> {site.compliance.hypothetical}</>}
+        </p>
+      )}
+
+      {figure.kind === 'lines' && (
+        <details class="figure-data">
+          <summary>Show the figures</summary>
+          <div class="table-scroll">
+            <table class="data-table">
+              <caption class="visually-hidden">{figure.title}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Point</th>
+                  {figure.series.map((s) => (
+                    <th scope="col" class="num">
+                      {s.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {figure.labels.map((l, i) => (
+                  <tr>
+                    <th scope="row">{l}</th>
+                    {figure.series.map((s) => (
+                      <td class="num">{fmt(s.values[i])}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
+    </figure>
+  ) : (
+    <div class={`figure-plate kind-${figure.kind}`} aria-hidden="true">
+      <span class="plate-tag">Fig. {number}</span>
+      {figure.kind === 'lines' && (
+        <LineChart series={lineSeries} xTicks={xTicks} format={fmt} label={figure.title} aspect="16 / 9" yLabels="inside" yTickCount={3} />
+      )}
+      {figure.kind === 'bars' && <BarList rows={barRows.slice(0, 5)} format={fmt} label={figure.title} />}
+      {figure.kind === 'donut' && (
+        <Donut slices={figure.labels.map((label, i) => ({ label, value: figure.series[0].values[i] }))} label={figure.title} unit={figure.format === 'percent' ? '%' : ''} layout="side" />
+      )}
+    </div>
+  )
+}
+
+<style>
+  .data-figure {
+    margin-block: var(--space-l);
+  }
+  .figure-data summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+  }
+  .figure-data[open] summary {
+    margin-bottom: var(--space-xs);
+  }
+  .figure-plate {
+    position: relative;
+    display: grid;
+    align-content: center;
+    aspect-ratio: 16 / 11;
+    padding: 3.1rem 1.25rem 1rem;
+    background: var(--color-bg-raised);
+    border: var(--hairline) solid var(--color-rule-soft);
+    overflow: hidden;
+  }
+  .plate-tag {
+    position: absolute;
+    top: 0.85rem;
+    left: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .figure-plate :global(.chart) {
+    padding-bottom: 1.6rem;
+  }
+  .figure-plate :global(.bars) {
+    gap: 0.55rem;
+  }
+  .figure-plate :global(.bar-row) {
+    grid-template-columns: minmax(4.5rem, 0.42fr) 1fr auto;
+    font-size: 0.78rem;
+  }
+  .figure-plate :global(.bar-track) {
+    height: 0.65rem;
+  }
+  .figure-plate :global(.donut) {
+    gap: 1rem;
+  }
+  .figure-plate :global(.donut-graphic) {
+    max-width: 8.5rem;
+  }
+  .figure-plate :global(.donut-legend) {
+    font-size: 0.78rem;
+  }
+  .figure-plate :global(.donut-legend li) {
+    padding-block: 0.25rem;
+  }
+  .figure-plate.kind-donut :global(.layout-side) {
+    grid-template-columns: minmax(6rem, 8.5rem) 1fr;
+  }
+</style>

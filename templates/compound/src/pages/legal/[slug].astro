@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SampleNotice from '../../components/SampleNotice.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const others = (await getCollection('pages', (p) => p.id !== page.id)).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: page.data.title, url: absoluteUrl(`/legal/${page.id}/`, Astro.site) },
+]);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description} jsonLd={jsonLd}>
+  <PageHeader label="Legal" title={page.data.title} lede={page.data.description} crumbs={[{ label: page.data.title }]}>
+    {
+      page.data.updated && (
+        <p class="label updated">
+          Last updated <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time>
+        </p>
+      )
+    }
+  </PageHeader>
+  <div class="container grid legal-grid">
+    <div class="legal-body">
+      <SampleNotice text="This page is sample text supplied with the template. Replace it with your own wording and have it reviewed by your chief compliance officer or counsel before publishing." />
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+    <nav class="legal-nav" aria-label="Other legal pages">
+      <h2 class="label">Also see</h2>
+      <ul>
+        {
+          others.map((p) => (
+            <li>
+              <a href={url(`/legal/${p.id}/`)}>{p.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-grid {
+    row-gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .legal-body {
+    grid-column: 4 / span 6;
+    display: grid;
+    gap: var(--space-l);
+  }
+  .legal-nav {
+    grid-column: 11 / span 2;
+    align-self: start;
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-2xs);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .legal-nav ul {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .legal-nav a {
+    color: var(--color-text-soft);
+  }
+  .legal-nav a:hover {
+    color: var(--color-text);
+  }
+  @media (max-width: 64rem) {
+    .legal-body,
+    .legal-nav {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

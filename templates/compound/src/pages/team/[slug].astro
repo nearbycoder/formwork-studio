@@ -1,0 +1,375 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Portrait from '../../components/Portrait.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ScheduleCTA from '../../components/ScheduleCTA.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { personSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const team = await getCollection('team');
+  return team.map((person) => ({ params: { slug: person.id }, props: { person } }));
+}
+
+interface Props {
+  person: CollectionEntry<'team'>;
+}
+const { person } = Astro.props;
+const d = person.data;
+const { Content } = await render(person);
+const designations = await getEntries(d.designations);
+const services = await getEntries(d.services);
+const segments = await getEntries(d.segments);
+const posts = (await getCollection('insights', (p) => p.data.author.id === person.id && (import.meta.env.DEV || !p.data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const first = d.name.split(' ')[0];
+const letters = designations.map((x) => x.data.short).join(', ');
+const c = site.compliance;
+const pageUrl = absoluteUrl(`/team/${person.id}/`, Astro.site);
+const jsonLd = [
+  personSchema({
+    name: d.name,
+    role: d.role,
+    url: pageUrl,
+    email: d.email,
+    phone: d.phone,
+    image: d.photo ? absoluteUrl(d.photo.src, Astro.site) : undefined,
+    designations: designations.map((x) => x.data),
+    education: d.education,
+    knowsAbout: services.map((s) => s.data.title),
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Team', url: absoluteUrl('/team/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+const facts = [
+  { title: 'Education', items: d.education },
+  { title: 'Licences', items: d.licenses },
+  { title: 'Languages', items: d.languages },
+].filter((f) => f.items.length > 0);
+---
+
+<BaseLayout title={letters ? `${d.name}, ${letters}` : d.name} description={d.summary} type="profile" jsonLd={jsonLd}>
+  <article class="profile">
+    <div class="container">
+      <div class="crumbs"><Breadcrumbs items={[{ label: 'Team', href: '/team/' }, { label: d.name }]} /></div>
+      <header class="grid profile-head">
+        <div class="portrait-col">
+          <Portrait
+            name={d.name}
+            id={`${person.id}-profile`}
+            photo={d.photo}
+            photoAlt={d.photoAlt}
+            caption={designations.map((x) => x.data.short).join(' · ')}
+            decorative={false}
+            loading="eager"
+            sizes="(max-width: 40rem) 92vw, 420px"
+          />
+        </div>
+        <div class="intro">
+          <p class="label label-accent label-rule">{d.role}</p>
+          <h1>
+            {d.name}
+            {
+              letters && (
+                <span class="letters">
+                  <span class="visually-hidden">, </span>
+                  {letters}
+                </span>
+              )
+            }
+          </h1>
+          <p class="lede">{d.summary}</p>
+
+          <ul class="contact">
+            <li>
+              <a href={`mailto:${d.email}`}><Icon name="mail" /> {d.email}</a>
+            </li>
+            {
+              d.phone && (
+                <li>
+                  <a href={`tel:${d.phone.replace(/[^+\d]/g, '')}`}>
+                    <Icon name="phone" /> {d.phone}
+                  </a>
+                </li>
+              )
+            }
+            <li>
+              <a href={url(`/team/${person.id}.vcf`)} download>
+                <Icon name="download" /> Save contact (vCard)
+              </a>
+            </li>
+          </ul>
+
+          <dl class="ledger regulatory">
+            {
+              d.crd && (
+                <div>
+                  <dt>Individual CRD number</dt>
+                  <dd>#{d.crd}</dd>
+                </div>
+              )
+            }
+            <div>
+              <dt>Registration</dt>
+              <dd>Investment adviser representative</dd>
+            </div>
+            <div>
+              <dt>Verify</dt>
+              <dd class="verify">
+                <a href={c.iapd.url} rel="noopener">SEC IAPD <Icon name="arrow-up-right" size="12" /></a>
+                <a href={c.brokerCheck.url} rel="noopener">BrokerCheck <Icon name="arrow-up-right" size="12" /></a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      <div class="grid profile-body">
+        <div class="prose bio">
+          <Content />
+        </div>
+        <aside class="facts" aria-label={`About ${first}`}>
+          {
+            designations.length > 0 && (
+              <section>
+                <h2 class="label">Designations</h2>
+                <ul>
+                  {designations.map((x) => (
+                    <li>
+                      <strong>{x.data.short}</strong> {x.data.name}
+                      <span class="fact-note">{x.data.issuer}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+          {
+            facts.map((f) => (
+              <section>
+                <h2 class="label">{f.title}</h2>
+                <ul>
+                  {f.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+          {
+            services.length > 0 && (
+              <section>
+                <h2 class="label">Focus</h2>
+                <ul>
+                  {services.map((s) => (
+                    <li>
+                      <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+          {
+            segments.length > 0 && (
+              <section>
+                <h2 class="label">Works with</h2>
+                <ul>
+                  {segments.map((s) => (
+                    <li>
+                      <a href={url(`/who-we-serve/${s.id}/`)}>{s.data.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+          {
+            d.joined && (
+              <section>
+                <h2 class="label">With the firm since</h2>
+                <p class="mono">{d.joined}</p>
+              </section>
+            )
+          }
+        </aside>
+      </div>
+
+      {
+        posts.length > 0 && (
+          <section class="section" aria-labelledby="writing-title">
+            <SectionHead id="writing-title" label="Insights" title={`Writing by ${first}`} />
+            <div class="writing">
+              {posts.map((p, i) => (
+                <ArticleCard post={p} number={i + 1} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+  </article>
+  <ScheduleCTA title={`Speak with <em>${first}</em>.`} />
+</BaseLayout>
+
+<style>
+  .crumbs {
+    padding-top: var(--space-l);
+  }
+  .profile-head {
+    row-gap: var(--space-l);
+    align-items: end;
+    padding-block: var(--space-l) var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .portrait-col {
+    grid-column: 1 / span 4;
+  }
+  .intro {
+    grid-column: 6 / span 7;
+    display: grid;
+    gap: var(--space-s);
+  }
+  h1 {
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .letters {
+    display: block;
+    margin-top: 0.35em;
+    font-size: 0.42em;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--color-text-muted);
+  }
+  .intro .lede {
+    max-width: 48ch;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    text-decoration: none;
+  }
+  .contact a:hover {
+    text-decoration: underline;
+  }
+  .regulatory {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    max-width: 34rem;
+  }
+  .regulatory dd {
+    font-size: var(--step--1);
+    white-space: normal;
+    text-align: right;
+  }
+  .verify {
+    display: flex;
+    gap: 1rem;
+  }
+  .verify a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+  }
+  .profile-body {
+    row-gap: var(--space-xl);
+    padding-block: var(--space-xl);
+  }
+  .bio {
+    grid-column: 4 / span 5;
+  }
+  .facts {
+    grid-column: 10 / span 3;
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .facts section {
+    display: grid;
+    gap: var(--space-2xs);
+    padding-top: var(--space-2xs);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .facts ul {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .facts strong {
+    font-weight: 600;
+  }
+  .fact-note {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .facts a {
+    color: var(--color-text);
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .writing {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+  @media (max-width: 64rem) {
+    .portrait-col {
+      grid-column: 1 / span 3;
+    }
+    .intro {
+      grid-column: 4 / span 5;
+    }
+    .bio,
+    .facts {
+      grid-column: 1 / -1;
+    }
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-m) var(--grid-gap);
+    }
+    .writing {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .portrait-col {
+      grid-column: 1 / span 3;
+    }
+    .intro {
+      grid-column: 1 / -1;
+    }
+    .facts,
+    .writing {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

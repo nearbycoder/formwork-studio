@@ -1,0 +1,294 @@
+---
+/**
+ * Enquiry form.
+ *
+ * Configure delivery in src/site.config.ts → `forms`:
+ *  - endpoint: any form backend URL that accepts POST (Formspree, Basin, your API...)
+ *  - netlify: true to use Netlify Forms
+ * With neither set, the form runs in demo mode and submits nothing.
+ *
+ * Investment advisers must keep certain written communications. Choose a form
+ * service whose submissions you can archive — see CUSTOMIZING.md → Forms.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+const segments = (await getCollection('segments')).sort((a, b) => a.data.order - b.data.order);
+const { endpoint, netlify } = site.forms;
+const mode = endpoint ? 'endpoint' : netlify ? 'netlify' : 'demo';
+const ranges = ['Prefer not to say', 'Under $500,000', '$500,000 – $1 million', '$1 – 3 million', '$3 – 10 million', 'Over $10 million'];
+---
+
+<form
+  class="enquiry-form"
+  method="post"
+  action={endpoint || undefined}
+  name={netlify ? 'enquiry' : undefined}
+  data-netlify={netlify ? 'true' : undefined}
+  netlify-honeypot={netlify ? 'company_website' : undefined}
+  data-mode={mode}
+  data-enquiry-form
+  novalidate
+>
+  {netlify && <input type="hidden" name="form-name" value="enquiry" />}
+
+  <fieldset class="group">
+    <legend class="label label-accent">About you</legend>
+    <div class="row two">
+      <div class="field">
+        <label for="ef-name">Full name <span aria-hidden="true">*</span></label>
+        <input id="ef-name" name="name" type="text" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="ef-email">Email <span aria-hidden="true">*</span></label>
+        <input id="ef-email" name="email" type="email" autocomplete="email" required />
+      </div>
+    </div>
+    <div class="row two">
+      <div class="field">
+        <label for="ef-phone">Phone <span class="optional">(optional)</span></label>
+        <input id="ef-phone" name="phone" type="tel" autocomplete="tel" />
+      </div>
+      <div class="field">
+        <label for="ef-contact">Best way to reach you</label>
+        <select id="ef-contact" name="preferred_contact">
+          <option>Email</option>
+          <option>Phone</option>
+          <option>Video call</option>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="group">
+    <legend class="label label-accent">What you’re looking for</legend>
+    <div class="row two">
+      <div class="field">
+        <label for="ef-situation">Which best describes you?</label>
+        <select id="ef-situation" name="situation">
+          {segments.map((s) => <option value={s.data.shortTitle}>{s.data.title}</option>)}
+          <option value="Other">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ef-assets">Approximate investable assets <span class="optional">(optional)</span></label>
+        <select id="ef-assets" name="investable_assets">
+          {ranges.map((r) => <option>{r}</option>)}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="ef-message">How can we help? <span aria-hidden="true">*</span></label>
+      <textarea id="ef-message" name="message" rows="6" maxlength="1500" required aria-describedby="ef-message-hint"></textarea>
+      <p id="ef-message-hint" class="hint">{site.compliance.formNotice}</p>
+    </div>
+  </fieldset>
+
+  <div class="honeypot" aria-hidden="true">
+    <label for="ef-company">Company website</label>
+    <input id="ef-company" name="company_website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field check">
+    <input id="ef-ack" name="acknowledgement" type="checkbox" value="yes" required />
+    <label for="ef-ack">
+      I understand that sending this form does not make me a client or create an advisory relationship. <span aria-hidden="true">*</span>
+    </label>
+  </div>
+
+  <div class="actions">
+    <button class="button button-primary" type="submit" disabled={mode === 'demo'} data-submit>Send enquiry</button>
+    <p class="hint"><span aria-hidden="true">*</span> Required</p>
+  </div>
+
+  <p class="status" role="status" aria-live="polite" data-status></p>
+  {
+    mode === 'demo' && (
+      <noscript>
+        <p class="status is-info">This form is in demo mode. Configure a form endpoint in site.config.ts to receive enquiries.</p>
+      </noscript>
+    )
+  }
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry-form]').forEach((form) => {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    submit.disabled = false;
+
+    const setStatus = (message: string, tone: 'ok' | 'error' | 'info') => {
+      status.textContent = message;
+      status.className = `status is-${tone}`;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        const firstInvalid = form.querySelector<HTMLElement>(':invalid');
+        firstInvalid?.focus();
+        setStatus('Please complete the required fields marked with an asterisk.', 'error');
+        form.classList.add('was-validated');
+        return;
+      }
+      const mode = form.dataset.mode;
+      if (mode === 'netlify') return; // let Netlify handle the POST natively
+      event.preventDefault();
+
+      if (mode === 'demo') {
+        setStatus('Demo mode: this form is not connected yet, so nothing was sent. See CUSTOMIZING.md → Forms.', 'info');
+        return;
+      }
+
+      submit.disabled = true;
+      setStatus('Sending…', 'info');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        setStatus('Thank you. An adviser will reply within one business day.', 'ok');
+      } catch {
+        setStatus('Sorry — your enquiry could not be sent. Please call or email us directly.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .enquiry-form {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .group {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    width: 100%;
+    padding: 0 0 var(--space-2xs);
+    margin-bottom: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-m);
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  label {
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.85rem;
+    border: var(--hairline) solid var(--color-border);
+    border-radius: 0;
+    background: var(--color-bg-raised);
+    color: var(--color-text);
+    font-size: var(--step-0);
+  }
+  select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-text-soft) 50%),
+      linear-gradient(135deg, var(--color-text-soft) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.15rem) 55%,
+      calc(100% - 0.8rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-focus);
+  }
+  .was-validated :invalid {
+    border-color: var(--color-error);
+    border-width: 2px;
+  }
+  .hint {
+    font-size: var(--step--2);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+  .check {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.75rem;
+  }
+  .check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    accent-color: var(--color-button);
+  }
+  .check label {
+    font-weight: 400;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    padding: 0.8rem 1rem;
+    border-left: var(--rule-strong) solid currentColor;
+    background: var(--color-bg-sunken);
+    font-size: var(--step--1);
+  }
+  .status.is-ok {
+    color: var(--color-ok);
+  }
+  .status.is-error {
+    color: var(--color-error);
+  }
+  .status.is-info {
+    color: var(--color-text);
+  }
+  @media (max-width: 40rem) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

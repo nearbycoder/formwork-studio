@@ -1,0 +1,97 @@
+---
+/**
+ * Interior page header on the 12-column grid: section label in the margin,
+ * a large light title offset into column 4, and an optional lede. Extra
+ * content (links, meta) goes in the default slot.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  label: string;
+  /** May contain simple inline HTML such as <em>. */
+  title: string;
+  lede?: string;
+  index?: string;
+  crumbs?: { label: string; href?: string }[];
+}
+const { label, title, lede, index, crumbs } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="container grid ph-grid">
+    <div class="ph-meta">
+      {crumbs ? <Breadcrumbs items={crumbs} /> : null}
+      <p class="label label-accent">
+        {index && <span class="ph-index">{index}</span>}
+        {label}
+      </p>
+    </div>
+    <h1 set:html={title} />
+    {lede && <p class="lede ph-lede">{lede}</p>}
+    {
+      Astro.slots.has('default') && (
+        <div class="ph-extra">
+          <slot />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .page-header {
+    padding-block: var(--space-2xl) var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .ph-grid {
+    row-gap: var(--space-s);
+    align-items: start;
+  }
+  .ph-meta {
+    grid-column: 1 / span 3;
+    grid-row: 1 / span 3;
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding-top: 0.9rem;
+  }
+  .ph-index {
+    display: inline-block;
+    min-width: 2.6em;
+  }
+  h1 {
+    grid-column: 4 / span 9;
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    max-width: 16ch;
+  }
+  h1 :global(em) {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .ph-lede,
+  .ph-extra {
+    grid-column: 4 / span 7;
+  }
+  .ph-lede {
+    margin-top: var(--space-2xs);
+    max-width: 52ch;
+  }
+  .ph-extra {
+    margin-top: var(--space-2xs);
+  }
+  @media (max-width: 64rem) {
+    .ph-meta,
+    h1,
+    .ph-lede,
+    .ph-extra {
+      grid-column: 1 / -1;
+    }
+    .ph-meta {
+      grid-row: auto;
+      padding-top: 0;
+    }
+  }
+</style>

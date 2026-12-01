@@ -1,0 +1,228 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Steps from '../components/Steps.astro';
+import Donut from '../components/charts/Donut.astro';
+import TimeInMarket from '../components/TimeInMarket.astro';
+import FaqList from '../components/FaqList.astro';
+import ScheduleCTA from '../components/ScheduleCTA.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { pad } from '../lib/format';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const principles = (await getCollection('principles')).sort((a, b) => a.data.order - b.data.order);
+const allocations = (await getCollection('allocations')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faqs', (f) => f.data.topic !== 'fees'))
+  .sort((a, b) => a.data.topic.localeCompare(b.data.topic) || a.data.order - b.data.order)
+  .map((f) => f.data);
+
+/** Stocks vs everything else, for the label in the middle of each donut. */
+const growthShare = (slices: { label: string; value: number }[]) =>
+  slices.filter((s) => /stock|equit/i.test(s.label)).reduce((sum, s) => sum + s.value, 0);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Our approach', url: absoluteUrl('/approach/', Astro.site) },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title="Our approach"
+  description="How we work with clients — from the first call to ongoing stewardship — and the investment principles behind every portfolio we manage."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="Our approach"
+    index="03"
+    title="A plan first. <em>Then</em> a portfolio."
+    lede="We decide what your money needs to do before we decide how to invest it. Everything after that is discipline: low costs, careful taxes and rules we set in advance."
+    crumbs={[{ label: 'Our approach' }]}
+  />
+
+  <section class="section container" aria-labelledby="process-title">
+    <SectionHead
+      id="process-title"
+      index="01"
+      label="Working together"
+      title="From first call to first statement in about ten weeks."
+      lede="What happens at each step, what we ask of you and what you receive."
+    />
+    <Steps detailed />
+  </section>
+
+  <section class="section container" aria-labelledby="principles-title">
+    <SectionHead id="principles-title" index="02" label="Investment principles" title="Six rules we don’t break." />
+    <ol class="principles">
+      {
+        principles.map((p, i) => (
+          <li>
+            <span class="p-num" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section container" aria-labelledby="models-title">
+    <SectionHead
+      id="models-title"
+      index="03"
+      label="Model allocations"
+      title="Three starting points, tailored from there."
+      lede="Every portfolio is built for its owner, but most begin from one of our model allocations. Shown as illustrations, not recommendations."
+    />
+    <div class="models">
+      {
+        allocations.map((a, i) => (
+          <article class="model">
+            <header>
+              <p class="label label-accent">Model {pad(i + 1)}</p>
+              <h3>{a.data.name}</h3>
+              <p class="model-summary">{a.data.summary}</p>
+            </header>
+            <Donut
+              slices={a.data.slices}
+              label={`${a.data.name} model allocation: ${a.data.slices.map((s) => `${s.label} ${s.value}%`).join(', ')}.`}
+              centerValue={`${growthShare(a.data.slices)}/${100 - growthShare(a.data.slices)}`}
+              centerLabel="Stocks / other"
+            />
+          </article>
+        ))
+      }
+    </div>
+    <p class="disclaimer models-note">
+      Illustrative model allocations for discussion only. They are not recommendations, and actual client portfolios differ based on
+      goals, taxes, existing holdings and risk tolerance. {site.compliance.pastPerformance}
+    </p>
+  </section>
+
+  <section class="section container" aria-labelledby="time-title">
+    <SectionHead
+      id="time-title"
+      index="04"
+      label="Time in the market"
+      title="The most valuable input is the one you can’t add later."
+      link={{ href: '/calculator/', label: 'Growth calculator' }}
+    />
+    <TimeInMarket figureNumber={1} />
+  </section>
+
+  {
+    faqs.length > 0 && (
+      <section class="section container" aria-labelledby="faq-title">
+        <SectionHead id="faq-title" index="05" label="Questions" title="Working with us" />
+        <div class="grid">
+          <div class="faq-col">
+            <FaqList faqs={faqs} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ScheduleCTA />
+</BaseLayout>
+
+<style>
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+  .principles li {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .p-num {
+    font-size: var(--step-5);
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .principles h3 {
+    font-size: var(--step-2);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .principles p {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+  .models {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .model {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-m);
+    padding: var(--space-m);
+    border: var(--hairline) solid var(--color-rule);
+    background: var(--color-bg-raised);
+  }
+  .model header {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .model h3 {
+    font-size: var(--step-3);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+  .model-summary {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    line-height: 1.55;
+  }
+  .models-note {
+    margin-top: var(--space-m);
+    max-width: 80ch;
+  }
+  .faq-col {
+    grid-column: 4 / span 9;
+  }
+  @media (max-width: 64rem) {
+    .principles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .models {
+      grid-template-columns: 1fr;
+    }
+    .model {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+      align-items: center;
+    }
+    .faq-col {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 40rem) {
+    .principles {
+      grid-template-columns: 1fr;
+    }
+    .model {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

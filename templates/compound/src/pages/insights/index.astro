@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('insights', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const [lead, ...rest] = [...posts.filter((p) => p.data.featured), ...posts.filter((p) => !p.data.featured)];
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Insights', url: absoluteUrl('/insights/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Insights" description="Notes on financial planning, taxes, retirement income and markets from the advisers of Calder Reeve." jsonLd={jsonLd}>
+  <PageHeader
+    label="Insights"
+    index="06"
+    title="Notes on planning, taxes <em>and</em> markets."
+    lede="Written by our advisers for clients and the people who ask them for advice. Every chart is a hypothetical illustration — the assumptions are always beside it."
+    crumbs={[{ label: 'Insights' }]}
+  >
+    <a class="link-arrow" href={url('/rss.xml')}>Subscribe via RSS <Icon name="arrow" /></a>
+  </PageHeader>
+
+  <section class="container section" aria-label="Articles">
+    {
+      lead && (
+        <div class="grid lead">
+          <div class="lead-card">
+            <ArticleCard post={lead} variant="lead" headingLevel="h2" number={1} />
+          </div>
+        </div>
+      )
+    }
+    <div class="archive">
+      {rest.map((post, i) => <ArticleCard post={post} headingLevel="h2" number={i + 2} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    padding-bottom: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .lead-card {
+    grid-column: 1 / -1;
+  }
+  .lead-card :global(.article-card.lead) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--grid-gap);
+    align-items: end;
+  }
+  /* The lead figure is drawn larger. */
+  .lead-card :global(.figure-plate) {
+    aspect-ratio: 16 / 10;
+    padding: 3.75rem 2.5rem 2rem;
+  }
+  .lead-card :global(.figure-plate .bars) {
+    gap: 1.1rem;
+  }
+  .lead-card :global(.figure-plate .bar-row) {
+    font-size: var(--step--1);
+  }
+  .lead-card :global(.figure-plate .bar-track) {
+    height: 1.1rem;
+  }
+  .lead-card :global(.figure-plate .plate-tag) {
+    top: 1.4rem;
+    left: 2.5rem;
+  }
+  .archive {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--grid-gap);
+  }
+  @media (max-width: 64rem) {
+    .archive {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lead-card :global(.article-card.lead) {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .archive {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

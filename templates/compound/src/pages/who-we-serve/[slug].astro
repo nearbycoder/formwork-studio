@@ -1,0 +1,231 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Glyph from '../../components/Glyph.astro';
+import ServiceList from '../../components/ServiceList.astro';
+import AdviserCard from '../../components/AdviserCard.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ScheduleCTA from '../../components/ScheduleCTA.astro';
+import { absoluteUrl } from '../../lib/url';
+import { pad } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const segments = (await getCollection('segments')).sort((a, b) => a.data.order - b.data.order);
+  return segments.map((segment, index) => ({ params: { slug: segment.id }, props: { segment, index } }));
+}
+
+interface Props {
+  segment: CollectionEntry<'segments'>;
+  index: number;
+}
+const { segment, index } = Astro.props;
+const d = segment.data;
+const { Content } = await render(segment);
+const services = await getEntries(d.services);
+const serviceIds = new Set(services.map((s) => s.id));
+const advisers = (await getCollection('team', (p) => p.data.segments.some((s) => s.id === segment.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (
+  await getCollection('insights', (p) => (p.data.service ? serviceIds.has(p.data.service.id) : false) && (import.meta.env.DEV || !p.data.draft))
+)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Who we serve', url: absoluteUrl('/who-we-serve/', Astro.site) },
+  { name: d.title, url: absoluteUrl(`/who-we-serve/${segment.id}/`, Astro.site) },
+]);
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <article>
+    <header class="seg-header">
+      <div class="container grid hd-grid">
+        <div class="hd-meta">
+          <Breadcrumbs items={[{ label: 'Who we serve', href: '/who-we-serve/' }, { label: d.shortTitle }]} />
+          <p class="label label-accent">Clients {pad(index + 1)}</p>
+        </div>
+        <h1>{d.title}</h1>
+        <p class="lede hd-lede">{d.summary}</p>
+        <div class="hd-glyph" aria-hidden="true"><Glyph name={d.glyph} /></div>
+      </div>
+    </header>
+
+    <div class="container grid seg-body">
+      <section class="questions" aria-labelledby="questions-title">
+        <h2 id="questions-title" class="label label-accent">Questions we often hear</h2>
+        <ol>
+          {
+            d.questions.map((q, i) => (
+              <li>
+                <span class="q-num" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                <span class="q-text">“{q}”</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+      <div class="prose body-text">
+        <Content />
+      </div>
+    </div>
+
+    {
+      services.length > 0 && (
+        <section class="section container" aria-labelledby="services-title">
+          <SectionHead id="services-title" label="Services" title="What usually helps most" link={{ href: '/services/', label: 'All services' }} />
+          <ServiceList services={services} />
+        </section>
+      )
+    }
+
+    {
+      advisers.length > 0 && (
+        <section class="section container" aria-labelledby="advisers-title">
+          <SectionHead id="advisers-title" label="Advisers" title="Who you would work with" link={{ href: '/team/', label: 'Whole team' }} />
+          <div class="team-grid">
+            {advisers.map((person) => (
+              <AdviserCard person={person} variant={`seg-${segment.id}`} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section container" aria-labelledby="reading-title">
+          <SectionHead id="reading-title" label="Insights" title="Further reading" link={{ href: '/insights/', label: 'All insights' }} />
+          <div class="related-grid">
+            {posts.map((post, i) => (
+              <ArticleCard post={post} number={i + 1} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+  <ScheduleCTA />
+</BaseLayout>
+
+<style>
+  .seg-header {
+    padding-block: var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .hd-grid {
+    row-gap: var(--space-s);
+    align-items: start;
+  }
+  .hd-meta {
+    grid-column: 1 / span 3;
+    grid-row: 1 / span 3;
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding-top: 1rem;
+  }
+  h1 {
+    grid-column: 4 / span 7;
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .hd-lede {
+    grid-column: 4 / span 6;
+  }
+  .hd-glyph {
+    grid-column: 11 / span 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .seg-body {
+    row-gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .questions {
+    grid-column: 1 / span 5;
+    align-self: start;
+  }
+  .questions ol {
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .questions li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    padding-block: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .q-num {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-accent);
+    padding-top: 0.35rem;
+  }
+  .q-text {
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .body-text {
+    grid-column: 7 / span 6;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+  @media (max-width: 64rem) {
+    .hd-meta,
+    .hd-lede,
+    .questions,
+    .body-text {
+      grid-column: 1 / -1;
+    }
+    .hd-meta {
+      grid-row: auto;
+      padding-top: 0;
+    }
+    h1 {
+      grid-column: 1 / span 6;
+    }
+    .hd-glyph {
+      grid-column: 7 / span 2;
+      grid-row: 2;
+    }
+    .team-grid,
+    .related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    h1 {
+      grid-column: 1 / -1;
+    }
+    .hd-glyph {
+      grid-column: 1 / span 2;
+      grid-row: auto;
+    }
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

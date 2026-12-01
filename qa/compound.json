@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "/",
+    "/services/",
+    "/services/wealth-management/",
+    "/who-we-serve/",
+    "/who-we-serve/executives/",
+    "/approach/",
+    "/fees/",
+    "/calculator/",
+    "/team/",
+    "/team/margaret-calder/",
+    "/insights/",
+    "/insights/the-arithmetic-of-a-fee/",
+    "/about/",
+    "/contact/",
+    "/legal/disclosures/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/calculator/", "/fees/", "/team/margaret-calder/", "/insights/the-arithmetic-of-a-fee/", "/contact/"]
+}

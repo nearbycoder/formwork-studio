@@ -1,0 +1,35 @@
+# Flat-fee planning engagements, shown on the fees page. Prices in whole dollars.
+- id: foundational-plan
+  title: Foundational plan
+  price: 4500
+  unit: one-time
+  summary: A complete written plan in about six weeks, with an action list you can carry out yourself.
+  includes:
+    - Discovery meeting and cash-flow model
+    - Retirement, insurance, tax and estate review
+    - Plan presentation and written report
+    - Ninety days of follow-up questions
+  order: 1
+- id: ongoing-planning
+  title: Ongoing planning
+  price: 7200
+  unit: a year
+  summary: For households who manage their own investments but want an adviser on call — billed quarterly.
+  includes:
+    - Everything in the foundational plan
+    - Two review meetings a year
+    - Tax projection shared with your CPA
+    - Unlimited email and phone questions
+  order: 2
+- id: business-transition
+  title: Business transition plan
+  price: 12000
+  from: true
+  unit: one-time
+  summary: For owners two to three years from a sale or succession. Quoted after an initial review.
+  includes:
+    - After-tax proceeds model for each deal structure
+    - Owner retirement-plan and gifting strategies
+    - Coordination with your CPA and deal counsel
+    - Post-sale investment and spending plan
+  order: 3

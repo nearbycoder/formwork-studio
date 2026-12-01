@@ -1,0 +1,341 @@
+/* ==========================================================================
+   Compound — chart styles
+   Every chart in the template is generated as SVG at build time (or by the
+   calculator in the browser) and coloured here from the --chart-* tokens, so
+   charts follow the colour preset and dark mode automatically.
+   ========================================================================== */
+
+/* Line / area charts --------------------------------------------------------
+   .chart           outer box; reserves room for the axis labels
+   .chart-plot      the plot itself (aspect ratio set per chart)
+   .chart-svg       stretched SVG (preserveAspectRatio="none")
+   .tick-y/.tick-x  HTML axis labels positioned in percent                    */
+.chart {
+  --chart-aspect: 16 / 8;
+  --chart-label-w: 4.25rem;
+  position: relative;
+  padding-right: var(--chart-label-w);
+  padding-bottom: 2rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--chart-label);
+}
+.chart.labels-left {
+  padding-right: 0;
+  padding-left: var(--chart-label-w);
+}
+.chart-plot {
+  position: relative;
+  aspect-ratio: var(--chart-aspect);
+}
+.chart-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.chart-svg * {
+  vector-effect: non-scaling-stroke;
+}
+.chart-grid line,
+.chart-grid path {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  fill: none;
+}
+.chart-grid .baseline {
+  stroke: var(--chart-axis);
+}
+.chart-grid .marker-line {
+  stroke: var(--chart-axis);
+  stroke-dasharray: 2 4;
+}
+.chart-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart-line.is-strong {
+  stroke-width: 2.5;
+}
+.chart-line.is-dashed {
+  stroke-dasharray: 5 5;
+  stroke-width: 1.25;
+}
+.chart-line.is-faint {
+  stroke-width: 1.25;
+}
+.s1 {
+  stroke: var(--chart-1);
+}
+.s2 {
+  stroke: var(--chart-2);
+}
+.s3 {
+  stroke: var(--chart-3);
+}
+.s4 {
+  stroke: var(--chart-4);
+}
+.s5 {
+  stroke: var(--chart-5);
+}
+.fill-1 {
+  fill: var(--chart-1-fill);
+  stroke: none;
+}
+.fill-2 {
+  fill: var(--chart-2-fill);
+  stroke: none;
+}
+.swatch-1 {
+  --swatch: var(--chart-1);
+}
+.swatch-2 {
+  --swatch: var(--chart-2);
+}
+.swatch-3 {
+  --swatch: var(--chart-3);
+}
+.swatch-4 {
+  --swatch: var(--chart-4);
+}
+.swatch-5 {
+  --swatch: var(--chart-5);
+}
+
+.tick-y,
+.tick-x,
+.end-label,
+.chart-note {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.tick-y {
+  left: calc(100% + 0.6rem);
+  transform: translateY(-50%);
+}
+.labels-left .tick-y {
+  left: auto;
+  right: calc(100% + 0.6rem);
+  text-align: right;
+}
+.tick-x {
+  top: calc(100% + 0.6rem);
+  transform: translateX(-50%);
+}
+.tick-x.is-first {
+  transform: none;
+}
+.tick-x.is-last {
+  transform: translateX(-100%);
+}
+@media (max-width: 40rem) {
+  /* Fewer x-axis labels on phones. */
+  .tick-x.is-minor {
+    display: none;
+  }
+}
+.end-label {
+  left: calc(100% + 0.6rem);
+  transform: translateY(-50%);
+  color: var(--color-text);
+  font-weight: 500;
+}
+.end-label .end-name {
+  display: block;
+  color: var(--chart-label);
+  font-weight: 400;
+}
+.chart-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--chart-surface);
+  border: 2px solid var(--swatch, var(--chart-2));
+}
+.chart-dot.is-solid {
+  background: var(--swatch, var(--chart-2));
+}
+
+/* Legends --------------------------------------------------------------------- */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--color-text-soft);
+}
+.chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.chart-legend li::before {
+  content: '';
+  width: 1.4rem;
+  height: 0;
+  border-top: 2.5px solid var(--swatch, var(--chart-1));
+}
+.chart-legend li.is-dashed::before {
+  border-top-style: dashed;
+  border-top-width: 1.5px;
+}
+.chart-legend li.is-area::before {
+  height: 0.75rem;
+  width: 0.75rem;
+  border: 0;
+  background: var(--swatch, var(--chart-1));
+}
+
+/* Figure frame: "Fig. 2 — title" over a hairline, notes below ------------------ */
+.plate {
+  display: grid;
+  gap: var(--space-s);
+}
+.plate-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem var(--space-s);
+  padding-top: var(--space-2xs);
+  border-top: var(--hairline) solid var(--color-rule);
+}
+.plate-title {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-soft);
+}
+.plate-title b {
+  font-weight: 500;
+  color: var(--color-accent);
+}
+.plate-note {
+  font-size: var(--step--2);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  max-width: 72ch;
+}
+
+/* Draw-in: lines are revealed left to right (no text is ever faded). ------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .chart.draw .chart-lines {
+    animation: chart-reveal var(--duration-draw) var(--ease-in-out) 200ms both;
+  }
+  .chart.draw .chart-dot {
+    animation: chart-dot 500ms var(--ease-out) both;
+    animation-delay: calc(400ms + var(--i, 0) * 180ms);
+  }
+}
+@keyframes chart-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes chart-dot {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Horizontal bars (HTML) ----------------------------------------------------------- */
+.bars {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.32fr) 1fr auto;
+  align-items: center;
+  gap: 0.4rem var(--space-s);
+  font-size: var(--step--1);
+}
+.bar-label {
+  color: var(--color-text-soft);
+}
+.bar-track {
+  position: relative;
+  height: 0.9rem;
+  background: repeating-linear-gradient(90deg, var(--chart-grid) 0 1px, transparent 1px 10%);
+}
+.bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w, 0%);
+  background: var(--swatch, var(--chart-1));
+}
+.bar-value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 5.5ch;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bars.draw .bar-fill {
+    animation: bar-grow 1100ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+    transform-origin: 0 50%;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 30rem) {
+  .bar-row {
+    grid-template-columns: 1fr auto;
+  }
+  .bar-label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Donuts ------------------------------------------------------------------------- */
+.donut-svg path {
+  stroke: var(--chart-surface);
+  stroke-width: 2;
+}
+.slice-1 {
+  fill: var(--chart-1);
+}
+.slice-2 {
+  fill: var(--chart-2);
+}
+.slice-3 {
+  fill: var(--chart-3);
+}
+.slice-4 {
+  fill: var(--chart-4);
+}
+.slice-5 {
+  fill: var(--chart-5);
+}
+.slice-6 {
+  fill: var(--chart-grid);
+}

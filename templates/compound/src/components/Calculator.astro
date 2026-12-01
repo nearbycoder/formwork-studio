@@ -1,0 +1,441 @@
+---
+/**
+ * Compound-growth calculator — the template's signature tool.
+ *
+ *  - Labelled range inputs with live values (<output>) and aria-valuetext.
+ *  - A plain-language summary in an aria-live region, announced after changes.
+ *  - A chart and a results table rendered at build time from the defaults, so
+ *    the page is complete without JavaScript; the script below updates them.
+ *
+ * Defaults, ranges and steps live in site.config.ts → calculator. The maths is
+ * in src/lib/finance.ts and src/lib/calculator.ts.
+ */
+import { site } from '../site.config';
+import { projectGrowth, type GrowthInputs } from '../lib/finance';
+import { chartModel, gridMarkup, ticksMarkup, totals, summaryText, tableMarkup, ledgerValues, formatInput, formatRange, type CalculatorKey } from '../lib/calculator';
+import { BOX } from '../lib/charts';
+
+const cfg = site.calculator;
+const keys: CalculatorKey[] = ['initial', 'monthly', 'years', 'rate', 'fee', 'inflation'];
+const meta: Record<CalculatorKey, { label: string; hint: string }> = {
+  initial: { label: 'Starting balance', hint: 'What you have invested today.' },
+  monthly: { label: 'Monthly contribution', hint: 'Added at the end of every month.' },
+  years: { label: 'Years invested', hint: 'How long until you need the money.' },
+  rate: { label: 'Assumed annual return', hint: 'Before fees. Not a forecast — try several.' },
+  fee: { label: 'Annual fees', hint: 'Advisory fee plus fund expenses, as a percentage.' },
+  inflation: { label: 'Assumed inflation', hint: 'Used to show the result in today’s dollars.' },
+};
+const input = Object.fromEntries(keys.map((k) => [k, cfg[k].value])) as unknown as GrowthInputs;
+const rows = projectGrowth(input);
+const model = chartModel(rows);
+const t = totals(rows, cfg.withdrawalRate);
+const out = ledgerValues(input, t);
+const fill = (k: CalculatorKey) => `${(((cfg[k].value - cfg[k].min) / (cfg[k].max - cfg[k].min)) * 100).toFixed(2)}%`;
+---
+
+<div class="calculator" data-calculator data-withdrawal={cfg.withdrawalRate}>
+  <form class="calc-inputs" aria-labelledby="calc-title" data-calc-form>
+    <div class="calc-inputs-head">
+      <h2 id="calc-title" class="label label-accent">Your assumptions</h2>
+      <button class="reset" type="reset" disabled data-calc-control>Reset</button>
+    </div>
+    {
+      keys.map((k) => (
+        <div class="field">
+          <div class="field-head">
+            <label for={`calc-${k}`}>{meta[k].label}</label>
+            <output id={`calc-${k}-out`} for={`calc-${k}`} data-display={k}>
+              {formatInput(k, cfg[k].value)}
+            </output>
+          </div>
+          <input
+            id={`calc-${k}`}
+            name={k}
+            type="range"
+            min={cfg[k].min}
+            max={cfg[k].max}
+            step={cfg[k].step}
+            value={cfg[k].value}
+            aria-valuetext={formatInput(k, cfg[k].value)}
+            aria-describedby={`calc-${k}-hint`}
+            style={`--fill: ${fill(k)}`}
+            disabled
+            data-calc-control
+          />
+          <p class="hint" id={`calc-${k}-hint`}>
+            <span>{meta[k].hint}</span>
+            <span class="range mono" aria-hidden="true">
+              {formatRange(k, cfg[k].min, cfg[k].max)}
+            </span>
+          </p>
+        </div>
+      ))
+    }
+    <noscript>
+      <p class="noscript">Turn on JavaScript to change these assumptions. The results shown use the default assumptions above.</p>
+    </noscript>
+  </form>
+
+  <div class="calc-results">
+    <div class="result-head">
+      <p class="label">Hypothetical balance after <span data-out="years">{out.years}</span> years</p>
+      <p class="result-total" data-out="balance">{out.balance}</p>
+    </div>
+    <p class="result-summary" aria-live="polite" data-summary>{summaryText(input, t)}</p>
+
+    <dl class="ledger result-ledger">
+      <div>
+        <dt>You pay in</dt>
+        <dd data-out="paidIn">{out.paidIn}</dd>
+      </div>
+      <div>
+        <dt>Growth after fees</dt>
+        <dd data-out="growth">{out.growth}</dd>
+      </div>
+      <div>
+        <dt>Fees paid</dt>
+        <dd data-out="fees">{out.fees}</dd>
+      </div>
+      <div>
+        <dt>Without any fees</dt>
+        <dd data-out="withoutFees">{out.withoutFees}</dd>
+      </div>
+      <div class="total">
+        <dt>In today’s dollars</dt>
+        <dd data-out="real">{out.real}</dd>
+      </div>
+      <div>
+        <dt>Illustrative income at {cfg.withdrawalRate}% a year, in today’s dollars</dt>
+        <dd data-out="income">{out.income}</dd>
+      </div>
+    </dl>
+
+    <figure class="calc-figure">
+      <div class="chart calc-chart" role="img" aria-label="Chart of the hypothetical balance, contributions and the balance without fees, year by year. The same figures are in the table below.">
+        <div class="chart-plot">
+          <svg class="chart-svg" viewBox={`0 0 ${BOX} ${BOX}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g class="chart-grid" data-chart-grid set:html={gridMarkup(model)} />
+            <g class="chart-lines">
+              <path class="fill-1" d={model.paths.contribArea} data-path="contribArea"></path>
+              <path class="fill-2" d={model.paths.growthArea} data-path="growthArea"></path>
+              <path class="chart-line s1" d={model.paths.contrib} data-path="contrib"></path>
+              <path class="chart-line s3 is-dashed" d={model.paths.noFee} data-path="noFee"></path>
+              <path class="chart-line s2 is-strong" d={model.paths.balance} data-path="balance"></path>
+            </g>
+          </svg>
+          <div class="chart-ticks" data-chart-ticks set:html={ticksMarkup(model)} />
+        </div>
+      </div>
+      <figcaption>
+        <ul class="chart-legend">
+          <li class="swatch-1 is-area">Paid in</li>
+          <li class="swatch-2 is-area">Growth after fees</li>
+          <li class="swatch-3 is-dashed">Balance without fees</li>
+        </ul>
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+<section class="calc-table" aria-labelledby="calc-table-title">
+  <div class="table-head">
+    <h2 id="calc-table-title" class="label label-accent">Year by year</h2>
+    <p class="disclaimer">Every five years, plus year one and the final year. Figures are hypothetical.</p>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <caption class="visually-hidden">Hypothetical balance by year for the assumptions above</caption>
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col" class="num">Paid in</th>
+          <th scope="col" class="num hide-small">Growth after fees</th>
+          <th scope="col" class="num hide-small">Fees paid</th>
+          <th scope="col" class="num">Balance</th>
+          <th scope="col" class="num">Today’s dollars</th>
+        </tr>
+      </thead>
+      <tbody data-calc-table set:html={tableMarkup(rows)} />
+    </table>
+  </div>
+</section>
+
+<script>
+  import { projectGrowth, type GrowthInputs } from '../lib/finance';
+  import { chartModel, gridMarkup, ticksMarkup, totals, summaryText, tableMarkup, ledgerValues, formatInput, type CalculatorKey } from '../lib/calculator';
+
+  document.querySelectorAll<HTMLElement>('[data-calculator]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-calc-form]')!;
+    const ranges = [...form.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+    const withdrawal = Number(root.dataset.withdrawal ?? 4);
+    const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+    const table = document.querySelector<HTMLElement>('[data-calc-table]');
+    const grid = root.querySelector<SVGGElement>('[data-chart-grid]')!;
+    const ticks = root.querySelector<HTMLElement>('[data-chart-ticks]')!;
+    let announce: number | undefined;
+
+    // The controls start disabled so the page makes sense without JavaScript.
+    form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('[data-calc-control]').forEach((el) => (el.disabled = false));
+
+    const read = (): GrowthInputs =>
+      Object.fromEntries(ranges.map((r) => [r.name, Number(r.value)])) as unknown as GrowthInputs;
+
+    function update(announceNow = false) {
+      const input = read();
+      for (const r of ranges) {
+        const text = formatInput(r.name as CalculatorKey, Number(r.value));
+        r.setAttribute('aria-valuetext', text);
+        const min = Number(r.min);
+        const max = Number(r.max);
+        r.style.setProperty('--fill', `${(((Number(r.value) - min) / (max - min)) * 100).toFixed(2)}%`);
+        const display = form.querySelector<HTMLOutputElement>(`[data-display="${r.name}"]`);
+        if (display) display.value = text;
+      }
+      const rows = projectGrowth(input);
+      const t = totals(rows, withdrawal);
+      const values = ledgerValues(input, t);
+      root.querySelectorAll<HTMLElement>('[data-out]').forEach((el) => {
+        const key = el.dataset.out!;
+        if (key in values) el.textContent = values[key];
+      });
+      const model = chartModel(rows);
+      for (const [key, d] of Object.entries(model.paths)) root.querySelector(`[data-path="${key}"]`)?.setAttribute('d', d);
+      grid.innerHTML = gridMarkup(model);
+      ticks.innerHTML = ticksMarkup(model);
+      if (table) table.innerHTML = tableMarkup(rows);
+      // Announce the summary once the visitor pauses, not on every step of a slider.
+      window.clearTimeout(announce);
+      const text = summaryText(input, t);
+      if (announceNow) summary.textContent = text;
+      else announce = window.setTimeout(() => (summary.textContent = text), 700);
+    }
+
+    form.addEventListener('input', () => update());
+    form.addEventListener('reset', () => window.setTimeout(() => update(true)));
+    form.addEventListener('submit', (event) => event.preventDefault());
+  });
+</script>
+
+<style>
+  .calculator {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    border: var(--hairline) solid var(--color-rule);
+    background: var(--color-bg-raised);
+  }
+  .calc-inputs {
+    display: grid;
+    align-content: start;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-right: var(--hairline) solid var(--color-rule);
+  }
+  .calc-inputs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: var(--space-2xs);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .reset {
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-graphic);
+    text-underline-offset: 0.3em;
+    color: var(--color-text-soft);
+    cursor: pointer;
+  }
+  .reset:hover {
+    color: var(--color-text);
+  }
+  .reset[disabled] {
+    visibility: hidden;
+  }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+  label {
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  output {
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .hint {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--step--2);
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+  .hint .range {
+    white-space: nowrap;
+  }
+
+  /* Range inputs: a hairline track filled in brass, with a square thumb. */
+  input[type='range'] {
+    --fill: 50%;
+    width: 100%;
+    height: 2rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type='range']:disabled {
+    cursor: default;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-accent-graphic) var(--fill), var(--color-border) var(--fill));
+  }
+  input[type='range']::-moz-range-track {
+    height: 3px;
+    background: var(--color-border);
+  }
+  input[type='range']::-moz-range-progress {
+    height: 3px;
+    background: var(--color-accent-graphic);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8.5px;
+    border: 2px solid var(--color-bg-raised);
+    border-radius: 0;
+    background: var(--color-button);
+    box-shadow: 0 0 0 1px var(--color-button);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-bg-raised);
+    border-radius: 0;
+    background: var(--color-button);
+    box-shadow: 0 0 0 1px var(--color-button);
+  }
+  input[type='range']:not(:disabled):hover::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  input[type='range']:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .noscript {
+    padding: var(--space-xs) var(--space-s);
+    border: var(--hairline) dashed var(--color-border);
+    font-size: var(--step--1);
+  }
+
+  .calc-results {
+    display: grid;
+    align-content: start;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    min-width: 0;
+  }
+  .result-head {
+    display: grid;
+    gap: 0.4rem;
+    padding-bottom: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .result-total {
+    font-size: var(--step-6);
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .result-summary {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+    max-width: 62ch;
+  }
+  .result-ledger {
+    font-size: var(--step--1);
+  }
+  .result-ledger dd {
+    font-size: var(--step--1);
+  }
+  .calc-figure {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .calc-chart {
+    --chart-aspect: 16 / 8;
+  }
+  .calc-table {
+    margin-top: var(--space-xl);
+  }
+  .table-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-m);
+    margin-bottom: var(--space-xs);
+  }
+  .calc-table :global(td.strong) {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  .calc-table :global(tbody th) {
+    white-space: nowrap;
+  }
+  @media (max-width: 64rem) {
+    .calculator {
+      grid-template-columns: 1fr;
+    }
+    .calc-inputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-l);
+      border-right: 0;
+      border-bottom: var(--hairline) solid var(--color-rule);
+    }
+    .calc-inputs-head,
+    .noscript {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 40rem) {
+    .calc-inputs {
+      grid-template-columns: 1fr;
+      padding: var(--space-m) var(--space-s);
+    }
+    .calc-results {
+      padding: var(--space-m) var(--space-s);
+    }
+    .calc-chart {
+      --chart-aspect: 4 / 3.4;
+    }
+    .hint .range {
+      display: none;
+    }
+    .calc-table :global(.hide-small) {
+      display: none;
+    }
+  }
+</style>

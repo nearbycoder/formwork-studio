@@ -1,0 +1,358 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Glyph from '../../components/Glyph.astro';
+import AdviserCard from '../../components/AdviserCard.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import ScheduleCTA from '../../components/ScheduleCTA.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { pad } from '../../lib/format';
+import { breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return services.map((service, index) => ({
+    params: { slug: service.id },
+    props: { service, index, next: services[(index + 1) % services.length] },
+  }));
+}
+
+interface Props {
+  service: CollectionEntry<'services'>;
+  index: number;
+  next: CollectionEntry<'services'>;
+}
+const { service, index, next } = Astro.props;
+const d = service.data;
+const { Content } = await render(service);
+
+const advisers = (await getCollection('team', (p) => p.data.services.some((s) => s.id === service.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const segments = (await getCollection('segments', (s) => s.data.services.some((ref) => ref.id === service.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (await getCollection('insights', (p) => p.data.service?.id === service.id && (import.meta.env.DEV || !p.data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const pageUrl = absoluteUrl(`/services/${service.id}/`, Astro.site);
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Services', url: absoluteUrl('/services/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+  ...(d.faqs.length ? [faqSchema(d.faqs)] : []),
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <article>
+    <header class="service-header">
+      <div class="container grid sh-grid">
+        <div class="sh-meta">
+          <Breadcrumbs items={[{ label: 'Services', href: '/services/' }, { label: d.title }]} />
+          <p class="label label-accent">Service {pad(index + 1)}</p>
+        </div>
+        <h1>{d.title}</h1>
+        <p class="lede sh-lede">{d.summary}</p>
+        <div class="sh-glyph" aria-hidden="true"><Glyph name={d.glyph} /></div>
+        {d.engagement && <p class="sh-engagement label">{d.engagement}</p>}
+      </div>
+    </header>
+
+    <div class="container grid service-body">
+      <div class="prose body-text">
+        <Content />
+      </div>
+      {
+        d.includes.length > 0 && (
+          <aside class="includes" aria-labelledby="includes-title">
+            <h2 id="includes-title" class="label label-accent">
+              What’s included
+            </h2>
+            <ol>
+              {d.includes.map((item, i) => (
+                <li>
+                  <span class="inc-num" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ol>
+            <a class="link-arrow" href={url('/fees/')}>
+              How we charge <Icon name="arrow" />
+            </a>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      segments.length > 0 && (
+        <section class="section container" aria-labelledby="for-title">
+          <SectionHead id="for-title" label="Often chosen by" title="Who this service is for" />
+          <ul class="for-list">
+            {segments.map((seg) => (
+              <li>
+                <a href={url(`/who-we-serve/${seg.id}/`)}>
+                  <span class="for-glyph" aria-hidden="true">
+                    <Glyph name={seg.data.glyph} />
+                  </span>
+                  <span class="for-name">{seg.data.title}</span>
+                  <Icon name="arrow" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      d.faqs.length > 0 && (
+        <section class="section container" aria-labelledby="faq-title">
+          <SectionHead id="faq-title" label="Questions" title="Common questions" />
+          <div class="grid faq-grid">
+            <div class="faq-col">
+              <FaqList faqs={d.faqs} />
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      advisers.length > 0 && (
+        <section class="section container" aria-labelledby="team-title">
+          <SectionHead id="team-title" label="Advisers" title="Who leads this work" link={{ href: '/team/', label: 'Whole team' }} />
+          <div class="team-grid">
+            {advisers.slice(0, 4).map((person) => (
+              <AdviserCard person={person} variant={`svc-${service.id}`} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section container" aria-labelledby="related-title">
+          <SectionHead id="related-title" label="Insights" title="Further reading" link={{ href: '/insights/', label: 'All insights' }} />
+          <div class="related-grid">
+            {posts.slice(0, 3).map((post, i) => (
+              <ArticleCard post={post} number={i + 1} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <nav class="container next-service" aria-label="Next service">
+      <a href={url(`/services/${next.id}/`)}>
+        <span class="label">Next service</span>
+        <span class="next-title">{next.data.title}</span>
+        <Icon name="arrow" size="28" />
+      </a>
+    </nav>
+  </article>
+
+  <ScheduleCTA />
+</BaseLayout>
+
+<style>
+  .service-header {
+    padding-block: var(--space-xl) var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .sh-grid {
+    row-gap: var(--space-s);
+    align-items: start;
+  }
+  .sh-meta {
+    grid-column: 1 / span 3;
+    grid-row: 1 / span 3;
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding-top: 1rem;
+  }
+  h1 {
+    grid-column: 4 / span 7;
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  .sh-lede {
+    grid-column: 4 / span 6;
+  }
+  .sh-glyph {
+    grid-column: 11 / span 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .sh-engagement {
+    grid-column: 4 / span 9;
+    margin-top: var(--space-s);
+    padding-top: var(--space-xs);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    color: var(--color-text-soft);
+  }
+  .service-body {
+    row-gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .body-text {
+    grid-column: 4 / span 5;
+  }
+  .includes {
+    grid-column: 10 / span 3;
+    align-self: start;
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-s);
+    padding-top: var(--space-xs);
+    border-top: var(--rule-strong) solid var(--color-accent-graphic);
+  }
+  .includes ol {
+    list-style: none;
+    padding: 0;
+    font-size: var(--step--1);
+  }
+  .includes li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    padding-block: 0.6rem;
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    line-height: 1.45;
+  }
+  .inc-num {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-accent);
+    padding-top: 0.15rem;
+  }
+  .for-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 0 var(--grid-gap);
+    padding: 0;
+    list-style: none;
+  }
+  .for-list a {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    text-decoration: none;
+    font-size: var(--step-1);
+  }
+  .for-list a:hover {
+    color: var(--color-text);
+    background: var(--color-bg-raised);
+  }
+  .for-list a :global(.icon-arrow) {
+    color: var(--color-accent-graphic);
+  }
+  .faq-col {
+    grid-column: 4 / span 9;
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+  .next-service a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: var(--space-m);
+    padding-block: var(--space-l);
+    border-top: var(--hairline) solid var(--color-rule);
+    border-bottom: var(--hairline) solid var(--color-rule);
+    text-decoration: none;
+  }
+  .next-title {
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .next-service a:hover {
+    color: var(--color-text);
+  }
+  .next-service a:hover .next-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .next-service :global(svg) {
+    align-self: center;
+    color: var(--color-accent-graphic);
+  }
+  @media (max-width: 64rem) {
+    .sh-meta,
+    h1,
+    .sh-lede,
+    .sh-engagement,
+    .body-text,
+    .includes,
+    .faq-col {
+      grid-column: 1 / -1;
+    }
+    .sh-meta {
+      grid-row: auto;
+      padding-top: 0;
+    }
+    h1 {
+      grid-column: 1 / span 6;
+    }
+    .sh-glyph {
+      grid-column: 7 / span 2;
+      grid-row: 2;
+    }
+    .includes {
+      position: static;
+    }
+    .team-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    h1 {
+      grid-column: 1 / -1;
+    }
+    .sh-glyph {
+      grid-column: 1 / span 2;
+      grid-row: auto;
+    }
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+    .next-service a {
+      grid-template-columns: 1fr auto;
+    }
+    .next-service .label {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

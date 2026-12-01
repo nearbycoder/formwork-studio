@@ -1,0 +1,32 @@
+# Illustrative model allocations, drawn as donut charts on the approach page.
+# Slices are percentages and must add up to 100.
+- id: preservation
+  order: 1
+  name: Preservation
+  summary: For income needs in the next few years and a low tolerance for decline.
+  slices:
+    - { label: U.S. stocks, value: 18 }
+    - { label: International stocks, value: 10 }
+    - { label: Bonds, value: 60 }
+    - { label: Real assets, value: 4 }
+    - { label: Cash, value: 8 }
+- id: balanced
+  order: 2
+  name: Balanced
+  summary: For long-term growth with a meaningful cushion against market declines.
+  slices:
+    - { label: U.S. stocks, value: 36 }
+    - { label: International stocks, value: 20 }
+    - { label: Bonds, value: 36 }
+    - { label: Real assets, value: 5 }
+    - { label: Cash, value: 3 }
+- id: growth
+  order: 3
+  name: Growth
+  summary: For long horizons, steady income from elsewhere and patience in downturns.
+  slices:
+    - { label: U.S. stocks, value: 50 }
+    - { label: International stocks, value: 28 }
+    - { label: Bonds, value: 15 }
+    - { label: Real assets, value: 5 }
+    - { label: Cash, value: 2 }

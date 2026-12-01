@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Compound — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --chart-*,
+   --font-*, --step-*, --space-*), so re-theming the site — charts included —
+   is a matter of editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode (default)
+   3. Dark mode         "after hours" — [data-theme="dark"] overrides
+   4. Colour presets    [data-preset="navy" | "graphite"] overrides
+   5. Type, space, grid, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --ivory-50: #fbf9f3;
+  --ivory-100: #f6f2e8;
+  --ivory-200: #ede7d8;
+  --ivory-300: #ddd5c2;
+  --ivory-400: #c9bfa8;
+
+  /* Brass — the accent shared by every preset */
+  --brass-700: #7a5a1f;
+  --brass-600: #94712f;
+  --brass-500: #b08a44;
+  --brass-400: #cdaa63;
+  --brass-300: #d9bd80;
+  --brass-200: #e8d6ad;
+  --brass-100: #f1e6cc;
+
+  /* Forest (default preset) */
+  --forest-ink: #0f1d17;
+  --forest-ink-soft: #2f3f37;
+  --forest-ink-muted: #4f5e55;
+  --forest-950: #0b2a1f;
+  --forest-800: #12382a;
+  --forest-700: #1a4a38;
+  --forest-600: #24604a;
+  --forest-400: #5f8f78;
+  --forest-300: #8db8a2;
+  --forest-200: #b9c9bf;
+  --forest-100: #dce7df;
+  --forest-night-950: #070d0b;
+  --forest-night-900: #0b1310;
+  --forest-night-800: #111c17;
+  --forest-night-panel: #10241b;
+  --forest-night-600: #2a3a32;
+  --forest-night-500: #5e6a63;
+
+  /* Navy */
+  --navy-ink: #0e1626;
+  --navy-ink-soft: #2c3647;
+  --navy-ink-muted: #4b5566;
+  --navy-950: #0a1a33;
+  --navy-800: #13294f;
+  --navy-700: #1c3766;
+  --navy-600: #2a4c84;
+  --navy-400: #6380ad;
+  --navy-300: #9db3d6;
+  --navy-200: #b6c2d6;
+  --navy-100: #dde4ef;
+  --navy-night-950: #06090f;
+  --navy-night-900: #0a0f18;
+  --navy-night-800: #111827;
+  --navy-night-panel: #101a2b;
+  --navy-night-600: #26314a;
+  --navy-night-500: #5d6880;
+
+  /* Graphite */
+  --graphite-ink: #151719;
+  --graphite-ink-soft: #33373b;
+  --graphite-ink-muted: #55595c;
+  --graphite-950: #141618;
+  --graphite-800: #23272b;
+  --graphite-700: #31363b;
+  --graphite-600: #4a5157;
+  --graphite-400: #7d858b;
+  --graphite-300: #b4b8bb;
+  --graphite-200: #c0c3c4;
+  --graphite-100: #e2e2df;
+  --graphite-night-950: #08090a;
+  --graphite-night-900: #0d0e10;
+  --graphite-night-800: #151719;
+  --graphite-night-panel: #17191c;
+  --graphite-night-600: #2c2f33;
+  --graphite-night-500: #63676b;
+
+  /* Night neutrals (dark mode text) */
+  --night-100: #ece6d6;
+  --night-200: #cfc8b6;
+  --night-300: #a3a797;
+
+  /* 2. Semantic tokens (light) --------------------------------------------- */
+  --color-bg: var(--ivory-100);
+  --color-bg-sunken: var(--ivory-200);
+  --color-bg-raised: var(--ivory-50);
+  --color-text: var(--forest-ink);
+  --color-text-soft: var(--forest-ink-soft);
+  --color-text-muted: var(--forest-ink-muted);
+  /** Strong hairlines (structural rules). */
+  --color-rule: var(--forest-ink);
+  /** Soft hairlines (dividers, grid lines). Decorative only. */
+  --color-rule-soft: var(--ivory-300);
+  /** Form-control borders (≥ 3:1 against the page). */
+  --color-border: #8a877a;
+
+  /** Brand surface: buttons, the calculator panel, CTA bands. */
+  --color-brand: var(--forest-800);
+  --color-brand-hover: var(--forest-950);
+  --color-on-brand: var(--ivory-100);
+  --color-on-brand-soft: var(--forest-200);
+  --color-on-brand-accent: var(--brass-300);
+  --color-on-brand-rule: color-mix(in srgb, var(--ivory-100) 22%, transparent);
+  /** Brand colour used as text/links on the page background. */
+  --color-brand-text: var(--forest-700);
+
+  /** Brass. `--color-accent` is safe for small text; `-graphic` for rules and marks. */
+  --color-accent: var(--brass-700);
+  --color-accent-graphic: var(--brass-600);
+  --color-accent-soft: var(--brass-100);
+
+  --color-button: var(--color-brand);
+  --color-button-hover: var(--color-brand-hover);
+  --color-on-button: var(--color-on-brand);
+
+  --color-focus: var(--forest-600);
+  --color-selection: var(--brass-200);
+  --color-ok: #1f5f3a;
+  --color-error: #9b2c1f;
+
+  /* Charts — every generated chart is coloured from these */
+  --chart-1: var(--forest-600);
+  --chart-1-fill: color-mix(in srgb, var(--forest-600) 13%, transparent);
+  --chart-2: var(--brass-600);
+  --chart-2-fill: color-mix(in srgb, var(--brass-500) 18%, transparent);
+  --chart-3: #6f7f76;
+  --chart-4: var(--forest-ink);
+  --chart-5: var(--forest-300);
+  --chart-grid: var(--ivory-300);
+  --chart-axis: var(--forest-ink-muted);
+  --chart-label: var(--forest-ink-muted);
+  --chart-surface: var(--ivory-100);
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-sans: var(--font-hanken), 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --step--2: clamp(0.72rem, 0.7rem + 0.09vw, 0.78rem);
+  --step--1: clamp(0.85rem, 0.82rem + 0.13vw, 0.94rem);
+  --step-0: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --step-1: clamp(1.15rem, 1.08rem + 0.33vw, 1.375rem);
+  --step-2: clamp(1.35rem, 1.22rem + 0.56vw, 1.75rem);
+  --step-3: clamp(1.6rem, 1.37rem + 0.98vw, 2.3rem);
+  --step-4: clamp(1.95rem, 1.55rem + 1.7vw, 3.15rem);
+  --step-5: clamp(2.35rem, 1.7rem + 2.8vw, 4.3rem);
+  --step-6: clamp(2.7rem, 1.75rem + 4.1vw, 5.6rem);
+  --step-7: clamp(3rem, 1.6rem + 6vw, 7.25rem);
+
+  --leading-tight: 1;
+  --leading-snug: 1.15;
+  --leading-normal: 1.6;
+  --tracking-display: -0.035em;
+  --tracking-label: 0.08em;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.23rem + 0.07vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.47rem + 0.15vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.22vw, 0.9rem);
+  --space-s: clamp(1rem, 0.93rem + 0.3vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.44vw, 1.8rem);
+  --space-l: clamp(2rem, 1.87rem + 0.59vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.89vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.2vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.8rem + 5.2vw, 8.5rem);
+
+  /* Grid — a strict 12-column grid (8 on tablets, 4 on phones) -------------- */
+  --container: 85rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+  --grid-gap: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+  --measure: 66ch;
+  --hairline: 1px;
+  --rule-strong: 2px;
+  --radius: 0px;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 160ms;
+  --duration: 320ms;
+  --duration-draw: 1800ms;
+}
+
+/* 3. Dark mode — "after hours" ------------------------------------------------ */
+:root[data-theme='dark'] {
+  --color-bg: var(--forest-night-900);
+  --color-bg-sunken: var(--forest-night-950);
+  --color-bg-raised: var(--forest-night-800);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: var(--night-300);
+  --color-rule: color-mix(in srgb, var(--night-100) 62%, transparent);
+  --color-rule-soft: var(--forest-night-600);
+  --color-border: var(--forest-night-500);
+
+  --color-brand: var(--forest-night-panel);
+  --color-brand-hover: var(--forest-night-800);
+  --color-on-brand: var(--night-100);
+  --color-on-brand-soft: var(--night-300);
+  --color-on-brand-accent: var(--brass-400);
+  --color-on-brand-rule: color-mix(in srgb, var(--night-100) 16%, transparent);
+  --color-brand-text: var(--forest-300);
+
+  --color-accent: var(--brass-400);
+  --color-accent-graphic: var(--brass-400);
+  --color-accent-soft: #2a2414;
+
+  /* After hours, the primary buttons turn brass. */
+  --color-button: var(--brass-400);
+  --color-button-hover: var(--brass-300);
+  --color-on-button: var(--forest-night-900);
+
+  --color-focus: var(--brass-300);
+  --color-selection: #3b3420;
+  --color-ok: #8fd3a8;
+  --color-error: #e08a7a;
+
+  --chart-1: var(--forest-300);
+  --chart-1-fill: color-mix(in srgb, var(--forest-300) 14%, transparent);
+  --chart-2: var(--brass-400);
+  --chart-2-fill: color-mix(in srgb, var(--brass-400) 16%, transparent);
+  --chart-3: #7d8a83;
+  --chart-4: var(--night-100);
+  --chart-5: var(--forest-400);
+  --chart-grid: var(--forest-night-600);
+  --chart-axis: var(--night-300);
+  --chart-label: var(--night-300);
+  --chart-surface: var(--forest-night-900);
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ------------------------------------------------------------ */
+:root[data-preset='navy'] {
+  --color-text: var(--navy-ink);
+  --color-text-soft: var(--navy-ink-soft);
+  --color-text-muted: var(--navy-ink-muted);
+  --color-rule: var(--navy-ink);
+  --color-brand: var(--navy-800);
+  --color-brand-hover: var(--navy-950);
+  --color-on-brand-soft: var(--navy-200);
+  --color-brand-text: var(--navy-700);
+  --color-focus: var(--navy-600);
+  --chart-1: var(--navy-600);
+  --chart-1-fill: color-mix(in srgb, var(--navy-600) 12%, transparent);
+  --chart-3: #6c7688;
+  --chart-4: var(--navy-ink);
+  --chart-5: var(--navy-300);
+  --chart-axis: var(--navy-ink-muted);
+  --chart-label: var(--navy-ink-muted);
+}
+:root[data-preset='navy'][data-theme='dark'] {
+  --color-bg: var(--navy-night-900);
+  --color-bg-sunken: var(--navy-night-950);
+  --color-bg-raised: var(--navy-night-800);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: #9fa3ad;
+  --color-rule: color-mix(in srgb, var(--night-100) 62%, transparent);
+  --color-rule-soft: var(--navy-night-600);
+  --color-border: var(--navy-night-500);
+  --color-brand: var(--navy-night-panel);
+  --color-brand-hover: var(--navy-night-800);
+  --color-on-brand-soft: #9fa3ad;
+  --color-brand-text: var(--navy-300);
+  --color-focus: var(--brass-300);
+  --chart-1: var(--navy-300);
+  --chart-1-fill: color-mix(in srgb, var(--navy-300) 14%, transparent);
+  --chart-3: #7c8496;
+  --chart-4: var(--night-100);
+  --chart-5: var(--navy-400);
+  --chart-grid: var(--navy-night-600);
+  --chart-axis: #9fa3ad;
+  --chart-label: #9fa3ad;
+  --chart-surface: var(--navy-night-900);
+  --color-button-hover: var(--brass-300);
+  --color-on-button: var(--navy-night-900);
+}
+
+:root[data-preset='graphite'] {
+  --color-text: var(--graphite-ink);
+  --color-text-soft: var(--graphite-ink-soft);
+  --color-text-muted: var(--graphite-ink-muted);
+  --color-rule: var(--graphite-ink);
+  --color-brand: var(--graphite-800);
+  --color-brand-hover: var(--graphite-950);
+  --color-on-brand-soft: var(--graphite-200);
+  --color-brand-text: var(--graphite-700);
+  --color-focus: var(--graphite-600);
+  --chart-1: var(--graphite-600);
+  --chart-1-fill: color-mix(in srgb, var(--graphite-600) 12%, transparent);
+  --chart-3: #85898c;
+  --chart-4: var(--graphite-ink);
+  --chart-5: var(--graphite-300);
+  --chart-axis: var(--graphite-ink-muted);
+  --chart-label: var(--graphite-ink-muted);
+}
+:root[data-preset='graphite'][data-theme='dark'] {
+  --color-bg: var(--graphite-night-900);
+  --color-bg-sunken: var(--graphite-night-950);
+  --color-bg-raised: var(--graphite-night-800);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: #a5a6a3;
+  --color-rule: color-mix(in srgb, var(--night-100) 62%, transparent);
+  --color-rule-soft: var(--graphite-night-600);
+  --color-border: var(--graphite-night-500);
+  --color-brand: var(--graphite-night-panel);
+  --color-brand-hover: var(--graphite-night-800);
+  --color-on-brand-soft: #a5a6a3;
+  --color-brand-text: var(--graphite-300);
+  --color-focus: var(--brass-300);
+  --chart-1: var(--graphite-300);
+  --chart-1-fill: color-mix(in srgb, var(--graphite-300) 12%, transparent);
+  --chart-3: #85898c;
+  --chart-4: var(--night-100);
+  --chart-5: var(--graphite-400);
+  --chart-grid: var(--graphite-night-600);
+  --chart-axis: #a5a6a3;
+  --chart-label: #a5a6a3;
+  --chart-surface: var(--graphite-night-900);
+  --color-on-button: var(--graphite-night-900);
+}

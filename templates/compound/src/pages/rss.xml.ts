@@ -1,0 +1,31 @@
+import rss from '@astrojs/rss';
+import type { APIRoute } from 'astro';
+import { getCollection, getEntry } from 'astro:content';
+import { site as config } from '../site.config';
+import { url } from '../lib/url';
+
+export const GET: APIRoute = async ({ site }) => {
+  const posts = (await getCollection('insights', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  const items = await Promise.all(
+    posts.map(async (post) => {
+      const author = await getEntry(post.data.author);
+      return {
+        title: post.data.title,
+        description: post.data.description,
+        pubDate: post.data.date,
+        link: url(`/insights/${post.id}/`),
+        author: author ? `${author.data.email} (${author.data.name})` : undefined,
+        categories: post.data.tags,
+      };
+    }),
+  );
+  return rss({
+    title: `${config.name} — Insights`,
+    description: config.description,
+    site: site ?? 'https://example.com',
+    items,
+    customData: `<language>${config.lang}</language>`,
+  });
+};

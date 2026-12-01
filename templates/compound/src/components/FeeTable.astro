@@ -1,0 +1,66 @@
+---
+/**
+ * The tiered fee schedule from site.config.ts → fees.tiers, as a table.
+ */
+import { site } from '../site.config';
+import { money, moneyCompact, percent } from '../lib/format';
+
+interface Props {
+  caption?: string;
+  /** Show the caption visibly (otherwise it is for screen readers only). */
+  showCaption?: boolean;
+}
+const { caption = 'Annual wealth-management fee by portfolio value', showCaption = false } = Astro.props;
+const tiers = site.fees.tiers;
+const bands = tiers.map((tier, i) => {
+  const from = i === 0 ? 0 : (tiers[i - 1].upTo ?? 0);
+  return { from, to: tier.upTo, rate: tier.rate };
+});
+const describe = (b: (typeof bands)[number], i: number) =>
+  b.to === null ? `Above ${money(b.from)}` : i === 0 ? `First ${money(b.to)}` : `Next ${money(b.to - b.from)}`;
+const range = (b: (typeof bands)[number]) => (b.to === null ? `${moneyCompact(b.from)} and up` : `${moneyCompact(b.from)}–${moneyCompact(b.to)}`);
+---
+
+<div class="table-scroll">
+  <table class="data-table fee-table">
+    <caption class:list={[{ 'visually-hidden': !showCaption }, 'label']}>{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Assets</th>
+        <th scope="col" class="range-col">Band</th>
+        <th scope="col" class="num">Annual rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        bands.map((b, i) => (
+          <tr>
+            <th scope="row">{describe(b, i)}</th>
+            <td class="range-col mono">{range(b)}</td>
+            <td class="num rate">{percent(b.rate)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .fee-table tbody th {
+    font-size: var(--step-0);
+  }
+  .range-col {
+    color: var(--color-text-muted);
+    font-size: var(--step--2);
+  }
+  .rate {
+    font-size: var(--step-1);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+  @media (max-width: 30rem) {
+    .range-col {
+      display: none;
+    }
+  }
+</style>

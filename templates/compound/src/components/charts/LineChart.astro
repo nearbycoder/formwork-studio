@@ -1,0 +1,257 @@
+---
+/**
+ * Build-time line chart. The plot is an SVG stretched to the container; axis
+ * labels, end labels and dots are HTML so they stay crisp and legible at any
+ * size. Colours come from the --chart-* tokens (tone 1–5).
+ *
+ * The chart is announced as a single image (`label`); put the figures in a
+ * caption, ledger or table next to it for screen-reader users.
+ */
+import { BOX, niceScale, toPoints, smoothPath, linePath, areaPath, pctX, pctY } from '../../lib/charts';
+
+export interface LineSeries {
+  name: string;
+  values: number[];
+  tone?: 1 | 2 | 3 | 4 | 5;
+  style?: 'strong' | 'normal' | 'faint' | 'dashed';
+  /** Fill the area under this series. */
+  area?: boolean;
+  /** Fill down to these values instead of zero (e.g. the starting balance). */
+  areaBase?: number[];
+  /** Indices of points to mark with a dot. */
+  dots?: number[];
+  /** Optional caption beside each dot, e.g. "Year 10 · $1.79m". */
+  dotLabel?: (index: number, value: number) => string;
+  /** Hide the dot captions on phones (when they would collide). */
+  dotLabelsLarge?: boolean;
+  /** Text for the label at the end of the line (defaults to the formatted last value). */
+  endLabel?: string;
+}
+
+interface Props {
+  series: LineSeries[];
+  /** Tick labels along the x axis, at point indices. `minor` ticks are hidden on phones. */
+  xTicks: { index: number; label: string; minor?: boolean }[];
+  /** Formats y-axis tick values. */
+  format: (value: number) => string;
+  /** Accessible description of the whole chart. */
+  label: string;
+  /** CSS aspect ratio of the plot, e.g. "16 / 8". A second value applies below 40rem. */
+  aspect?: string;
+  aspectSmall?: string;
+  yMax?: number;
+  yTickCount?: number;
+  /** Where the y-axis labels go. 'inside' sits them on the grid lines; 'none' hides them. */
+  yLabels?: 'right' | 'left' | 'inside' | 'none';
+  /** Show labels at the end of each line (to the right of the plot). */
+  endLabels?: boolean;
+  /** Smooth curves (default) or straight segments. */
+  smooth?: boolean;
+  /** Vertical dashed markers, e.g. a tier breakpoint or retirement age. */
+  markers?: { index: number; label: string }[];
+  /** Animate the lines in (left to right) when the page loads. */
+  draw?: boolean;
+  /** Draw horizontal grid lines (the baseline is always drawn). */
+  grid?: boolean;
+  class?: string;
+}
+
+const {
+  series,
+  xTicks,
+  format,
+  label,
+  aspect = '16 / 8',
+  aspectSmall,
+  yMax: yMaxProp,
+  yTickCount = 4,
+  yLabels = 'right',
+  endLabels = false,
+  smooth = true,
+  markers = [],
+  draw = false,
+  grid = true,
+  class: className,
+} = Astro.props;
+
+const count = Math.max(...series.map((s) => s.values.length));
+const dataMax = Math.max(...series.flatMap((s) => s.values));
+const scale = niceScale(yMaxProp ?? dataMax, yTickCount);
+const yMax = yMaxProp ?? scale.max;
+const ticks = yMaxProp ? niceScale(yMaxProp, yTickCount).ticks.filter((t) => t <= yMaxProp) : scale.ticks;
+const xAt = (i: number) => (BOX * i) / Math.max(1, count - 1);
+
+const drawn = series.map((s, i) => {
+  const points = toPoints(s.values, yMax, { count });
+  return {
+    ...s,
+    key: i,
+    tone: s.tone ?? ((i % 5) + 1),
+    path: smooth ? smoothPath(points) : linePath(points),
+    area: s.area ? areaPath(points, s.areaBase ? toPoints(s.areaBase, yMax, { count }) : undefined, smooth) : null,
+    points,
+  };
+});
+
+// End labels: spread them apart vertically so they never overlap.
+const MIN_GAP = 9; // percent of plot height
+const ends = drawn
+  .map((s) => ({
+    key: s.key,
+    tone: s.tone,
+    name: s.name,
+    text: s.endLabel ?? format(s.values[s.values.length - 1]),
+    y: (s.points[s.points.length - 1][1] / BOX) * 100,
+  }))
+  .sort((a, b) => a.y - b.y);
+for (let i = 1; i < ends.length; i++) {
+  if (ends[i].y - ends[i - 1].y < MIN_GAP) ends[i].y = ends[i - 1].y + MIN_GAP;
+}
+
+const ySide = endLabels && yLabels === 'right' ? 'inside' : yLabels;
+
+const style = [`--chart-aspect: ${aspect}`, aspectSmall ? `--chart-aspect-small: ${aspectSmall}` : ''].filter(Boolean).join('; ');
+---
+
+<div
+  class:list={['chart', 'line-chart', { draw, 'labels-left': ySide === 'left', 'labels-inside': ySide === 'inside', 'labels-none': ySide === 'none', 'has-ends': endLabels, 'has-small': !!aspectSmall }, className]}
+  style={style}
+  role="img"
+  aria-label={label}
+>
+  <div class="chart-plot">
+    <svg class="chart-svg" viewBox={`0 0 ${BOX} ${BOX}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <g class="chart-grid">
+        {ticks
+          .filter((t) => grid || t === 0)
+          .map((t) => <line class={t === 0 ? 'baseline' : undefined} x1="0" x2={BOX} y1={BOX - (t / yMax) * BOX} y2={BOX - (t / yMax) * BOX} />)}
+        {markers.map((m) => <line class="marker-line" x1={xAt(m.index)} x2={xAt(m.index)} y1="0" y2={BOX} />)}
+      </g>
+      <g class="chart-lines">
+        {drawn.filter((s) => s.area).map((s) => <path class={`fill-${s.tone === 2 ? 2 : 1}`} d={s.area!} />)}
+        {
+          drawn.map((s) => (
+            <path
+              class:list={[
+                'chart-line',
+                `s${s.tone}`,
+                { 'is-strong': s.style === 'strong', 'is-dashed': s.style === 'dashed', 'is-faint': s.style === 'faint' },
+              ]}
+              d={s.path}
+            />
+          ))
+        }
+      </g>
+    </svg>
+
+    {
+      ySide !== 'none' &&
+      ticks.map((t) => (
+        <span class:list={['tick-y', { 'is-zero': t === 0 }]} style={`top: ${pctY(BOX - (t / yMax) * BOX)}`}>
+          {format(t)}
+        </span>
+      ))
+    }
+    {
+      xTicks.map((t, i) => (
+        <span
+          class:list={['tick-x', { 'is-first': i === 0 && t.index === 0, 'is-last': t.index === count - 1, 'is-minor': t.minor }]}
+          style={`left: ${pctX(xAt(t.index))}`}
+        >
+          {t.label}
+        </span>
+      ))
+    }
+    {
+      markers.map((m) => (
+        <span class="marker-label" style={`left: ${pctX(xAt(m.index))}`}>
+          {m.label}
+        </span>
+      ))
+    }
+    {
+      drawn.flatMap((s) =>
+        (s.dots ?? []).map((index, n) => (
+          <span
+            class={`chart-dot swatch-${s.tone}`}
+            style={`left: ${pctX(s.points[index][0])}; top: ${pctY(s.points[index][1])}; --i: ${n}`}
+          />
+        )),
+      )
+    }
+    {
+      drawn.flatMap((s) =>
+        s.dotLabel
+          ? (s.dots ?? []).map((index) => (
+              <span class:list={['dot-label', { 'hide-small': s.dotLabelsLarge }]} style={`left: ${pctX(s.points[index][0])}; top: ${pctY(s.points[index][1])}`}>
+                {s.dotLabel!(index, s.values[index])}
+              </span>
+            ))
+          : [],
+      )
+    }
+    {
+      endLabels &&
+        ends.map((e) => (
+          <span class={`end-label swatch-${e.tone}`} style={`top: ${e.y.toFixed(1)}%`}>
+            <span class="end-name">{e.name}</span>
+            {e.text}
+          </span>
+        ))
+    }
+  </div>
+</div>
+
+<style>
+  .labels-inside,
+  .labels-none {
+    padding-right: 0;
+  }
+  .labels-inside.has-ends,
+  .labels-none.has-ends {
+    padding-right: 7.5rem;
+  }
+  .labels-inside .tick-y {
+    left: 0;
+    transform: translateY(calc(-100% - 0.2rem));
+  }
+  .labels-inside .tick-y.is-zero {
+    display: none;
+  }
+  .end-label {
+    padding-left: 0.6rem;
+    border-left: 2px solid var(--swatch);
+  }
+  .dot-label {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 0.9rem));
+    padding: 0.15rem 0.4rem;
+    background: var(--chart-surface);
+    border: var(--hairline) solid var(--chart-grid);
+    color: var(--color-text);
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .marker-label {
+    position: absolute;
+    top: -0.2rem;
+    transform: translate(-50%, -100%);
+    white-space: nowrap;
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 40rem) {
+    .has-small .chart-plot {
+      aspect-ratio: var(--chart-aspect-small);
+    }
+    .labels-inside.has-ends,
+    .labels-none.has-ends {
+      padding-right: 5.25rem;
+    }
+    .end-label {
+      font-size: 0.7rem;
+    }
+    .dot-label.hide-small {
+      display: none;
+    }
+  }
+</style>

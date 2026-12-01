@@ -1,0 +1,51 @@
+# The steps of working together — shown on the home and approach pages, in `order`.
+- id: introductory-call
+  order: 1
+  title: Introductory call
+  timing: Week 0 · 30 min
+  summary: A short conversation about what prompted you to reach out, how we work and what we charge. If we're not the right fit, we'll say so and suggest who might be.
+  youBring:
+    - Your questions
+  youReceive:
+    - A plain answer on fit and fees
+- id: discovery
+  order: 2
+  title: Discovery meeting
+  timing: Weeks 1–2 · 90 min
+  summary: We learn what your money is for. Goals, family, work, worries — and the details of every account, policy and document.
+  youBring:
+    - Recent statements and tax returns
+    - Benefits and estate documents
+  youReceive:
+    - A secure portal account
+    - A document checklist
+- id: plan
+  order: 3
+  title: Plan presentation
+  timing: Weeks 4–6 · 2 hrs
+  summary: We walk through your plan, the trade-offs we tested and our recommendations, with a one-page list of actions, owners and dates.
+  youBring:
+    - Your partner, if you have one
+  youReceive:
+    - Your written plan
+    - A proposed portfolio and fee quote
+- id: implementation
+  order: 4
+  title: Implementation
+  timing: Weeks 6–10
+  summary: We open accounts at the custodian, move assets in the most tax-efficient way, update beneficiaries and coordinate with your CPA and attorney.
+  youBring:
+    - Signatures (mostly electronic)
+  youReceive:
+    - A transition report
+    - Your first portfolio statement
+- id: stewardship
+  order: 5
+  title: Ongoing stewardship
+  timing: Every quarter
+  summary: We manage the portfolio day to day, meet at least twice a year and update the plan whenever your life — or the tax code — changes.
+  youBring:
+    - News of anything that changes
+  youReceive:
+    - Quarterly reports
+    - An annual plan review

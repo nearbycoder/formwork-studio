@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Calculator from '../components/Calculator.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ScheduleCTA from '../components/ScheduleCTA.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Growth calculator', url: absoluteUrl('/calculator/', Astro.site) },
+]);
+const method = [
+  { title: 'Monthly compounding', body: 'The assumed annual return is converted to its monthly equivalent and applied every month.' },
+  { title: 'Fees deducted monthly', body: 'One-twelfth of the annual fee is deducted from the balance each month, after growth.' },
+  { title: 'Contributions at month end', body: 'Your monthly contribution is added after growth and fees, and is not increased over time.' },
+  { title: 'Today’s dollars', body: 'The balance is discounted by the assumed inflation rate, compounded over the same period.' },
+  {
+    title: `Illustrative income`,
+    body: `${site.calculator.withdrawalRate}% of the balance in today’s dollars — a common rule of thumb for a first year’s retirement withdrawal, not a recommendation.`,
+  },
+  { title: 'What it ignores', body: 'Taxes, market volatility, changes in contributions and the order of returns. Real portfolios rise and fall; this one does not.' },
+];
+---
+
+<BaseLayout
+  title="Compound growth calculator"
+  description="See how savings, time, returns and fees interact. A hypothetical illustration of compound growth — with the results announced for screen readers and a year-by-year table."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="Planning tools"
+    title="What could your savings <em>become?</em>"
+    lede="Move the sliders to see how time, contributions, returns and fees interact. It is arithmetic, not a forecast — and the assumptions are yours."
+    crumbs={[{ label: 'Growth calculator' }]}
+  />
+
+  <section class="container section-tight" aria-label="Compound growth calculator">
+    <aside class="hypothetical" aria-label="Hypothetical illustration">
+      <Icon name="info" size="18" />
+      <p>{site.compliance.hypothetical} <strong>{site.compliance.pastPerformance}</strong></p>
+    </aside>
+    <Calculator />
+  </section>
+
+  <section class="section container" aria-labelledby="method-title">
+    <SectionHead id="method-title" label="Method" title="How the numbers are worked out." />
+    <ol class="method">
+      {
+        method.map((m, i) => (
+          <li>
+            <span class="label label-accent">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{m.title}</h3>
+            <p>{m.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="method-next">
+      A calculator can show the arithmetic. A plan shows what it means for you — taxes, timing, income and risk.
+      <a class="link-arrow" href={url('/services/financial-planning/')}>About financial planning <Icon name="arrow" /></a>
+    </p>
+  </section>
+
+  <ScheduleCTA title="Test the numbers <em>with an adviser.</em>" />
+</BaseLayout>
+
+<style>
+  .hypothetical {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: var(--space-m);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-text-soft);
+    max-width: 72rem;
+  }
+  .hypothetical :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--color-accent);
+  }
+  .hypothetical strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .method {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+    padding: 0;
+    list-style: none;
+  }
+  .method li {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding-top: var(--space-xs);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .method h3 {
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+  .method p {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+  .method-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step-1);
+    font-weight: 300;
+  }
+  @media (max-width: 64rem) {
+    .method {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .method {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+# Investment principles, shown on the approach page in `order`.
+- id: plan-first
+  order: 1
+  title: The plan comes before the portfolio.
+  body: We decide how much risk you need to take — and can afford to take — from your plan, not from a questionnaire. The portfolio follows from the plan, never the other way round.
+- id: own-the-market
+  order: 2
+  title: Own the market, at low cost.
+  body: We build portfolios mainly from broadly diversified index and factor funds. Costs are certain and returns are not, so we keep the certain part as small as we can.
+- id: taxes
+  order: 3
+  title: After-tax is the only return you spend.
+  body: Where each investment is held, which shares are sold and when gains are realised can matter as much as what you own. We manage all three continuously.
+- id: rebalance
+  order: 4
+  title: Rebalance by rule, not by mood.
+  body: We set target ranges for every asset class in advance and rebalance when they are breached, which means trimming what has done well and adding to what has not.
+- id: reserve
+  order: 5
+  title: Keep enough cash to sleep at night.
+  body: Clients drawing an income hold one to two years of withdrawals in cash and short-term bonds, so a falling market never forces a sale at the wrong moment.
+- id: transparency
+  order: 6
+  title: Every cost, in writing.
+  body: You will always know what you pay us, what your funds cost and how we are compensated — one published fee, no commissions, no surprises.

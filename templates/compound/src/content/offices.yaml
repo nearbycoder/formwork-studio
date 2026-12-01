@@ -1,0 +1,22 @@
+# Offices. Mark one `primary: true` — it is used for structured data and listed first.
+- id: chicago
+  city: Chicago
+  street: 41 West Kinzie Quay, Suite 1900
+  locality: Chicago
+  region: IL
+  postalCode: '60654'
+  phone: (312) 555-0148
+  hours: Mon–Fri, 8:30am–5:30pm
+  mapUrl: https://www.openstreetmap.org/search?query=Chicago%2C%20Illinois
+  note: Two blocks from the Merchandise Mart station. Visitor parking validated.
+  primary: true
+- id: lake-forest
+  city: Lake Forest
+  street: 220 Westleigh Commons, Second Floor
+  locality: Lake Forest
+  region: IL
+  postalCode: '60045'
+  phone: (847) 555-0163
+  hours: By appointment
+  mapUrl: https://www.openstreetmap.org/search?query=Lake%20Forest%2C%20Illinois
+  note: Meetings by appointment, a short walk from the Metra station.

@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+import { site } from '../site.config';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found" aria-labelledby="nf-title">
+    <div class="grid nf-grid">
+      <p class="label label-accent nf-code">Error 404 · Page not found</p>
+      <h1 id="nf-title">This page has <em>not compounded.</em></h1>
+      <p class="lede nf-lede">The page may have moved, or the link may be out of date. Everything else is exactly where you left it.</p>
+      <div class="nf-actions">
+        <a class="button button-primary" href={url('/')}>Return to the home page <Icon name="arrow" /></a>
+        <a class="link-arrow" href={url('/contact/')}>Contact {site.name} <Icon name="arrow" /></a>
+      </div>
+      <dl class="ledger nf-ledger">
+        <div><dt>Requested page</dt><dd>Not found</dd></div>
+        <div><dt>Growth since last visit</dt><dd>0.00%</dd></div>
+        <div class="total"><dt>Suggested next step</dt><dd>Start again</dd></div>
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-3xl);
+  }
+  .nf-grid {
+    row-gap: var(--space-m);
+  }
+  .nf-code {
+    grid-column: 1 / span 3;
+    padding-top: 1rem;
+  }
+  h1 {
+    grid-column: 4 / span 9;
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    max-width: 14ch;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .nf-lede,
+  .nf-actions,
+  .nf-ledger {
+    grid-column: 4 / span 6;
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+  }
+  .nf-ledger {
+    margin-top: var(--space-l);
+    max-width: 30rem;
+  }
+  @media (max-width: 64rem) {
+    .nf-code,
+    h1,
+    .nf-lede,
+    .nf-actions,
+    .nf-ledger {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

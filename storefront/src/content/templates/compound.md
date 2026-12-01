@@ -5,21 +5,22 @@ niche: Wealth & financial advisors
 audience: Independent RIAs, financial planners, wealth managers and family offices
 tagline: "The quiet confidence of a private bank."
 pitch: "A Swiss-grid template for fee-only advisers — services, advisers with credentials, a transparent fee schedule, live charts and an accessible compounding calculator, with compliance disclosures built in."
-demoBusiness: A fee-only advisory firm
-room: { bg: '#f3f1ea', ink: '#14231c', muted: '#4e5a52', accent: '#1f4d3a', accentText: '#1f4d3a' }
+demoBusiness: Calder Reeve Wealth Partners (Chicago, IL)
+room: { bg: '#f6f2e8', ink: '#0f1d17', muted: '#4d5a52', accent: '#12382a', accentText: '#7a5a1f' }
 pages:
-  - Home with growth charts and calculator
-  - Services + service pages
-  - Who we serve
-  - Advisers + profiles with credentials
-  - Fees & minimums
-  - Our approach
-  - Insights journal with RSS
-  - Contact, privacy, accessibility, 404
-collections: [Services, Segments, Advisers, Insights]
+  - Home with a full-width compound-growth chart
+  - Services + 6 service pages with a service × client matrix
+  - Who we serve + 5 client pages
+  - Our approach and fees with blended-fee charts
+  - Growth calculator (hypothetical illustration, works without JavaScript)
+  - Team + adviser profiles with vCards and IAPD/BrokerCheck links
+  - Insights with charts from article data, RSS
+  - The firm, contact, disclosures, privacy, accessibility, 404
+collections: [Services, Segments, Team, Designations, Insights, Fee notes, Allocations, FAQs, Offices]
 features:
-  - Light and dark modes with three colour presets
-  - Original artwork generated in code — no stock licensing
+  - Forest, navy and graphite presets with an "after hours" dark mode
+  - Charts generated as SVG from your numbers — growth, allocation, fee drag
+  - Banknote-style engraved adviser plates until you add photography
   - Content in Markdown and MDX collections
   - Generated Open Graph image for every page
   - Structured data, sitemap and RSS

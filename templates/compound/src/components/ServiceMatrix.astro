@@ -1,0 +1,155 @@
+---
+/**
+ * Which services each kind of client typically uses — a dot matrix built from
+ * `services:` in each file of src/content/segments/. A real table, so it reads
+ * correctly with a screen reader.
+ */
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const segments = (await getCollection('segments')).sort((a, b) => a.data.order - b.data.order);
+const uses = (segmentId: string, serviceId: string) =>
+  segments.find((s) => s.id === segmentId)?.data.services.some((ref) => ref.id === serviceId) ?? false;
+---
+
+<div class="table-scroll matrix-wrap">
+  <table class="matrix">
+    <caption class="visually-hidden">Services most often used by each kind of client</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="corner"><span class="label">Service</span></th>
+        {
+          segments.map((seg) => (
+            <th scope="col">
+              <a href={url(`/who-we-serve/${seg.id}/`)}>{seg.data.shortTitle}</a>
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        services.map((service) => (
+          <tr>
+            <th scope="row">
+              <a href={url(`/services/${service.id}/`)}>{service.data.title}</a>
+            </th>
+            {segments.map((seg) =>
+              uses(seg.id, service.id) ? (
+                <td class="yes">
+                  <span class="dot" aria-hidden="true" />
+                  <span class="visually-hidden">Often used</span>
+                </td>
+              ) : (
+                <td class="no">
+                  <span class="dash" aria-hidden="true" />
+                  <span class="visually-hidden">Available when needed</span>
+                </td>
+              ),
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+<p class="matrix-key disclaimer"><span class="dot" aria-hidden="true"></span> Most often used <span class="dash" aria-hidden="true"></span> Available when needed</p>
+
+<style>
+  .matrix {
+    width: 100%;
+    font-size: var(--step--1);
+  }
+  .matrix th,
+  .matrix td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    text-align: center;
+  }
+  .matrix thead th {
+    vertical-align: bottom;
+    border-bottom: var(--hairline) solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .matrix thead a {
+    text-decoration: none;
+    color: var(--color-text-soft);
+  }
+  .matrix thead a:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+  .matrix .corner,
+  .matrix tbody th {
+    text-align: left;
+    padding-left: 0;
+  }
+  .matrix tbody th {
+    font-weight: 400;
+    font-size: var(--step-0);
+  }
+  .matrix tbody th a {
+    text-decoration: none;
+  }
+  .matrix tbody th a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .matrix tbody tr:hover {
+    background: var(--color-bg-raised);
+  }
+  .dot {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--chart-1);
+    vertical-align: middle;
+  }
+  .dash {
+    display: inline-block;
+    width: 0.8rem;
+    height: 1px;
+    background: var(--color-border);
+    vertical-align: middle;
+  }
+  .matrix-key {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--space-xs);
+  }
+  .matrix-key .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+  .matrix-key .dash {
+    margin-left: 1rem;
+  }
+  @media (max-width: 48rem) {
+    .matrix th,
+    .matrix td {
+      padding: 0.7rem 0.3rem;
+    }
+    .matrix thead th:not(.corner) {
+      height: 8.5rem;
+      vertical-align: bottom;
+    }
+    /* Column heads turn vertical so the matrix fits a phone without scrolling. */
+    .matrix thead th:not(.corner) a {
+      display: inline-block;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+    .matrix tbody th {
+      font-size: var(--step--1);
+      padding-right: 0.5rem;
+    }
+  }
+</style>

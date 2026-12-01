@@ -1,0 +1,50 @@
+---
+/**
+ * "Sample text" notice for pages built on sample regulatory copy (fees,
+ * disclosures, privacy, the calculator). Hidden everywhere once
+ * site.config.ts → compliance.showSampleNotices is false.
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  text?: string;
+}
+const {
+  text = 'The fees, policies and disclosures on this page are sample text supplied with the template. Replace them with your own and have them reviewed by your chief compliance officer before publishing.',
+} = Astro.props;
+---
+
+{
+  site.compliance.showSampleNotices && (
+    <aside class="sample-notice" aria-label="Sample text notice">
+      <Icon name="info" size="18" />
+      <p>
+        <strong>Sample text — review before launch.</strong> {text}
+      </p>
+    </aside>
+  )
+}
+
+<style>
+  .sample-notice {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: var(--space-xs) var(--space-s);
+    border: var(--hairline) dashed var(--color-border);
+    background: var(--color-bg-raised);
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-text-soft);
+  }
+  .sample-notice :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--color-accent);
+  }
+  .sample-notice strong {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+</style>

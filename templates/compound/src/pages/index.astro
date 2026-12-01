@@ -1,0 +1,417 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LineChart from '../components/charts/LineChart.astro';
+import FactsStrip from '../components/FactsStrip.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ServiceList from '../components/ServiceList.astro';
+import SegmentCard from '../components/SegmentCard.astro';
+import Steps from '../components/Steps.astro';
+import FeeTable from '../components/FeeTable.astro';
+import TimeInMarket from '../components/TimeInMarket.astro';
+import AdviserCard from '../components/AdviserCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Testimonials from '../components/Testimonials.astro';
+import ScheduleCTA from '../components/ScheduleCTA.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { scheduleHref, scheduleIsExternal } from '../lib/links';
+import { compound, tieredFee } from '../lib/finance';
+import { money, moneyCompact, rate } from '../lib/format';
+import { financialServiceSchema } from '../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const segments = (await getCollection('segments')).sort((a, b) => a.data.order - b.data.order);
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('insights', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const offices = await getCollection('offices');
+
+// Fig. 1 — the hero chart: a hypothetical $1,000,000 at three assumed returns for 30 years.
+const START = 1_000_000;
+const YEARS = 30;
+const heroSeries = [
+  { name: '8% a year', values: compound(START, 8, YEARS), tone: 1 as const, style: 'dashed' as const },
+  {
+    name: '6% a year',
+    values: compound(START, 6, YEARS),
+    tone: 2 as const,
+    style: 'strong' as const,
+    area: true,
+    areaBase: Array(YEARS + 1).fill(START),
+    dots: [10, 20],
+    dotLabel: (i: number, v: number) => `Yr ${i} · ${moneyCompact(v)}`,
+  },
+  { name: '4% a year', values: compound(START, 4, YEARS), tone: 3 as const, style: 'dashed' as const },
+  { name: 'Invested', values: Array(YEARS + 1).fill(START), tone: 4 as const, style: 'faint' as const, endLabel: moneyCompact(START) },
+];
+const heroTicks = [0, 5, 10, 15, 20, 25, 30].map((y) => ({ index: y, label: y === 0 ? 'Year 0' : String(y), minor: y % 10 !== 0 }));
+const heroSummary = `Hypothetical growth of ${money(START)} over ${YEARS} years at assumed annual returns of 4%, 6% and 8%: about ${heroSeries
+  .slice(0, 3)
+  .map((s) => `${moneyCompact(s.values[YEARS])} at ${s.name}`)
+  .join(', ')}.`;
+
+const example = 2_500_000;
+const exampleFee = tieredFee(example, site.fees.tiers);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = financialServiceSchema({
+  siteUrl,
+  offices: offices.map((o) => o.data),
+  feesUrl: absoluteUrl('/fees/', Astro.site),
+  image: absoluteUrl('/og/index.png', Astro.site),
+  services: services.map((s) => ({ name: s.data.title, url: absoluteUrl(`/services/${s.id}/`, Astro.site) })),
+});
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-stack">
+      <div class="hero-copy">
+        <p class="label label-accent label-rule">Fee-only wealth management · Since {site.founded}</p>
+        <h1 id="hero-title">Advice that <em>compounds.</em></h1>
+        <p class="hero-lede">
+          {site.name} is an independent, fee-only adviser to executives, business owners, retirees and families. One published fee,
+          no commissions, and a fiduciary duty to put your interests first — in writing.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href={scheduleHref} rel={scheduleIsExternal ? 'noopener' : undefined}>
+            {site.scheduler.label}
+            <Icon name={scheduleIsExternal ? 'arrow-up-right' : 'arrow'} />
+          </a>
+          <a class="link-arrow" href={url('/calculator/')}>Run your own numbers <Icon name="arrow" /></a>
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <LineChart
+          series={heroSeries}
+          xTicks={heroTicks}
+          format={moneyCompact}
+          label={heroSummary}
+          aspect="16 / 8.6"
+          aspectSmall="4 / 3.6"
+          yLabels="none"
+          yMax={11_000_000}
+          grid={false}
+          endLabels
+          draw
+          class="hero-chart"
+        />
+        <figcaption class="plate-head">
+          <span class="plate-title"><b>Fig. 1</b> — {money(START)}, compounded monthly for {YEARS} years at assumed annual returns</span>
+          <span class="label">Hypothetical · before fees and taxes</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="container">
+    <FactsStrip />
+  </div>
+
+  <section class="section container" aria-labelledby="services-title">
+    <SectionHead
+      id="services-title"
+      index="01"
+      label="What we do"
+      title="One plan for your <em>whole</em> financial life."
+      link={{ href: '/services/', label: 'All services' }}
+    />
+    <ServiceList services={services} />
+  </section>
+
+  <section class="section container" aria-labelledby="clients-title">
+    <SectionHead
+      id="clients-title"
+      index="02"
+      label="Who we serve"
+      title="Five kinds of client. One standard of care."
+      link={{ href: '/who-we-serve/', label: 'Who we serve' }}
+    />
+    <div class="segments">
+      {segments.map((segment, i) => <SegmentCard segment={segment} index={i} />)}
+    </div>
+  </section>
+
+  <section class="time-panel on-brand" aria-labelledby="time-title">
+    <div class="container">
+      <div class="grid time-head">
+        <p class="label label-accent label-rule time-label">Time in the market</p>
+        <h2 id="time-title">Time is the one input you can’t add later.</h2>
+        <div class="time-copy">
+          <p>
+            Three hypothetical savers put away the same $1,000 a month. The only difference is when they start. Ten years of
+            patience is worth more than the extra years of saving that come after it.
+          </p>
+          <a class="button button-primary" href={url('/calculator/')}>
+            Try the growth calculator
+            <Icon name="arrow" />
+          </a>
+        </div>
+      </div>
+      <TimeInMarket figureNumber={2} />
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="process-title">
+    <SectionHead
+      id="process-title"
+      index="03"
+      label="Our approach"
+      title="From first call to first statement in about ten weeks."
+      link={{ href: '/approach/', label: 'How we work' }}
+    />
+    <Steps />
+  </section>
+
+  <section class="section container" aria-labelledby="fees-title">
+    <SectionHead id="fees-title" index="04" label="Fees" title="One fee. Published. Paid only by you." />
+    <div class="grid fees-grid">
+      <div class="fees-copy">
+        <p class="lede">
+          We are fee-only: our fee is a percentage of the assets we manage, falling as your assets grow. We accept no
+          commissions, no product revenue and no referral fees — from anyone.
+        </p>
+        <dl class="ledger fees-example">
+          <div>
+            <dt>Example portfolio</dt>
+            <dd>{money(example)}</dd>
+          </div>
+          <div>
+            <dt>Annual fee</dt>
+            <dd>{money(exampleFee.annual)}</dd>
+          </div>
+          <div class="total">
+            <dt>Blended rate</dt>
+            <dd>{rate(Number(exampleFee.effective.toFixed(2)))}</dd>
+          </div>
+        </dl>
+        <p class="disclaimer">Minimum for wealth management: {money(site.fees.minimum)}. Planning-only engagements from $4,500.</p>
+        <a class="link-arrow" href={url('/fees/')}>Fees, minimums and how we’re paid <Icon name="arrow" /></a>
+      </div>
+      <div class="fees-table">
+        <FeeTable />
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="team-title">
+    <SectionHead
+      id="team-title"
+      index="05"
+      label="The advisers"
+      title="Partners who sit on <em>your</em> side of the table."
+      link={{ href: '/team/', label: 'Meet the team' }}
+    />
+    <div class="team-grid">
+      {team.slice(0, 4).map((person) => <AdviserCard person={person} variant="home" />)}
+    </div>
+  </section>
+
+  <Testimonials />
+
+  <section class="section container" aria-labelledby="insights-title">
+    <SectionHead
+      id="insights-title"
+      index="06"
+      label="Insights"
+      title="Notes on planning, taxes and markets."
+      link={{ href: '/insights/', label: 'All insights' }}
+    />
+    <div class="insights-grid">
+      {posts.slice(0, 3).map((post, i) => <ArticleCard post={post} number={i + 3} />)}
+    </div>
+  </section>
+
+  <ScheduleCTA />
+</BaseLayout>
+
+<style>
+  /* Hero: the headline sits in the empty upper-left of the growth chart. */
+  .hero {
+    padding-top: var(--space-xl);
+  }
+  .hero-stack {
+    display: grid;
+  }
+  .hero-copy,
+  .hero-figure {
+    grid-area: 1 / 1;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    max-width: min(48rem, 60%);
+  }
+  .hero-copy .label {
+    margin-bottom: var(--space-m);
+  }
+  h1 {
+    font-size: var(--step-7);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .hero-lede {
+    margin-top: var(--space-m);
+    max-width: 40ch;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--color-text-soft);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+  }
+  .hero-figure {
+    display: grid;
+    gap: var(--space-s);
+    padding-top: clamp(14rem, 22vw, 20rem);
+  }
+  .hero-figure :global(.hero-chart) {
+    pointer-events: none;
+  }
+
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+
+  .time-panel {
+    padding-block: var(--space-2xl);
+  }
+  .time-head {
+    row-gap: var(--space-s);
+    margin-bottom: var(--space-xl);
+  }
+  .time-label {
+    grid-column: 1 / -1;
+  }
+  .time-head h2 {
+    grid-column: 1 / span 7;
+    font-size: var(--step-5);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+  }
+  .time-copy {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+    align-self: end;
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-on-brand-soft);
+  }
+
+  .fees-grid {
+    row-gap: var(--space-l);
+    align-items: start;
+  }
+  .fees-copy {
+    grid-column: 4 / span 4;
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+  }
+  .fees-copy .ledger {
+    width: 100%;
+  }
+  .fees-table {
+    grid-column: 9 / span 4;
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+
+  @media (max-width: 80rem) {
+    .segments {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 64rem) {
+    .hero-copy {
+      max-width: 72%;
+    }
+    .hero-figure {
+      padding-top: clamp(16rem, 38vw, 22rem);
+    }
+    .time-head h2 {
+      grid-column: 1 / -1;
+    }
+    .time-copy {
+      grid-column: 1 / span 6;
+    }
+    .fees-copy {
+      grid-column: 1 / span 4;
+    }
+    .fees-table {
+      grid-column: 5 / span 4;
+    }
+    .team-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .insights-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .insights-grid > :global(:nth-child(3)) {
+      display: none;
+    }
+  }
+  @media (max-width: 52rem) {
+    .hero-copy,
+    .hero-figure {
+      grid-area: auto;
+    }
+    .hero-copy {
+      max-width: none;
+    }
+    .hero-figure {
+      padding-top: var(--space-xl);
+    }
+    .segments {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fees-copy,
+    .fees-table {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 40rem) {
+    .segments,
+    .team-grid,
+    .insights-grid {
+      grid-template-columns: 1fr;
+    }
+    .team-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-s);
+    }
+    .insights-grid > :global(:nth-child(3)) {
+      display: grid;
+    }
+    .time-copy {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,468 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SampleNotice from '../components/SampleNotice.astro';
+import FeeTable from '../components/FeeTable.astro';
+import LineChart from '../components/charts/LineChart.astro';
+import BarList from '../components/charts/BarList.astro';
+import FaqList from '../components/FaqList.astro';
+import ScheduleCTA from '../components/ScheduleCTA.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { tieredFee, afterFees } from '../lib/finance';
+import { money, moneyCompact, percent, pad } from '../lib/format';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const { tiers, minimum, examples, billing } = site.fees;
+const plans = (await getCollection('planning')).sort((a, b) => a.data.order - b.data.order);
+const notes = await Promise.all(
+  (await getCollection('feeNotes')).sort((a, b) => a.data.order - b.data.order).map(async (n) => ({ ...n, Content: (await render(n)).Content })),
+);
+const faqs = (await getCollection('faqs', (f) => f.data.topic === 'fees')).sort((a, b) => a.data.order - b.data.order).map((f) => f.data);
+
+// Fig. 1 — blended (effective) rate by portfolio size, sampled every $250,000.
+const STEP = 250_000;
+const FROM = 500_000;
+const TO = 15_000_000;
+const sizes = Array.from({ length: (TO - FROM) / STEP + 1 }, (_, i) => FROM + i * STEP);
+const effective = sizes.map((a) => Number(tieredFee(a, tiers).effective.toFixed(4)));
+const indexOf = (assets: number) => Math.round((assets - FROM) / STEP);
+const breakpoints = tiers.filter((t) => t.upTo !== null && t.upTo <= TO).map((t) => t.upTo as number);
+const effectiveSeries = [
+  {
+    name: 'Blended annual fee',
+    values: effective,
+    tone: 2 as const,
+    style: 'strong' as const,
+    area: true,
+    dots: breakpoints.map(indexOf),
+    dotLabel: (i: number, v: number) => `${moneyCompact(sizes[i])} · ${percent(v)}`,
+    dotLabelsLarge: true,
+  },
+];
+const effectiveTicks = [FROM, 5_000_000, 10_000_000, TO].map((a) => ({ index: indexOf(a), label: moneyCompact(a) }));
+const effectiveSummary = `Blended annual fee by portfolio value: ${[1_000_000, 3_000_000, 5_000_000, 10_000_000, TO]
+  .map((a) => `${moneyCompact(a)}, ${percent(tieredFee(a, tiers).effective)}`)
+  .join('; ')}.`;
+
+const worked = examples.map((assets) => ({ assets, ...tieredFee(assets, tiers) }));
+
+// Fig. 2 — what different fee levels cost over 25 years (hypothetical).
+const DRAG = { start: 1_000_000, gross: 6, years: 25 };
+const dragLevels = [0, 0.5, 1, 1.5];
+const dragRows = dragLevels.map((fee, i) => ({
+  label: fee === 0 ? 'No fees' : `${percent(fee)} a year`,
+  value: afterFees(DRAG.start, DRAG.gross, fee, DRAG.years),
+  tone: (i === 0 ? 3 : i === 2 ? 2 : 1) as 1 | 2 | 3,
+}));
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Fees', url: absoluteUrl('/fees/', Astro.site) },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title="Fees"
+  description="Our fee schedule, published: a tiered annual fee for wealth management, flat fees for planning-only work, our minimums and exactly how we are — and are not — paid."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="Fees"
+    index="04"
+    title="One fee. <em>Published.</em> Paid only by you."
+    lede="We are fee-only. Our fee is the only way we are paid, it falls as your assets grow, and you will know what it is in dollars before you sign anything."
+    crumbs={[{ label: 'Fees' }]}
+  />
+
+  <div class="container notice-wrap"><SampleNotice /></div>
+
+  <section class="section container" aria-labelledby="wm-title">
+    <SectionHead
+      id="wm-title"
+      index="01"
+      label="Wealth management"
+      title="A tiered fee on the assets we manage."
+      lede={`Each band of assets is charged its own rate, so your blended rate falls as your portfolio grows. Minimum ${money(minimum)}.`}
+    />
+    <div class="grid schedule">
+      <div class="schedule-table">
+        <FeeTable showCaption caption="Annual fee schedule" />
+        <dl class="ledger terms">
+          <div>
+            <dt>Minimum investable assets</dt>
+            <dd>{money(minimum)}</dd>
+          </div>
+          <div>
+            <dt>Planning-only engagements</dt>
+            <dd>from {money(Math.min(...plans.map((p) => p.data.price)))}</dd>
+          </div>
+          <div>
+            <dt>Commissions & product revenue</dt>
+            <dd>None</dd>
+          </div>
+        </dl>
+        <p class="disclaimer">{billing}</p>
+      </div>
+      <figure class="plate schedule-chart">
+        <figcaption class="plate-head">
+          <span class="plate-title"><b>Fig. 1</b> — Blended annual fee by portfolio value</span>
+        </figcaption>
+        <LineChart
+          series={effectiveSeries}
+          xTicks={effectiveTicks}
+          format={(v) => `${v.toFixed(2)}%`}
+          label={effectiveSummary}
+          aspect="16 / 10"
+          aspectSmall="4 / 3.6"
+          yMax={1.2}
+          yTickCount={4}
+          yLabels="left"
+          smooth={false}
+          draw
+        />
+        <dl class="breakpoints">
+          {
+            breakpoints.map((b) => (
+              <div>
+                <dt>{moneyCompact(b)}</dt>
+                <dd>{percent(tieredFee(b, tiers).effective)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="plate-note">Blended rate at each breakpoint, calculated from the schedule on this page.</p>
+      </figure>
+    </div>
+
+    <div class="grid"><div class="worked">
+      <h3 class="label label-accent">Worked examples</h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <caption class="visually-hidden">Annual and quarterly fee for example portfolio values</caption>
+          <thead>
+            <tr>
+              <th scope="col">Portfolio value</th>
+              <th scope="col" class="num">Annual fee</th>
+              <th scope="col" class="num hide-small">Each quarter</th>
+              <th scope="col" class="num">Blended rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              worked.map((w) => (
+                <tr>
+                  <th scope="row" class="mono">
+                    {money(w.assets)}
+                  </th>
+                  <td class="num">{money(w.annual)}</td>
+                  <td class="num hide-small">{money(w.annual / 4)}</td>
+                  <td class="num strong">{percent(w.effective)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section container" aria-labelledby="planning-title">
+    <SectionHead
+      id="planning-title"
+      index="02"
+      label="Planning only"
+      title="Flat fees for advice without management."
+      lede="For households who manage their own investments, or want a second opinion. Quoted in writing before we begin."
+    />
+    <div class="plans">
+      {
+        plans.map((p, i) => (
+          <article class="plan">
+            <p class="label label-accent">{pad(i + 1)}</p>
+            <h3>{p.data.title}</h3>
+            <p class="price">
+              {p.data.from && <span class="from">from</span>}
+              <span class="amount">{money(p.data.price)}</span>
+              <span class="unit">{p.data.unit}</span>
+            </p>
+            <p class="plan-summary">{p.data.summary}</p>
+            <ul>
+              {p.data.includes.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="drag-title">
+    <SectionHead
+      id="drag-title"
+      index="03"
+      label="Why it matters"
+      title="Small percentages, large numbers."
+      lede="Fees compound just as returns do. Here is the same hypothetical portfolio under four fee levels — which is why we publish ours and show it in dollars."
+    />
+    <div class="grid drag">
+      <figure class="plate drag-figure">
+        <figcaption class="plate-head">
+          <span class="plate-title"><b>Fig. 2</b> — Value after {DRAG.years} years of a hypothetical {money(DRAG.start)}</span>
+          <span class="label">Hypothetical</span>
+        </figcaption>
+        <BarList rows={dragRows} format={moneyCompact} label={`Value after ${DRAG.years} years by annual fee level`} draw />
+        <p class="plate-note">
+          Assumes a {DRAG.gross}% annual return before fees, compounded monthly, fees deducted monthly, no withdrawals. {site.compliance.hypothetical}
+        </p>
+      </figure>
+      <div class="drag-copy">
+        <p>
+          The difference between no fees and a 1% fee on this hypothetical portfolio is about <strong>{moneyCompact(dragRows[0].value - dragRows[2].value)}</strong>
+          after {DRAG.years} years. Advice is worth paying for when it is worth more than it costs — through taxes avoided, mistakes not
+          made and decisions taken at the right time.
+        </p>
+        <a class="link-arrow" href={url('/insights/the-arithmetic-of-a-fee/')}>Read: the quiet arithmetic of a 1% fee <Icon name="arrow" /></a>
+        <a class="link-arrow" href={url('/calculator/')}>Try your own numbers <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="paid-title">
+    <SectionHead id="paid-title" index="04" label="How we’re paid" title="Fee-only, fiduciary, in writing." />
+    <div class="notes">
+      {
+        notes.map((n, i) => (
+          <section class="note" aria-labelledby={`note-${n.id}`}>
+            <p class="label label-accent">{pad(i + 1)}</p>
+            <h3 id={`note-${n.id}`}>{n.data.title}</h3>
+            <div class="prose note-body">
+              <n.Content />
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    faqs.length > 0 && (
+      <section class="section container" aria-labelledby="faq-title">
+        <SectionHead id="faq-title" index="05" label="Questions" title="Questions about fees" />
+        <div class="grid">
+          <div class="faq-col">
+            <FaqList faqs={faqs} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ScheduleCTA title="Ask us for a fee quote <em>in dollars.</em>" />
+</BaseLayout>
+
+<style>
+  .notice-wrap {
+    margin-top: var(--space-l);
+  }
+  .schedule {
+    row-gap: var(--space-xl);
+    align-items: start;
+  }
+  .schedule-table {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .schedule-table :global(caption) {
+    text-align: left;
+    padding-bottom: var(--space-2xs);
+  }
+  .terms {
+    font-size: var(--step--1);
+  }
+  .schedule-chart {
+    grid-column: 7 / span 6;
+  }
+  .worked {
+    grid-column: 4 / span 9;
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xl);
+  }
+  .worked :global(td.strong) {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+  .breakpoints {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+    border-top: var(--hairline) solid var(--color-rule-soft);
+  }
+  .breakpoints div {
+    display: grid;
+    gap: 0.1rem;
+    padding: var(--space-2xs) 0 0;
+  }
+  .breakpoints dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+  }
+  .breakpoints dd {
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .plan {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding: var(--space-m);
+    border: var(--hairline) solid var(--color-rule);
+    background: var(--color-bg-raised);
+  }
+  .plan h3 {
+    font-size: var(--step-2);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    padding-block: var(--space-xs);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+  }
+  .amount {
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .from,
+  .unit {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .plan-summary {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+  .plan ul {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .plan li {
+    display: grid;
+    grid-template-columns: 1rem 1fr;
+    gap: 0.4rem;
+  }
+  .plan li::before {
+    content: '—';
+    color: var(--color-accent-graphic);
+  }
+  .drag {
+    row-gap: var(--space-l);
+    align-items: start;
+  }
+  .drag-figure {
+    grid-column: 1 / span 7;
+  }
+  .drag-copy {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    font-size: var(--step-0);
+    color: var(--color-text-soft);
+  }
+  .drag-copy strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+  .note {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+    padding-top: var(--space-xs);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .note h3 {
+    font-size: var(--step-2);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .note-body {
+    font-size: var(--step--1);
+  }
+  .faq-col {
+    grid-column: 4 / span 9;
+  }
+  @media (max-width: 64rem) {
+    .worked,
+    .schedule-table,
+    .schedule-chart,
+    .drag-figure,
+    .drag-copy,
+    .faq-col {
+      grid-column: 1 / -1;
+    }
+    .plans {
+      grid-template-columns: 1fr;
+    }
+    .plan {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--grid-gap);
+    }
+    .plan > :global(*) {
+      grid-column: 1;
+    }
+    .plan ul {
+      grid-column: 2;
+      grid-row: 1 / span 4;
+      align-self: center;
+    }
+  }
+  @media (max-width: 40rem) {
+    .notes {
+      grid-template-columns: 1fr;
+    }
+    .hide-small {
+      display: none;
+    }
+    .plan {
+      grid-template-columns: 1fr;
+    }
+    .plan ul {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+</style>

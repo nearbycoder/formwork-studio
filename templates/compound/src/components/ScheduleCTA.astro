@@ -1,0 +1,95 @@
+---
+/**
+ * The closing call to action: schedule an introductory call (external
+ * scheduler from site.config.ts), call, or send a note.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { scheduleHref, scheduleIsExternal } from '../lib/links';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Start with a <em>30-minute</em> conversation.',
+  text = site.scheduler.note,
+} = Astro.props;
+---
+
+<section class="cta on-brand" aria-labelledby="cta-title">
+  <div class="container grid cta-grid">
+    <p class="label label-accent label-rule cta-label">Next step</p>
+    <h2 id="cta-title" set:html={title} />
+    <div class="cta-side">
+      <p class="cta-text">{text}</p>
+      <div class="cta-actions">
+        <a class="button button-primary" href={scheduleHref} rel={scheduleIsExternal ? 'noopener' : undefined}>
+          {site.scheduler.label}
+          <Icon name={scheduleIsExternal ? 'arrow-up-right' : 'arrow'} />
+        </a>
+        <a class="button" href={url('/contact/')}>Send us a note</a>
+      </div>
+      <p class="cta-phone">
+        Or call <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a> · {site.contact.hours}
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-2xl);
+  }
+  .cta-grid {
+    row-gap: var(--space-m);
+    align-items: end;
+  }
+  .cta-label {
+    grid-column: 1 / -1;
+  }
+  h2 {
+    grid-column: 1 / span 7;
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+  }
+  h2 :global(em) {
+    font-style: normal;
+    white-space: nowrap;
+    color: var(--color-on-brand-accent);
+  }
+  .cta-side {
+    grid-column: 8 / span 5;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .cta-text {
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.45;
+    color: var(--color-on-brand);
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+  .cta-phone {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-on-brand-soft);
+  }
+  .cta-phone a {
+    color: var(--color-on-brand);
+  }
+  @media (max-width: 64rem) {
+    h2,
+    .cta-side {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

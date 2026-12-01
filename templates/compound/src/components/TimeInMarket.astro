@@ -1,0 +1,112 @@
+---
+/**
+ * "Time in the market": three hypothetical savers who invest the same amount
+ * each month at the same assumed return, starting at different ages. Change
+ * the assumptions in the frontmatter of this component.
+ */
+import { site } from '../site.config';
+import { savingsByAge } from '../lib/finance';
+import { moneyCompact, money } from '../lib/format';
+import LineChart from './charts/LineChart.astro';
+
+interface Props {
+  /** Show the "Fig." caption row. */
+  figureNumber?: number;
+}
+const { figureNumber = 2 } = Astro.props;
+
+const MONTHLY = 1_000;
+const RATE = 6;
+const FROM = 25;
+const TO = 65;
+const starts = [25, 35, 45];
+const tones = [2, 1, 3] as const;
+
+const savers = starts.map((startAge, i) => {
+  const values = savingsByAge({ startAge, fromAge: FROM, toAge: TO, monthly: MONTHLY, rate: RATE });
+  const paidIn = (TO - startAge) * 12 * MONTHLY;
+  return {
+    startAge,
+    name: `From age ${startAge}`,
+    values,
+    tone: tones[i],
+    style: i === 0 ? ('strong' as const) : ('normal' as const),
+    area: i === 0,
+    paidIn,
+    end: values[values.length - 1],
+  };
+});
+const xTicks = [25, 35, 45, 55, 65].map((age) => ({ index: age - FROM, label: age === FROM ? `Age ${age}` : String(age) }));
+const summary = `Hypothetical illustration: ${savers
+  .map((s) => `${s.name.toLowerCase()}, ${money(MONTHLY)} a month grows to ${money(s.end)} by ${TO}`)
+  .join('; ')}, at an assumed ${RATE}% annual return.`;
+---
+
+<figure class="time-figure">
+  <div class="time-grid">
+    <LineChart
+      series={savers}
+      xTicks={xTicks}
+      format={moneyCompact}
+      label={summary}
+      aspect="16 / 9"
+      aspectSmall="4 / 3.6"
+      yLabels="inside"
+      yTickCount={4}
+      endLabels
+      draw
+    />
+    <dl class="ledger time-ledger">
+      {
+        savers.map((s) => (
+          <div>
+            <dt>
+              <span class={`key swatch-${s.tone}`} aria-hidden="true" />
+              {`Age ${s.startAge}: ${moneyCompact(s.paidIn)} paid in`}
+            </dt>
+            <dd>{moneyCompact(s.end)}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+  <figcaption class="plate-head">
+    <span class="plate-title"><b>Fig. {figureNumber}</b> — {money(MONTHLY)} a month at an assumed {RATE}% a year, from three starting ages to {TO}</span>
+    <span class="label">Hypothetical</span>
+  </figcaption>
+  <p class="plate-note">{site.compliance.hypothetical} Returns are assumed to be constant and compounded monthly; real markets are not. Fees are not deducted.</p>
+</figure>
+
+<style>
+  .time-figure {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .time-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(15rem, 1fr);
+    gap: var(--space-xl);
+    align-items: end;
+  }
+  .time-ledger dt {
+    font-size: var(--step--1);
+  }
+  .key {
+    display: inline-block;
+    width: 0.8rem;
+    height: 2.5px;
+    background: var(--swatch);
+    vertical-align: middle;
+    flex: none;
+    align-self: center;
+  }
+  .time-ledger dd {
+    font-size: var(--step-1);
+  }
+  @media (max-width: 56rem) {
+    .time-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+    }
+  }
+</style>

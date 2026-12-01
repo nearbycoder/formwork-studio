@@ -1,0 +1,292 @@
+---
+import { getCollection, getEntry, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import DataFigure from '../../components/charts/DataFigure.astro';
+import Portrait from '../../components/Portrait.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('insights', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'insights'>;
+}
+const { post } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const author = await getEntry(d.author);
+const authorLetters = author ? (await getEntries(author.data.designations)).map((x) => x.data.short).join(', ') : '';
+const service = d.service ? await getEntry(d.service) : undefined;
+const related = (await getCollection('insights', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort(
+    (a, b) =>
+      Number(b.data.service?.id === d.service?.id) - Number(a.data.service?.id === d.service?.id) ||
+      b.data.date.valueOf() - a.data.date.valueOf(),
+  )
+  .slice(0, 3);
+
+const pageUrl = absoluteUrl(`/insights/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: d.title,
+    description: d.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/insights/${post.id}.png`, Astro.site),
+    datePublished: d.date,
+    dateModified: d.updated,
+    authorName: author?.data.name ?? site.name,
+    authorUrl: author ? absoluteUrl(`/team/${author.id}/`, Astro.site) : absoluteUrl('/', Astro.site),
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Insights', url: absoluteUrl('/insights/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={d.title} description={d.description} type="article" publishedTime={d.date} jsonLd={jsonLd}>
+  <div class="progress" aria-hidden="true"></div>
+  <article class="article">
+    <header class="container article-head">
+      <div class="grid head-grid">
+        <div class="head-meta">
+          <Breadcrumbs items={[{ label: 'Insights', href: '/insights/' }, { label: service?.data.title ?? 'Article' }]} />
+          <p class="label label-accent">{service?.data.title ?? d.tags[0] ?? 'Insight'}</p>
+          <p class="label dateline">
+            <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+            <span>{readingTime(post.body)} min read</span>
+          </p>
+        </div>
+        <h1>{d.title}</h1>
+        <p class="lede head-lede">{d.description}</p>
+        {
+          author && (
+            <a class="author" href={url(`/team/${author.id}/`)}>
+              <span class="author-plate">
+                <Portrait name={author.data.name} id={`${author.id}-byline`} photo={author.data.photo} sizes="64px" />
+              </span>
+              <span class="author-text">
+                <span class="author-name">{authorLetters ? `${author.data.name}, ${authorLetters}` : author.data.name}</span>
+                <span class="author-role">{author.data.role}</span>
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container grid article-grid">
+      <div class="article-main">
+        {
+          d.cover ? (
+            <figure class="cover">
+              <Picture src={d.cover} alt={d.coverAlt ?? ''} widths={[720, 1200, 1600]} sizes="(max-width: 64rem) 92vw, 60vw" formats={['avif', 'webp']} loading="eager" />
+            </figure>
+          ) : (
+            d.figure && <DataFigure figure={d.figure} number={1} />
+          )
+        }
+        <div class="prose article-body">
+          <Content />
+        </div>
+        {
+          d.tags.length > 0 && (
+            <ul class="tags" aria-label="Topics">
+              {d.tags.map((t) => (
+                <li>{t}</li>
+              ))}
+            </ul>
+          )
+        }
+        <p class="disclaimer article-disclaimer">
+          {site.compliance.general} <strong>{site.compliance.pastPerformance}</strong>
+        </p>
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <SectionHead id="related-title" label="Insights" title="Further reading" link={{ href: '/insights/', label: 'All insights' }} />
+        <div class="related">
+          {related.map((p, i) => (
+            <ArticleCard post={p} number={i + 2} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  /* Reading progress bar driven by scroll position (no JavaScript). */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--color-accent-graphic);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    z-index: 50;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: progress linear both;
+    }
+    /* Separate rule: minifiers would otherwise fold the timeline into the shorthand, which Chrome rejects. */
+    .progress.progress {
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+  .article-head {
+    padding-block: var(--space-xl);
+    border-bottom: var(--hairline) solid var(--color-rule);
+  }
+  .head-grid {
+    row-gap: var(--space-m);
+    align-items: start;
+  }
+  .head-meta {
+    grid-column: 1 / span 3;
+    grid-row: 1 / span 3;
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding-top: 0.9rem;
+  }
+  .dateline {
+    display: grid;
+    gap: 0.1rem;
+  }
+  h1 {
+    grid-column: 4 / span 8;
+    font-size: var(--step-5);
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: var(--tracking-display);
+  }
+  .head-lede {
+    grid-column: 4 / span 6;
+  }
+  .author {
+    grid-column: 4 / span 6;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: var(--space-2xs);
+    text-decoration: none;
+  }
+  .author-plate {
+    width: 3.4rem;
+    flex: none;
+  }
+  .author-text {
+    display: grid;
+  }
+  .author-name {
+    font-weight: 500;
+    font-size: var(--step--1);
+  }
+  .author-role {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .author:hover {
+    color: var(--color-text);
+  }
+  .author:hover .author-name {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .article-grid {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  .article-main {
+    grid-column: 4 / span 7;
+  }
+  .article-main > :global(.data-figure) {
+    margin-top: 0;
+    margin-bottom: var(--space-xl);
+  }
+  .cover {
+    margin-bottom: var(--space-xl);
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  .article-body {
+    max-width: 40rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    padding: 0.3em 0.8em;
+    border: var(--hairline) solid var(--color-rule-soft);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--color-text-soft);
+  }
+  .article-disclaimer {
+    margin-top: var(--space-l);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    max-width: 40rem;
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+  @media (max-width: 64rem) {
+    .head-meta,
+    h1,
+    .head-lede,
+    .author,
+    .article-main {
+      grid-column: 1 / -1;
+    }
+    .head-meta {
+      grid-row: auto;
+      padding-top: 0;
+    }
+    .related {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 40rem) {
+    .related {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

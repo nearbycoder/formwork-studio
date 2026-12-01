@@ -1,0 +1,57 @@
+# Questions and answers. `topic` decides where each appears:
+#   fees → fees page · working-together → approach page · investing → approach page
+- id: fee-negotiable
+  topic: fees
+  order: 1
+  q: Is your fee negotiable?
+  a: Our schedule applies to every client in the same way, which is how we keep it fair. For households with more than $10 million, or with large holdings we will not actively manage, we agree a fee in writing before you sign.
+- id: fee-planning-extra
+  topic: fees
+  order: 2
+  q: Do wealth-management clients pay extra for financial planning?
+  a: No. Planning, tax coordination, estate coordination and retirement-income work are all included in the asset-based fee. Flat planning fees apply only to clients who don't use our investment management.
+- id: fee-other-costs
+  topic: fees
+  order: 3
+  q: What other costs will I pay?
+  a: The funds in your portfolio charge their own expense ratios, which we keep low — our model portfolios currently average under 0.12% a year. Your custodian may charge small transaction or wire fees. We list every cost in your proposal.
+- id: fee-deduction
+  topic: fees
+  order: 4
+  q: How is the fee paid?
+  a: Most clients have the quarterly fee deducted from their accounts, which appears on the custodian's statement. You can also choose to be invoiced, or to have the fee taken from a particular account.
+- id: fee-leave
+  topic: fees
+  order: 5
+  q: What if I want to leave?
+  a: You can end our agreement at any time with written notice. Because we bill in advance, we refund the unused part of the quarter. There are no exit fees, and your accounts stay with you at the custodian.
+- id: move-accounts
+  topic: working-together
+  order: 1
+  q: Do I have to move my accounts?
+  a: Accounts we manage are held at our independent custodian, so we will help you transfer them — usually without selling anything. Workplace plans, annuities and other held-away accounts stay where they are and are included in your plan.
+- id: adviser-leaves
+  topic: working-together
+  order: 2
+  q: What happens if my adviser retires?
+  a: Every client has a lead adviser and a second adviser who knows your plan, and the firm has a written succession plan. You will never be handed to a stranger.
+- id: other-states
+  topic: working-together
+  order: 3
+  q: Do you work with clients outside Illinois?
+  a: Yes. About a third of our clients live elsewhere and meet with us by video. We can work with clients in any state where we are registered or exempt from registration.
+- id: pick-stocks
+  topic: investing
+  order: 1
+  q: Do you pick individual stocks?
+  a: Rarely. Our portfolios are built mainly from low-cost, diversified funds. We manage existing individual holdings with care — particularly those with large gains — and can build direct-indexing portfolios for clients with significant taxable accounts.
+- id: values
+  topic: investing
+  order: 2
+  q: Can my portfolio reflect my values?
+  a: Yes. We can screen out particular industries or companies, or use funds with environmental, social and governance criteria, and we will show you what that does to diversification and cost.
+- id: performance-reports
+  topic: investing
+  order: 3
+  q: How will I know how my investments are doing?
+  a: Your custodian sends statements directly to you. Each quarter we add a performance report that compares your portfolio with the benchmarks we agreed and with the progress your plan needs.

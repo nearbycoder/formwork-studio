@@ -1,0 +1,41 @@
+---
+/**
+ * Horizontal bar chart drawn in HTML — every label and value is real text,
+ * so it is accessible and sharp at any width. Grouped bars are supported by
+ * passing several rows with the same `group`.
+ */
+interface Row {
+  label: string;
+  value: number;
+  /** 1–5 → --chart-1…5 */
+  tone?: 1 | 2 | 3 | 4 | 5;
+  /** Optional text shown instead of the formatted value. */
+  display?: string;
+}
+interface Props {
+  rows: Row[];
+  format: (value: number) => string;
+  /** Accessible name for the list. */
+  label: string;
+  /** Scale maximum (defaults to the largest value). */
+  max?: number;
+  draw?: boolean;
+  class?: string;
+}
+const { rows, format, label, max: maxProp, draw = false, class: className } = Astro.props;
+const max = maxProp ?? Math.max(...rows.map((r) => r.value), 1);
+---
+
+<ul class:list={['bars', { draw }, className]} aria-label={label}>
+  {
+    rows.map((row, i) => (
+      <li class={`bar-row swatch-${row.tone ?? 1}`} style={`--i: ${i}`}>
+        <span class="bar-label">{row.label}</span>
+        <span class="bar-track" aria-hidden="true">
+          <span class="bar-fill" style={`--w: ${((Math.max(0, row.value) / max) * 100).toFixed(2)}%`} />
+        </span>
+        <span class="bar-value">{row.display ?? format(row.value)}</span>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,175 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { scheduleHref, scheduleIsExternal } from '../lib/links';
+import { breadcrumbSchema } from '../lib/schema';
+
+const offices = (await getCollection('offices')).sort((a, b) => Number(b.data.primary) - Number(a.data.primary));
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Contact', url: absoluteUrl('/contact/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Schedule an introductory call with ${site.name}, call ${site.contact.phone} or send us a note. ${site.contact.responseTime}`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="Contact"
+    title="Start with a <em>conversation.</em>"
+    lede="Tell us a little about your situation, or pick a time for a 30-minute introductory call. There is no cost and no obligation."
+    crumbs={[{ label: 'Contact' }]}
+  />
+
+  <div class="container grid contact-grid">
+    <section class="form-col" aria-labelledby="form-title">
+      <h2 id="form-title" class="form-title">Send us a note</h2>
+      <p class="form-intro">{site.contact.responseTime} Your enquiry goes to a partner, not a sales team.</p>
+      <ContactForm />
+    </section>
+
+    <aside class="side" aria-label="Other ways to reach us">
+      <div class="schedule on-brand">
+        <p class="label label-accent label-rule">Prefer to pick a time?</p>
+        <p class="schedule-title">{site.scheduler.label}</p>
+        <p class="schedule-note">{site.scheduler.note}</p>
+        <a class="button button-primary" href={scheduleHref} rel={scheduleIsExternal ? 'noopener' : undefined}>
+          See available times
+          <Icon name={scheduleIsExternal ? 'arrow-up-right' : 'arrow'} />
+        </a>
+      </div>
+
+      <div class="direct">
+        <h2 class="label">Speak to us directly</h2>
+        <a class="big-link" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+        <a class="mail" href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+        <p class="meta"><Icon name="clock" /> {site.contact.hours}</p>
+      </div>
+
+      {
+        offices.map((o) => (
+          <div class="office">
+            <h2 class="label">{o.data.city}</h2>
+            <address>
+              {o.data.street}
+              <br />
+              {o.data.locality}, {o.data.region} {o.data.postalCode}
+            </address>
+            <p class="meta">
+              {o.data.phone} · {o.data.hours}
+            </p>
+            <a class="link-arrow" href={o.data.mapUrl} rel="noopener">
+              Map<span class="visually-hidden"> of our {o.data.city} office</span> <Icon name="arrow-up-right" />
+            </a>
+          </div>
+        ))
+      }
+
+      {
+        site.portal.url && (
+          <div class="portal">
+            <h2 class="label">Existing clients</h2>
+            <p>For documents, reports and secure messages, please use the client portal — not this form.</p>
+            <a class="link-arrow" href={site.portal.url} rel="noopener">
+              {site.portal.label} <Icon name="arrow-up-right" />
+            </a>
+          </div>
+        )
+      }
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    row-gap: var(--space-2xl);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .form-col {
+    grid-column: 1 / span 7;
+  }
+  .form-title {
+    font-size: var(--step-3);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+  .form-intro {
+    margin-block: var(--space-2xs) var(--space-l);
+    color: var(--color-text-soft);
+  }
+  .side {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-l);
+    align-content: start;
+  }
+  .schedule {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-m);
+  }
+  .schedule-title {
+    font-size: var(--step-2);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .schedule-note {
+    font-size: var(--step--1);
+    color: var(--color-on-brand-soft);
+  }
+  .direct,
+  .office,
+  .portal {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+    padding-top: var(--space-2xs);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .big-link {
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-decoration: none;
+  }
+  .big-link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .mail,
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .mail {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .portal p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 64rem) {
+    .form-col,
+    .side {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

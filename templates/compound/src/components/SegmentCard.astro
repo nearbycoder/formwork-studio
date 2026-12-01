@@ -1,0 +1,85 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { pad } from '../lib/format';
+import Glyph from './Glyph.astro';
+
+interface Props {
+  segment: CollectionEntry<'segments'>;
+  index: number;
+  headingLevel?: 'h2' | 'h3';
+  /** Show the client's question beneath the summary. */
+  showQuestion?: boolean;
+}
+const { segment, index, headingLevel = 'h3', showQuestion = true } = Astro.props;
+const d = segment.data;
+const Heading = headingLevel;
+---
+
+<article class="segment-card">
+  <div class="card-top">
+    <span class="label label-accent">{pad(index + 1)}</span>
+    <span class="glyph-wrap" aria-hidden="true"><Glyph name={d.glyph} /></span>
+  </div>
+  <Heading class="card-title">
+    <a href={url(`/who-we-serve/${segment.id}/`)}>{d.shortTitle}</a>
+  </Heading>
+  <p class="card-summary">{d.summary}</p>
+  {showQuestion && d.questions[0] && <p class="card-question">“{d.questions[0]}”</p>}
+</article>
+
+<style>
+  .segment-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-s);
+  }
+  .glyph-wrap {
+    width: 5.5rem;
+  }
+  .card-title {
+    margin-top: var(--space-xs);
+    font-size: var(--step-2);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .card-title a {
+    text-decoration: none;
+  }
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card-title a:hover {
+    color: var(--color-text);
+  }
+  .segment-card:hover .card-title a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .card-summary {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+  .card-question {
+    margin-top: auto;
+    padding-top: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+</style>

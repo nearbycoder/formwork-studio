@@ -1,0 +1,202 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import AdviserCard from '../../components/AdviserCard.astro';
+import ScheduleCTA from '../../components/ScheduleCTA.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const designations = (await getCollection('designations')).sort((a, b) => a.data.order - b.data.order);
+const used = new Set(team.flatMap((p) => p.data.designations.map((d) => d.id)));
+const shown = designations.filter((d) => used.has(d.id));
+const count = (id: string) => team.filter((p) => p.data.designations.some((d) => d.id === id)).length;
+const groups = [
+  { title: 'Partners', people: team.filter((p) => p.data.partner) },
+  { title: 'Advisers', people: team.filter((p) => !p.data.partner) },
+].filter((g) => g.people.length > 0);
+const c = site.compliance;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Team', url: absoluteUrl('/team/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Team"
+  description="Meet the advisers of Calder Reeve — fiduciaries holding the CFP®, CFA and CPA designations, with CRD numbers you can check on the SEC and FINRA websites."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="Team"
+    index="05"
+    title="The people who <em>sign</em> your plan."
+    lede="Every client works with a lead adviser and a second adviser who knows the plan. All of them are fiduciaries; most hold the CFP® certification."
+    crumbs={[{ label: 'Team' }]}
+  />
+
+  {
+    groups.map((group, g) => (
+      <section class="section container" aria-labelledby={`group-${g}`}>
+        <SectionHead id={`group-${g}`} index={`0${g + 1}`} label={`${group.people.length} people`} title={group.title} />
+        <div class="people">
+          {group.people.map((person) => (
+            <AdviserCard person={person} headingLevel="h3" variant="team" />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section container" aria-labelledby="letters-title">
+    <SectionHead
+      id="letters-title"
+      index="03"
+      label="Designations"
+      title="What the letters after our names mean."
+      lede="Professional designations require exams, experience and ongoing education. Here is what each one involves — and where to check it."
+    />
+    <dl class="letters">
+      {
+        shown.map((d) => (
+          <div class="letter">
+            <dt>
+              <span class="letter-short">{d.data.short}</span>
+              <span class="letter-name">{d.data.name}</span>
+            </dt>
+            <dd>
+              <p>{d.data.description}</p>
+              <p class="letter-meta mono">
+                {d.data.issuer} · held by {count(d.id)} of {team.length}
+              </p>
+              {d.data.verifyUrl && (
+                <a class="link-arrow" href={d.data.verifyUrl} rel="noopener">
+                  Verify<span class="visually-hidden"> a {d.data.short} holder</span> <Icon name="arrow-up-right" />
+                </a>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section container" aria-labelledby="verify-title">
+    <div class="grid verify">
+      <h2 id="verify-title" class="label label-accent verify-label">Check our record</h2>
+      <p class="verify-text">
+        Every adviser’s registration, employment history and any disciplinary events are public. Search for us — or any adviser — by
+        name or CRD number.
+      </p>
+      <div class="verify-links">
+        <a class="button" href={c.iapd.url} rel="noopener">{c.iapd.label} <Icon name="arrow-up-right" /></a>
+        <a class="button" href={c.brokerCheck.url} rel="noopener">{c.brokerCheck.label} <Icon name="arrow-up-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <ScheduleCTA />
+</BaseLayout>
+
+<style>
+  .people {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+  }
+  .letters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .letter {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .letter dt {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .letter-short {
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .letter-name {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .letter dd {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+  .letter-meta {
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .verify {
+    row-gap: var(--space-s);
+    padding: var(--space-l) 0;
+    border-top: var(--hairline) solid var(--color-rule);
+    border-bottom: var(--hairline) solid var(--color-rule);
+    align-items: center;
+  }
+  .verify-label {
+    grid-column: 1 / span 3;
+  }
+  .verify-text {
+    grid-column: 4 / span 5;
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.4;
+  }
+  .verify-links {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: stretch;
+  }
+  .verify-links .button {
+    justify-content: space-between;
+  }
+  @media (max-width: 64rem) {
+    .people {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .letters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .verify-label,
+    .verify-text,
+    .verify-links {
+      grid-column: 1 / -1;
+    }
+    .verify-links {
+      justify-items: start;
+    }
+  }
+  @media (max-width: 40rem) {
+    .people {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-l) var(--space-s);
+    }
+    .letters {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,156 @@
+---
+/**
+ * The process of working together (src/content/process.yaml) as a timeline:
+ * a hairline with brass nodes, one column per step. `detailed` adds what
+ * each side brings and receives.
+ */
+import { getCollection } from 'astro:content';
+import { pad } from '../lib/format';
+
+interface Props {
+  detailed?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { detailed = false, headingLevel = 'h3' } = Astro.props;
+const steps = (await getCollection('steps')).sort((a, b) => a.data.order - b.data.order);
+const Heading = headingLevel;
+---
+
+<ol class:list={['steps', { detailed }]} style={`--count: ${steps.length}`}>
+  {
+    steps.map((step, i) => (
+      <li class="step">
+        <span class="node" aria-hidden="true" />
+        <p class="step-meta label">
+          <span class="label-accent">{pad(i + 1)}</span>
+          <span>{step.data.timing}</span>
+        </p>
+        <Heading class="step-title">{step.data.title}</Heading>
+        <p class="step-summary">{step.data.summary}</p>
+        {detailed && (
+          <dl class="step-detail">
+            {step.data.youBring.length > 0 && (
+              <div>
+                <dt class="label">You bring</dt>
+                {step.data.youBring.map((x) => (
+                  <dd>{x}</dd>
+                ))}
+              </div>
+            )}
+            {step.data.youReceive.length > 0 && (
+              <div>
+                <dt class="label">You receive</dt>
+                {step.data.youReceive.map((x) => (
+                  <dd>{x}</dd>
+                ))}
+              </div>
+            )}
+          </dl>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--grid-gap);
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding-top: var(--space-m);
+  }
+  /* The timeline: a hairline running through every step, with a node on each. */
+  .step::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: calc(-1 * var(--grid-gap));
+    height: 1px;
+    background: var(--color-rule);
+  }
+  .step:last-child::before {
+    right: 0;
+    background: linear-gradient(90deg, var(--color-rule) 60%, transparent);
+  }
+  .node {
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-accent-graphic);
+  }
+  .step:first-child .node {
+    background: var(--color-accent-graphic);
+  }
+  .step-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+  }
+  .step-title {
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .step-summary {
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+  }
+  .step-detail {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+    padding-top: var(--space-xs);
+    border-top: var(--hairline) solid var(--color-rule-soft);
+    font-size: var(--step--1);
+  }
+  .step-detail dt {
+    margin-bottom: 0.2rem;
+  }
+  .step-detail dd {
+    color: var(--color-text-soft);
+    line-height: 1.5;
+  }
+  @media (max-width: 64rem) {
+    .steps {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .step {
+      padding: 0 0 var(--space-l) var(--space-l);
+    }
+    .step::before {
+      top: 0;
+      bottom: 0;
+      left: 5px;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+    .step:last-child::before {
+      bottom: auto;
+      height: 100%;
+      background: linear-gradient(180deg, var(--color-rule) 60%, transparent);
+    }
+    .node {
+      top: 0.3rem;
+    }
+    .step-detail {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

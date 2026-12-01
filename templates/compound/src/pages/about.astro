@@ -1,0 +1,386 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SectionHead from '../components/SectionHead.astro';
+import FactsStrip from '../components/FactsStrip.astro';
+import Testimonials from '../components/Testimonials.astro';
+import ScheduleCTA from '../components/ScheduleCTA.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { configHref } from '../lib/links';
+import { breadcrumbSchema } from '../lib/schema';
+
+const offices = (await getCollection('offices')).sort((a, b) => Number(b.data.primary) - Number(a.data.primary));
+const c = site.compliance;
+
+/** The firm's structure, set as a statement. Edit freely. */
+const structure = [
+  { label: 'Founded', value: String(site.founded) },
+  { label: 'Ownership', value: 'Employee-owned' },
+  { label: 'Registration', value: 'SEC-registered adviser' },
+  { label: 'Compensation', value: 'Fee-only' },
+  { label: 'Custody', value: 'Independent custodian' },
+  { label: 'Offices', value: offices.map((o) => o.data.city).join(' · ') },
+];
+
+/** Milestones — the firm's history in a line. */
+const milestones = [
+  { year: 2009, text: 'Margaret Calder and Thomas Reeve leave larger firms to found a fee-only practice in Chicago.' },
+  { year: 2012, text: 'The firm adopts a written fiduciary commitment in every client agreement.' },
+  { year: 2014, text: 'Adaeze Okonkwo joins to build the tax-aware portfolio management process we use today.' },
+  { year: 2018, text: 'A second office opens in Lake Forest; Lucía Ferrante begins our life-transitions practice.' },
+  { year: 2022, text: 'Ownership is extended to every adviser, making the firm fully employee-owned.' },
+  { year: 2026, text: 'Three hundred and forty families, two offices, one published fee.' },
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'The firm', url: absoluteUrl('/about/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="The firm"
+  description="Calder Reeve is an independent, employee-owned, fee-only wealth management firm founded in Chicago in 2009. How we are structured, how we are paid and how to check our record."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    label="The firm"
+    title="Independent. Fee-only. <em>Owned</em> by the people who advise you."
+    lede={`Founded in ${site.founded}, ${site.name} has no parent company, sells no products and answers to no one but its clients.`}
+    crumbs={[{ label: 'The firm' }]}
+  />
+
+  <section class="section container" aria-labelledby="story-title">
+    <div class="grid story">
+      <h2 id="story-title" class="label label-accent story-label">Our story</h2>
+      <div class="prose story-text">
+        <p>
+          {site.name} began in {site.founded}, in the middle of a financial crisis, with a simple conviction: families deserve the same
+          disciplined, conflict-free advice that pension funds and endowments take for granted. Our founders had spent their careers at
+          large institutions. They left to build a firm where the only way to be paid was to be useful.
+        </p>
+        <p>
+          That meant a few deliberate choices. We are <strong>fee-only</strong>: we accept no commissions and sell no products. We are
+          <strong>independent</strong>: we have no parent company and no proprietary funds. And we are <strong>employee-owned</strong>,
+          so the people who advise you are the people who own the firm — and plan to be here when your plan matures.
+        </p>
+        <p>
+          Seventeen years on, we look after about three hundred and forty families. Our clients stay with us, on average, for more than
+          eleven years. Many of their children are now clients in their own right.
+        </p>
+      </div>
+      <dl class="ledger structure">
+        {
+          structure.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <div class="container"><FactsStrip /></div>
+
+  <section class="section container" aria-labelledby="history-title">
+    <SectionHead id="history-title" index="01" label="History" title="Seventeen years, one way of working." />
+    <ol class="timeline">
+      {
+        milestones.map((m) => (
+          <li>
+            <span class="t-year">{m.year}</span>
+            <p>{m.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <Testimonials />
+
+  <section class="section container" aria-labelledby="documents-title">
+    <SectionHead
+      id="documents-title"
+      index="02"
+      label="Documents & verification"
+      title="Everything a regulator knows about us, you can read."
+    />
+    <div class="grid docs">
+      <ul class="doc-list">
+        <li>
+          <a href={configHref(c.formAdv.url)}>
+            <Icon name="file" size="22" />
+            <span>
+              <strong>{c.formAdv.label}</strong>
+              <span class="doc-note">Our brochure: services, fees, conflicts of interest and disciplinary history.</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href={configHref(c.formCrs.url)}>
+            <Icon name="file" size="22" />
+            <span>
+              <strong>{c.formCrs.label}</strong>
+              <span class="doc-note">A short summary of our relationship with retail investors.</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href={url('/legal/disclosures/')}>
+            <Icon name="shield" size="22" />
+            <span>
+              <strong>Important disclosures</strong>
+              <span class="doc-note">Registration, hypothetical illustrations and other information.</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href={url('/legal/privacy/')}>
+            <Icon name="lock" size="22" />
+            <span>
+              <strong>Privacy policy</strong>
+              <span class="doc-note">How we collect, use and protect personal information.</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+      <div class="verify">
+        <p class="verify-text">
+          Look us up by name or by firm CRD number <span class="mono">#{c.firmCrd}</span>. {c.testimonialPolicy}
+        </p>
+        <a class="button" href={c.iapd.url} rel="noopener">{c.iapd.label} <Icon name="arrow-up-right" /></a>
+        <a class="button" href={c.brokerCheck.url} rel="noopener">{c.brokerCheck.label} <Icon name="arrow-up-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="offices-title">
+    <SectionHead id="offices-title" index="03" label="Offices" title="Two offices, and video for everyone else." link={{ href: '/contact/', label: 'Contact' }} />
+    <div class="offices">
+      {
+        offices.map((o) => (
+          <section class="office" aria-labelledby={`office-${o.id}`}>
+            <h3 id={`office-${o.id}`}>{o.data.city}</h3>
+            <address>
+              {o.data.street}
+              <br />
+              {o.data.locality}, {o.data.region} {o.data.postalCode}
+            </address>
+            <p class="mono office-meta">
+              {o.data.phone} · {o.data.hours}
+            </p>
+            {o.data.note && <p class="office-note">{o.data.note}</p>}
+            <a class="link-arrow" href={o.data.mapUrl} rel="noopener">
+              Map<span class="visually-hidden"> of our {o.data.city} office</span> <Icon name="arrow-up-right" />
+            </a>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <ScheduleCTA />
+</BaseLayout>
+
+<style>
+  .story {
+    row-gap: var(--space-l);
+    align-items: start;
+  }
+  .story-label {
+    grid-column: 1 / span 3;
+    padding-top: 0.4rem;
+  }
+  .story-text {
+    grid-column: 4 / span 5;
+    font-size: var(--step-1);
+    font-weight: 300;
+    line-height: 1.55;
+  }
+  .structure {
+    grid-column: 10 / span 3;
+    font-size: var(--step--1);
+  }
+  .structure dd {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    white-space: normal;
+    text-align: right;
+  }
+
+  .timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    padding: var(--space-l) 0 0;
+    list-style: none;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--color-rule);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--space-l) - 5px);
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-bg);
+    border: 2px solid var(--color-accent-graphic);
+  }
+  .timeline li:last-child::before {
+    background: var(--color-accent-graphic);
+  }
+  .t-year {
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .timeline p {
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-text-soft);
+  }
+
+  .docs {
+    row-gap: var(--space-l);
+    align-items: start;
+  }
+  .doc-list {
+    grid-column: 1 / span 7;
+    padding: 0;
+    list-style: none;
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .doc-list a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    text-decoration: none;
+  }
+  .doc-list a :global(svg) {
+    color: var(--color-accent-graphic);
+    margin-top: 0.1rem;
+  }
+  .doc-list strong {
+    display: block;
+    font-weight: 500;
+    font-size: var(--step-1);
+  }
+  .doc-list a:hover strong {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-graphic);
+  }
+  .doc-list a:hover {
+    color: var(--color-text);
+  }
+  .doc-note {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .verify {
+    grid-column: 9 / span 4;
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .verify-text {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .verify .button {
+    justify-content: space-between;
+  }
+  .offices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+  }
+  .office {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+    padding-top: var(--space-s);
+    border-top: var(--hairline) solid var(--color-rule);
+  }
+  .office h3 {
+    font-size: var(--step-3);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .office-meta {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .office-note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 64rem) {
+    .story-label,
+    .story-text,
+    .structure,
+    .doc-list,
+    .verify {
+      grid-column: 1 / -1;
+    }
+    .timeline {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--space-xl);
+    }
+    .timeline li:nth-child(n + 4)::before {
+      display: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .timeline {
+      grid-template-columns: 1fr;
+      padding: 0 0 0 var(--space-l);
+      gap: var(--space-l);
+    }
+    .timeline::before {
+      top: 0;
+      bottom: 0;
+      left: 5px;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+    .timeline li::before,
+    .timeline li:nth-child(n + 4)::before {
+      display: block;
+      top: 0.35rem;
+      left: calc(-1 * var(--space-l));
+    }
+    .offices {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
