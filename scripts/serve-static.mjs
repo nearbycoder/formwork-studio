@@ -4,15 +4,18 @@
  *  - serves `dir` under an optional base path (e.g. /formwork/demos/precedent/)
  *  - /path → /path/ redirects when /path/index.html exists
  *  - falls back to the nearest 404.html with status 404
+ *  - gzips text responses (HTML, CSS, JS, SVG, JSON, XML) like GitHub Pages, Netlify,
+ *    Vercel and Cloudflare do, so Lighthouse measures realistic transfer sizes
  *
  * Usage: node scripts/serve-static.mjs <dir> [--port 4940] [--base /]
  * Also importable: `const server = await serveStatic({ dir, port, base })`.
  */
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -36,6 +39,18 @@ const MIME = {
   '.webmanifest': 'application/manifest+json',
   '.zip': 'application/zip',
 };
+
+const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.mjs', '.json', '.xml', '.txt', '.svg', '.vcf', '.webmanifest']);
+const gzipCache = new Map(); // absolute path → { mtimeMs, body }
+
+async function gzipped(file) {
+  const { mtimeMs } = await stat(file);
+  const hit = gzipCache.get(file);
+  if (hit && hit.mtimeMs === mtimeMs) return hit.body;
+  const body = gzipSync(await readFile(file));
+  gzipCache.set(file, { mtimeMs, body });
+  return body;
+}
 
 async function isFile(p) {
   try {
@@ -94,12 +109,21 @@ export async function serveStatic({ dir, port = 4940, base = '/', host = '127.0.
         }
       }
       const ext = path.extname(file).toLowerCase();
-      res.writeHead(status, {
+      const headers = {
         'Content-Type': MIME[ext] ?? 'application/octet-stream',
         'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=600',
-      });
-      createReadStream(file).pipe(res);
+      };
       if (!quiet) console.log(status, pathname);
+      if (COMPRESSIBLE.has(ext)) {
+        headers.Vary = 'Accept-Encoding';
+        if (/\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+          const body = await gzipped(file);
+          res.writeHead(status, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': body.length });
+          return res.end(body);
+        }
+      }
+      res.writeHead(status, headers);
+      createReadStream(file).pipe(res);
     } catch (err) {
       res.writeHead(500);
       res.end(String(err));
