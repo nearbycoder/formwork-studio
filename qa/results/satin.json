@@ -2,8 +2,8 @@
   "site": "satin",
   "formFactor": "mobile",
   "source": "local",
-  "runs": 1,
-  "measuredAt": "2026-12-01T05:45:17.896Z",
+  "runs": 3,
+  "measuredAt": "2026-12-01T07:28:04.234Z",
   "lighthouse": "13.6.0",
   "pages": [
     {

@@ -2,8 +2,8 @@
   "site": "storefront",
   "formFactor": "mobile",
   "source": "local",
-  "runs": 1,
-  "measuredAt": "2026-12-01T04:27:57.778Z",
+  "runs": 3,
+  "measuredAt": "2026-12-01T07:43:39.674Z",
   "lighthouse": "13.6.0",
   "pages": [
     {

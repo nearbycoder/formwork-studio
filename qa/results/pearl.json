@@ -2,8 +2,8 @@
   "site": "pearl",
   "formFactor": "mobile",
   "source": "local",
-  "runs": 1,
-  "measuredAt": "2026-12-01T04:25:19.550Z",
+  "runs": 3,
+  "measuredAt": "2026-12-01T07:10:03.060Z",
   "lighthouse": "13.6.0",
   "pages": [
     {

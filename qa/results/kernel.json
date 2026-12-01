@@ -2,8 +2,8 @@
   "site": "kernel",
   "formFactor": "mobile",
   "source": "local",
-  "runs": 1,
-  "measuredAt": "2026-12-01T05:54:46.472Z",
+  "runs": 3,
+  "measuredAt": "2026-12-01T07:34:24.258Z",
   "lighthouse": "13.6.0",
   "pages": [
     {

@@ -2,8 +2,8 @@
   "site": "compound",
   "formFactor": "mobile",
   "source": "local",
-  "runs": 1,
-  "measuredAt": "2026-12-01T05:46:34.100Z",
+  "runs": 3,
+  "measuredAt": "2026-12-01T07:18:19.614Z",
   "lighthouse": "13.6.0",
   "pages": [
     {

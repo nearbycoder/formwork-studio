@@ -3,7 +3,7 @@
   "formFactor": "mobile",
   "source": "local",
   "runs": 3,
-  "measuredAt": "2026-12-01T06:45:05.338Z",
+  "measuredAt": "2026-12-01T07:41:13.293Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
@@ -29,7 +29,7 @@
     },
     {
       "path": "/on-tap/",
-      "performance": 99,
+      "performance": 98,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100

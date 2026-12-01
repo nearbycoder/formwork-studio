@@ -2,8 +2,8 @@
   "site": "mise",
   "formFactor": "mobile",
   "source": "local",
-  "runs": 1,
-  "measuredAt": "2026-12-01T06:03:11.211Z",
+  "runs": 3,
+  "measuredAt": "2026-12-01T07:31:28.643Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
