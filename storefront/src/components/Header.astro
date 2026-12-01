@@ -1,6 +1,6 @@
 ---
 import { url, isActive } from '../lib/url';
-import { collection, money, countWord, templateCount } from '../lib/catalog';
+import { REPO_URL, countWord, templateCount } from '../lib/catalog';
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
@@ -8,9 +8,8 @@ import Icon from './Icon.astro';
 const nav = [
   { label: 'Templates', href: '/#collection' },
   { label: 'Compare', href: '/compare/' },
-  { label: 'Pricing', href: '/pricing/' },
   { label: 'FAQ', href: '/faq/' },
-  { label: 'Re-download', href: '/downloads/' },
+  { label: 'MIT License', href: '/legal/license/' },
 ];
 const path = Astro.url.pathname;
 ---
@@ -29,11 +28,19 @@ const path = Astro.url.pathname;
             </li>
           ))
         }
+        <li>
+          <a href={REPO_URL} rel="noopener">
+            GitHub <Icon name="arrow-up-right" size="0.85em" class="ext-icon" />
+          </a>
+        </li>
       </ul>
     </nav>
     <div class="actions">
       <ThemeToggle />
-      <a class="btn btn-signal cta" href={url('/templates/collection/')}>All {countWord(templateCount)} — {money(collection.prices.single)}</a>
+      <a class="btn btn-signal cta" href={url('/templates/collection/')}>
+        <Icon name="download" />
+        <span>All {countWord(templateCount)} — free</span>
+      </a>
       <button class="btn menu-btn" type="button" popovertarget="site-menu">
         <Icon name="menu" />
         <span>Menu</span>
@@ -60,9 +67,18 @@ const path = Astro.url.pathname;
             </li>
           ))
         }
+        <li>
+          <a href={REPO_URL} rel="noopener">
+            <span class="label">{String(nav.length + 1).padStart(2, '0')}</span>
+            GitHub
+          </a>
+        </li>
       </ol>
     </nav>
-    <a class="btn btn-signal" href={url('/templates/collection/')}>All {countWord(templateCount)} templates — {money(collection.prices.single)}</a>
+    <a class="btn btn-signal" href={url('/templates/collection/')}>
+      <Icon name="download" />
+      <span>Download all {countWord(templateCount)} templates</span>
+    </a>
   </div>
 </header>
 
@@ -85,11 +101,15 @@ const path = Astro.url.pathname;
   }
   .nav ul {
     display: flex;
+    align-items: center;
     gap: clamp(0.75rem, 2vw, 2rem);
     list-style: none;
     padding: 0;
   }
   .nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     font-family: var(--font-mono);
     font-size: var(--step--1);
     font-weight: 600;
@@ -173,6 +193,18 @@ const path = Astro.url.pathname;
       text-transform: uppercase;
       letter-spacing: -0.03em;
       text-decoration: none;
+    }
+  }
+  @media (max-width: 24rem) {
+    .bar {
+      gap: 0.45rem;
+    }
+    .actions {
+      gap: 0.35rem;
+    }
+    .menu-btn {
+      padding-inline: 0.7rem;
+      gap: 0.35em;
     }
   }
 </style>

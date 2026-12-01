@@ -1,0 +1,39 @@
+# Lychee configuration for checking Markdown links, image paths, and heading anchors.
+include_fragments = "anchor-only"
+no_progress = true
+max_retries = 3
+retry_wait_time = 2
+timeout = 20
+accept = ["100..=103", "200..=299", "429"]
+
+exclude_path = [
+  "node_modules",
+  "dist",
+  "dist-pages",
+  ".astro",
+  ".cache",
+  "release",
+  "test-results",
+  "playwright-report",
+  "templates/.*/src/content",
+  "storefront/src/content",
+]
+
+exclude = [
+  '^https?://localhost(:[0-9]+)?',
+  '^https?://127\.0\.0\.1(:[0-9]+)?',
+  '\.example(/|$)',
+  'yourfirm\.com',
+  'yourclinic\.com',
+  'yourpractice\.com',
+  'yourdomain\.com',
+  'github\.com/(you|OWNER|username|your-username|your-org)/',
+  'https://resy\.com/cities/',
+  'https://squareup\.com/gift/',
+  'https://www\.cfp\.net/',
+  'https://www\.responsibility\.org/',
+  'https://dash\.cloudflare\.com/',
+  'https://deploy\.workers\.cloudflare\.com/\?url=',
+  '^mailto:',
+  '^tel:',
+]

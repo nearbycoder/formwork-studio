@@ -5,14 +5,12 @@ interface Props {
 }
 const { current } = Astro.props;
 const links = [
-  { id: 'license', label: 'Licence terms' },
-  { id: 'refund', label: 'Refund policy' },
-  { id: 'terms', label: 'Terms of sale' },
-  { id: 'privacy', label: 'Privacy policy' },
+  { id: 'license', label: 'MIT License' },
+  { id: 'privacy', label: 'Privacy' },
 ];
 ---
 
-<nav class="legal-nav" aria-label="Legal documents">
+<nav class="legal-nav" aria-label="Open-source documents">
   <ul>
     {
       links.map((l) => (

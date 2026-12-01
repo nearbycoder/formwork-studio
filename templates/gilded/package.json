@@ -1,6 +1,6 @@
 {
   "name": "gilded-astro-template",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Gilded — an art deco Astro template for wedding and event venues: estates, ballrooms, historic hotels, rooftops and barns. By Formwork.",
@@ -28,5 +28,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.0"
-  }
+  },
+  "license": "MIT"
 }

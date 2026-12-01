@@ -1,0 +1,290 @@
+---
+/**
+ * Open-source download, CLI scaffold, one-click deploy and GitHub source box.
+ * Works completely without JavaScript; progressive enhancement adds copy-to-clipboard feedback.
+ */
+import {
+  getItem,
+  zipUrl,
+  allTemplatesZipUrl,
+  checksumsUrl,
+  sourceUrl,
+  degitCommand,
+  deployUrls,
+  REPO_URL,
+} from '../lib/catalog';
+import Icon from './Icon.astro';
+
+interface Props {
+  itemId: string;
+  demo?: string;
+}
+const { itemId, demo } = Astro.props;
+const item = getItem(itemId);
+const isBundle = item.kind === 'bundle';
+const downloadHref = isBundle ? allTemplatesZipUrl : zipUrl(item.id);
+const gitUrl = isBundle ? REPO_URL : sourceUrl(item.id);
+const cliCmd = isBundle ? `git clone ${REPO_URL}.git` : degitCommand(item.id);
+const deploy = isBundle ? null : deployUrls(item.id);
+---
+
+<div class="getbox" data-getbox>
+  <div class="getbox-head">
+    <span class="badge">Free · MIT License</span>
+    <span class="label version">v{item.version}</span>
+  </div>
+
+  <div class="primary-actions">
+    <a class="btn btn-signal primary-btn" href={downloadHref} download>
+      <Icon name="download" />
+      <span>{isBundle ? 'Download all 12 (.zip)' : `Download ${item.name} (.zip)`}</span>
+    </a>
+    {
+      demo && (
+        <a class="btn demo-btn" href={demo}>
+          <span>Open live demo</span>
+          <Icon name="arrow-up-right" />
+        </a>
+      )
+    }
+  </div>
+
+  <div class="cli-block">
+    <div class="cli-head">
+      <span class="label"><Icon name="terminal" size="0.95em" /> {isBundle ? 'Clone the studio repo' : 'Scaffold with degit'}</span>
+      <button class="copy-btn label" type="button" data-copy={cliCmd} aria-label={`Copy command: ${cliCmd}`}>
+        <Icon name="copy" size="0.95em" />
+        <span data-copy-label>Copy</span>
+      </button>
+    </div>
+    <pre class="cli-code" tabindex="0"><code>{cliCmd}</code></pre>
+    <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+  </div>
+
+  {
+    deploy && (
+      <div class="deploy-block">
+        <p class="label deploy-label">One-click deploy</p>
+        <div class="deploy-grid">
+          <a class="deploy-link" href={deploy.vercel} rel="noopener">
+            <span>Vercel</span>
+            <Icon name="arrow-up-right" size="0.9em" />
+          </a>
+          <a class="deploy-link" href={deploy.netlify} rel="noopener">
+            <span>Netlify</span>
+            <Icon name="arrow-up-right" size="0.9em" />
+          </a>
+          <a class="deploy-link" href={deploy.cloudflare} rel="noopener">
+            <span>Cloudflare</span>
+            <Icon name="arrow-up-right" size="0.9em" />
+          </a>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="source-row">
+    <a class="source-link label" href={gitUrl} rel="noopener">
+      <Icon name="code" size="1em" />
+      <span>{isBundle ? 'Browse repository on GitHub' : 'View source on GitHub'}</span>
+      <Icon name="arrow-up-right" size="0.9em" />
+    </a>
+    {
+      isBundle && (
+        <a class="source-link label" href={checksumsUrl} rel="noopener">
+          <span>SHA-256 checksums</span>
+          <Icon name="arrow-up-right" size="0.9em" />
+        </a>
+      )
+    }
+  </div>
+
+  <ul class="notes label">
+    <li><Icon name="check" /> Standalone Astro 7 source + docs</li>
+    <li><Icon name="check" /> Unlimited personal &amp; client sites</li>
+    <li><Icon name="check" /> Self-hosted OFL fonts &amp; SVG artwork</li>
+  </ul>
+</div>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? '';
+      const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+      const status = btn.closest('[data-getbox]')?.querySelector<HTMLElement>('[data-copy-status]');
+      try {
+        await navigator.clipboard.writeText(text);
+        if (label) label.textContent = 'Copied';
+        if (status) status.textContent = 'Command copied to clipboard.';
+        setTimeout(() => {
+          if (label) label.textContent = 'Copy';
+          if (status) status.textContent = '';
+        }, 2000);
+      } catch {
+        if (status) status.textContent = 'Select the command to copy it.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .getbox {
+    border: 2px solid var(--color-rule);
+    background: var(--color-raised);
+    color: var(--color-text);
+    padding: var(--space-m);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    box-shadow: 10px 10px 0 var(--color-rule);
+    min-width: 0;
+  }
+  .getbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--color-rule);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.55rem;
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    border: 1.5px solid var(--color-on-signal);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .version {
+    color: var(--color-text-soft);
+  }
+  .primary-actions {
+    display: grid;
+    gap: 0.65rem;
+  }
+  .primary-btn,
+  .demo-btn {
+    width: 100%;
+  }
+  .cli-block {
+    border: 2px solid var(--color-rule);
+    background: #141414;
+    color: #f4f2ed;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .cli-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    border-bottom: 1px solid rgb(244 242 237 / 0.16);
+    color: #d6d2c9;
+  }
+  .cli-head > .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid rgb(244 242 237 / 0.35);
+    background: transparent;
+    color: #f4f2ed;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .copy-btn:hover {
+    background: var(--color-signal);
+    border-color: var(--color-signal);
+    color: var(--color-on-signal);
+  }
+  .cli-code {
+    margin: 0;
+    padding: 0.65rem 0.65rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+  .deploy-block {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .deploy-label {
+    color: var(--color-text-soft);
+  }
+  .deploy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .deploy-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.5rem;
+    border: 2px solid var(--color-rule);
+    background: transparent;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), background-color 140ms var(--ease);
+  }
+  .deploy-link:hover {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    border-color: var(--color-on-signal);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--color-on-signal);
+  }
+  .source-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-top: var(--space-2xs);
+    border-top: 1px solid var(--color-rule-soft);
+  }
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    text-decoration-thickness: 1.5px;
+  }
+  .notes {
+    list-style: none;
+    padding: var(--space-xs) 0 0;
+    border-top: 1px solid var(--color-rule-soft);
+    display: grid;
+    gap: 0.35rem;
+    color: var(--color-text-soft);
+  }
+  .notes li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  @media (max-width: 28rem) {
+    .deploy-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

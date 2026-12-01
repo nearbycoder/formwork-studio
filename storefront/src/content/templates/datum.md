@@ -30,10 +30,10 @@ nicheFeatures:
 presets: [Concrete, Cyanotype, Terracotta]
 fonts: [Inter Tight, IBM Plex Mono]
 screens:
-  desktop: ../../assets/screens/datum-desktop.jpg
-  desktopDark: ../../assets/screens/datum-desktop-dark.jpg
-  tablet: ../../assets/screens/datum-tablet.jpg
-  phone: ../../assets/screens/datum-phone.jpg
+  desktop: ../../../../docs/images/datum-desktop-light.jpg
+  desktopDark: ../../../../docs/images/datum-desktop-dark.jpg
+  tablet: ../../../../docs/images/datum-tablet-light.jpg
+  phone: ../../../../docs/images/datum-phone-light.jpg
 ---
 
 Datum is a portfolio for practices whose work speaks for itself: quiet chrome, extreme typographic scale, drawings that recolour with the theme, and plenty of room for photography when it arrives.

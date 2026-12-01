@@ -1,27 +1,22 @@
-# Licence summary — Kernel
+# License — Kernel
 
-Kernel is licensed, not sold. The full terms are in `LICENSE-TERMS.md`, included
-in your download; this page is a plain-English summary.
+**Kernel** is free and open-source software, released under the **MIT License**.
 
-| | Single-site | Unlimited |
-| --- | --- | --- |
-| Websites you can build | 1 (for you or one client) | Unlimited end-client websites |
-| Commercial use | ✓ | ✓ |
-| Modify the code and design | ✓ | ✓ |
-| Use in client work | ✓ (one site) | ✓ |
-| Updates to this major version | ✓ | ✓ |
-| Resell, share or redistribute the template itself | ✗ | ✗ |
-| Use in a product that lets others build sites (themes, builders, SaaS) | ✗ | ✗ |
+Copyright (c) 2026 nearbycoder and contributors.
+
+You may use, copy, modify, merge, publish, distribute, sublicense, and build unlimited
+personal or commercial websites — for yourself or for clients — free of charge, provided
+the copyright and permission notice in [LICENSE](./LICENSE) is preserved.
 
 **Fonts** are licensed separately under the SIL Open Font License 1.1:
 Geist and Geist Mono (Vercel, with Basement.studio).
 
 **Artwork** — the globe, diagrams, console mock, covers, wordmarks, integration
 icons, avatars, favicon and all other graphics are original to the template,
-generated in code, and covered by your Kernel licence.
+generated in code, and licensed under the MIT License.
 
 **Sample content** — the product (Basalt), company, people, customers, quotes,
 metrics, certifications and legal pages are fictional and are provided only to
 demonstrate the design. Replace them before launch.
 
-Questions about licensing: see the FAQ on the Formwork store.
+See [LICENSE](./LICENSE) for the full MIT License text.

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Formwork storefront — tokens & global styles
+   Formwork gallery — tokens & global styles
    Concrete, ink and construction yellow. Oversized expanded type, a visible
    12-column grid, mono specifications.
    ========================================================================== */
@@ -48,10 +48,10 @@
   --step-2: clamp(1.44rem, 1.3rem + 0.67vw, 1.9rem);
   --step-3: clamp(1.73rem, 1.48rem + 1.1vw, 2.5rem);
   --step-4: clamp(2.07rem, 1.65rem + 1.9vw, 3.4rem);
-  --step-5: clamp(2.49rem, 1.75rem + 3.3vw, 4.7rem);
-  --step-6: clamp(2.99rem, 1.7rem + 5.7vw, 6.8rem);
-  --step-7: clamp(3.4rem, 1.2rem + 9.8vw, 10.5rem);
-  --step-8: clamp(3.6rem, 0.4rem + 14.2vw, 15.5rem);
+  --step-5: clamp(2.1rem, 1.5rem + 3.4vw, 4.7rem);
+  --step-6: clamp(2.2rem, 1.25rem + 5.8vw, 6.8rem);
+  --step-7: clamp(2.5rem, 1rem + 9.8vw, 10.5rem);
+  --step-8: clamp(2.8rem, 0.4rem + 14.2vw, 15.5rem);
 
   --space-2xs: 0.5rem;
   --space-xs: 0.75rem;
@@ -321,7 +321,7 @@ a {
 }
 .section-head {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--grid-gap);
   align-items: end;
   padding-bottom: var(--space-s);

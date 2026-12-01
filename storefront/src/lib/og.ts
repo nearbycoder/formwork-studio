@@ -1,4 +1,4 @@
-/** Social images for the store (Satori → SVG → Sharp → PNG). */
+/** Social images for the gallery (Satori → SVG → Sharp → PNG). */
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -63,8 +63,8 @@ export async function renderOg({ title, kicker, subtitle, accent = '#ffd100' }: 
       h(
         'div',
         { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#ffd100', color: '#0e0e0e', padding: '14px 20px', fontFamily: 'JetBrains Mono', fontSize: 22, textTransform: 'uppercase', letterSpacing: 1 },
-        h('div', { display: 'flex' }, 'Website templates, cast in code'),
-        h('div', { display: 'flex' }, 'Astro · Lighthouse 100'),
+        h('div', { display: 'flex' }, 'Free & open source · MIT License'),
+        h('div', { display: 'flex' }, 'Astro 7 · Lighthouse 99–100'),
       ),
     ),
   );

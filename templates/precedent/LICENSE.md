@@ -1,25 +1,20 @@
-# Licence summary — Precedent
+# License — Precedent
 
-Precedent is licensed, not sold. The full terms are in `LICENSE-TERMS.md`, included
-in your download; this page is a plain-English summary.
+**Precedent** is free and open-source software, released under the **MIT License**.
 
-| | Single-site | Unlimited |
-| --- | --- | --- |
-| Websites you can build | 1 (for you or one client) | Unlimited end-client websites |
-| Commercial use | ✓ | ✓ |
-| Modify the code and design | ✓ | ✓ |
-| Use in client work | ✓ (one site) | ✓ |
-| Updates to this major version | ✓ | ✓ |
-| Resell, share or redistribute the template itself | ✗ | ✗ |
-| Use in a product that lets others build sites (themes, builders, SaaS) | ✗ | ✗ |
+Copyright (c) 2026 nearbycoder and contributors.
+
+You may use, copy, modify, merge, publish, distribute, sublicense, and build unlimited
+personal or commercial websites — for yourself or for clients — free of charge, provided
+the copyright and permission notice in [LICENSE](./LICENSE) is preserved.
 
 **Fonts** are licensed separately under the SIL Open Font License 1.1:
 Newsreader (Production Type) and Schibsted Grotesk (Schibsted, Bakken & Bæck).
 
 **Artwork** — the monogram portraits and all other graphics are original to the
-template and covered by your Precedent licence.
+template and licensed under the MIT License.
 
 **Sample content** — the firm, attorneys, cases and articles are fictional and are
 provided only to demonstrate the design. Replace them before launch.
 
-Questions about licensing: see the FAQ on the Formwork store.
+See [LICENSE](./LICENSE) for the full MIT License text.

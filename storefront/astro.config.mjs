@@ -4,9 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 /**
- * SITE_URL / BASE_PATH  where the store is published (GitHub Pages project site by default)
- * PUBLIC_CHECKOUT_API   URL of the deployed checkout service (empty = "preview" mode, no payments)
- * PUBLIC_STRIPE_PUBLISHABLE_KEY  pk_test_… (shows the test-mode banner) or pk_live_…
+ * SITE_URL / BASE_PATH  where the gallery is published (GitHub Pages project site by default)
  * OUT_DIR               build output folder (default dist/)
  */
 const site = process.env.SITE_URL || 'https://nearbycoder.github.io';
@@ -18,10 +16,17 @@ export default defineConfig({
   trailingSlash: 'always',
   compressHTML: true,
   outDir: process.env.OUT_DIR || './dist',
+  vite: {
+    server: {
+      fs: {
+        allow: ['..'],
+      },
+    },
+  },
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !/\/(og|checkout)\//.test(page),
+      filter: (page) => !/\/og\//.test(page),
     }),
   ],
   fonts: [

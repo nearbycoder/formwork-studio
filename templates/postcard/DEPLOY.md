@@ -58,9 +58,18 @@ Using Netlify Forms for the enquiry form? Set `forms.netlify: true` in `src/site
 2. Add the `SITE_URL` environment variable.
 3. Deploy.
 
-## Cloudflare Pages
+## Cloudflare Pages & Workers Static Assets
 
-**From Git (recommended)**
+`wrangler.jsonc` is included for **Cloudflare Workers Static Assets** (used by the one-click Cloudflare button), and `public/_headers` also works on **Cloudflare Pages**.
+
+**Cloudflare Workers Static Assets (CLI or one-click)**
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+**Cloudflare Pages — From Git (recommended)**
 
 1. In the Cloudflare dashboard open **Workers & Pages → Create → Pages → Connect to Git**.
 2. Choose your repository. Framework preset: **Astro** (build `npm run build`, output `dist`).
@@ -102,6 +111,7 @@ click (replace the repository URL):
 
 ```markdown
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/you/your-hotel-site)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/nearbycoder/formwork-studio/tree/main/templates/postcard)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/you/your-hotel-site)
 ```
 

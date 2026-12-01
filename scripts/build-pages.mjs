@@ -2,12 +2,10 @@
 /**
  * Assemble the public GitHub Pages site in dist-pages/:
  *
- *   /formwork/                    storefront
+ *   /formwork/                    gallery showcase
  *   /formwork/demos/<slug>/       each template's live demo (with the demo banner)
  *
  * Usage: node scripts/build-pages.mjs [--only precedent,pearl] [--skip-install]
- * Env:   PUBLIC_CHECKOUT_API / PUBLIC_STRIPE_PUBLISHABLE_KEY are passed to the storefront
- *        build (leave unset for "preview" mode).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -32,8 +30,8 @@ function ensureDeps(dir) {
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
-// 1. Storefront first (Astro empties its outDir).
-console.log(`\n▶ storefront → ${PAGES_BASE}`);
+// 1. Gallery first (Astro empties its outDir).
+console.log(`\n▶ gallery → ${PAGES_BASE}`);
 ensureDeps(storefront.dir);
 run('npx', ['astro', 'build', '--outDir', OUT], storefront.dir, { SITE_URL: PAGES_ORIGIN, BASE_PATH: PAGES_BASE });
 
@@ -49,7 +47,7 @@ for (const t of templates.filter((t) => !onlyArg || onlyArg.includes(t.slug))) {
   run('npx', ['astro', 'build', '--outDir', path.join(OUT, 'demos', t.slug)], t.dir, {
     SITE_URL: PAGES_ORIGIN,
     BASE_PATH: base,
-    PUBLIC_DEMO_STORE_URL: `${PAGES_ORIGIN}${PAGES_BASE}templates/${t.slug}/`,
+    PUBLIC_DEMO_GALLERY_URL: `${PAGES_ORIGIN}${PAGES_BASE}templates/${t.slug}/`,
   });
 }
 

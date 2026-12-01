@@ -1,11 +1,8 @@
 /**
- * Prices and products come from catalog/catalog.json at the repo root — the same
- * file the checkout service charges from, so the store can never show a price
- * that differs from what the buyer pays.
+ * Single source of truth for the Formwork open-source template catalog — read
+ * from catalog/catalog.json at the repo root by both the gallery and release scripts.
  */
 import catalogJson from '../../../catalog/catalog.json';
-
-export type LicenseTier = 'single' | 'unlimited';
 
 export interface CatalogItem {
   id: string;
@@ -14,15 +11,18 @@ export interface CatalogItem {
   niche: string;
   version: string;
   includes?: string[];
-  prices: Record<LicenseTier, number>;
 }
 
 export const catalog = catalogJson as unknown as {
-  store: string;
-  currency: string;
-  licenses: Record<LicenseTier, { name: string; summary: string }>;
+  name: string;
+  repo: string;
+  license: string;
   items: CatalogItem[];
 };
+
+export const REPO = catalog.repo;
+export const REPO_URL = `https://github.com/${REPO}`;
+export const RELEASES_LATEST_BASE = `${REPO_URL}/releases/latest/download`;
 
 export const templatesInCatalog = catalog.items.filter((i) => i.kind === 'template');
 export const collection = catalog.items.find((i) => i.kind === 'bundle')!;
@@ -38,22 +38,43 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 export const countWord = (n: number) => WORDS[n] ?? String(n);
 export const templateCount = templatesInCatalog.length;
 
-export function money(cents: number, opts: { cents?: boolean } = {}): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: catalog.currency.toUpperCase(),
-    minimumFractionDigits: opts.cents ? 2 : 0,
-    maximumFractionDigits: opts.cents ? 2 : 0,
-  }).format(cents / 100);
+/** Stable GitHub Release asset URL for a single template zip. */
+export const zipUrl = (slug: string) => `${RELEASES_LATEST_BASE}/${slug}.zip`;
+
+/** Stable GitHub Release asset URL for the archive containing all twelve templates. */
+export const allTemplatesZipUrl = `${RELEASES_LATEST_BASE}/formwork-all-templates.zip`;
+
+/** SHA-256 checksums for the latest release archives. */
+export const checksumsUrl = `${RELEASES_LATEST_BASE}/SHA256SUMS.txt`;
+
+/** Direct GitHub source tree URL for a template subfolder. */
+export const sourceUrl = (slug: string) => `${REPO_URL}/tree/main/templates/${slug}`;
+
+/** One-line CLI scaffold command for developers. */
+export const degitCommand = (slug: string) => `npx degit ${REPO}/templates/${slug} my-site`;
+
+/** One-click deploy URLs for hosts that natively support monorepo subfolders. */
+export function deployUrls(slug: string) {
+  const treeUrl = sourceUrl(slug);
+  return {
+    vercel: `https://vercel.com/new/clone?repository-url=${encodeURIComponent(treeUrl)}&project-name=formwork-${slug}&repository-name=formwork-${slug}`,
+    netlify: `https://app.netlify.com/start/deploy?repository=${REPO_URL}&create_from_path=templates/${slug}`,
+    cloudflare: `https://deploy.workers.cloudflare.com/?url=${treeUrl}`,
+  };
 }
 
-/** Total of buying every template separately, and the collection saving. */
-export function collectionSaving(tier: LicenseTier) {
-  const separate = templatesInCatalog.reduce((sum, t) => sum + t.prices[tier], 0);
-  const price = collection.prices[tier];
-  return { separate, price, saving: separate - price, percent: Math.round(((separate - price) / separate) * 100) };
-}
-
-export function checkoutHref(base: (p: string) => string, item: string, tier: LicenseTier = 'single') {
-  return base(`/checkout/?item=${encodeURIComponent(item)}&license=${tier}`);
-}
+/** Short visual-style tags used in the gallery index and comparison table. */
+export const STYLE_LABELS: Record<string, string> = {
+  precedent: 'Broadsheet editorial',
+  pearl: 'Glossy consumer health',
+  datum: 'Architectural drawing sheets',
+  hearth: 'Warm organic illustration',
+  compound: 'Swiss private bank',
+  fetch: 'Playful flat-bold stickers',
+  postcard: 'Mid-century travel poster',
+  satin: 'Quiet luxury & silk',
+  mise: 'Risograph zine',
+  kernel: 'Dark terminal & docs',
+  gilded: 'Art deco & gold',
+  grist: 'Vintage label & letterpress',
+};

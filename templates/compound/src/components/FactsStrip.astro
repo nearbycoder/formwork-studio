@@ -30,8 +30,11 @@ const asOf = formatDate(new Date(`${facts.asOf}T00:00:00Z`));
 
 <style>
   .facts {
-    border-top: var(--hairline) solid var(--color-rule);
+    border-top: var(--rule-strong) solid var(--color-rule);
     border-bottom: var(--hairline) solid var(--color-rule);
+    background: var(--color-bg-raised);
+    padding-inline: var(--space-m);
+    box-shadow: inset 0 3px 0 0 var(--color-bg-raised), inset 0 4px 0 0 var(--color-rule-soft);
   }
   .facts-list {
     display: grid;

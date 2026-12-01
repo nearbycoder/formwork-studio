@@ -1,46 +1,24 @@
 ---
-title: Privacy policy
-description: What the Formwork store collects when you browse and buy, why, and your choices.
-order: 3
+title: Privacy
+description: How the Formwork gallery handles data — static files, zero cookies, zero trackers and zero accounts.
+order: 2
 ---
 
-This policy explains how **[SELLER LEGAL NAME]** ("Formwork", "we") handles personal data on this store. Contact: **[SUPPORT EMAIL]**, **[POSTAL ADDRESS]**.
+Formwork is a static open-source gallery hosted on GitHub Pages. It does not collect, store or sell personal information.
 
-## What we collect
+## What this site does (and does not do)
 
-- **When you browse:** this site is static and sets **no cookies** and runs **no analytics or advertising trackers**. Our host (GitHub Pages) processes technical data such as your IP address in its server logs for security; see GitHub's privacy statement. **[Update if you add analytics.]**
-- **When you buy:** your email address, the product and licence you chose, the amount and the payment status. Card and payment-method details are collected directly by **Stripe** in a secure form; we receive only limited information such as the card brand and last four digits.
-- **Your licence:** we keep a record of your order (order number, licence ID, product, licence tier, email, purchase date and status) so we can deliver your files, provide updates and confirm your licence.
-- **Downloads:** we log when a licence downloads a file, to prevent abuse of download links.
-- **Emails you send us:** the contents of support emails.
+- **No cookies and no analytics:** This gallery and all twelve live demos run zero analytics scripts, zero advertising pixels and zero third-party font or script requests. Every typeface is self-hosted.
+- **No accounts or forms sent to us:** There is no login, newsletter or payment form on this site. The enquiry and booking forms shown inside the twelve live template demos run purely in demo mode inside your browser and submit nothing over the network.
+- **Local browser storage only:** Clicking the light/dark theme toggle stores your preference (`light` or `dark`) in your browser's `localStorage` so the site remembers your theme on reload. In the Grist brewery demo, clicking "Yes" on the courtesy age notice stores a timestamp in `localStorage` so the banner stays dismissed. None of this data leaves your browser.
 
-## Why we use it (legal bases)
+## Third-party services
 
-- To process your purchase, deliver your files and provide updates and support — **performance of a contract**.
-- To prevent fraud and abuse of download links — **legitimate interests**.
-- To keep accounting and tax records — **legal obligation**.
+- **GitHub Pages & GitHub Releases:** This site and the template ZIP archives are served by GitHub. When you visit pages here or download a release archive, GitHub receives standard HTTP request data (such as your IP address and user agent) under the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **External deploy links:** Clicking a one-click deploy button takes you to Vercel, Netlify or Cloudflare, each governed by its own privacy policy.
 
-We do not sell your personal data and we do not send marketing emails unless you separately opt in. **[Update if you add a newsletter.]**
+## Contact
 
-## Who processes it
+Questions or privacy concerns can be raised via the public repository at [github.com/nearbycoder/formwork-studio](https://github.com/nearbycoder/formwork-studio).
 
-- **Stripe** — payment processing (Stripe's privacy policy applies to the data you enter in the payment form).
-- **[CHECKOUT HOST — e.g. Cloudflare]** — runs our checkout and delivery service and stores order records.
-- **[EMAIL PROVIDER]** — sends receipts and download emails.
-- **GitHub** — hosts this website and stores the template files.
-
-Some of these providers are located in the United States. Where required, transfers are protected by appropriate safeguards such as Standard Contractual Clauses.
-
-## How long we keep it
-
-Order and licence records are kept for as long as your licence can be used (so you can re-download and verify your licence) and at least as long as tax law requires, typically **[7 years]**. Rate-limiting and download logs are kept for up to 30 days.
-
-## Your rights
-
-Depending on where you live, you may have the right to access, correct, delete or export your personal data, and to object to or restrict certain processing. Email **[SUPPORT EMAIL]** to make a request. If you are in the EU or UK you may also complain to your data protection authority. Deleting your order record means we can no longer verify your licence or provide downloads.
-
-## Changes
-
-We will post any changes on this page and update the date below.
-
-_Last updated: [DATE]_
+_Last updated: 1 December 2026_

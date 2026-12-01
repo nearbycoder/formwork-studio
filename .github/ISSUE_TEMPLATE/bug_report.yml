@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a visual, accessibility, build or documentation bug in a template or the gallery
+labels: ['bug']
+body:
+  - type: dropdown
+    id: site
+    attributes:
+      label: Affected site
+      options:
+        - Formwork gallery (storefront)
+        - Precedent (law firms)
+        - Pearl (dental & specialty clinics)
+        - Datum (architects & interiors)
+        - Hearth (therapists & coaches)
+        - Compound (wealth & financial advisors)
+        - Fetch (veterinary & pet care)
+        - Postcard (boutique hotels)
+        - Satin (med spas)
+        - Mise (restaurants & wine bars)
+        - Kernel (dev tools & AI startups)
+        - Gilded (wedding & event venues)
+        - Grist (breweries, distilleries & wineries)
+        - Scripts / CI / packaging
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `...`
+        2. Open `...`
+        3. Observe `...`
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser (and light/dark mode if visual), Node.js version.
+      placeholder: 'macOS 15, Chrome 131 (dark mode), Node 24.x'
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or logs
+      description: Paste screenshots or error output if helpful.

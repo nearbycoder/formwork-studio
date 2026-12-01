@@ -38,9 +38,4 @@ const legal = defineCollection({
   schema: z.object({ title: z.string(), description: z.string(), order: z.number().default(10) }),
 });
 
-/** The licence terms live once, at the repo root, and ship inside every zip. */
-const licenseTerms = defineCollection({
-  loader: glob({ pattern: 'LICENSE-TERMS.md', base: '..' }),
-});
-
-export const collections = { templates, faq, legal, licenseTerms };
+export const collections = { templates, faq, legal };

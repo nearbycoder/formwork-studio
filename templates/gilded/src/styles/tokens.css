@@ -22,19 +22,19 @@
   --ivory-200: #eee5cf;
   --ivory-300: #ddd0b2;
   --ink-900: #15120d;
-  --ink-800: #2a251c;
-  --ink-700: #3d3528;
-  --ink-600: #5c5240;
+  --ink-800: #262119;
+  --ink-700: #332c21;
+  --ink-600: #554b3a;
   --onyx-990: #050403;
   --onyx-950: #0b0a08;
   --onyx-900: #15130f;
   --onyx-850: #1c1914;
   --onyx-800: #262219;
   --onyx-700: #3a3428;
-  --champagne-100: #f2e8d3;
-  --champagne-200: #d5c8ab;
-  --champagne-300: #c2b494;
-  --champagne-400: #a99c7f;
+  --champagne-100: #f4ebd8;
+  --champagne-200: #dfd2b6;
+  --champagne-300: #cabca0;
+  --champagne-400: #b5a789;
 
   /* 2. Preset families (emerald & gold) ----------------------------------- */
   --metal-200: #f0e1b5;

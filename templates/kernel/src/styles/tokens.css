@@ -116,8 +116,8 @@
   --grid-size: 56px;
   --glow-strength: 0.55;
   --header-bg: rgb(8 8 11 / 0.72);
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 24px 48px -32px rgb(0 0 0 / 0.9);
-  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 40px 80px -40px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(255 255 255 / 0.03);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 24px 48px -32px rgb(0 0 0 / 0.92);
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 40px 80px -40px rgb(0 0 0 / 0.96), 0 0 0 1px rgb(255 255 255 / 0.05);
 
   /* Art (diagrams, mock screens, logo marks) */
   --art-bg: var(--basalt-900);
@@ -213,8 +213,8 @@
   --color-surface: var(--paper-50);
   --color-surface-2: var(--paper-150);
   --color-surface-3: var(--paper-200);
-  --color-line: var(--paper-300);
-  --color-line-strong: var(--paper-400);
+  --color-line: #d4d0c5;
+  --color-line-strong: #bbb7aa;
   --color-text: var(--ink-900);
   --color-text-soft: var(--ink-700);
   --color-text-muted: var(--ink-500);

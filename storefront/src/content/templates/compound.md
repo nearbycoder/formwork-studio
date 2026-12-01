@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Forest, Navy, Graphite]
 fonts: [Hanken Grotesk, DM Mono]
 screens:
-  desktop: ../../assets/screens/compound-desktop.jpg
-  desktopDark: ../../assets/screens/compound-desktop-dark.jpg
-  tablet: ../../assets/screens/compound-tablet.jpg
-  phone: ../../assets/screens/compound-phone.jpg
+  desktop: ../../../../docs/images/compound-desktop-light.jpg
+  desktopDark: ../../../../docs/images/compound-desktop-dark.jpg
+  tablet: ../../../../docs/images/compound-tablet-light.jpg
+  phone: ../../../../docs/images/compound-phone-light.jpg
 ---
 
 A Swiss-grid template for fee-only advisers — services, advisers with credentials, a transparent fee schedule, live charts and an accessible compounding calculator, with compliance disclosures built in.

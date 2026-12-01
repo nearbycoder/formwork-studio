@@ -1,6 +1,6 @@
 {
   "name": "satin-astro-template",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Satin — a quiet-luxury Astro template for med spas, aesthetic clinics, injectors and skin studios. By Formwork.",
@@ -29,5 +29,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.0"
-  }
+  },
+  "license": "MIT"
 }

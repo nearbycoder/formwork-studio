@@ -22,18 +22,20 @@
   --ink-800: #2a241f;
   --ink-700: #3b342c;
   --ink-600: #61574b;
+  --night-950: #0d0b09;
   --night-900: #13110e;
-  --night-800: #1c1915;
-  --night-700: #2a251f;
-  --night-600: #3a332b;
-  --night-200: #d2c8b8;
-  --night-100: #efe8dc;
+  --night-850: #191612;
+  --night-800: #211d17;
+  --night-700: #2c2720;
+  --night-600: #3d362d;
+  --night-200: #d5cbb9;
+  --night-100: #f2ece0;
 
-  --oxblood-700: #5e1418;
-  --oxblood-600: #7b1e22;
+  --oxblood-700: #5c1317;
+  --oxblood-600: #7c1e22;
   --oxblood-100: #ecdcd2;
-  --oxblood-300: #e0877b;
-  --oxblood-200: #ebaa9f;
+  --oxblood-300: #e58c7e;
+  --oxblood-200: #f0b1a6;
 
   --navy-700: #142a4f;
   --navy-600: #1d3a6b;
@@ -117,11 +119,11 @@
 /* 3. Dark mode — "the evening edition" -------------------------------------- */
 :root[data-theme='dark'] {
   --color-bg: var(--night-900);
-  --color-bg-sunken: var(--night-800);
-  --color-bg-raised: var(--night-800);
+  --color-bg-sunken: var(--night-950);
+  --color-bg-raised: var(--night-850);
   --color-text: var(--night-100);
   --color-text-soft: var(--night-200);
-  --color-text-muted: #a89c8b;
+  --color-text-muted: #b0a493;
   --color-rule: var(--night-200);
   --color-rule-soft: var(--night-600);
   --color-accent: var(--oxblood-300);

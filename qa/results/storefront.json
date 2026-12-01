@@ -3,7 +3,7 @@
   "formFactor": "mobile",
   "source": "local",
   "runs": 3,
-  "measuredAt": "2026-12-01T08:46:12.756Z",
+  "measuredAt": "2026-12-01T16:21:36.303Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
@@ -21,21 +21,21 @@
       "seo": 100
     },
     {
-      "path": "/pricing/",
+      "path": "/templates/collection/",
       "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
-      "path": "/checkout/",
+      "path": "/compare/",
       "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
     },
     {
-      "path": "/downloads/",
+      "path": "/faq/",
       "performance": 100,
       "accessibility": 100,
       "bestPractices": 100,

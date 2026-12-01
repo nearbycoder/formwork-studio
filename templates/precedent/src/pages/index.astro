@@ -62,7 +62,13 @@ const siteUrl = absoluteUrl('/', Astro.site);
       </div>
 
       <aside class="edition-box" aria-labelledby="edition-title">
-        <h2 id="edition-title" class="kicker">Recent results</h2>
+        <div class="edition-box-head">
+          <h2 id="edition-title" class="kicker">Recent results</h2>
+          <svg class="scales-mark" viewBox="0 0 32 24" width="24" height="18" aria-hidden="true" focusable="false">
+            <path d="M16 3v18M11 21h10M6 8h20M6 8l-3 7h6l-3-7Zm20 0l-3 7h6l-3-7Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16" cy="3.5" r="1.4" fill="currentColor" />
+          </svg>
+        </div>
         <ol>
           {
             featuredResults.slice(0, 3).map((r) => (
@@ -150,17 +156,19 @@ const siteUrl = absoluteUrl('/', Astro.site);
     justify-content: space-between;
     padding-bottom: var(--space-2xs);
     border-bottom: var(--rule-thin) solid var(--color-rule);
+    box-shadow: 0 3px 0 0 var(--color-bg), 0 4px 0 0 var(--color-rule-soft);
   }
   .front-grid {
     display: grid;
-    grid-template-columns: minmax(0, 2.4fr) minmax(16rem, 1fr);
+    grid-template-columns: minmax(0, 2.35fr) minmax(17.5rem, 1fr);
     gap: var(--space-xl);
     padding-block: var(--space-xl) var(--space-2xl);
+    align-items: start;
   }
   h1 {
     font-size: var(--step-6);
     font-weight: 300;
-    line-height: 0.98;
+    line-height: 0.96;
     letter-spacing: -0.04em;
     max-width: 14ch;
   }
@@ -185,14 +193,26 @@ const siteUrl = absoluteUrl('/', Astro.site);
     align-items: center;
     gap: var(--space-s) var(--space-m);
     margin-top: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: var(--rule-thin) solid var(--color-rule-soft);
   }
   .edition-box {
-    border-left: var(--rule-thin) solid var(--color-rule);
-    padding-left: var(--space-l);
+    background: var(--color-bg-raised);
+    border: var(--rule-thin) solid var(--color-rule-soft);
+    border-top: var(--rule-thick) solid var(--color-rule);
+    padding: var(--space-m);
   }
-  .edition-box h2 {
+  .edition-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
     padding-bottom: var(--space-2xs);
-    border-bottom: var(--rule-thick) solid var(--color-rule);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+  }
+  .scales-mark {
+    color: var(--color-accent);
+    flex: none;
   }
   .edition-box ol {
     list-style: none;
@@ -201,6 +221,10 @@ const siteUrl = absoluteUrl('/', Astro.site);
   .edition-box li {
     padding-block: var(--space-s);
     border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .edition-box li:last-child {
+    border-bottom: 0;
+    padding-bottom: var(--space-2xs);
   }
   .box-figure {
     font-family: var(--font-display);
@@ -248,10 +272,6 @@ const siteUrl = absoluteUrl('/', Astro.site);
     .front-grid,
     .insights-grid {
       grid-template-columns: 1fr;
-    }
-    .edition-box {
-      border-left: 0;
-      padding-left: 0;
     }
     .insights-lead {
       padding-right: 0;

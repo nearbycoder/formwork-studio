@@ -2,10 +2,10 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import BuyBox from '../../components/BuyBox.astro';
+import GetTemplateBox from '../../components/GetTemplateBox.astro';
 import Icon from '../../components/Icon.astro';
 import { url, absoluteUrl, demoUrl } from '../../lib/url';
-import { catalog, getItem, money } from '../../lib/catalog';
+import { getItem, sourceUrl, STYLE_LABELS } from '../../lib/catalog';
 import { lighthouseFor } from '../../lib/qa';
 
 export async function getStaticPaths() {
@@ -25,35 +25,35 @@ const lh = lighthouseFor(template.id);
 const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent};--room-accent-text:${t.room.accentText ?? t.room.accent}`;
 
 const specs: [string, string][] = [
-  ['Framework', 'Astro 7 — static output, no UI framework'],
+  ['License', 'MIT — free for unlimited personal & client websites'],
+  ['Framework', 'Astro 7 — static output, zero UI framework overhead'],
   ['Requirements', 'Node.js 22.23+ (24 LTS recommended)'],
-  ['Styling', 'Plain CSS with design tokens · light & dark'],
+  ['Visual style', STYLE_LABELS[template.id] ?? t.niche],
+  ['Styling', 'Semantic CSS design tokens · light & dark modes'],
   ['Colour presets', t.presets.join(', ')],
-  ['Typefaces', `${t.fonts.join(' + ')} (self-hosted, OFL)`],
+  ['Typefaces', `${t.fonts.join(' + ')} (self-hosted, SIL OFL 1.1)`],
   ['Content', `${t.collections.length} collections in Markdown / MDX / YAML`],
   ['SEO', 'Meta, canonical, sitemap, robots, JSON-LD, OG image per page'],
-  ['Deploy guides', 'GitHub Pages · Netlify · Vercel · Cloudflare Pages'],
-  ['Version', `${item.version} — updates included for 1.x`],
+  ['Deploy', 'GitHub Pages · Netlify · Vercel · Cloudflare Workers Static Assets'],
+  ['Version', `${item.version} — open source on GitHub`],
 ];
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: `${t.name} — ${t.niche} website template`,
+  '@type': 'SoftwareSourceCode',
+  name: `${t.name} — ${t.niche} Astro template`,
   description: t.pitch,
-  brand: { '@type': 'Brand', name: 'Formwork' },
+  author: { '@type': 'Organization', name: 'Formwork' },
   url: absoluteUrl(`/templates/${template.id}/`, Astro.site),
-  offers: (['single', 'unlimited'] as const).map((tier) => ({
-    '@type': 'Offer',
-    name: `${catalog.licenses[tier].name} licence`,
-    price: (item.prices[tier] / 100).toFixed(2),
-    priceCurrency: catalog.currency.toUpperCase(),
-    availability: 'https://schema.org/InStock',
-  })),
+  codeRepository: sourceUrl(template.id),
+  license: 'https://opensource.org/license/mit',
+  isAccessibleForFree: true,
+  programmingLanguage: ['Astro', 'TypeScript', 'CSS'],
+  version: item.version,
 };
 ---
 
-<Base title={`${t.name} — ${t.niche} template`} description={`${t.pitch} Astro 7, light and dark modes, from ${money(item.prices.single)}.`} jsonLd={jsonLd} og={`templates/${template.id}`}>
+<Base title={`${t.name} — Free ${t.niche} Astro template`} description={`${t.pitch} Free and open-source under MIT — Astro 7, light and dark modes, WCAG 2.2 AA.`} jsonLd={jsonLd} og={`templates/${template.id}`}>
   <section class="hero" style={style} aria-labelledby="t-title">
     <div class="container hero-grid">
       <div class="hero-text">
@@ -65,9 +65,18 @@ const jsonLd = {
         <p class="tagline serif">{t.tagline}</p>
         <p class="pitch">{t.pitch}</p>
         <p class="audience"><span class="label">Made for</span> {t.audience}</p>
+        <div class="palette-bar">
+          <span class="label">Palette</span>
+          <span class="swatches" aria-hidden="true">
+            <i style={`background:${t.room.bg}`}></i>
+            <i style={`background:${t.room.ink}`}></i>
+            <i style={`background:${t.room.accent}`}></i>
+          </span>
+          <span class="label">{t.fonts.join(' + ')}</span>
+        </div>
       </div>
-      <div class="hero-buy">
-        <BuyBox itemId={template.id} demo={demoUrl(template.id)} />
+      <div class="hero-get">
+        <GetTemplateBox itemId={template.id} demo={demoUrl(template.id)} />
       </div>
     </div>
   </section>
@@ -198,13 +207,15 @@ const jsonLd = {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
     row-gap: var(--space-xl);
-    align-items: end;
+    align-items: start;
   }
   .hero-text {
     grid-column: 1 / span 7;
+    min-width: 0;
   }
-  .hero-buy {
+  .hero-get {
     grid-column: 8 / -1;
+    min-width: 0;
   }
   .crumbs a {
     color: inherit;
@@ -215,8 +226,9 @@ const jsonLd = {
   }
   h1 {
     margin-top: var(--space-xs);
-    font-size: clamp(2.8rem, 0.6rem + 7.4vw, 8.6rem);
-    font-stretch: 115%;
+    font-size: clamp(2.4rem, 0.5rem + 5.2vw, 6.2rem);
+    font-stretch: 112%;
+    overflow-wrap: break-word;
   }
   .tagline {
     margin-top: var(--space-s);
@@ -238,12 +250,31 @@ const jsonLd = {
     color: var(--room-muted);
     margin-right: 0.5rem;
   }
-  .hero :global(.buybox) {
+  .palette-bar {
+    margin-top: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: 1px solid color-mix(in srgb, var(--room-ink) 25%, transparent);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--room-muted);
+  }
+  .swatches {
+    display: inline-flex;
+    border: 1.5px solid var(--room-ink);
+  }
+  .swatches i {
+    width: 1.4rem;
+    height: 0.9rem;
+    display: block;
+  }
+  .hero :global(.getbox) {
     --color-raised: #fbfaf7;
     --color-text: #141414;
     --color-text-soft: #3b3a37;
+    --color-rule: #141414;
     --color-rule-soft: #cfc9bd;
-    --color-selected: color-mix(in srgb, #ffd100 30%, #fbfaf7);
     --color-focus: #0e0e0e;
     color-scheme: light;
   }
@@ -435,11 +466,16 @@ const jsonLd = {
     text-decoration-thickness: 0.12em;
   }
 
-  @media (max-width: 62rem) {
+  @media (max-width: 68rem) {
     .hero-text,
-    .hero-buy {
+    .hero-get {
       grid-column: 1 / -1;
     }
+    h1 {
+      font-size: clamp(2.4rem, 10vw, 6.2rem);
+    }
+  }
+  @media (max-width: 62rem) {
     .shot-desktop {
       grid-column: 1 / -1;
       grid-row: auto;

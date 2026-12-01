@@ -78,6 +78,7 @@
   --color-text-muted: var(--n-600);
   --color-border: var(--n-200);
   --color-border-strong: var(--n-300);
+  --glass-rim: rgb(255 255 255 / 0.8);
 
   --color-primary: var(--brand-600);
   --color-primary-hover: var(--brand-700);
@@ -199,6 +200,7 @@
   --color-text-muted: var(--night-300);
   --color-border: var(--night-700);
   --color-border-strong: var(--night-600);
+  --glass-rim: rgb(195 232 228 / 0.14);
 
   --color-primary: var(--brand-300);
   --color-primary-hover: var(--brand-200);

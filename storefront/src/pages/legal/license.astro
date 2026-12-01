@@ -1,22 +1,45 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import Base from '../../layouts/Base.astro';
-import DraftNotice from '../../components/DraftNotice.astro';
 import LegalNav from '../../components/LegalNav.astro';
 
-const [terms] = await getCollection('licenseTerms');
-if (!terms) throw new Error('LICENSE-TERMS.md not found at the repository root');
-const { Content } = await render(terms);
+const mitText = readFileSync(path.resolve(process.cwd(), '../LICENSE'), 'utf8').trim();
 ---
 
-<Base title="Licence terms (draft)" description="The licence terms for Formwork templates: Single-site and Unlimited licences, what you may and may not do." noindex>
+<Base title="MIT License" description="Formwork and all twelve Astro templates are free and open source under the MIT License, with SIL Open Font License 1.1 typefaces.">
   <div class="container legal">
     <LegalNav current="license" />
     <article>
-      <p class="label">Legal</p>
-      <h1 class="display">Licence terms</h1>
-      <DraftNotice what="These licence terms" />
-      <div class="prose terms"><Content /></div>
+      <p class="label">Open source</p>
+      <h1 class="display">MIT License</h1>
+      <div class="prose">
+        <p>
+          Every Formwork template and the Formwork gallery itself are <strong>free and open source</strong> under the MIT License. You can use them for
+          unlimited personal, agency and commercial client websites, modify anything, fork the repository and redistribute your changes — just preserve
+          the copyright and license notice below.
+        </p>
+
+        <h2>Full license text</h2>
+        <pre class="mit-text" tabindex="0"><code>{mitText}</code></pre>
+
+        <h2>Bundled fonts &amp; artwork</h2>
+        <ul>
+          <li>
+            <strong>Fonts:</strong> Every typeface across the gallery and all twelve templates is self-hosted via Fontsource and licensed under the
+            <strong>SIL Open Font License 1.1 (OFL-1.1)</strong>, which permits free use, bundling and redistribution. Each template's
+            <code>LICENSE.md</code> and <code>README.md</code> lists its exact font families and authors.
+          </li>
+          <li>
+            <strong>Artwork:</strong> All illustrations, architectural drawings, charts, labels, engravings, icons and generated social cards are
+            original code-generated assets covered by the MIT License above. No stock photography is included.
+          </li>
+          <li>
+            <strong>Sample content:</strong> All fictional businesses, people, figures, testimonials and sample legal, medical or financial notices
+            exist only to demonstrate the layout. Replace them with real, professionally reviewed copy before launching a live site.
+          </li>
+        </ul>
+      </div>
     </article>
   </div>
 </Base>
@@ -36,12 +59,23 @@ const { Content } = await render(terms);
   }
   h1 {
     margin-top: var(--space-s);
+    margin-bottom: var(--space-m);
     font-size: clamp(2.4rem, 1rem + 5vw, 6rem);
   }
-  /* The source file carries its own title and draft note; this page shows its own. */
-  .terms > :global(h1:first-child),
-  .terms > :global(h1:first-child + blockquote) {
-    display: none;
+  .mit-text {
+    padding: var(--space-m);
+    border: 2px solid var(--color-rule);
+    background: var(--color-raised);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .mit-text code {
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
   }
   @media (max-width: 56rem) {
     .legal :global(.legal-nav),

@@ -186,8 +186,8 @@
   --color-text: var(--night-100);
   --color-text-soft: var(--night-200);
   --color-text-muted: var(--night-300);
-  --color-outline: #cfc8ef;
-  --color-shadow: var(--night-950);
+  --color-outline: #dcd6f7;
+  --color-shadow: #040511;
   --color-line: var(--night-700);
 
   --color-primary: var(--tomato-500);

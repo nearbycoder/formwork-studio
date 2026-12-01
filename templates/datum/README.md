@@ -1,114 +1,534 @@
-# Datum — an Astro template for architects and interior designers
+# Datum — Gallery-grade minimalism, drawn by an architect.
 
-Datum is a gallery-grade portfolio template for architecture studios, interior
-designers and small design practices. It looks like a set of drawings: hairline
-rules, sheet numbers, grid bubbles and dimension lines; a huge grotesk paired with
-a monospace for annotations; and a single signal colour. Every project is shown
-the way architects present work — an axonometric, plans, sections, elevations and
-a site plan — and the site is built to load instantly, read beautifully and rank well.
+> **Free, open-source Astro 7 website template for architects & interior designers** — built by [Formwork](https://nearbycoder.github.io/formwork/) and released under the [MIT License](./LICENSE).
 
-Made by **Formwork**. Built with [Astro](https://astro.build) 7.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Datum-0f172a?style=flat-square)](https://nearbycoder.github.io/formwork/demos/datum/)
+[![Download ZIP](https://img.shields.io/badge/Download-datum.zip-166534?style=flat-square)](https://github.com/nearbycoder/formwork-studio/releases/latest/download/datum.zip)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.jpg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/images/hero-light.jpg" />
+  <img alt="Datum desktop homepage preview (Holm Ibarra Architects (Portland, OR))" src="./docs/images/hero-light.jpg" width="1440" />
+</picture>
 
 ---
 
-## What's included
+## Table of contents
 
-**Pages**
+- [What it is for](#what-it-is-for)
+- [Pages included](#pages-included)
+- [Quick start](#quick-start)
+- [Project structure](#project-structure)
+- [Content model](#content-model)
+- [Theming and design tokens](#theming-and-design-tokens)
+- [Images and photography](#images-and-photography)
+- [SEO, structured data and Open Graph images](#seo-structured-data-and-open-graph-images)
+- [Forms and integrations](#forms-and-integrations)
+- [Accessibility, performance and browser support](#accessibility-performance-and-browser-support)
+- [Deploying your site](#deploying-your-site)
+- [Troubleshooting](#troubleshooting)
+- [License and credits](#license-and-credits)
 
-| Page | Path |
-| --- | --- |
-| Home (drawing-sheet hero, featured strip, practice, index of works, journal) | `/` |
-| Projects (grid / index-table views, typology filter) | `/projects/` |
-| Project (spec sheet, narrative, drawing set with lightbox, next/previous) | `/projects/<slug>/` |
-| Studio (philosophy, services, process, team, awards & press, clients) | `/studio/` |
-| Journal (archive + entries, MDX, RSS) | `/journal/`, `/journal/<slug>/` |
-| Contact / new-project enquiry | `/contact/` |
-| Legal pages (privacy) | `/legal/<slug>/` |
-| 404 | any unknown URL |
+---
 
-**Features**
+## What it is for
 
-- Content in Markdown/MDX and YAML collections with typed, validated frontmatter.
-- Projects with location, year, status (completed / in progress / competition),
-  typology, area in m² and ft², client, collaborators, credits, awards, cover and gallery.
-- 46 original drawings (axonometrics, plans, sections, elevations, site plans,
-  details and diagrams) made by a deterministic generator included in the template.
-- Drawings are inlined and **follow the colour theme** — in dark mode they become a
-  night drawing board, in the cyanotype preset a blueprint. Swap any of them for a
-  photograph and it is served as responsive AVIF/WebP automatically.
-- Projects index with grid and index-table views and a typology filter — progressive
-  enhancement: everything is visible and usable without JavaScript.
-- An index table with hover/focus previews, a horizontal project strip, and an
-  accessible lightbox (`<dialog>`, keyboard navigation, focus return).
-- Light and dark modes with a toggle and no flash on load; three colour presets —
-  concrete, cyanotype, terracotta — driven by design tokens.
-- Subtle scroll-driven reveals in pure CSS (`animation-timeline`), off for reduced motion.
-- A generated Open Graph image (1200×630) for every page, drawn as a drawing sheet
-  with the page's own drawing.
-- JSON-LD for the studio (`Organization` + `ProfessionalService`), projects
-  (`CreativeWork`), journal entries (`Article`) and breadcrumbs.
-- Sitemap, robots.txt, RSS feed for the journal, canonical URLs.
-- New-project enquiry form (project type, location, budget range, timeline) that
-  works with Formspree, Basin, Netlify Forms or your own endpoint.
-- Drawn monogram portraits for team members without photos.
-- Lighthouse ≥ 98 / 100 / 100 / 100 (mobile), zero axe accessibility violations in every preset and mode.
-- No UI framework and very little JavaScript (theme toggle, filters, strip buttons, lightbox, previews, form).
-- Ready-made deploy configs for GitHub Pages, Netlify, Vercel and Cloudflare Pages.
+A monochrome, drawing-led portfolio — a project index with spec sheets, generated axonometrics, plans and sections, and a studio page set like a monograph.
+
+**Best suited for:** Architecture studios, interior designers and design-build practices.  
+**Sample demo business:** Holm Ibarra Architects (Portland, OR) *(fictional — replace all sample copy before launch)*.
+
+<details>
+<summary>View mobile preview (390 px)</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/images/phone-dark.jpg" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/images/phone-light.jpg" />
+    <img alt="Datum mobile homepage preview at 390 pixels wide" src="./docs/images/phone-light.jpg" width="390" />
+  </picture>
+</p>
+
+</details>
+
+### Niche-specific features
+
+- **An index worth browsing:** Switch between a gallery grid and a ruled index table, filter by typology, and preview projects on hover or keyboard focus.
+- **Spec sheets:** Location, year, status, typology, area in m² and ft² (computed), client, collaborators and credits — structured, not typed by hand.
+- **Drawings that agree:** Each project's axonometric, elevation and roof plan come from one 3D massing model, regenerated byte-identically by a script.
+- **Enquiries that qualify:** The new-project form asks for project type, location, budget range and timeline.
+
+### Built-in platform features
+
+- Light mode and a "night drawing board" dark mode where drawings recolour
+- Three colour presets — concrete, cyanotype (real blueprints in dark mode), terracotta
+- 46 original drawings generated in code — axonometrics, plans, sections, site plans
+- Accessible lightbox gallery with keyboard navigation and focus return
+- Scroll-driven reveals in pure CSS that respect reduced motion
+- Generated Open Graph image for every page, drawn as a sheet
+- **Zero UI framework bloat** — plain static HTML, scoped CSS custom properties, self-hosted variable fonts and minimal progressive-enhancement scripts.
+- **Ready-to-deploy configs** included for GitHub Pages, Netlify, Vercel, and Cloudflare Pages / Workers Static Assets.
+
+---
+
+## Pages included
+
+Every page rendered by Datum (each detail route repeats automatically for every entry in its collection):
+
+| Preview | Page | Path | Description |
+| --- | --- | --- | --- |
+| ![Datum Home page](./docs/images/pages/home.jpg) | **Home** | `/` | Main landing page and showcase |
+| ![Datum Projects page](./docs/images/pages/projects.jpg) | **Projects** | `/projects/` | Filterable architectural project index |
+| ![Datum Project dossier page](./docs/images/pages/projects-tidewater-library.jpg) | **Project dossier** | `/projects/tidewater-library/` | Drawings, specifications, credits and gallery |
+| ![Datum Studio page](./docs/images/pages/studio.jpg) | **Studio** | `/studio/` | Practice overview, partners, awards and process |
+| ![Datum Journal page](./docs/images/pages/journal.jpg) | **Journal** | `/journal/` | Articles and editorial archive |
+| ![Datum Journal article page](./docs/images/pages/journal-notes-on-larch.jpg) | **Journal article** | `/journal/notes-on-larch/` | Studio essay and project notes |
+| ![Datum Contact page](./docs/images/pages/contact.jpg) | **Contact** | `/contact/` | Enquiry form, office locations and hours |
+| ![Datum Privacy policy page](./docs/images/pages/legal-privacy.jpg) | **Privacy policy** | `/legal/privacy/` | Sample privacy notice |
+| ![Datum 404 Not Found page](./docs/images/pages/404.jpg) | **404 Not Found** | Any unknown URL (`404.html`) | Custom error page for unknown URLs |
+
+---
 
 ## Quick start
 
-Requirements: **Node.js 22.23 or newer** (Node 24 LTS recommended).
+**Requirements:** Node.js **22.23 or newer** (Node 24 LTS recommended) and npm 10+.
+
+If you downloaded the ZIP archive, unzip it and open a terminal inside the `datum/` folder. Or scaffold directly from GitHub with degit:
 
 ```bash
-npm install
-npm run dev        # http://localhost:4321
-npm run build      # static site in dist/
-npm run preview    # serve the production build locally
-npm run check      # type-check the project
-npm run art        # regenerate the drawings (only needed after editing scripts/art/)
+npx degit nearbycoder/formwork-studio/templates/datum my-site
+cd my-site
 ```
 
-Then open `src/site.config.ts` and replace the studio's name, address and contact
-details. [CUSTOMIZING.md](./CUSTOMIZING.md) walks through everything else, including
-replacing the drawings with your own photography. [DEPLOY.md](./DEPLOY.md) covers publishing.
+Then install dependencies and run:
+
+```bash
+npm ci               # Install exact locked dependencies from package-lock.json
+npm run dev          # Start the live-reloading dev server at http://localhost:4321
+npm run check        # Run Astro & TypeScript type-checking + content schema validation
+npm run build        # Build the production static site into dist/
+npm run preview      # Preview the production dist/ build locally at http://localhost:4321
+```
+
+| Command | Port | What it does |
+| --- | --- | --- |
+| `npm ci` | — | Clean, reproducible install matching `package-lock.json`. |
+| `npm run dev` | `4321` | Starts Astro's dev server with HMR and loud schema validation errors. Pass `-- --port 4322` to pick another port. |
+| `npm run check` | — | Validates TypeScript, Astro components and content collection schemas. |
+| `npm run build` | — | Outputs plain static HTML, CSS, optimised images, sitemap, RSS and Open Graph PNGs to `dist/`. |
+| `npm run preview` | `4321` | Serves the compiled `dist/` folder locally so you can test the exact production output. |
+
+Ready to brand it? Follow the 30-minute walkthrough in [CUSTOMIZING.md](./CUSTOMIZING.md).
+
+---
 
 ## Project structure
 
-```
+```text
 .
-├── astro.config.mjs          # site URL, base path, fonts, integrations
-├── scripts/
-│   ├── generate-art.mjs      # ← regenerates every drawing in src/assets/
-│   └── art/                  # drawing kit: SVG writer, 3D model, plans, sections, sites
-│       └── projects/         # one drawing spec per sample project
+├── .github/workflows/deploy-github-pages.yml   # GitHub Pages auto-deploy workflow
+├── astro.config.mjs                            # Site URL, base path, fonts & integrations
+├── netlify.toml                                # Netlify build settings
+├── vercel.json                                 # Vercel build settings & headers
+├── wrangler.jsonc                              # Cloudflare Workers Static Assets config
+├── package.json                                # Scripts & dependencies
+├── docs/images/                                # Screenshots bundled with this documentation
+├── public/                                     # Static files copied verbatim to dist/
+│   ├── favicon.svg                             # Site icon
+│   ├── _headers                                # Security & caching headers (Netlify / Cloudflare)
+├── scripts/                                    # Artwork / asset generator scripts
 ├── src/
-│   ├── site.config.ts        # ← studio details, navigation, enquiry options, theme
-│   ├── content.config.ts     # collection schemas
-│   ├── content/
-│   │   ├── projects/         # one MDX file per project
-│   │   ├── journal/          # journal entries (Markdown or MDX)
-│   │   ├── pages/            # legal pages
-│   │   ├── team.yaml · services.yaml · process.yaml
-│   │   └── recognition.yaml · clients.yaml
-│   ├── assets/               # generated drawings (or your photographs)
+│   ├── site.config.ts                          # Brand details, navigation, forms, legal notices & theme
+│   ├── content.config.ts                       # Typed Zod schemas for every collection
+│   ├── content/                                # Markdown, MDX & YAML content collections
+│   │   ├── clients.yaml
+│   │   ├── journal/
+│   │   ├── pages/
+│   │   ├── process.yaml
+│   │   ├── projects/
+│   │   ├── recognition.yaml
+│   │   ├── services.yaml
+│   │   └── team.yaml
 │   ├── styles/
-│   │   ├── tokens.css        # ← colours, drawing colours, fonts, sizes, presets, dark mode
-│   │   └── global.css
-│   ├── components/           # Header, Footer (title block), cards, index, gallery, form…
-│   ├── layouts/
-│   ├── lib/                  # URLs, formatting, projects, JSON-LD, OG images
-│   └── pages/                # routes
-├── public/                   # favicon, _headers
-├── netlify.toml · vercel.json · .github/workflows/deploy-github-pages.yml
-└── README.md · CUSTOMIZING.md · DEPLOY.md · LICENSE.md · CHANGELOG.md
+│   │   ├── tokens.css                          # Every colour, preset, dark mode, type, space & motion token
+│   │   └── global.css                          # Reset, typography, layout primitives & shared UI
+│   ├── layouts/                                # Shared page shells (BaseLayout, etc.)
+│   ├── components/                             # Header, Footer, cards, forms, theme toggle & artwork
+│   ├── lib/                                    # URL helpers, formatting, JSON-LD & Satori OG image builder
+│   └── pages/                                  # File-based Astro routes + /og/ build-time PNGs
+│       ├── 404.astro
+│       ├── contact.astro
+│       ├── index.astro
+│       ├── journal/
+│       ├── legal/
+│       ├── projects/
+│       ├── robots.txt.ts
+│       ├── rss.xml.ts
+│       └── studio.astro
+└── README.md · CUSTOMIZING.md · DEPLOY.md · LICENSE · LICENSE.md · CHANGELOG.md
 ```
 
-## Licence
+---
 
-Your purchase grants the licence described in [LICENSE.md](./LICENSE.md) and the full
-terms in `LICENSE-TERMS.md`. In short: a **Single-site** licence covers one website
-for you or one client; an **Unlimited** licence covers any number of end-client
-sites. You may not resell or redistribute the template itself.
+## Content model
 
-The sample studio, people, projects, awards, publications and articles are fictional.
-Replace all sample content — including the privacy policy, which is sample text — before launch.
+Every piece of content lives in `src/content/` and is validated at build time by Zod schemas in `src/content.config.ts`. If a required field is missing, a date is malformed, or a cross-reference slug does not exist, `npm run dev` and `npm run build` stop immediately with an error naming the exact file and field.
+
+### How to add new items
+
+- **Add a collection page** (service, team member, article, etc.): copy any existing `.md` / `.mdx` / `.yaml` file inside that collection's folder in `src/content/`, give it a new filename (e.g. `my-new-item.md` becomes `/<collection>/my-new-item/`), and update the frontmatter and body.
+- **Edit list-based collections** (`*.yaml` files): append a new `- id: ...` entry to the YAML file.
+- **Add a standalone static page**: create a new `.astro` file under `src/pages/` wrapped in `<BaseLayout title="..." description="...">`, add it to `nav` in `src/site.config.ts`, and register its route in `src/lib/og-routes.ts` if you want a custom Open Graph card.
+- **Hide a work-in-progress post**: set `draft: true` in frontmatter — drafts appear in `npm run dev` and are automatically excluded from `npm run build`.
+
+### `projects` — `src/content/projects/` *(Markdown / MDX / YAML files)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `title` | string | **Yes** | `Fernhill Courtyard Houses` | — |
+| `code` | string | No | `HI-022` | Drawing-set reference shown in the index, e.g. "HI-027". Optional. |
+| `location` | string | **Yes** | `Portland, Oregon` | Town or city, region — e.g. "Astoria, Oregon". |
+| `year` | integer | **Yes** | `2022` | Year of completion (or of the competition / expected completion). |
+| `status` | `completed` \| `in-progress` \| `competition` | **Yes** | `completed` | — |
+| `typology` | `residential` \| `cultural` \| `workplace` \| `hospitality` \| `interiors` | **Yes** | `residential` | — |
+| `area` | z .object({ sqm: z.number().positive(),  | No | `(nested list / object)` | Gross internal area. Give square metres; square feet are calculated unless you set them. |
+| `client` | string | **Yes** | `Fernhill Housing Cooperative` | — |
+| `collaborators` | string[] | No (default: `[]`) | `(nested list / object)` | — |
+| `credits` | string[] | No (default: `[]`) | `(nested list / object)` | — |
+| `awards` | object[] | No (default: `[]`) | `(nested list / object)` | — |
+| `cover` | image (local path) | **Yes** | `../../assets/projects/fernhill-courtyard/fernhill-co…` | Cover image: a generated drawing (SVG) or a photograph (JPG/PNG/WebP/AVIF). |
+| `coverAlt` | string | **Yes** | `Axonometric drawing of six brick houses with steep g…` | — |
+| `coverCaption` | string | No | `Axonometric of the six houses, 1:300` | Short caption under the cover, e.g. "Axonometric, 1:500". |
+| `gallery` | z .array( z.object({ image: image(), alt | No (default: `false`) | `(nested list / object)` | Span the full width of the gallery (good for sections and elevations). |
+| `summary` | string | **Yes** | `Six brick houses with steep roofs around a shared ga…` | One or two sentences for cards, the index and meta descriptions. |
+| `featured` | boolean | No (default: `false`) | `false` | Featured projects appear in the home-page strip. |
+| `order` | number | No (default: `100`) | `6` | Display order (lowest first). |
+
+### `journal` — `src/content/journal/` *(Markdown / MDX / YAML files)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `title` | string | **Yes** | `Designing for daylight at 45° north` | — |
+| `description` | string | **Yes** | `At Portland's latitude the sun is 68° high in June a…` | — |
+| `date` | date (`YYYY-MM-DD`) | **Yes** | `2026-05-12` | — |
+| `updated` | date (`YYYY-MM-DD`) | No | — | — |
+| `author` | string (ref `team`) | **Yes** | `june-takahara` | — |
+| `category` | `Essay` \| `Practice` \| `Guide` \| `Project notes` \| `Research` | **Yes** | `Research` | — |
+| `project` | string (ref `projects`) | No | `larch-house` | Link the post to a project (optional). |
+| `tags` | string[] | No (default: `[]`) | `[Daylight, Environment, Interiors]` | — |
+| `cover` | image (local path) | No | `../../assets/journal/sun-path.svg` | — |
+| `coverAlt` | string | No | `Sun-path diagram for latitude 45.5° north — altitude…` | — |
+| `featured` | boolean | No (default: `false`) | `true` | — |
+| `draft` | boolean | No (default: `false`) | — | Drafts are visible in `astro dev` but excluded from production builds. |
+
+### `team` — `src/content/team.yaml` *(YAML data file)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `name` | string | **Yes** | `Signe Holm` | — |
+| `role` | string | **Yes** | `Founding director, architect` | — |
+| `bio` | string | **Yes** | `Signe trained in Copenhagen and Portland and spent e…` | — |
+| `order` | number | No (default: `100`) | `1` | — |
+| `credentials` | string | No | `AIA` | e.g. "AIA, LEED AP" — optional. |
+| `portrait` | image (local path) | No | — | Optional portrait. Without one, a drawn monogram is generated. |
+| `portraitAlt` | string | No | — | — |
+
+### `services` — `src/content/services.yaml` *(YAML data file)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `title` | string | **Yes** | `Architecture` | — |
+| `summary` | string | **Yes** | `New buildings, extensions and adaptive reuse — from …` | — |
+| `items` | string[] | No (default: `[]`) | `(list / object)` | — |
+| `order` | number | No (default: `100`) | `1` | — |
+
+### `process` — `src/content/process.yaml` *(YAML data file)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `step` | integer | **Yes** | `1` | — |
+| `title` | string | **Yes** | `Brief + site` | — |
+| `duration` | string | **Yes** | `2–4 weeks` | — |
+| `summary` | string | **Yes** | `We walk the site with you, listen, and write down wh…` | — |
+
+### `recognition` — `src/content/recognition.yaml` *(YAML data file)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `year` | integer | **Yes** | `2025` | — |
+| `kind` | `award` \| `press` \| `exhibition` | **Yes** | `award` | — |
+| `title` | string | **Yes** | `Honor Award, Civic` | — |
+| `source` | string | **Yes** | `Cascadia Design Awards` | Awarding body or publication. |
+| `project` | string (ref `projects`) | No | `tidewater-library` | — |
+| `result` | string | No | `Winner` | — |
+
+### `clients` — `src/content/clients.yaml` *(YAML data file)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `name` | string | **Yes** | — | — |
+| `sector` | string | **Yes** | — | — |
+
+### `pages` — `src/content/pages/` *(Markdown / MDX / YAML files)*
+
+| Field | Type | Required | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `title` | string | **Yes** | `Privacy policy` | — |
+| `description` | string | **Yes** | `How Holm Ibarra collects, uses and protects informat…` | — |
+| `updated` | date (`YYYY-MM-DD`) | No | `2026-11-01` | — |
+
+---
+
+## Theming and design tokens
+
+Every visual decision in Datum is driven by CSS custom properties in `src/styles/tokens.css`. Components reference only semantic tokens, so re-theming the entire site takes editing one file.
+
+### Colour presets & dark mode
+
+- **Built-in presets:** `concrete`, `cyanotype`, `terracotta` (switch in `src/site.config.ts` → `theme.preset`).
+- **Dark mode:** Datum defaults to `theme.defaultMode: 'system'` (follows the visitor's OS preference), or you can pin it to `'light'` or `'dark'`. Visitors can always switch modes using the header toggle; an inline boot script in `BaseLayout.astro` restores their choice before first paint so there is zero theme flash.
+
+### Semantic colour tokens
+
+| Token | Light (default) | Dark (`data-theme="dark"`) |
+| --- | --- | --- |
+| `--color-bg` | `var(--concrete-100)` | `#101114` |
+| `--color-bg-sunken` | `var(--concrete-200)` | `#0b0c0e` |
+| `--color-bg-raised` | `var(--concrete-50)` | `#191b20` |
+| `--color-text` | `var(--graphite-950)` | `#efede8` |
+| `--color-text-soft` | `var(--graphite-800)` | `#ccc9c1` |
+| `--color-text-muted` | `var(--graphite-600)` | `#a19e96` |
+| `--color-rule` | `var(--graphite-950)` | `#efede8` |
+| `--color-rule-soft` | `var(--concrete-300)` | `#31343d` |
+| `--color-grid` | `rgb(23 22 20 / 0.07)` | `rgb(239 237 232 / 0.065)` |
+| `--color-accent` | `var(--signal-700)` | `#ff7e42` |
+| `--color-signal` | `var(--signal-500)` | `#ff7030` |
+| `--color-on-signal` | `var(--graphite-950)` | `#101114` |
+| `--color-focus` | `var(--signal-700)` | `#ff7e42` |
+| `--color-selection` | `#ffd5c2` | `#5a2a14` |
+| `--color-ok` | `#24603d` | `#8fd3a8` |
+| `--color-error` | `#a12a08` | `#ff9b7a` |
+
+### Artwork & diagram tokens
+
+| Token | Light (default) | Dark (`data-theme="dark"`) |
+| --- | --- | --- |
+| `--draw-paper` | `#f1f0eb` | `#14161b` |
+| `--draw-ink` | `#1c1b19` | `#eef0f3` |
+| `--draw-ink-2` | `#6f6b64` | `#a8aab0` |
+| `--draw-ink-3` | `#a29e95` | `#5e626d` |
+| `--draw-signal` | `#ff4f00` | `#ff7030` |
+| `--draw-poche` | `#1c1b19` | `#eef0f3` |
+| `--draw-face-0` | `#f8f7f3` | `#353942` |
+| `--draw-face-1` | `#d9d6cf` | `#282b33` |
+| `--draw-face-2` | `#b7b3a9` | `#1e2027` |
+| `--draw-ground` | `#dfdcd5` | `#21242c` |
+| `--draw-glass` | `#bcc2c3` | `#3f5261` |
+| `--draw-water` | `#cbd4d6` | `#223b52` |
+
+### Typography & fluid type scale
+
+| Token | Value |
+| --- | --- |
+| `--font-sans` | `var(--font-inter-tight), 'Helvetica Neue', Arial, sans-serif` |
+| `--font-mono` | `var(--font-plex-mono), ui-monospace, Menlo, Consolas, monospace` |
+| `--step--2` | `clamp(0.75rem, 0.73rem + 0.08vw, 0.8rem)` |
+| `--step--1` | `clamp(0.84rem, 0.81rem + 0.14vw, 0.92rem)` |
+| `--step-0` | `clamp(1rem, 0.96rem + 0.2vw, 1.125rem)` |
+| `--step-1` | `clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem)` |
+| `--step-2` | `clamp(1.45rem, 1.3rem + 0.75vw, 2rem)` |
+| `--step-3` | `clamp(1.8rem, 1.5rem + 1.4vw, 2.9rem)` |
+| `--step-4` | `clamp(2.2rem, 1.7rem + 2.4vw, 4.2rem)` |
+| `--step-5` | `clamp(2.6rem, 1.75rem + 4.2vw, 6.4rem)` |
+| `--step-6` | `clamp(3rem, 1.6rem + 6.8vw, 9.5rem)` |
+| `--step-7` | `clamp(3.4rem, 1rem + 11.5vw, 15rem)` |
+| `--leading-tight` | `0.92` |
+| `--leading-snug` | `1.12` |
+| `--leading-normal` | `1.55` |
+| `--tracking-display` | `-0.045em` |
+| `--tracking-mono` | `0.06em` |
+
+### Spacing scale
+
+| Token | Value |
+| --- | --- |
+| `--space-3xs` | `clamp(0.25rem, 0.23rem + 0.07vw, 0.3rem)` |
+| `--space-2xs` | `clamp(0.5rem, 0.47rem + 0.15vw, 0.6rem)` |
+| `--space-xs` | `clamp(0.75rem, 0.7rem + 0.22vw, 0.9rem)` |
+| `--space-s` | `clamp(1rem, 0.93rem + 0.3vw, 1.2rem)` |
+| `--space-m` | `clamp(1.5rem, 1.4rem + 0.44vw, 1.8rem)` |
+| `--space-l` | `clamp(2rem, 1.87rem + 0.6vw, 2.4rem)` |
+| `--space-xl` | `clamp(3rem, 2.8rem + 0.9vw, 3.6rem)` |
+| `--space-2xl` | `clamp(4rem, 3.5rem + 2.2vw, 5.5rem)` |
+| `--space-3xl` | `clamp(5rem, 3.8rem + 5.2vw, 8.5rem)` |
+
+### Layout, border, radius & shadow tokens
+
+| Token | Light (default) | Dark (`data-theme="dark"`) |
+| --- | --- | --- |
+| `--container` | `96rem` | — |
+| `--container-narrow` | `44rem` | — |
+| `--gutter` | `clamp(1rem, 0.4rem + 2.6vw, 3rem)` | — |
+| `--measure` | `62ch` | — |
+| `--hairline` | `1px` | — |
+| `--header-h` | `4.25rem` | — |
+
+### Motion tokens
+
+| Token | Value |
+| --- | --- |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| `--duration-fast` | `160ms` |
+| `--duration` | `320ms` |
+
+<details>
+<summary>Raw palette primitives (17 tokens in <code>src/styles/tokens.css</code>)</summary>
+
+| Token | Value |
+| --- | --- |
+| `--concrete-50` | `#f4f3ef` |
+| `--concrete-100` | `#e9e7e2` |
+| `--concrete-200` | `#dfdcd6` |
+| `--concrete-300` | `#c8c4bb` |
+| `--concrete-400` | `#a8a49b` |
+| `--graphite-950` | `#171614` |
+| `--graphite-800` | `#3b3935` |
+| `--graphite-600` | `#5f5c56` |
+| `--signal-500` | `#ff4f00` |
+| `--signal-700` | `#ad3300` |
+| `--night-950` | `#111214` |
+| `--night-900` | `#17181b` |
+| `--night-850` | `#1c1d20` |
+| `--night-800` | `#232428` |
+| `--night-600` | `#36383d` |
+| `--night-200` | `#c7c4bd` |
+| `--night-100` | `#e9e7e2` |
+
+</details>
+
+### Changing fonts
+
+Datum self-hosts its fonts through Astro's Fonts API (zero third-party requests to Google Fonts). Installed packages: `@fontsource-variable/inter-tight`, `@fontsource/ibm-plex-mono`, `@fontsource/inter-tight`.
+
+1. Install a replacement from [Fontsource](https://fontsource.org/):
+   ```bash
+   npm install @fontsource-variable/<font-name>
+   ```
+2. Update the font entry and `.woff2` file path in `astro.config.mjs` (under `fonts:`).
+3. Update the static font files loaded by Satori in `src/lib/og.ts` so generated Open Graph images match your new typeface.
+
+### Logos and favicons
+
+Replace `public/favicon.svg` and `src/components/Header.astro` (geometric crosshair datum mark + `site.name`).
+
+---
+
+## Images and photography
+
+Architectural axonometrics, plans, sections, and elevations are generated as theme-aware SVGs in `src/assets/art/` (via `scripts/generate-art.mjs`). Swap any drawing for real architectural photography by saving images under `src/content/projects/photos/` (recommended **1600×1200 px** 4:3 for covers and **1800×1200 px** for gallery plates) and updating `cover` / `gallery` frontmatter paths.
+
+**How Astro's image pipeline handles your photos:**
+- Place local photos inside `src/` (for example `src/content/<collection>/photos/` or `src/assets/`) and reference them with relative paths in frontmatter (e.g. `./photos/example.jpg`).
+- At build time, Astro validates every image path, converts photos to modern **AVIF** and **WebP** formats, generates responsive `srcset` widths, and injects explicit `width` and `height` attributes to prevent Cumulative Layout Shift (CLS).
+- Always provide descriptive `alt` / `photoAlt` text for meaningful photos.
+
+---
+
+## SEO, structured data and Open Graph images
+
+- **Site metadata:** set your brand name, description, contact info, address and social handles in `src/site.config.ts`. Set your live production origin via the `SITE_URL` environment variable (or the fallback in `astro.config.mjs`).
+- **Per-page overrides:** pass `title`, `description`, `ogImage`, `noindex`, or `jsonLd` props to `<BaseLayout>` on any page.
+- **Structured data (JSON-LD):** generated automatically in `src/lib/schema.ts` for your organisation/business, articles, FAQs, profiles and breadcrumbs.
+- **Sitemap & robots:** `@astrojs/sitemap` generates `sitemap-index.xml` at build time and `src/pages/robots.txt.ts` points crawlers to it automatically. An RSS feed is generated at `/rss.xml`.
+- **Automatic Open Graph images (1200×630 PNG):** `src/pages/og/` and `src/lib/og.ts` render a crisp, theme-matched social card for every page at build time using Satori and Sharp. Edit the card layout in `src/lib/og.ts`; add new static routes in `src/lib/og-routes.ts`.
+
+---
+
+## Forms and integrations
+
+- The **project enquiry form** on `/contact/` captures project typology, location, approximate budget range, target timeline, and project brief, with a honeypot spam field and accessible live-region validation.
+- Configure submission delivery in `src/site.config.ts` → `forms`: set `forms.endpoint` to your Formspree, Basin, Getform, or custom webhook URL, or set `forms.netlify: true` for Netlify Forms.
+- **Before production:** update `site.enquiry` budget/typology options in `src/site.config.ts` to match your studio’s minimum fee and project types, and replace the sample privacy page (`src/content/pages/privacy.md`).
+
+---
+
+## Accessibility, performance and browser support
+
+- **Accessibility (WCAG 2.2 AA):** audited with `@axe-core/playwright` across desktop (1440 px), tablet (820 px), phone (390 px) and narrow mobile (320 px) in both light and dark themes. Includes skip-to-content links, semantic landmarks, single `<h1>` per page, visible keyboard focus outlines, accessible form error announcements (`role="alert"`), and full `prefers-reduced-motion: reduce` support.
+- **Performance:** zero client-side UI framework, static HTML output, self-hosted subsetted fonts, inline SVG artwork, and compressed HTML. Tested in CI with Lighthouse CI targeting **≥ 95** across Performance, Accessibility, Best Practices and SEO (typically 98–100 across all four).
+- **Browser support:** targets modern evergreen browsers (Chrome, Safari, Firefox, Edge). Progressive enhancements such as the Popover API, View Transitions and CSS scroll-driven animations degrade cleanly without breaking layout or navigation.
+
+---
+
+## Deploying your site
+
+Datum compiles to plain static files in `dist/` and runs on any static host. Every host uses the same core settings:
+
+- **Build command:** `npm run build`
+- **Output directory:** `dist`
+- **Node.js version:** `24` (22.23+ supported)
+- **Environment variables:**
+  - `SITE_URL` — your public production URL (e.g. `https://www.yourdomain.com`), used for canonical links, sitemap, RSS and OG images.
+  - `BASE_PATH` — leave unset (defaults to `/`) unless hosting inside a sub-folder such as `/my-repo/`.
+
+### 1. GitHub Pages
+
+The template includes `.github/workflows/deploy-github-pages.yml`:
+
+1. Push this folder to a GitHub repository.
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main` (or run the workflow manually from the **Actions** tab).
+
+The workflow automatically sets `SITE_URL` and `BASE_PATH` to match `https://<user>.github.io/<repo>/`. Every internal link routes through `url()` in `src/lib/url.ts` so sub-path deployments work out of the box. If you attach a custom domain, remove the `BASE_PATH` override so assets resolve from `/`.
+
+### 2. Netlify
+
+`netlify.toml` and `public/_headers` are pre-configured:
+
+1. Push your repository to GitHub, GitLab or Bitbucket.
+2. Import it at [app.netlify.com/start](https://app.netlify.com/start) — Netlify detects `npm run build` and `dist` automatically.
+3. Add the `SITE_URL` environment variable (your Netlify or custom domain) and click **Deploy**.
+4. *(Optional)* Enable Netlify Forms by setting `forms.netlify: true` in `src/site.config.ts`.
+
+### 3. Vercel
+
+`vercel.json` is pre-configured with build settings and security headers:
+
+1. Push your repository to Git and import it at [vercel.com/new](https://vercel.com/new).
+2. Confirm Build Command `npm run build` and Output Directory `dist`.
+3. Add the `SITE_URL` environment variable and click **Deploy**.
+
+### 4. Cloudflare Pages & Workers Static Assets
+
+- **Cloudflare Workers Static Assets (recommended, pre-configured with `wrangler.jsonc`):**
+  ```bash
+  npm run build
+  npx wrangler deploy
+  ```
+- **Cloudflare Pages (Git integration):**
+  1. Open **Workers & Pages → Create → Pages → Connect to Git** in the Cloudflare dashboard.
+  2. Choose the **Astro** framework preset (Build command `npm run build`, Output directory `dist`).
+  3. Set environment variables `SITE_URL` and `NODE_VERSION=24`, then deploy. `public/_headers` is applied automatically.
+
+For custom domains, scheduled rebuilds and post-launch checklists, see [DEPLOY.md](./DEPLOY.md).
+
+---
+
+## Troubleshooting
+
+- **`npm ci` fails or Astro throws a Node version error:** check `node -v`. Upgrade to Node.js 22.23+ (Node 24 LTS recommended).
+- **Content schema validation error on `npm run dev` / `npm run build`:** Astro validates every file in `src/content/` against `src/content.config.ts`. Check the filename and field named in the terminal message — common causes are an invalid date format (use `YYYY-MM-DD`), an unquoted `'yes'` / `'no'` YAML boolean, or a broken `reference()` slug after deleting another entry.
+- **Broken CSS or links on GitHub Pages sub-path:** ensure `BASE_PATH` starts and ends with a slash (e.g. `/my-repo/`) and that any new links you add in Astro components use `url('/path/')` from `src/lib/url.ts`.
+- **Contact form says "demo mode" and doesn't send email:** set `forms.endpoint` (or `forms.netlify: true`) in `src/site.config.ts` and rebuild.
+- **Seeing a "Live demo" banner at the top:** unset the `PUBLIC_DEMO_GALLERY_URL` environment variable (it is only set when Formwork builds its public demo gallery).
+
+---
+
+## License and credits
+
+**Datum** is released under the **MIT License** — free to use for unlimited personal and commercial projects, including client work. See [LICENSE](./LICENSE) and [LICENSE.md](./LICENSE.md).
+
+- **Fonts** are licensed separately under the SIL Open Font License 1.1: Inter Tight (Rasmus Andersson) and IBM Plex Mono (IBM).
+- **Artwork** — the drawings (axonometrics, plans, sections, elevations, site plans, details and diagrams), the generator that makes them (`scripts/generate-art.mjs` and `scripts/art/`), the monogram portraits and all other graphics are original to the template and licensed under the MIT License.
+- **Sample content:** all business names, people, prices, metrics, reviews and legal/policy copy are fictional placeholders. Replace everything before going live.

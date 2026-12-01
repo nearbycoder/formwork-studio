@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Bottle green, Stout, Rosé]
 fonts: [Alfa Slab One, Crimson Pro]
 screens:
-  desktop: ../../assets/screens/grist-desktop.jpg
-  desktopDark: ../../assets/screens/grist-desktop-dark.jpg
-  tablet: ../../assets/screens/grist-tablet.jpg
-  phone: ../../assets/screens/grist-phone.jpg
+  desktop: ../../../../docs/images/grist-desktop-light.jpg
+  desktopDark: ../../../../docs/images/grist-desktop-dark.jpg
+  tablet: ../../../../docs/images/grist-tablet-light.jpg
+  phone: ../../../../docs/images/grist-phone-light.jpg
 ---
 
 A vintage-label template for makers of drinks — an accessible age gate, drinks with tasting notes, what's on tap, the tasting room, tours and events.

@@ -339,6 +339,15 @@ const steps = [
     justify-self: center;
     width: min(100%, 34rem);
   }
+  .hero-art::before {
+    content: '';
+    position: absolute;
+    inset: 6% 4% 8%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 55% 42%, color-mix(in srgb, var(--art-sun) 34%, transparent), transparent 68%);
+    z-index: -2;
+    pointer-events: none;
+  }
   .hero-blob :global(.art) {
     --art-stroke: 2.4;
   }
@@ -350,6 +359,7 @@ const steps = [
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--art-sun);
+    box-shadow: 0 0 36px 8px color-mix(in srgb, var(--art-sun) 36%, transparent);
     animation-delay: 300ms;
     z-index: -1;
   }
@@ -412,10 +422,12 @@ const steps = [
     grid-template-columns: 3.75rem 1fr auto;
     align-items: center;
     gap: var(--space-s);
-    padding: 0.6rem var(--space-m) 0.6rem 0.6rem;
+    padding: 0.65rem var(--space-m) 0.65rem 0.65rem;
     border-radius: var(--radius-pill);
     background: var(--color-bg-raised);
-    box-shadow: inset 0 0 0 1px var(--color-border);
+    box-shadow:
+      inset 0 0 0 1px var(--color-border),
+      var(--shadow-soft);
     text-decoration: none;
     transition:
       transform var(--duration) var(--ease-out),
@@ -425,7 +437,9 @@ const steps = [
   .prompt:hover {
     transform: translateX(6px);
     background: var(--color-surface-clay);
-    box-shadow: none;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, var(--color-border)),
+      var(--shadow-lift);
     color: var(--color-text);
   }
   .prompt-art {

@@ -1,81 +1,61 @@
-# Storefront FAQ. `group` controls the section on /faq/.
+# Gallery FAQ. `group` controls the section on /faq/.
 - id: what-you-get
-  group: Buying
-  q: What exactly do I get?
-  a: The complete Astro source code of the template as a zip — every page, component and content collection with sample content, the design tokens, documentation (README, CUSTOMIZING and DEPLOY guides) and ready-made deploy configs for GitHub Pages, Netlify, Vercel and Cloudflare Pages.
+  group: Getting started
+  q: What is inside each template download?
+  a: Every template is a standalone Astro 7 project — every page, component, typed Markdown/MDX/YAML content collection, semantic CSS design tokens with three colour presets plus light and dark modes, generated SVG artwork, self-hosted OFL fonts, documentation (README, CUSTOMIZING and DEPLOY guides), MIT LICENSE, and ready-made configs for GitHub Pages, Netlify, Vercel and Cloudflare.
+- id: how-to-start
+  group: Getting started
+  q: What is the fastest way to start a project with a template?
+  a: Download its ZIP directly from GitHub Releases, or run `npx degit nearbycoder/formwork-studio/templates/<slug> my-site` in your terminal, then run `npm ci` and `npm run dev`. You can also click the Vercel, Netlify or Cloudflare one-click deploy button on any template page.
 - id: coding
-  group: Buying
-  q: Do I need to know how to code?
-  a: You should be comfortable editing Markdown files and running two commands in a terminal (npm install and npm run build). There is no JavaScript framework to learn — the templates are plain Astro, HTML and CSS. If you build sites for clients, you will feel at home immediately.
-- id: delivery
-  group: Buying
-  q: How do I receive the files?
-  a: Immediately after payment you see your receipt, your licence ID and a download link — and the same details arrive by email. Download links expire after 24 hours for security; you can get fresh ones at any time on the re-download page with your email and licence ID.
-- id: secure
-  group: Buying
-  q: Is checkout secure?
-  a: Payments are processed by Stripe. Card details are entered in Stripe's secure payment form and never touch our servers.
-- id: currency
-  group: Buying
-  q: What currency are prices in?
-  a: All prices are in US dollars. Your bank may convert the amount to your local currency.
-- id: tiers
-  group: Licensing
-  q: What's the difference between Single-site and Unlimited?
-  a: A Single-site licence lets you build one website, for yourself or for one client. An Unlimited licence lets you build as many client websites as you like — ideal for agencies and freelancers who serve a particular profession.
+  group: Getting started
+  q: Do I need to know Astro to use these templates?
+  a: Basic familiarity with editing Markdown/YAML files and running npm commands (`npm ci`, `npm run dev`, `npm run build`) is enough to launch. There is no React, Vue or heavy client framework — everything is plain Astro components, HTML and modern CSS.
+- id: requirements
+  group: Getting started
+  q: What Node.js version is required?
+  a: Node.js 22.23 or newer (Node 24 LTS is recommended and pinned in each template's `.nvmrc`).
+- id: mit-license
+  group: MIT License & reuse
+  q: Are all twelve templates really completely free?
+  a: Yes. Every template and the Formwork gallery itself are released under the MIT License (Copyright nearbycoder and contributors). There are no paid tiers, no accounts and no gated downloads.
 - id: client-work
-  group: Licensing
-  q: Can I use a template for client work?
-  a: Yes. Build the site, hand it over and charge for your work. The client can host and edit their site; they don't get the right to build other sites with the template.
-- id: resell
-  group: Licensing
-  q: Can I resell or share the template?
-  a: No. You can't resell, share or publish the template itself — as a theme, starter kit or in a public repository — modified or not.
-- id: collection
-  group: Licensing
-  q: Does the Collection cover every template?
-  a: Yes. The Collection gives you the licence tier you choose for every Formwork template — all twelve — at a saving of about two thirds compared with buying them separately.
-- id: upgrade
-  group: Licensing
-  q: Can I upgrade from Single-site to Unlimited later?
-  a: Yes — contact us with your licence ID and pay the difference.
-- id: updates
-  group: Licensing
-  q: Do I get updates?
-  a: Yes. Every 1.x update of the template you bought is included. Download the latest version from the re-download page whenever you like.
+  group: MIT License & reuse
+  q: Can I use these templates for commercial and client websites?
+  a: Yes — as many as you want. Build sites for yourself, your company or unlimited clients, modify anything you like, and keep the MIT copyright notice in your copy of the source.
+- id: redistribute
+  group: MIT License & reuse
+  q: Can I fork, modify or redistribute a template?
+  a: Yes. Under the MIT License you may fork, modify, publish and redistribute the templates as long as the MIT copyright and permission notice is preserved. Every bundled typeface is licensed under the SIL Open Font License 1.1, which also allows free redistribution.
+- id: sample-content
+  group: MIT License & reuse
+  q: Can I keep the sample legal, medical or financial notices?
+  a: No — all sample businesses, people, numbers, disclosures and policies are fictional placeholders provided only to demonstrate the layout. Replace them with real copy reviewed by the relevant professional before going live.
 - id: hosting
-  group: Using the templates
+  group: Customising & hosting
   q: Where can I host my site?
-  a: Anywhere that serves static files. The templates build to plain HTML, CSS and a little JavaScript, so GitHub Pages, Netlify, Vercel and Cloudflare Pages all host them free for typical traffic. Step-by-step guides are included.
+  a: Anywhere that serves static files. Each template builds to plain HTML, CSS and minimal JavaScript, so GitHub Pages, Netlify, Vercel and Cloudflare Workers Static Assets / Pages all host them for free on typical traffic.
+- id: deploy
+  group: Customising & hosting
+  q: How do the one-click deploy buttons work?
+  a: Every template page links directly to Vercel, Netlify (`create_from_path`) and Cloudflare (`deploy.workers.cloudflare.com`) targeting that template's isolated subfolder in the public repository, so the host clones only the template you chose into your own repository and builds it automatically.
 - id: theming
-  group: Using the templates
+  group: Customising & hosting
   q: How hard is it to change colours and fonts?
-  a: Every colour, font and size is a design token in one CSS file. Each template ships with three colour presets plus light and dark modes, and switching preset is a one-line change.
-- id: content
-  group: Using the templates
-  q: How do I edit content?
-  a: Pages, people, services and articles are Markdown files with typed frontmatter. Add a file and a page appears; a typo in a date or a broken reference stops the build with a clear message instead of shipping a broken page.
+  a: Every colour, font, spacing step and radius is a semantic CSS custom property in `src/styles/tokens.css`. Each template ships with three colour presets plus light and dark modes, and switching preset is a one-line change in `src/site.config.ts`.
 - id: images
-  group: Using the templates
+  group: Customising & hosting
   q: Do the templates include stock photos?
-  a: No — and that is deliberate. All demo artwork is original and generated in code, so it is covered by your licence. Drop in your own photography whenever you're ready; images are optimised automatically.
+  a: No — and that is deliberate. All demo visuals are original SVG/CSS artwork generated in code, so there are zero third-party stock restrictions. Every image slot also accepts your own photos via Astro's `astro:assets` pipeline for automatic resizing and AVIF/WebP conversion.
 - id: accessibility
-  group: Using the templates
-  q: Are the templates accessible?
-  a: They are built and tested to WCAG 2.2 AA — keyboard navigation, visible focus, sufficient contrast in light and dark modes, reduced-motion support — and every page is checked with axe and Lighthouse before release.
+  group: Customising & hosting
+  q: How are accessibility and performance verified?
+  a: Every push runs automated CI across all thirteen sites — Astro builds and type checks, internal and Markdown link checks, CSS validation, Playwright visual comparisons at 390, 820 and 1440 px plus dark mode, zero horizontal overflow down to 320 px, axe WCAG 2.2 AA audits, and Lighthouse CI asserting 95 or above in all four categories.
 - id: forms
-  group: Using the templates
-  q: How do contact and booking forms work on a static site?
-  a: Forms post to a form service of your choice (Formspree, Basin, Netlify Forms or your own endpoint), configured in one setting. Clinic and therapy templates also link to your online booking provider.
-- id: refunds
-  group: Refunds & support
-  q: What is your refund policy?
-  a: If a template isn't right for you, ask for a refund within 14 days of purchase. Refunded licences end and download links stop working. See the refund policy for details.
-- id: lost
-  group: Refunds & support
-  q: I lost my download link or licence ID.
-  a: Use the re-download page. With your email and licence ID you get fresh links instantly; with your email alone, we send the links to that address.
-- id: support
-  group: Refunds & support
-  q: How do I get help?
-  a: Each template includes detailed customisation and deployment guides. If you're stuck, email support with your licence ID and we'll help with anything about using the template as shipped.
+  group: Customising & hosting
+  q: How do contact and enquiry forms work on a static site?
+  a: Forms post to whichever form backend you configure in `src/site.config.ts` (Formspree, Basin, Getform, Netlify Forms or your own endpoint) and gracefully run in demo mode until an endpoint is set.
+- id: contributing
+  group: Contributing & support
+  q: How do I report a bug or contribute an improvement?
+  a: Open an issue or pull request on GitHub at `github.com/nearbycoder/formwork-studio`. See `CONTRIBUTING.md` for local setup and QA commands, and `SECURITY.md` for private vulnerability reporting.

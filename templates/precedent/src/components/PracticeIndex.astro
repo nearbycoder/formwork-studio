@@ -48,11 +48,15 @@ const { areas } = Astro.props;
     height: 100%;
     padding: var(--space-m) var(--space-m) var(--space-l);
     text-decoration: none;
-    transition: background-color var(--duration) var(--ease-out);
+    background: var(--color-bg);
+    transition:
+      background-color var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out);
   }
   a:hover {
     color: inherit;
-    background: var(--color-bg-sunken);
+    background: var(--color-bg-raised);
+    box-shadow: inset 3px 0 0 0 var(--color-accent);
   }
   .num {
     font-family: var(--font-ui);

@@ -95,10 +95,12 @@
   --art-sun: var(--sun-300);
   --art-blush: var(--blush-200);
 
-  --shadow-soft: 0 1px 2px rgb(74 46 36 / 0.05), 0 12px 32px -18px rgb(74 46 36 / 0.28);
-  --shadow-lift: 0 2px 4px rgb(74 46 36 / 0.06), 0 22px 48px -24px rgb(74 46 36 / 0.36);
+  --shadow-soft: 0 1px 2px rgb(74 46 36 / 0.06), 0 14px 34px -18px rgb(74 46 36 / 0.26);
+  --shadow-lift: 0 2px 6px rgb(74 46 36 / 0.08), 0 24px 52px -24px rgb(74 46 36 / 0.34);
   /* A faint lamp-light glow behind the top of the page (stronger in dark mode). */
-  --glow: radial-gradient(60rem 32rem at 85% -8rem, rgb(242 200 121 / 0.22), transparent 70%);
+  --glow:
+    radial-gradient(56rem 34rem at 82% -4rem, rgb(242 200 121 / 0.3), transparent 68%),
+    radial-gradient(40rem 28rem at 12% 14rem, rgb(241 207 192 / 0.2), transparent 70%);
 
   color-scheme: light;
 
@@ -197,9 +199,11 @@
   --art-sun: #8a6428;
   --art-blush: #573538;
 
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -18px rgb(0 0 0 / 0.6);
-  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 52px -24px rgb(0 0 0 / 0.7);
-  --glow: radial-gradient(62rem 34rem at 85% -8rem, rgb(240 160 126 / 0.14), transparent 70%);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.34), 0 16px 38px -18px rgb(0 0 0 / 0.65);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.4), 0 26px 56px -24px rgb(0 0 0 / 0.74);
+  --glow:
+    radial-gradient(54rem 34rem at 82% 4rem, rgb(240 160 126 / 0.18), transparent 66%),
+    radial-gradient(36rem 24rem at 16% 10rem, rgb(138 100 40 / 0.12), transparent 70%);
 
   color-scheme: dark;
 }

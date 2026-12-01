@@ -1,11 +1,10 @@
-# Lean CI for the private source repo: runs on pushes to main and PRs.
-# Heavier checks (Lighthouse, Playwright visual + E2E) live in quality.yml (manual).
+# Full quality gate on free public GitHub-hosted runners — runs on every push and PR.
+# Public-repo safety: never uses pull_request_target; never exposes secrets to forks.
 name: CI
 
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
   pull_request:
   workflow_dispatch:
 
@@ -17,33 +16,10 @@ permissions:
   contents: read
 
 jobs:
-  checkout-service:
-    name: Checkout service (unit, stripe-mock, workerd)
+  build-and-links:
+    name: Build, type-check, CSS & internal links (all 13 sites)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      stripe-mock:
-        image: stripe/stripe-mock:latest
-        ports: ['4910:12111']
-    defaults:
-      run:
-        working-directory: services/checkout
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: services/checkout/package-lock.json
-      - run: npm ci --no-audit --no-fund
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build:worker
-
-  sites:
-    name: Build templates + storefront, link & CSS checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,13 +28,154 @@ jobs:
           cache: npm
           cache-dependency-path: '**/package-lock.json'
       - run: npm ci --no-audit --no-fund
-      - name: Build every site
+      - name: Install, type-check & build every site
         run: |
           for dir in templates/*/ storefront; do
-            [ -f "$dir/package.json" ] || { echo "skip $dir (not present)"; continue; }
+            echo "::group::$dir"
+            (cd "$dir" && npm ci --no-audit --no-fund && npm run check && npm run build)
+            echo "::endgroup::"
+          done
+      - name: Check built CSS and standalone site links
+        run: |
+          node scripts/check-css.mjs
+          node scripts/check-links.mjs
+      - name: Assemble GitHub Pages output and link-check gallery + all 12 demos
+        run: |
+          node scripts/build-pages.mjs --skip-install
+          node scripts/check-links.mjs dist-pages --site https://nearbycoder.github.io --base /formwork/
+
+  markdown-links:
+    name: Markdown links, images & anchors (lychee)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check Markdown links, images and heading anchors
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --config .lychee.toml
+            --verbose
+            README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md RESEARCH.md
+            docs/*.md
+            templates/*/README.md templates/*/CUSTOMIZING.md templates/*/DEPLOY.md
+            templates/*/LICENSE.md templates/*/CHANGELOG.md
+          fail: true
+
+  visual-and-a11y:
+    name: Playwright visual & WCAG 2.2 AA (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: gallery + precedent + pearl
+            sites: storefront,precedent,pearl
+          - label: datum + hearth + compound + fetch
+            sites: datum,hearth,compound,fetch
+          - label: postcard + satin + mise
+            sites: postcard,satin,mise
+          - label: kernel + gilded + grist
+            sites: kernel,gilded,grist
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Install & build shard sites
+        run: |
+          IFS=',' read -ra LIST <<< "${{ matrix.sites }}"
+          for slug in "${LIST[@]}"; do
+            dir="templates/$slug"
+            [ "$slug" = "storefront" ] && dir="storefront"
             echo "::group::$dir"
             (cd "$dir" && npm ci --no-audit --no-fund && npm run build)
             echo "::endgroup::"
           done
-      - run: node scripts/check-links.mjs
-      - run: node scripts/check-css.mjs
+      - name: Playwright visual comparison (Linux baselines), 320–1440 px overflow, dark mode & axe
+        run: npx playwright test --project=visual
+        env:
+          CI: '1'
+          SITES: ${{ matrix.sites }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff-${{ matrix.sites }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse CI ≥ 95 (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: gallery + precedent + pearl
+            sites: storefront precedent pearl
+          - label: datum + hearth + compound + fetch
+            sites: datum hearth compound fetch
+          - label: postcard + satin + mise
+            sites: postcard satin mise
+          - label: kernel + gilded + grist
+            sites: kernel gilded grist
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci --no-audit --no-fund
+      - name: Install & build shard sites
+        run: |
+          for slug in ${{ matrix.sites }}; do
+            dir="templates/$slug"
+            [ "$slug" = "storefront" ] && dir="storefront"
+            echo "::group::$dir"
+            (cd "$dir" && npm ci --no-audit --no-fund && npm run build)
+            echo "::endgroup::"
+          done
+      - name: Lighthouse CI (median of 3 runs after warm-up, ≥ 95 ×4)
+        run: node scripts/lighthouse.mjs --warmup --runs 3 ${{ matrix.sites }}
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-${{ matrix.label }}
+          path: |
+            .lighthouseci/reports
+            qa/results
+          retention-days: 7
+
+  verify-zips:
+    name: Package & verify standalone zips (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: batch 1
+            sites: precedent pearl datum hearth compound fetch
+          - label: batch 2
+            sites: postcard satin mise kernel gilded grist
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Package zips and prove each builds standalone in an empty folder
+        run: node scripts/package-templates.mjs --verify ${{ matrix.sites }}

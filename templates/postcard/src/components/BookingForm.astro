@@ -184,6 +184,7 @@ const children = Array.from({ length: booking.maxChildren + 1 }, (_, i) => i);
   .booking::before {
     z-index: -1;
     background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-rule-soft) 70%, transparent);
   }
   .booking::after {
     z-index: -2;
@@ -254,10 +255,7 @@ const children = Array.from({ length: booking.maxChildren + 1 }, (_, i) => i);
   }
   input::-webkit-calendar-picker-indicator {
     cursor: pointer;
-    opacity: 0.75;
-  }
-  :global([data-theme='dark']) input::-webkit-calendar-picker-indicator {
-    filter: invert(1);
+    opacity: 0.85;
   }
   input:focus-visible,
   select:focus-visible {

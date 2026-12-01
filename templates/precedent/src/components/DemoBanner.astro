@@ -1,17 +1,17 @@
 ---
 /**
- * Shown only on the public demo (when PUBLIC_DEMO_STORE_URL is set at build time).
+ * Shown only on the public demo (when PUBLIC_DEMO_GALLERY_URL is set at build time).
  * It renders nothing in your own builds — you can delete this file safely.
  */
-const storeUrl = import.meta.env.PUBLIC_DEMO_STORE_URL as string | undefined;
+const galleryUrl = import.meta.env.PUBLIC_DEMO_GALLERY_URL as string | undefined;
 ---
 
 {
-  storeUrl && (
+  galleryUrl && (
     <aside class="demo-banner" aria-label="Template demo">
       <p>
-        You're viewing a live demo of <strong>Precedent</strong>, a law-firm template by Formwork.{' '}
-        <a href={storeUrl}>Get the template</a>
+        You're viewing a live demo of <strong>Precedent</strong>, a free, open-source law-firm template by Formwork.{' '}
+        <a href={galleryUrl}>Get the template</a>
       </p>
     </aside>
   )

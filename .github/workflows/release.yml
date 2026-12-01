@@ -1,0 +1,67 @@
+# Build, verify and publish all 12 template zips + all-templates archive + SHA256SUMS.txt
+# whenever a version tag (v*) is pushed.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to release (e.g. v2.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package, verify & publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Package all 12 templates + all-templates archive and verify standalone builds
+        run: node scripts/package-templates.mjs --verify
+      - name: Verify checksums
+        run: (cd release && sha256sum -c SHA256SUMS.txt)
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          NOTES=$(cat <<EOF
+          # Formwork ${TAG}
+
+          All twelve standalone Astro 7 website templates — free and open source under the **MIT License**.
+
+          ## Direct downloads
+          - Individual templates: \`https://github.com/nearbycoder/formwork-studio/releases/latest/download/<template>.zip\`
+          - All twelve templates: \`https://github.com/nearbycoder/formwork-studio/releases/latest/download/formwork-all-templates.zip\`
+          - Checksums: \`SHA256SUMS.txt\`
+
+          ## Scaffold with degit
+          \`\`\`bash
+          npx degit nearbycoder/formwork-studio/templates/<template> my-site
+          \`\`\`
+
+          Live gallery & demos: https://nearbycoder.github.io/formwork/
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/*.zip release/SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --title "Formwork ${TAG}" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" release/*.zip release/SHA256SUMS.txt \
+              --title "Formwork ${TAG}" \
+              --notes "$NOTES" \
+              --latest
+          fi

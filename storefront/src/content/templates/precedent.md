@@ -32,10 +32,10 @@ nicheFeatures:
 presets: [Oxblood, Navy, Forest]
 fonts: [Newsreader, Schibsted Grotesk]
 screens:
-  desktop: ../../assets/screens/precedent-desktop.jpg
-  desktopDark: ../../assets/screens/precedent-desktop-dark.jpg
-  tablet: ../../assets/screens/precedent-tablet.jpg
-  phone: ../../assets/screens/precedent-phone.jpg
+  desktop: ../../../../docs/images/precedent-desktop-light.jpg
+  desktopDark: ../../../../docs/images/precedent-desktop-dark.jpg
+  tablet: ../../../../docs/images/precedent-tablet-light.jpg
+  phone: ../../../../docs/images/precedent-phone-light.jpg
 ---
 
 Precedent treats a law firm's website like a serious publication. The front page leads with a single clear statement, the practice areas read like sections of a newspaper, and the record of results is presented as a ledger rather than a wall of trophies.

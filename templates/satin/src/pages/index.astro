@@ -393,6 +393,15 @@ const fromMonthly = Math.min(...memberships.map((m) => m.data.monthly));
     position: relative;
     align-self: start;
   }
+  .hero-art :global(.art) {
+    outline: var(--hairline) solid var(--color-rule-soft);
+    outline-offset: 0.55rem;
+    box-shadow: 0 26px 60px -34px rgb(38 25 21 / 0.26);
+  }
+  :global([data-theme='dark']) .hero-art :global(.art) {
+    outline-color: color-mix(in srgb, var(--color-accent) 34%, var(--color-rule-soft));
+    box-shadow: 0 28px 64px -30px rgb(0 0 0 / 0.65);
+  }
   .caption {
     display: flex;
     align-items: baseline;
@@ -416,6 +425,7 @@ const fromMonthly = Math.min(...memberships.map((m) => m.data.monthly));
 
   .promises {
     border-block: var(--hairline) solid var(--color-rule-soft);
+    background: color-mix(in srgb, var(--color-bg-raised) 65%, var(--color-bg));
   }
   .promise-list {
     display: grid;
@@ -430,6 +440,10 @@ const fromMonthly = Math.min(...memberships.map((m) => m.data.monthly));
     display: flex;
     gap: 0.7em;
     align-items: baseline;
+  }
+  .promise-list li + li {
+    padding-left: var(--space-m);
+    border-left: var(--hairline) solid var(--color-rule-soft);
   }
   .promise-list .numeral {
     color: var(--color-accent);
@@ -450,8 +464,12 @@ const fromMonthly = Math.min(...memberships.map((m) => m.data.monthly));
     grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1fr) 8rem 5rem;
     align-items: center;
     gap: var(--space-m);
-    padding-block: var(--space-m);
+    padding: var(--space-m) var(--space-xs);
     text-decoration: none;
+    transition: background-color var(--duration) var(--ease-silk);
+  }
+  .contents a:hover {
+    background: color-mix(in srgb, var(--color-bg-tint) 60%, transparent);
   }
   .contents-num {
     font-size: var(--step-1);
@@ -770,6 +788,10 @@ const fromMonthly = Math.min(...memberships.map((m) => m.data.monthly));
     }
     .promise-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .promise-list li + li {
+      padding-left: 0;
+      border-left: 0;
     }
   }
   @media (max-width: 52rem) {

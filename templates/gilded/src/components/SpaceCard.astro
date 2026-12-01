@@ -53,10 +53,14 @@ const Heading = headingLevel;
   .space-card :global(.vignette) {
     width: min(100%, 22rem);
     margin-inline: auto;
-    transition: transform var(--duration) var(--ease-out);
+    box-shadow: 0 18px 34px -22px rgb(11 10 8 / 0.32);
+    transition:
+      transform var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out);
   }
   .space-card:hover :global(.vignette) {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
+    box-shadow: 0 24px 44px -20px rgb(11 10 8 / 0.44);
   }
   .space-body {
     display: flex;
@@ -86,6 +90,8 @@ const Heading = headingLevel;
     max-width: 34ch;
     margin-bottom: var(--space-xs);
     font-size: var(--step--1);
+    font-weight: 450;
+    line-height: 1.55;
     color: var(--color-text-soft);
   }
   .space-stats {

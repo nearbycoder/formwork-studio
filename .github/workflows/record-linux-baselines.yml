@@ -1,0 +1,54 @@
+# Manual helper to generate exact ubuntu-latest Playwright Chromium screenshot baselines
+# as downloadable artifacts when intentionally updating visual designs.
+name: Record Linux Baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    name: Record Linux screenshots (${{ matrix.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: shard-1
+            sites: storefront,precedent,pearl
+          - label: shard-2
+            sites: datum,hearth,compound,fetch
+          - label: shard-3
+            sites: postcard,satin,mise
+          - label: shard-4
+            sites: kernel,gilded,grist
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Install & build shard sites
+        run: |
+          IFS=',' read -ra LIST <<< "${{ matrix.sites }}"
+          for slug in "${LIST[@]}"; do
+            dir="templates/$slug"
+            [ "$slug" = "storefront" ] && dir="storefront"
+            (cd "$dir" && npm ci --no-audit --no-fund && npm run build)
+          done
+      - name: Record Linux baselines
+        run: npx playwright test --project=visual --update-snapshots
+        env:
+          CI: '1'
+          SITES: ${{ matrix.sites }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-baselines-${{ matrix.label }}
+          path: tests/__screenshots__/linux
+          retention-days: 3

@@ -47,12 +47,15 @@ const Heading = headingLevel;
     position: relative;
     align-items: center;
     row-gap: var(--space-2xs);
-    padding-block: var(--space-m);
+    padding: var(--space-m) var(--space-xs);
     border-bottom: var(--hairline) solid var(--color-rule-soft);
-    transition: background-color var(--duration) var(--ease-out);
+    transition:
+      background-color var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out);
   }
   .service-row:hover {
     background: var(--color-bg-raised);
+    box-shadow: inset 3px 0 0 0 var(--color-accent-graphic);
   }
   .row-num {
     grid-column: 1;

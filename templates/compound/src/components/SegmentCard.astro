@@ -34,8 +34,17 @@ const Heading = headingLevel;
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-    padding-top: var(--space-s);
-    border-top: var(--hairline) solid var(--color-rule);
+    padding: var(--space-s) var(--space-s) var(--space-m);
+    border-top: var(--rule-strong) solid var(--color-rule);
+    background: color-mix(in srgb, var(--color-bg-raised) 62%, transparent);
+    border-bottom: var(--hairline) solid var(--color-rule-soft);
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      border-top-color var(--duration-fast) var(--ease-out);
+  }
+  .segment-card:hover {
+    background: var(--color-bg-raised);
+    border-top-color: var(--color-accent-graphic);
   }
   .card-top {
     display: flex;

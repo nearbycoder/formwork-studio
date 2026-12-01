@@ -32,10 +32,10 @@ nicheFeatures:
 presets: [Lagoon, Orchid, Citrus]
 fonts: [Plus Jakarta Sans]
 screens:
-  desktop: ../../assets/screens/pearl-desktop.jpg
-  desktopDark: ../../assets/screens/pearl-desktop-dark.jpg
-  tablet: ../../assets/screens/pearl-tablet.jpg
-  phone: ../../assets/screens/pearl-phone.jpg
+  desktop: ../../../../docs/images/pearl-desktop-light.jpg
+  desktopDark: ../../../../docs/images/pearl-desktop-dark.jpg
+  tablet: ../../../../docs/images/pearl-tablet-light.jpg
+  phone: ../../../../docs/images/pearl-phone-light.jpg
 ---
 
 Pearl makes a clinic feel modern, calm and easy to book — the way patients expect from the best consumer health brands — while keeping health information out of web forms.

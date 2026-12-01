@@ -5,7 +5,7 @@
  *   node scripts/build-pages.mjs && node scripts/publish-pages.mjs
  *
  * Env: PAGES_REPO (default nearbycoder/formwork). Enables Pages (main branch, root)
- * on first run. Only the built storefront and demos are pushed — never source.
+ * on first run.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -28,6 +28,8 @@ if (!existsSync(path.join(WORK, '.git'))) {
   await rm(WORK, { recursive: true, force: true });
   execFileSync('gh', ['repo', 'clone', REPO, WORK], { stdio: 'inherit' });
 }
+git('config', '--local', 'user.name', 'nearbycoder');
+git('config', '--local', 'user.email', '10525357+nearbycoder@users.noreply.github.com');
 git('fetch', 'origin');
 let hasMain = true;
 try {
@@ -42,9 +44,10 @@ if (hasMain) {
 
 for (const entry of await readdir(WORK)) if (entry !== '.git') await rm(path.join(WORK, entry), { recursive: true, force: true });
 await cp(SRC, WORK, { recursive: true });
+await cp(path.resolve('LICENSE'), path.join(WORK, 'LICENSE'));
 await writeFile(
   path.join(WORK, 'README.md'),
-  `# Formwork — storefront & live demos\n\nThis repository contains **only the built output** of the Formwork store and the live demos of each template, served by GitHub Pages at https://nearbycoder.github.io/formwork/.\n\nThe template source code is sold through the store and is not published here.\n\n_Built from source commit \`${sourceSha}\`._\n`,
+  `# Formwork — gallery & live demos\n\nThis repository holds the built static output of the Formwork gallery and all twelve live template demos, served by GitHub Pages at https://nearbycoder.github.io/formwork/.\n\nAll twelve templates and the gallery are free and open source under the MIT License in [\`nearbycoder/formwork-studio\`](https://github.com/nearbycoder/formwork-studio).\n\n_Built from source commit \`${sourceSha}\`._\n`,
 );
 
 git('add', '-A');
@@ -56,7 +59,7 @@ try {
   changed = true;
 }
 if (changed) {
-  git('commit', '-m', `Publish storefront and demos (source ${sourceSha})`);
+  git('commit', '-m', `Publish gallery and demos (source ${sourceSha})`);
   execFileSync('git', ['-C', WORK, 'push', '-u', 'origin', 'main'], { stdio: 'inherit' });
   console.log('✓ pushed built output');
 } else console.log('• no changes to publish');

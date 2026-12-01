@@ -32,10 +32,10 @@ nicheFeatures:
 presets: [Clay, Sage, Dusk]
 fonts: [Fraunces, Figtree]
 screens:
-  desktop: ../../assets/screens/hearth-desktop.jpg
-  desktopDark: ../../assets/screens/hearth-desktop-dark.jpg
-  tablet: ../../assets/screens/hearth-tablet.jpg
-  phone: ../../assets/screens/hearth-phone.jpg
+  desktop: ../../../../docs/images/hearth-desktop-light.jpg
+  desktopDark: ../../../../docs/images/hearth-desktop-dark.jpg
+  tablet: ../../../../docs/images/hearth-tablet-light.jpg
+  phone: ../../../../docs/images/hearth-phone-light.jpg
 ---
 
 Hearth is built to lower the barrier to that first message: warm colours, short reassuring copy, testimonials clearly labelled as composites, and a clear path to a free 15-minute consultation.

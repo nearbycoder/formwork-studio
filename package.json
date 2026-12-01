@@ -1,20 +1,22 @@
 {
   "name": "formwork-studio",
   "private": true,
-  "version": "1.0.0",
-  "description": "Formwork — premium niche website templates built in code, plus the storefront and checkout service that sells them.",
+  "version": "2.0.0",
+  "license": "MIT",
+  "description": "Formwork — twelve free, open-source niche website templates built with Astro, plus the gallery showcase.",
   "type": "module",
   "engines": {
-    "node": ">=22.23"
+    "node": ">=22.23",
+    "npm": ">=10"
   },
   "scripts": {
     "install:all": "node scripts/each.mjs install",
+    "check:all": "node scripts/each.mjs check",
     "build:all": "node scripts/each.mjs build",
     "check:links": "node scripts/check-links.mjs",
+    "check:css": "node scripts/check-css.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "test:visual": "playwright test --project=visual",
-    "test:e2e": "playwright test --project=purchase",
-    "test:checkout": "npm --prefix services/checkout test",
     "screenshots": "node scripts/capture-screenshots.mjs",
     "package": "node scripts/package-templates.mjs",
     "pages:build": "node scripts/build-pages.mjs",

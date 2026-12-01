@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Tomato, Bluebird, Meadow]
 fonts: [Fredoka, Nunito Sans]
 screens:
-  desktop: ../../assets/screens/fetch-desktop.jpg
-  desktopDark: ../../assets/screens/fetch-desktop-dark.jpg
-  tablet: ../../assets/screens/fetch-tablet.jpg
-  phone: ../../assets/screens/fetch-phone.jpg
+  desktop: ../../../../docs/images/fetch-desktop-light.jpg
+  desktopDark: ../../../../docs/images/fetch-desktop-dark.jpg
+  tablet: ../../../../docs/images/fetch-tablet-light.jpg
+  phone: ../../../../docs/images/fetch-phone-light.jpg
 ---
 
 A playful, high-contrast template for vet practices — services by species, the team and their pets, wellness plans, emergency guidance and booking.

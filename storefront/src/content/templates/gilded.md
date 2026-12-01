@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Emerald, Sapphire, Rose gold]
 fonts: [Limelight, Josefin Sans]
 screens:
-  desktop: ../../assets/screens/gilded-desktop.jpg
-  desktopDark: ../../assets/screens/gilded-desktop-dark.jpg
-  tablet: ../../assets/screens/gilded-tablet.jpg
-  phone: ../../assets/screens/gilded-phone.jpg
+  desktop: ../../../../docs/images/gilded-desktop-light.jpg
+  desktopDark: ../../../../docs/images/gilded-desktop-dark.jpg
+  tablet: ../../../../docs/images/gilded-tablet-light.jpg
+  phone: ../../../../docs/images/gilded-phone-light.jpg
 ---
 
 An art-deco template for event venues — spaces with capacities and floor plans, packages and seasonal pricing, real weddings and a detailed availability enquiry.

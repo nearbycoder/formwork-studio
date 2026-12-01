@@ -1,26 +1,22 @@
 {
-  "$comment": "linkIgnore: paths verified in the assembled GitHub Pages build (dist-pages), not in the standalone storefront build.",
+  "$comment": "linkIgnore: paths verified in the assembled GitHub Pages build (dist-pages), not in the standalone gallery build.",
   "base": "/formwork/",
   "pages": [
     "/",
     "/templates/precedent/",
     "/templates/collection/",
     "/compare/",
-    "/pricing/",
     "/faq/",
-    "/checkout/",
-    "/checkout/complete/",
-    "/downloads/",
-    "/legal/refund/",
     "/legal/license/",
+    "/legal/privacy/",
     "/missing-page/"
   ],
   "lighthouse": [
     "/",
     "/templates/precedent/",
-    "/pricing/",
-    "/checkout/",
-    "/downloads/"
+    "/templates/collection/",
+    "/compare/",
+    "/faq/"
   ],
   "linkIgnore": [
     "/demos/"

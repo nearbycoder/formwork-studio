@@ -1,28 +1,23 @@
-# Licence summary — Mise
+# License — Mise
 
-Mise is licensed, not sold. The full terms are in `LICENSE-TERMS.md`, included in your
-download; this page is a plain-English summary.
+**Mise** is free and open-source software, released under the **MIT License**.
 
-| | Single-site | Unlimited |
-| --- | --- | --- |
-| Websites you can build | 1 (for you or one client) | Unlimited end-client websites |
-| Commercial use | ✓ | ✓ |
-| Modify the code and design | ✓ | ✓ |
-| Use in client work | ✓ (one site) | ✓ |
-| Updates to this major version | ✓ | ✓ |
-| Resell, share or redistribute the template itself | ✗ | ✗ |
-| Use in a product that lets others build sites (themes, builders, SaaS) | ✗ | ✗ |
+Copyright (c) 2026 nearbycoder and contributors.
+
+You may use, copy, modify, merge, publish, distribute, sublicense, and build unlimited
+personal or commercial websites — for yourself or for clients — free of charge, provided
+the copyright and permission notice in [LICENSE](./LICENSE) is preserved.
 
 **Fonts** are licensed separately under the SIL Open Font License 1.1:
 Bricolage Grotesque (© The Bricolage Grotesque Project Authors, Atelier Triay) and
 Courier Prime (© The Courier Prime Project Authors, Quote-Unquote Apps).
 
 **Artwork** — the riso illustrations, halftone screens, map, favicon and all other
-graphics are original to the template, generated in code, and covered by your Mise
-licence. You may use and modify them on the sites your licence covers.
+graphics are original to the template, generated in code, and licensed under the MIT
+License.
 
 **Sample content** — the restaurant, people, dishes, wines and producers, press quotes,
 events and articles are fictional and provided only to demonstrate the design. Replace
 them before launch.
 
-Questions about licensing: see the FAQ on the Formwork store.
+See [LICENSE](./LICENSE) for the full MIT License text.

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { url } from '../lib/url';
-import { paymentMode } from '../lib/payments';
+import { REPO_URL, allTemplatesZipUrl } from '../lib/catalog';
 import Logo from './Logo.astro';
 
 const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
     <div class="footer-grid">
       <div class="footer-intro">
         <Logo />
-        <p>Premium website templates for {templates.length} kinds of business — cast in code, yours to keep.</p>
+        <p>Twelve free, open-source Astro website templates — cast in code, MIT licensed, yours to fork and ship.</p>
       </div>
       <nav aria-label="Templates">
         <h2 class="label">Templates</h2>
@@ -25,33 +25,34 @@ const year = new Date().getFullYear();
               </li>
             ))
           }
-          <li class="all"><a href={url('/templates/collection/')}>The Collection</a> <span class="muted">— all {templates.length}</span></li>
+          <li class="all"><a href={url('/templates/collection/')}>All {templates.length} templates</a> <span class="muted">— single archive</span></li>
         </ul>
       </nav>
-      <nav aria-label="Store">
-        <h2 class="label">Store</h2>
+      <nav aria-label="Gallery">
+        <h2 class="label">Gallery</h2>
         <ul>
-          <li><a href={url('/compare/')}>Compare</a></li>
-          <li><a href={url('/pricing/')}>Pricing &amp; licences</a></li>
+          <li><a href={url('/compare/')}>Compare all {templates.length}</a></li>
+          <li><a href={url('/templates/collection/')}>Download all {templates.length}</a></li>
           <li><a href={url('/faq/')}>FAQ</a></li>
-          <li><a href={url('/downloads/')}>Re-download a purchase</a></li>
+          <li><a href={REPO_URL} rel="noopener">Source on GitHub</a></li>
+          <li><a href={allTemplatesZipUrl} download>Latest release (.zip)</a></li>
         </ul>
       </nav>
       <nav aria-label="Legal">
-        <h2 class="label">Legal <span class="draft-tag">Drafts</span></h2>
+        <h2 class="label">Open source</h2>
         <ul>
-          <li><a href={url('/legal/license/')}>Licence terms</a></li>
-          <li><a href={url('/legal/refund/')}>Refund policy (14 days)</a></li>
-          <li><a href={url('/legal/terms/')}>Terms of sale</a></li>
-          <li><a href={url('/legal/privacy/')}>Privacy policy</a></li>
+          <li><a href={url('/legal/license/')}>MIT License</a></li>
+          <li><a href={url('/legal/privacy/')}>Privacy</a></li>
+          <li><a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} rel="noopener">Contributing</a></li>
+          <li><a href={`${REPO_URL}/blob/main/SECURITY.md`} rel="noopener">Security policy</a></li>
         </ul>
       </nav>
     </div>
     <p class="giant display" aria-hidden="true">Formwork</p>
     <div class="footer-meta label">
-      <span>© {year} Formwork</span>
-      <span>Built with Astro · Payments by Stripe</span>
-      <span>{paymentMode === 'live' ? 'Secure checkout' : paymentMode === 'test' ? 'Test mode — no real charges' : 'Store preview — checkout not connected'}</span>
+      <span>© {year} nearbycoder and contributors · MIT License</span>
+      <span>Built with Astro 7 · Zero tracking</span>
+      <span>Free &amp; open source on GitHub</span>
     </div>
   </div>
 </footer>
@@ -108,15 +109,9 @@ const year = new Date().getFullYear();
     text-decoration-color: var(--color-signal);
     text-decoration-thickness: 3px;
   }
-  .draft-tag {
-    padding: 0.1em 0.45em;
-    background: var(--color-signal);
-    color: var(--color-on-signal);
-    font-size: 0.85em;
-  }
   .giant {
     margin-top: var(--space-2xl);
-    font-size: clamp(2.2rem, 12.1vw, 12.2rem);
+    font-size: clamp(1.65rem, 11.4vw, 12.2rem);
     line-height: 0.78;
     letter-spacing: -0.05em;
     white-space: nowrap;

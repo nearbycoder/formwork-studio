@@ -134,6 +134,12 @@ const compliance = ['SOC 2 Type II', 'GDPR & DPA', 'HIPAA BAA', 'SSO · SAML & O
     gap: var(--space-s);
     padding: var(--space-m);
     overflow: hidden;
+    transition:
+      border-color var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .bento-card:hover {
+    border-color: var(--color-accent-line);
   }
   .span-2 {
     grid-column: span 2;

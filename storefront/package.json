@@ -1,9 +1,10 @@
 {
-  "name": "formwork-storefront",
-  "version": "1.0.0",
+  "name": "formwork-gallery",
+  "version": "2.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "Formwork — the public store for the template collection (GitHub Pages).",
+  "description": "Formwork — open-source gallery showcasing twelve free Astro website templates (GitHub Pages).",
   "engines": {
     "node": ">=22.23"
   },

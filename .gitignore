@@ -16,5 +16,3 @@ playwright-report/
 /.cache/
 coverage/
 storefront/dist-e2e/
-tests/__screenshots__/linux/
-.lighthouseci/

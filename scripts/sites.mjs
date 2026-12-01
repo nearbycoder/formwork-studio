@@ -39,7 +39,7 @@ function loadQa(slug) {
 
 export const templates = TEMPLATE_META.map((t) => ({ ...t, dir: `templates/${t.slug}`, ...loadQa(t.slug) }));
 
-export const storefront = { slug: 'storefront', name: 'Formwork storefront', dir: 'storefront', ...loadQa('storefront') };
+export const storefront = { slug: 'storefront', name: 'Formwork gallery', dir: 'storefront', ...loadQa('storefront') };
 
 /** Base path a template demo is published under on GitHub Pages. */
 export const demoBase = (slug) => `${PAGES_BASE}demos/${slug}/`;

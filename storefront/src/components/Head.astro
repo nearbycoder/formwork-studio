@@ -13,12 +13,12 @@ export interface SeoProps {
 }
 const {
   title,
-  description = 'Twelve premium Astro website templates — for law firms, clinics, architects, therapists, advisers, vets, hotels, med spas, restaurants, dev tools, venues and breweries. Own the code, host it free, score 100 on Lighthouse.',
+  description = 'Twelve free, open-source Astro website templates — for law firms, clinics, architects, therapists, advisers, vets, hotels, med spas, restaurants, dev tools, venues and breweries. MIT licensed, light and dark modes, Lighthouse 99–100.',
   noindex = false,
   jsonLd,
   og,
 } = Astro.props as SeoProps;
-const fullTitle = title ? `${title} — Formwork` : 'Formwork — Website templates, cast in code';
+const fullTitle = title ? `${title} — Formwork` : 'Formwork — Twelve free Astro templates, cast in code';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogKey = og ?? (withoutBase(Astro.url.pathname).replace(/^\/+|\/+$/g, '') || 'index');
 const ogImage = new URL(url(`/og/${noindex ? 'index' : ogKey}.png`), Astro.site);
@@ -36,7 +36,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Formwork" />
-<meta property="og:title" content={title ?? 'Formwork — Website templates, cast in code'} />
+<meta property="og:title" content={title ?? 'Formwork — Twelve free Astro templates, cast in code'} />
 <meta property="og:description" content={description} />
 {!noindex && <meta property="og:url" content={canonical} />}
 <meta property="og:image" content={ogImage} />

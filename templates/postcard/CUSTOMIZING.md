@@ -12,6 +12,45 @@ the dev server shows a clear error pointing at the file.
 
 ---
 
+## Make it yours in 30 minutes
+
+Follow this timed checklist to turn the sample site into your own production website in half an hour. Keep `npm run dev` running in a terminal so every save refreshes automatically at `http://localhost:4321`.
+
+| Before (out of the box) | After (alternate preset `alpine` & brand styling) |
+| --- | --- |
+| ![Postcard default theme before customization](./docs/images/customize-before.jpg) | ![Postcard customized with the alpine preset](./docs/images/customize-after.jpg) |
+
+### Minutes 0–5: Identity, navigation & contact details
+1. Open `src/site.config.ts`.
+2. Replace the fictional business name (`Hotel Marea — a 20-room clifftop hotel (Lantern Cove, CA)`), tagline, description, address, phone number, email and opening hours with your own.
+3. Update `nav`, `footerLinks` and `social` links (remove any social channel you do not use).
+
+### Minutes 5–12: Colour preset, dark mode & brand mark
+1. In `src/site.config.ts`, switch `theme.preset` between `'riviera'`, `'alpine'`, `'desert'` — or edit semantic tokens directly in `src/styles/tokens.css`.
+2. Set `theme.defaultMode` (`'system'`, `'light'`, or `'dark'`).
+3. Replace `public/favicon.svg` and `src/components/Logo.astro` (sunburst coastal stamp mark).
+
+### Minutes 12–22: Replace sample content & add photography
+1. Open `src/content/` and update or delete the sample Markdown and YAML entries (each collection's exact schema is documented in [README.md](./README.md#content-model)).
+2. Drop your own photos into `src/content/<collection>/photos/` and update the `photo` / `cover` and `photoAlt` fields — Astro generates responsive AVIF/WebP images automatically.
+3. Edit the homepage headline and intro copy in `src/pages/index.astro`.
+
+### Minutes 22–28: Wire forms, external links & legal notices
+1. Configure `forms.endpoint` (Formspree, Basin, Getform, custom API) or `forms.netlify: true` in `src/site.config.ts` so enquiries go to your inbox instead of demo mode.
+2. Replace all sample privacy, disclaimer and policy pages under `src/content/`, and review every niche disclosure in `src/site.config.ts`.
+
+### Minutes 28–30: Verify & ship
+```bash
+npm run check     # Confirm zero TypeScript or content schema errors
+npm run build     # Generate static production site in dist/
+npm run preview   # Inspect the production build at http://localhost:4321
+```
+When everything looks right, follow [DEPLOY.md](./DEPLOY.md) to publish on GitHub Pages, Netlify, Vercel or Cloudflare.
+
+---
+
+## Full customization reference
+
 ## 1. Hotel details — `src/site.config.ts`
 
 | Setting | What it controls |
@@ -483,6 +522,6 @@ The sample hotel's notices are a starting point, not legal advice. Before launch
 ## 15. The demo banner
 
 The live demo shows a small "You're viewing a live demo" bar. It only renders when
-the `PUBLIC_DEMO_STORE_URL` environment variable is set, so it never appears in your
+the `PUBLIC_DEMO_GALLERY_URL` environment variable is set, so it never appears in your
 build. You can delete `src/components/DemoBanner.astro` and its line in
 `src/layouts/BaseLayout.astro` if you prefer.

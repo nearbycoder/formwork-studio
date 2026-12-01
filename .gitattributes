@@ -1,0 +1,2 @@
+# Keep degit / GitHub source tarballs small and fast by excluding visual test baselines.
+tests/__screenshots__/ export-ignore

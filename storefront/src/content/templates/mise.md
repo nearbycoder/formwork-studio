@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Pink & cobalt, Green & orange, Yellow & violet]
 fonts: [Bricolage Grotesque, Courier Prime]
 screens:
-  desktop: ../../assets/screens/mise-desktop.jpg
-  desktopDark: ../../assets/screens/mise-desktop-dark.jpg
-  tablet: ../../assets/screens/mise-tablet.jpg
-  phone: ../../assets/screens/mise-phone.jpg
+  desktop: ../../../../docs/images/mise-desktop-light.jpg
+  desktopDark: ../../../../docs/images/mise-desktop-dark.jpg
+  tablet: ../../../../docs/images/mise-tablet-light.jpg
+  phone: ../../../../docs/images/mise-phone-light.jpg
 ---
 
 A risograph-zine template for restaurants — menus with dietary tags that print beautifully, reservations, events and private dining.

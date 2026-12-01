@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Blush, Sage silk, Noir]
 fonts: [Bodoni Moda, Jost]
 screens:
-  desktop: ../../assets/screens/satin-desktop.jpg
-  desktopDark: ../../assets/screens/satin-desktop-dark.jpg
-  tablet: ../../assets/screens/satin-tablet.jpg
-  phone: ../../assets/screens/satin-phone.jpg
+  desktop: ../../../../docs/images/satin-desktop-light.jpg
+  desktopDark: ../../../../docs/images/satin-desktop-dark.jpg
+  tablet: ../../../../docs/images/satin-tablet-light.jpg
+  phone: ../../../../docs/images/satin-phone-light.jpg
 ---
 
 A quiet-luxury template for aesthetic clinics — a treatment menu with downtime and results, providers, memberships, before-and-after and private consultation booking.

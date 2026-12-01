@@ -54,6 +54,15 @@ for (const site of builtSites) {
             mask: [page.locator('[data-volatile]')],
           });
 
+          if (viewport.name === 'phone') {
+            // Also verify zero horizontal overflow on narrow 320 px viewports.
+            await page.setViewportSize({ width: 320, height: 640 });
+            await page.waitForTimeout(80);
+            const narrowOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+            expect(narrowOverflow, 'no horizontal scroll at 320px').toBeLessThanOrEqual(0);
+            await page.setViewportSize({ width: viewport.width, height: viewport.height });
+          }
+
           if (viewport.name !== 'tablet') {
             const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
             const summary = axe.violations.map((v) => `${v.impact}: ${v.id} — ${v.help} (${v.nodes.length})`);
@@ -71,7 +80,7 @@ for (const site of builtSites) {
       await settle(page);
       expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
       await expect(page).toHaveScreenshot(`${site.slug}/home-desktop-dark.png`, { fullPage: true, mask: [page.locator('[data-volatile]')] });
-      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       expect(axe.violations.map((v) => `${v.impact}: ${v.id} (${v.nodes.length})`), 'axe (dark)').toEqual([]);
       const toggle = page.locator('[data-theme-toggle]').first();
       if (await toggle.isVisible()) {

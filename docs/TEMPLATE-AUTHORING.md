@@ -1,8 +1,9 @@
 # Formwork — template authoring guide
 
-Formwork sells premium, code-built website templates for underserved niches. Each
-template is a **standalone Astro 7 project** in `templates/<slug>/` that is zipped
-and sold as-is, so it must build on its own with `npm ci && npm run build`.
+Formwork publishes free, open-source, code-built website templates under the MIT License
+for twelve underserved niches. Each template is a **standalone Astro 7 project** in
+`templates/<slug>/` that is zipped and released as-is, so it must build on its own with
+`npm ci && npm run build`.
 
 `templates/precedent/` (law firms) is the **reference implementation**. Read it
 before starting a new template and follow its architecture exactly; only the
@@ -28,9 +29,9 @@ design, content and niche features should differ.
 No two templates may share a typeface, palette family or layout language. The
 storefront itself uses Archivo, Instrument Serif and JetBrains Mono.
 
-## Product bar
+## Quality bar
 
-A buyer pays $49–$99. Every template must be:
+Every template must be:
 
 - **Striking and distinct** — it must look nothing like the other Formwork
   templates (different type, palette, layout language, motion and art).
@@ -66,10 +67,10 @@ A buyer pays $49–$99. Every template must be:
 | `src/lib/schema.ts` | JSON-LD builders for the niche. |
 | `src/components/BaseHead.astro` | Meta/OG/Twitter/canonical (omit canonical when `noindex`), `<Font>` with preload, inline no-flash theme script (localStorage key `<slug>-theme`, `data-theme` on `<html>`). |
 | `src/components/ThemeToggle.astro` | `<button data-theme-toggle aria-pressed>`; follows the OS until the visitor chooses. Tests look for `[data-theme-toggle]`. |
-| `src/components/DemoBanner.astro` | Renders only when `PUBLIC_DEMO_STORE_URL` is set (public demo builds). Text: "You're viewing a live demo of <Name>, a <niche> template by Formwork. Get the template". |
+| `src/components/DemoBanner.astro` | Renders only when `PUBLIC_DEMO_GALLERY_URL` is set (public demo builds). Text: "You're viewing a live demo of <Name>, a free, open-source <niche> template by Formwork. Get the template". |
 | `src/layouts/BaseLayout.astro` | `<html lang data-preset data-default-theme>`, skip link, DemoBanner, header, `<main id="main" tabindex="-1">`, footer. |
 | `src/pages/robots.txt.ts`, `rss.xml.ts`, `404.astro` | As in Precedent. |
-| `public/_headers`, `netlify.toml`, `vercel.json`, `.github/workflows/deploy-github-pages.yml`, `.nvmrc`, `.gitignore` | Copy from Precedent unchanged (except names). |
+| `public/_headers`, `netlify.toml`, `vercel.json`, `wrangler.jsonc`, `.github/workflows/deploy-github-pages.yml`, `.nvmrc`, `.gitignore` | Copy from Precedent unchanged (except names). |
 | `public/favicon.svg` | Simple mark in the template's palette. |
 
 Mobile navigation uses the **Popover API** (`popovertarget`) — no JS needed.
@@ -94,7 +95,7 @@ errors, `role="status"` live region).
 
 ## Imagery — no stock photos
 
-Templates are redistributed to buyers, so **every image must be original**:
+Templates are freely redistributed under MIT, so **every image must be original**:
 SVG/CSS art or a deterministic generator script committed in the template
 (e.g. `scripts/generate-art.mjs` writing to `src/assets/`). No Unsplash/Pexels,
 no AI images, no hot-linked images, no real logos. Image slots must still accept
@@ -155,7 +156,6 @@ optimising; final scores are re-measured sequentially before release.
   Netlify (`netlify.toml`, import link); Vercel (`vercel.json`, import link);
   Cloudflare Pages (dashboard git import + `npx wrangler pages deploy dist`);
   custom domains; deploy buttons for the buyer's own README.
-- **LICENSE.md** — short summary of the Formwork licence (single-site vs unlimited)
-  pointing to the full `LICENSE-TERMS.md` shipped in the zip; fonts are OFL (list
-  them); generated art is covered by the template licence.
-- **CHANGELOG.md** — `1.0.0 — 2026-11-30 — Initial release`.
+- **LICENSE** + **LICENSE.md** — MIT License (`Copyright (c) 2026 nearbycoder and contributors`);
+  list bundled fonts (SIL OFL 1.1) and note that generated art is MIT and sample copy is fictional.
+- **CHANGELOG.md** — version history (`2.0.0`, `1.0.0`).

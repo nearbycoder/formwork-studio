@@ -120,35 +120,35 @@
 
 /* 3. Dark mode — the night drawing board ------------------------------------ */
 :root[data-theme='dark'] {
-  --color-bg: var(--night-950);
-  --color-bg-sunken: #0c0d0e;
-  --color-bg-raised: var(--night-850);
-  --color-text: var(--night-100);
-  --color-text-soft: var(--night-200);
-  --color-text-muted: #9c9992;
-  --color-rule: var(--night-100);
-  --color-rule-soft: var(--night-600);
-  --color-grid: rgb(233 231 226 / 0.06);
-  --color-accent: #ff7a3d;
-  --color-signal: #ff6d2e;
-  --color-on-signal: var(--night-950);
-  --color-focus: #ff7a3d;
+  --color-bg: #101114;
+  --color-bg-sunken: #0b0c0e;
+  --color-bg-raised: #191b20;
+  --color-text: #efede8;
+  --color-text-soft: #ccc9c1;
+  --color-text-muted: #a19e96;
+  --color-rule: #efede8;
+  --color-rule-soft: #31343d;
+  --color-grid: rgb(239 237 232 / 0.065);
+  --color-accent: #ff7e42;
+  --color-signal: #ff7030;
+  --color-on-signal: #101114;
+  --color-focus: #ff7e42;
   --color-selection: #5a2a14;
   --color-ok: #8fd3a8;
   --color-error: #ff9b7a;
 
-  --draw-paper: var(--night-900);
-  --draw-ink: #e6e4df;
-  --draw-ink-2: #a3a09a;
-  --draw-ink-3: #5c5c5d;
-  --draw-signal: #ff6d2e;
-  --draw-poche: #e6e4df;
-  --draw-face-0: #303237;
-  --draw-face-1: #25272b;
-  --draw-face-2: #1c1d20;
-  --draw-ground: #1f2124;
-  --draw-glass: #3b4a55;
-  --draw-water: #22364a;
+  --draw-paper: #14161b;
+  --draw-ink: #eef0f3;
+  --draw-ink-2: #a8aab0;
+  --draw-ink-3: #5e626d;
+  --draw-signal: #ff7030;
+  --draw-poche: #eef0f3;
+  --draw-face-0: #353942;
+  --draw-face-1: #282b33;
+  --draw-face-2: #1e2027;
+  --draw-ground: #21242c;
+  --draw-glass: #3f5261;
+  --draw-water: #223b52;
 
   color-scheme: dark;
 }

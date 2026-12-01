@@ -2,7 +2,6 @@
 import Head, { type SeoProps } from '../components/Head.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import PaymentBanner from '../components/PaymentBanner.astro';
 
 type Props = SeoProps;
 const seo = Astro.props;
@@ -18,7 +17,6 @@ const seo = Astro.props;
     <div class="guides" aria-hidden="true">
       {Array.from({ length: 12 }, () => <span />)}
     </div>
-    <PaymentBanner />
     <Header />
     <main id="main" class="page" tabindex="-1">
       <slot />

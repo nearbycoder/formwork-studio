@@ -33,10 +33,10 @@ nicheFeatures:
 presets: [Riviera, Alpine, Desert]
 fonts: [Big Shoulders Display, DM Serif Text]
 screens:
-  desktop: ../../assets/screens/postcard-desktop.jpg
-  desktopDark: ../../assets/screens/postcard-desktop-dark.jpg
-  tablet: ../../assets/screens/postcard-tablet.jpg
-  phone: ../../assets/screens/postcard-phone.jpg
+  desktop: ../../../../docs/images/postcard-desktop-light.jpg
+  desktopDark: ../../../../docs/images/postcard-desktop-dark.jpg
+  tablet: ../../../../docs/images/postcard-tablet-light.jpg
+  phone: ../../../../docs/images/postcard-phone-light.jpg
 ---
 
 A mid-century travel-poster template for boutique hotels — rooms with rates, an availability search that hands off to your booking engine, experiences, dining and a local guide.

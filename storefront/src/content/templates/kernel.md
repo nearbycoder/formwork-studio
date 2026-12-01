@@ -34,10 +34,10 @@ presets: [Violet, Lime, Amber]
 fonts: [Geist, Geist Mono]
 darkFirst: true
 screens:
-  desktop: ../../assets/screens/kernel-desktop.jpg
-  desktopDark: ../../assets/screens/kernel-desktop-dark.jpg
-  tablet: ../../assets/screens/kernel-tablet.jpg
-  phone: ../../assets/screens/kernel-phone.jpg
+  desktop: ../../../../docs/images/kernel-desktop-dark.jpg
+  desktopDark: ../../../../docs/images/kernel-desktop-light.jpg
+  tablet: ../../../../docs/images/kernel-tablet-dark.jpg
+  phone: ../../../../docs/images/kernel-phone-dark.jpg
 ---
 
 A dark, code-first template for developer products — product pages, pricing, built-in docs with sidebar navigation, a changelog and a blog.

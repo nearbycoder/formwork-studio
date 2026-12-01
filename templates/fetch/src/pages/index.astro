@@ -427,7 +427,18 @@ const tones = ['sun', 'sky', 'grass', 'tomato'] as const;
     text-decoration: none;
     transition:
       translate var(--duration) var(--ease-bounce),
-      box-shadow var(--duration) var(--ease-out);
+      box-shadow var(--duration) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+  }
+  :global([data-theme='dark']) .species-card {
+    box-shadow:
+      5px 5px 0 0 #040511,
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  :global([data-theme='dark']) .mosaic::before {
+    box-shadow:
+      8px 8px 0 0 #040511,
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
   }
   .species-card:hover {
     color: inherit;

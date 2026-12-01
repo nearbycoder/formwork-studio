@@ -279,6 +279,7 @@ const jsonLd = businessSchema(siteUrl, absoluteUrl('/og/index.png', Astro.site),
     outline: 1px solid var(--color-rule);
     outline-offset: -8px;
     background: var(--color-bg-raised);
+    box-shadow: var(--shadow-label);
   }
   .hero-frame :global(.scene) {
     --art-paper: var(--color-bg-raised);
@@ -350,6 +351,12 @@ const jsonLd = businessSchema(siteUrl, absoluteUrl('/og/index.png', Astro.site),
     display: grid;
     justify-items: center;
     gap: var(--space-2xs);
+    padding: var(--space-m);
+    border: 1px solid var(--color-rule-soft);
+    outline: 1px solid var(--color-rule-soft);
+    outline-offset: -6px;
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-label);
     text-align: center;
   }
   .taps-aside :global(.medallion) {

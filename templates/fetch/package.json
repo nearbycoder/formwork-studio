@@ -1,6 +1,6 @@
 {
   "name": "fetch-astro-template",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Fetch — a playful, flat-bold Astro template for vets, animal hospitals, groomers and pet care. By Formwork.",
@@ -31,5 +31,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.0"
-  }
+  },
+  "license": "MIT"
 }

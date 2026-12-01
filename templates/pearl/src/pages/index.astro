@@ -486,18 +486,24 @@ const jsonLd = {
     padding: var(--space-m) var(--space-s) var(--space-m) var(--space-m);
     border-radius: var(--radius-l);
     background: var(--color-surface);
-    border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
-    box-shadow: var(--shadow-s);
+    border: 1px solid color-mix(in srgb, var(--color-border) 78%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      var(--shadow-s);
     text-decoration: none;
     transition:
       transform var(--duration) var(--ease-out),
       box-shadow var(--duration) var(--ease-out),
+      border-color var(--duration) var(--ease-out),
       background-color var(--duration) var(--ease-out);
   }
   .intent:hover {
     color: inherit;
     transform: translateY(-4px);
-    box-shadow: var(--shadow-l);
+    border-color: color-mix(in srgb, var(--color-primary) 42%, var(--color-border));
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      var(--shadow-l);
   }
   .intent-icon {
     display: grid;
@@ -510,7 +516,9 @@ const jsonLd = {
     background:
       radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.95) 0 8%, transparent 38%),
       radial-gradient(circle at 50% 50%, var(--brand-100), var(--brand-200) 70%, var(--brand-300));
-    box-shadow: 0 10px 20px -10px hsl(var(--shadow-hsl) / 0.5);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 0.7),
+      0 10px 20px -10px hsl(var(--shadow-hsl) / 0.48);
     transition: rotate var(--duration) var(--ease-spring);
   }
   .tone-warm .intent-icon,
@@ -519,6 +527,25 @@ const jsonLd = {
     background:
       radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.95) 0 8%, transparent 38%),
       radial-gradient(circle at 50% 50%, var(--warm-100), var(--warm-200) 70%, var(--warm-300));
+  }
+  :global([data-theme='dark']) .intent-icon {
+    color: var(--brand-100);
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.22) 0 12%, transparent 45%),
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--brand-400) 34%, var(--night-800)), color-mix(in srgb, var(--brand-700) 55%, var(--night-900)));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--brand-300) 35%, transparent),
+      0 10px 22px -10px rgb(0 0 0 / 0.65);
+  }
+  :global([data-theme='dark']) .tone-warm .intent-icon,
+  :global([data-theme='dark']) .tone-urgent .intent-icon {
+    color: var(--warm-100);
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.22) 0 12%, transparent 45%),
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--warm-400) 34%, var(--night-800)), color-mix(in srgb, var(--warm-700) 55%, var(--night-900)));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--warm-300) 38%, transparent),
+      0 10px 22px -10px rgb(0 0 0 / 0.65);
   }
   .intent:hover .intent-icon {
     rotate: -10deg;
@@ -710,7 +737,10 @@ const jsonLd = {
     justify-items: start;
     gap: var(--space-xs);
     padding: var(--space-l);
-    box-shadow: var(--shadow-l);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      var(--shadow-l);
   }
   .member h3 {
     font-size: var(--step-2);

@@ -5,12 +5,16 @@ import Base from '../layouts/Base.astro';
 import Room from '../components/Room.astro';
 import Icon from '../components/Icon.astro';
 import { url, absoluteUrl } from '../lib/url';
-import { catalog, collection, collectionSaving, getItem, money, checkoutHref, countWord } from '../lib/catalog';
+import {
+  REPO_URL,
+  allTemplatesZipUrl,
+  checksumsUrl,
+  countWord,
+  STYLE_LABELS,
+} from '../lib/catalog';
 
 const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
-const faqs = (await getCollection('faq')).filter((f) => ['what-you-get', 'tiers', 'hosting', 'images', 'refunds'].includes(f.id));
-const single = collectionSaving('single');
-const fromPrice = Math.min(...templates.map((t) => getItem(t.id).prices.single));
+const faqs = (await getCollection('faq')).filter((f) => ['what-you-get', 'mit-license', 'hosting', 'images', 'deploy'].includes(f.id));
 const n = templates.length;
 const word = countWord(n);
 const Word = word[0]!.toUpperCase() + word.slice(1);
@@ -18,22 +22,19 @@ const Word = word[0]!.toUpperCase() + word.slice(1);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'Formwork website templates',
+  name: 'Formwork open-source website templates',
   itemListElement: templates.map((t, i) => ({
     '@type': 'ListItem',
     position: i + 1,
     item: {
-      '@type': 'Product',
-      name: `${t.data.name} — ${t.data.niche} website template`,
+      '@type': 'SoftwareSourceCode',
+      name: `${t.data.name} — ${t.data.niche} Astro template`,
       description: t.data.pitch,
       url: absoluteUrl(`/templates/${t.id}/`, Astro.site),
-      brand: { '@type': 'Brand', name: 'Formwork' },
-      offers: {
-        '@type': 'Offer',
-        price: (getItem(t.id).prices.single / 100).toFixed(2),
-        priceCurrency: catalog.currency.toUpperCase(),
-        availability: 'https://schema.org/InStock',
-      },
+      codeRepository: `${REPO_URL}/tree/main/templates/${t.id}`,
+      license: 'https://opensource.org/license/mit',
+      isAccessibleForFree: true,
+      programmingLanguage: ['Astro', 'TypeScript', 'CSS'],
     },
   })),
 };
@@ -42,28 +43,41 @@ const jsonLd = {
 <Base jsonLd={jsonLd}>
   <section class="hero container" aria-labelledby="hero-title">
     <div class="hero-meta">
-      <p class="label">Formwork / Template studio</p>
-      <p class="label">Vol. 01 — {Word} templates, {word} worlds</p>
+      <p class="label">Formwork / Open template studio</p>
+      <p class="label">Edition 02 — {Word} templates · MIT License · Free forever</p>
     </div>
-    <h1 id="hero-title" class="hero-title">
-      <span class="line display">Websites</span>
-      <span class="line line-2"><span class="serif">cast in</span> <span class="display">code<span class="dot">.</span></span></span>
-    </h1>
+
+    <div class="hero-stage">
+      <div class="hero-reg" aria-hidden="true">
+        <span>+ 01</span>
+        <span>12-COL FORMWORK</span>
+        <span>OPEN SOURCE</span>
+        <span>+ 12</span>
+      </div>
+      <h1 id="hero-title" class="hero-title">
+        <span class="line display">Websites</span>
+        <span class="line line-2"><span class="serif">cast in</span> <span class="display">code<span class="dot">.</span></span></span>
+      </h1>
+    </div>
+
     <div class="hero-foot">
       <p class="hero-lede">
-        Premium Astro templates for {word} kinds of business — from <a href="#precedent">law firms</a> and <a href="#pearl">clinics</a> to
-        <a href="#postcard">hotels</a>, <a href="#gilded">venues</a> and <a href="#kernel">dev tools</a>. Own the source, host it free, score
-        <span class="mark">100</span> on Lighthouse.
+        {Word} free, open-source Astro templates for underserved niches — from <a href="#precedent">law firms</a> and <a href="#pearl">clinics</a> to
+        <a href="#postcard">hotels</a>, <a href="#gilded">venues</a> and <a href="#kernel">dev tools</a>. Every template is standalone, MIT licensed,
+        and scores <span class="mark">99–100</span> on Lighthouse.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-signal" href="#collection">See all {word} <Icon name="arrow-down" /></a>
-        <a class="btn" href={url('/templates/collection/')}>All {word} — {money(collection.prices.single)}</a>
+        <a class="btn btn-signal" href="#collection">Explore all {word} <Icon name="arrow-down" /></a>
+        <a class="btn" href={url('/templates/collection/')}>
+          <Icon name="download" />
+          <span>Download all {word}</span>
+        </a>
       </div>
       <ul class="hero-proof label" aria-label="Highlights">
         <li>Astro 7</li>
         <li>WCAG 2.2 AA</li>
         <li>Light + dark</li>
-        <li>From {money(fromPrice)}</li>
+        <li>Free · MIT</li>
       </ul>
     </div>
   </section>
@@ -87,18 +101,25 @@ const jsonLd = {
 
   <section id="collection" class="section container" aria-labelledby="collection-title">
     <div class="section-head">
-      <p class="label">The collection</p>
+      <p class="label">Exhibition index</p>
       <h2 id="collection-title">{Word} rooms. <span class="serif">{Word} worlds.</span></h2>
     </div>
     <ol class="index">
       {
         templates.map((t, i) => (
-          <li>
+          <li style={`--swatch-bg:${t.data.room.bg};--swatch-ink:${t.data.room.ink};--swatch-accent:${t.data.room.accent}`}>
             <a href={`#${t.id}`}>
               <span class="idx-no label">{String(i + 1).padStart(2, '0')}</span>
               <span class="idx-name display">{t.data.name}</span>
               <span class="idx-niche">{t.data.niche}</span>
-              <span class="idx-price label">from {money(getItem(t.id).prices.single)}</span>
+              <span class="idx-meta">
+                <span class="idx-swatch" aria-hidden="true">
+                  <i class="s-bg"></i>
+                  <i class="s-ink"></i>
+                  <i class="s-ac"></i>
+                </span>
+                <span class="idx-style label">{STYLE_LABELS[t.id] ?? 'MIT'}</span>
+              </span>
               <span class="idx-preview" aria-hidden="true">
                 <Image src={t.data.screens.tablet} alt="" width={300} />
               </span>
@@ -116,18 +137,25 @@ const jsonLd = {
   <section class="bundle" aria-labelledby="bundle-title">
     <div class="container bundle-inner">
       <div>
-        <p class="label">The Collection</p>
-        <h2 id="bundle-title" class="display">All {word}.<br /><span class="serif">One price.</span></h2>
+        <p class="label">The complete archive</p>
+        <h2 id="bundle-title" class="display">All {word}.<br /><span class="serif">Completely free.</span></h2>
       </div>
       <div class="bundle-side">
-        <p class="bundle-price">
-          <span class="display">{money(single.price)}</span>
-          <span class="label">instead of <s>{money(single.separate)}</s> — save {single.percent}%</span>
+        <p class="bundle-kicker">
+          <span class="display">MIT</span>
+          <span class="label">Zero paywalls · unlimited personal &amp; client sites</span>
         </p>
-        <p>Every template in the collection with a Single-site licence for each — or go Unlimited for every client you'll ever have.</p>
+        <p>
+          Grab all {word} standalone Astro projects in a single archive, scaffold any single template with <code>npx degit</code>, or fork the public
+          monorepo on GitHub.
+        </p>
         <div class="bundle-actions">
-          <a class="btn btn-signal" href={checkoutHref(url, 'collection', 'single')}>Buy the Collection — {money(collection.prices.single)}</a>
-          <a class="btn bundle-ghost" href={url('/templates/collection/')}>What's included</a>
+          <a class="btn btn-signal" href={allTemplatesZipUrl} download>
+            <Icon name="download" />
+            <span>Download all {word} (.zip)</span>
+          </a>
+          <a class="btn bundle-ghost" href={url('/templates/collection/')}>Inspect the archive</a>
+          <a class="bundle-text-link label" href={checksumsUrl} rel="noopener">SHA-256 checksums ↗</a>
         </div>
       </div>
     </div>
@@ -141,47 +169,57 @@ const jsonLd = {
     <div class="why">
       <div class="why-item">
         <p class="why-figure display">$0</p>
-        <p class="why-title">hosting, forever</p>
-        <p class="muted">Static output runs on the free tiers of GitHub Pages, Netlify, Vercel and Cloudflare. No monthly site plans.</p>
+        <p class="why-title">templates &amp; hosting</p>
+        <p class="muted">Free under MIT, and static output runs on the free tiers of GitHub Pages, Netlify, Vercel and Cloudflare.</p>
       </div>
       <div class="why-item">
-        <p class="why-figure display">100</p>
+        <p class="why-figure display">99+</p>
         <p class="why-title">Lighthouse, ×4</p>
-        <p class="muted">Performance, accessibility, best practices and SEO — measured on every page we audit, before every release.</p>
+        <p class="muted">Performance, accessibility, best practices and SEO — measured automatically on every push in CI.</p>
       </div>
       <div class="why-item">
         <p class="why-figure display">0</p>
         <p class="why-title">lock-in</p>
-        <p class="muted">It's an Astro project in your repository. Move hosts, hire any developer, change anything.</p>
+        <p class="muted">Plain Astro 7, semantic CSS tokens and typed Markdown collections. Move hosts or hire any developer anytime.</p>
       </div>
       <div class="why-item">
         <p class="why-figure display">1</p>
-        <p class="why-title">command to deploy</p>
-        <p class="muted">Configs for four hosts are included, with step-by-step guides and a GitHub Pages workflow ready to go.</p>
+        <p class="why-title">command to start</p>
+        <p class="muted">Scaffold any template with <code>npx degit</code>, download its ZIP, or deploy in one click from GitHub.</p>
       </div>
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="license-title">
+  <section class="section container" aria-labelledby="start-title">
     <div class="section-head">
-      <p class="label">Licences</p>
-      <h2 id="license-title">Pay once. <span class="serif">Build forever.</span></h2>
+      <p class="label">How to use</p>
+      <h2 id="start-title">Three ways <span class="serif">to ship.</span></h2>
     </div>
-    <div class="tiers">
-      <article class="tier">
-        <p class="label">Single-site</p>
-        <h3 class="display">One site</h3>
-        <p>{catalog.licenses.single.summary} Updates for the version you bought.</p>
-        <p class="tier-price label">From {money(Math.min(...templates.map((t) => getItem(t.id).prices.single)))}</p>
+    <div class="ways">
+      <article class="way">
+        <p class="label">01 / Archive</p>
+        <h3 class="display">Download a ZIP</h3>
+        <p>Every template ships as a verified standalone archive on GitHub Releases — unzip, run <code>npm ci &amp;&amp; npm run dev</code>, and start editing.</p>
+        <p class="way-foot label"><a href={url('/templates/collection/')}>All {word} archives →</a></p>
       </article>
-      <article class="tier tier-strong">
-        <p class="label">Unlimited</p>
-        <h3 class="display">Every client</h3>
-        <p>{catalog.licenses.unlimited.summary} One purchase, as many end-client sites as you build.</p>
-        <p class="tier-price label">From {money(Math.min(...templates.map((t) => getItem(t.id).prices.unlimited)))}</p>
+      <article class="way way-strong">
+        <p class="label">02 / Terminal</p>
+        <h3 class="display">Scaffold with degit</h3>
+        <p>Pull any single template directly into a clean folder without cloning the full studio repository:</p>
+        <pre class="way-code" tabindex="0"><code>npx degit nearbycoder/formwork-studio/templates/precedent my-site</code></pre>
+      </article>
+      <article class="way">
+        <p class="label">03 / Cloud</p>
+        <h3 class="display">One-click deploy</h3>
+        <p>Every template page includes working monorepo deploy links for Vercel, Netlify and Cloudflare, plus a GitHub Pages workflow.</p>
+        <p class="way-foot label"><a href={url('/compare/')}>Compare all {word} templates →</a></p>
       </article>
     </div>
-    <p class="tiers-more"><a class="label" href={url('/pricing/')}>Full pricing &amp; licence comparison →</a></p>
+    <p class="tiers-more">
+      <a class="label" href={url('/legal/license/')}>Read the MIT License &amp; font attributions →</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a class="label" href={REPO_URL} rel="noopener">Browse nearbycoder/formwork-studio on GitHub ↗</a>
+    </p>
   </section>
 
   <section class="section container" aria-labelledby="faq-title">
@@ -205,7 +243,7 @@ const jsonLd = {
 
 <style>
   .hero {
-    padding-block: var(--space-xl) var(--space-2xl);
+    padding-block: var(--space-l) var(--space-2xl);
   }
   .hero-meta {
     display: flex;
@@ -215,13 +253,28 @@ const jsonLd = {
     padding-bottom: var(--space-s);
     border-bottom: 2px solid var(--color-rule);
   }
+  .hero-stage {
+    position: relative;
+    padding-block: var(--space-m) var(--space-xl);
+    border-bottom: 2px solid var(--color-rule);
+    margin-bottom: var(--space-l);
+  }
+  .hero-reg {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+    margin-bottom: var(--space-s);
+  }
   .hero-title {
-    margin-block: var(--space-l) var(--space-xl);
     font-weight: 400;
   }
   .hero-title .line {
     display: block;
-    font-size: clamp(2.6rem, 14vw, 14rem);
+    font-size: clamp(2.6rem, 13.8vw, 14rem);
     line-height: 0.84;
   }
   .hero-title .line-2 {
@@ -328,8 +381,8 @@ const jsonLd = {
   .index a {
     position: relative;
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) auto auto;
-    align-items: baseline;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto auto;
+    align-items: center;
     gap: var(--grid-gap);
     padding: var(--space-xs) var(--space-2xs);
     text-decoration: none;
@@ -338,7 +391,7 @@ const jsonLd = {
       padding 200ms var(--ease);
   }
   .idx-name {
-    font-size: clamp(1.9rem, 0.9rem + 3.4vw, 4.4rem);
+    font-size: clamp(1.8rem, 0.85rem + 3.2vw, 4.2rem);
     font-stretch: 125%;
   }
   .idx-niche {
@@ -346,13 +399,38 @@ const jsonLd = {
     font-family: var(--font-serif);
     font-style: italic;
   }
-  .idx-price {
-    min-width: 8ch;
+  .idx-meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    min-width: 14rem;
+  }
+  .idx-swatch {
+    display: inline-flex;
+    border: 1.5px solid currentColor;
+    flex: none;
+  }
+  .idx-swatch i {
+    width: 0.85rem;
+    height: 0.85rem;
+    display: block;
+  }
+  .idx-swatch .s-bg {
+    background: var(--swatch-bg);
+  }
+  .idx-swatch .s-ink {
+    background: var(--swatch-ink);
+  }
+  .idx-swatch .s-ac {
+    background: var(--swatch-accent);
+  }
+  .idx-style {
     text-align: right;
   }
   .idx-preview {
     position: absolute;
-    right: 18%;
+    right: 22%;
     top: 50%;
     width: 220px;
     border: 2px solid var(--color-on-signal);
@@ -410,21 +488,28 @@ const jsonLd = {
     color: var(--color-signal);
     font-size: 0.9em;
   }
-  .bundle-price {
+  .bundle-kicker {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.4rem 1rem;
     margin-bottom: var(--space-s);
   }
-  .bundle-price .display {
+  .bundle-kicker .display {
     font-size: var(--step-6);
     color: var(--color-signal);
+  }
+  .bundle-side code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    background: rgb(255 255 255 / 0.12);
   }
   .bundle-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.75rem 1rem;
     margin-top: var(--space-m);
   }
   .bundle-ghost {
@@ -433,6 +518,10 @@ const jsonLd = {
   }
   .bundle-ghost:hover {
     box-shadow: 4px 4px 0 var(--color-signal);
+  }
+  .bundle-text-link {
+    color: var(--color-band-text);
+    font-weight: 700;
   }
 
   .why {
@@ -454,37 +543,75 @@ const jsonLd = {
     text-transform: uppercase;
     letter-spacing: -0.01em;
   }
+  .why-item code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--color-surface);
+    padding: 0.05em 0.3em;
+  }
 
-  .tiers {
+  .ways {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--grid-gap);
   }
-  .tier {
+  .way {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: var(--space-s);
     padding: var(--space-l);
     border: 2px solid var(--color-rule);
     background: var(--color-raised);
+    min-width: 0;
   }
-  .tier h3 {
-    font-size: clamp(1.9rem, 0.9rem + 3vw, 4.2rem);
+  .way h3 {
+    font-size: clamp(1.7rem, 0.8rem + 2.1vw, 2.8rem);
     overflow-wrap: anywhere;
   }
-  .tier-strong {
+  .way code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--color-surface);
+    padding: 0.08em 0.3em;
+  }
+  .way-strong {
     background: var(--color-signal);
     color: var(--color-on-signal);
     border-color: var(--color-on-signal);
     box-shadow: 10px 10px 0 var(--color-rule);
   }
-  .tier-price {
+  .way-code {
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+    background: #141414;
+    color: #f4f2ed;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    overflow-x: auto;
+    border: 1.5px solid var(--color-on-signal);
+  }
+  .way-code code {
+    background: transparent;
+    padding: 0;
+    color: inherit;
+  }
+  .way-foot {
+    margin-top: auto;
     font-weight: 700;
   }
   .tiers-more {
     margin-top: var(--space-m);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
   }
   .tiers-more a {
     font-weight: 700;
+  }
+  .tiers-more .sep {
+    color: var(--color-muted);
   }
 
   .faq {
@@ -522,6 +649,11 @@ const jsonLd = {
     color: var(--color-text-soft);
   }
 
+  @media (max-width: 68rem) {
+    .ways {
+      grid-template-columns: 1fr;
+    }
+  }
   @media (max-width: 62rem) {
     .hero-lede {
       grid-column: 1 / -1;
@@ -539,8 +671,18 @@ const jsonLd = {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       row-gap: var(--space-xl);
     }
+    .idx-meta {
+      min-width: 0;
+    }
+    .idx-style {
+      display: none;
+    }
   }
   @media (max-width: 40rem) {
+    .hero-reg span:nth-child(2),
+    .hero-reg span:nth-child(3) {
+      display: none;
+    }
     .hero-actions,
     .hero-proof {
       grid-column: 1 / -1;
@@ -554,12 +696,11 @@ const jsonLd = {
       row-gap: 0.25rem;
     }
     .idx-niche,
-    .idx-price {
+    .idx-meta {
       grid-column: 2;
-      text-align: left;
+      justify-content: flex-start;
     }
-    .why,
-    .tiers {
+    .why {
       grid-template-columns: 1fr;
     }
   }

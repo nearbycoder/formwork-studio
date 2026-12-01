@@ -1,6 +1,6 @@
 /**
  * Measured Lighthouse results written by `node scripts/lighthouse.mjs` to qa/results/<slug>.json.
- * The store only shows numbers that were actually measured.
+ * The gallery only shows numbers that were actually measured.
  */
 interface QaResult {
   measuredAt: string;

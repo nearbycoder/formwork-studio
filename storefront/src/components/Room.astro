@@ -1,12 +1,13 @@
 ---
 /**
- * A showcase "room": the template's own colours, a sticky browser frame whose
- * screenshot scrolls with the page (CSS scroll-driven animation), and the specs.
+ * A showcase "room": the template's own colours, a sticky browser + phone frame whose
+ * screenshots scroll with the page (CSS scroll-driven animation), palette specimen,
+ * typeface pairing and open-source download/demo/source actions.
  * Without scroll-timeline support, or with reduced motion, it renders statically.
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { getItem, money, checkoutHref } from '../lib/catalog';
+import { zipUrl, sourceUrl, STYLE_LABELS } from '../lib/catalog';
 import { url, demoUrl } from '../lib/url';
 import { lighthouseFor } from '../lib/qa';
 import Icon from './Icon.astro';
@@ -18,29 +19,48 @@ interface Props {
 }
 const { template, index, total } = Astro.props;
 const t = template.data;
-const item = getItem(template.id);
 const lh = lighthouseFor(template.id);
 const lhMin = lh ? Math.min(lh.performance, lh.accessibility, lh.bestPractices, lh.seo) : null;
+const styleLabel = STYLE_LABELS[template.id] ?? t.niche;
 const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent};--room-accent-text:${t.room.accentText ?? t.room.accent}`;
 ---
 
 <section class="room" id={template.id} style={style} aria-labelledby={`room-${template.id}`}>
   <div class="room-inner container">
     <div class="room-info">
-      <p class="room-no label"><span>{String(index + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')} — {t.niche}</p>
+      <div class="room-eyebrow">
+        <p class="room-no label"><span>{String(index + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')} — {t.niche}</p>
+        <div class="room-palette" aria-hidden="true">
+          <span class="chip chip-bg"></span>
+          <span class="chip chip-ink"></span>
+          <span class="chip chip-accent"></span>
+        </div>
+      </div>
       <h2 id={`room-${template.id}`} class="room-name display">{t.name}</h2>
       <p class="room-tagline serif">{t.tagline}</p>
       <p class="room-pitch">{t.pitch}</p>
+      <p class="room-meta label">
+        <span>{styleLabel}</span>
+        <span aria-hidden="true">·</span>
+        <span>{t.fonts.join(' + ')}</span>
+      </p>
       <dl class="room-specs">
         <div><dt class="label">Pages</dt><dd>{t.pages.length} types</dd></div>
         <div><dt class="label">Content</dt><dd>{t.collections.length} collections</dd></div>
-        <div><dt class="label">Themes</dt><dd>{t.presets.length} presets + dark</dd></div>
+        <div><dt class="label">Themes</dt><dd>{t.presets.length} presets + {t.darkFirst ? 'light' : 'dark'}</dd></div>
         <div><dt class="label">Lighthouse</dt><dd>{lhMin === 100 ? '100 ×4' : lhMin !== null ? `${lhMin}+ ×4` : '95+ ×4'}</dd></div>
       </dl>
       <div class="room-actions">
-        <a class="btn btn-signal" href={checkoutHref(url, template.id)}>Buy — {money(item.prices.single)}</a>
-        <a class="btn room-btn" href={demoUrl(template.id)}>Live demo <Icon name="arrow-up-right" /></a>
-        <a class="room-link label" href={url(`/templates/${template.id}/`)}>Details<span class="visually-hidden"> about {t.name}</span> →</a>
+        <a class="btn btn-signal" href={demoUrl(template.id)}>
+          <span>Live demo</span>
+          <Icon name="arrow-up-right" />
+        </a>
+        <a class="btn room-btn" href={zipUrl(template.id)} download>
+          <Icon name="download" />
+          <span>Download ZIP</span>
+        </a>
+        <a class="room-link label" href={url(`/templates/${template.id}/`)}>Details &amp; deploy<span class="visually-hidden"> for {t.name}</span> →</a>
+        <a class="room-link label" href={sourceUrl(template.id)} rel="noopener">Source<span class="visually-hidden"> of {t.name} on GitHub</span> ↗</a>
       </div>
     </div>
 
@@ -48,13 +68,15 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
       <div class="browser">
         <div class="browser-bar">
           <span class="dots"><i></i><i></i><i></i></span>
-          <span class="address">{template.id}.example</span>
+          <span class="address">{t.demoBusiness.toLowerCase().replace(/[^a-z0-9]+/g, '')}.example</span>
+          <span class="bar-badge">MIT</span>
         </div>
         <div class="browser-viewport">
           <Image src={t.screens.desktop} alt="" widths={[640, 960, 1280]} sizes="(max-width: 62rem) 92vw, 56vw" class="shot" />
         </div>
       </div>
       <div class="phone">
+        <div class="phone-notch"></div>
         <div class="phone-viewport">
           <Image src={t.screens.phone} alt="" widths={[200, 300]} sizes="(max-width: 62rem) 30vw, 14vw" class="shot-phone" />
         </div>
@@ -82,11 +104,21 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
   }
   .room-info {
     grid-column: 1 / span 5;
+    min-width: 0;
   }
   .room-device {
     grid-column: 6 / -1;
     position: relative;
     padding: 0 0 var(--space-l) var(--space-l);
+    min-width: 0;
+  }
+  .room-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--room-ink) 25%, transparent);
   }
   .room-no {
     color: var(--room-muted);
@@ -95,18 +127,37 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     color: var(--room-ink);
     font-weight: 800;
   }
+  .room-palette {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--room-ink);
+  }
+  .chip {
+    width: 1rem;
+    height: 0.7rem;
+    display: block;
+  }
+  .chip-bg {
+    background: var(--room-bg);
+  }
+  .chip-ink {
+    background: var(--room-ink);
+  }
+  .chip-accent {
+    background: var(--room-accent);
+  }
   .room-name {
     margin-top: var(--space-s);
-    font-size: clamp(2.3rem, 0.6rem + 4.1vw, 5.4rem);
+    font-size: clamp(2.2rem, 0.5rem + 4vw, 5.1rem);
     font-stretch: 112%;
   }
   @media (max-width: 62rem) {
     .room-name {
-      font-size: clamp(2.3rem, 11vw, 5.4rem);
+      font-size: clamp(2.2rem, 10.5vw, 5.1rem);
     }
   }
   .room-tagline {
-    margin-top: var(--space-s);
+    margin-top: var(--space-xs);
     font-size: var(--step-3);
     line-height: 1.05;
     color: var(--room-accent-text, var(--room-accent));
@@ -116,6 +167,13 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     max-width: 44ch;
     color: var(--room-ink);
   }
+  .room-meta {
+    margin-top: var(--space-xs);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.55rem;
+    color: var(--room-muted);
+  }
   .room-specs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -123,7 +181,7 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     border-top: 2px solid var(--room-ink);
   }
   .room-specs div {
-    padding: 0.7rem 0;
+    padding: 0.65rem 0;
     border-bottom: 1px solid color-mix(in srgb, var(--room-ink) 25%, transparent);
   }
   .room-specs dt {
@@ -137,7 +195,7 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1rem;
+    gap: 0.65rem 1rem;
     margin-top: var(--space-m);
   }
   .room-btn {
@@ -150,6 +208,7 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
   .room-link {
     color: var(--room-ink);
     font-weight: 700;
+    text-underline-offset: 0.25em;
   }
 
   .browser {
@@ -161,8 +220,8 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
   .browser-bar {
     display: flex;
     align-items: center;
-    gap: 0.9rem;
-    padding: 0.55rem 0.8rem;
+    gap: 0.75rem;
+    padding: 0.5rem 0.8rem;
     border-bottom: 2px solid var(--room-ink);
     font-family: var(--font-mono);
     font-size: 0.72rem;
@@ -182,6 +241,17 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     flex: 1;
     padding: 0.15rem 0.6rem;
     border: 1px solid color-mix(in srgb, var(--room-ink) 30%, transparent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-badge {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--room-ink);
+    color: var(--room-ink);
+    font-weight: 700;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
   }
   .browser-viewport {
     height: var(--frame-h);
@@ -201,7 +271,18 @@ const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.
     padding: 7px;
     border-radius: 26px;
     background: var(--room-ink);
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5);
+    box-shadow: 0 22px 44px -16px rgb(0 0 0 / 0.55);
+  }
+  .phone-notch {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32%;
+    height: 5px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--room-bg) 28%, transparent);
+    z-index: 2;
   }
   .phone-viewport {
     height: var(--phone-h);

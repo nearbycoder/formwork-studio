@@ -1,12 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * Two suites:
- *  - visual:   every page of every built site (templates + storefront) at phone,
- *              tablet and desktop sizes — screenshot comparison, horizontal
- *              overflow, console errors and axe accessibility checks.
- *  - purchase: the end-to-end checkout and delivery flow against stripe-mock,
- *              a mock GitHub release host and fabricated signed webhooks.
+ * Visual, responsive, accessibility and dark-mode suite:
+ * every page of every built site (12 templates + gallery) at phone (390 px),
+ * tablet (820 px) and desktop (1440 px) sizes, plus horizontal overflow checks
+ * down to 320 px, console errors and axe WCAG 2.2 AA checks.
  */
 export default defineConfig({
   testDir: './tests',
@@ -16,8 +14,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 6,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
-  // Baselines are platform-specific (font rendering). CI records missing baselines instead of failing.
-  updateSnapshots: process.env.CI ? 'missing' : 'none',
+  // Compare baselines on both macOS and Linux (CI). Use --update-snapshots to record changes intentionally.
+  updateSnapshots: 'none',
   expect: {
     // Full-page captures of the tallest pages take a few seconds each on a 2-core CI runner,
     // and a screenshot assertion needs two matching captures.
@@ -33,12 +31,6 @@ export default defineConfig({
       name: 'visual',
       testMatch: /visual\.spec\.ts/,
       timeout: 60_000,
-    },
-    {
-      name: 'purchase',
-      testMatch: /purchase\.spec\.ts/,
-      timeout: 120_000,
-      fullyParallel: false,
     },
   ],
   globalSetup: './tests/global-setup.ts',
