@@ -1,0 +1,183 @@
+---
+/**
+ * A room as a postcard: the illustration (or photo) with a "from" rate stamp,
+ * then the room's name, summary and key facts. The whole card is clickable.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { money, occupancyLabel, bedsLabel, sizeLabel } from '../lib/format';
+import Visual from './Visual.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  room: CollectionEntry<'rooms'>;
+  headingLevel?: 2 | 3;
+  eager?: boolean;
+}
+const { room, headingLevel = 3, eager = false } = Astro.props;
+const { title, category, summary, rateFrom, occupancy, beds, size, view, gallery, accessible, petFriendly } = room.data;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<article class="room-card" data-category={category} data-accessible={accessible ? 'yes' : undefined} data-pets={petFriendly ? 'yes' : undefined}>
+  <div class="card-layout">
+  <div class="card-art">
+    <Visual item={gallery[0]} seed={room.id} decorative eager={eager} sizes="(max-width: 40rem) 92vw, (max-width: 70rem) 46vw, 420px" />
+    <p class="rate-stamp perforated">
+      <span class="from">From</span>
+      <span class="amount tabular">{money(rateFrom)}</span>
+      <span class="per">a night</span>
+    </p>
+  </div>
+  <div class="card-body">
+    <p class="kicker">{category} · {view} view</p>
+    <Heading class="card-title"><a href={url(`/rooms/${room.id}/`)}>{title}</a></Heading>
+    <p class="card-summary">{summary}</p>
+    <ul class="card-facts">
+      <li><Icon name="guests" /> {occupancyLabel(occupancy)}</li>
+      <li><Icon name="bed" /> {bedsLabel(beds)}</li>
+      <li><Icon name="size" /> {sizeLabel(size)}</li>
+      {accessible && <li class="flag"><Icon name="access" /> Step-free</li>}
+      {petFriendly && <li class="flag"><Icon name="paw" /> Dogs welcome</li>}
+    </ul>
+  </div>
+  </div>
+</article>
+
+<style>
+  .room-card {
+    position: relative;
+    container-type: inline-size;
+    height: 100%;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    padding: 0.7rem;
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      8px 9px 0 var(--color-shadow);
+    transition:
+      transform var(--duration) var(--ease-swing),
+      box-shadow var(--duration) var(--ease-out);
+  }
+  .room-card:hover {
+    transform: translateY(-4px) rotate(-0.6deg);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      12px 14px 0 var(--color-shadow);
+  }
+  .card-layout {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+  }
+  .card-art {
+    position: relative;
+  }
+  /* Given a whole row (e.g. the odd card out on a tablet), lie the postcard on its side. */
+  @container (min-width: 36rem) {
+    .card-layout {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template-rows: auto;
+      align-items: center;
+      gap: var(--space-m);
+    }
+    .card-body {
+      padding: var(--space-xs) var(--space-xs) var(--space-xs) 0;
+    }
+  }
+  .card-art :global(.art),
+  .card-art :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .rate-stamp {
+    position: absolute;
+    top: -0.9rem;
+    right: 0.7rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.05rem;
+    min-width: 5.8rem;
+    padding: 0.75rem 0.7rem 0.7rem;
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+    font-family: var(--font-ui);
+    text-transform: uppercase;
+    transform: rotate(4deg);
+    text-align: center;
+  }
+  .rate-stamp .from,
+  .rate-stamp .per {
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+  .rate-stamp .amount {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .card-body {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-s) var(--space-2xs) var(--space-2xs);
+  }
+  .card-title {
+    font-size: var(--step-3);
+    line-height: 0.95;
+  }
+  .card-title a {
+    text-decoration: none;
+  }
+  /* Stretch the link over the whole card. */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+  }
+  .card-title a:focus-visible {
+    outline: none;
+  }
+  .card-title a:focus-visible::after {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .room-card:hover .card-title a {
+    color: var(--color-accent-ink);
+  }
+  .card-summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .card-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-top: var(--space-2xs);
+    padding: var(--space-2xs) 0 0;
+    border-top: 1px dashed var(--color-rule-soft);
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .card-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .card-facts :global(svg) {
+    color: var(--color-accent-ink);
+  }
+  .card-facts .flag {
+    color: var(--color-accent-ink);
+  }
+</style>

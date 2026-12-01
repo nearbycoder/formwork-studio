@@ -1,0 +1,17 @@
+---
+/**
+ * Wraps rendered Markdown/MDX (`<Content />`) in the template's prose styles and
+ * adds the base path to root-relative links such as `/rooms/keepers-suite/`, so
+ * links you write in content keep working when the site lives in a sub-folder.
+ */
+import { url } from '../lib/url';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const html = await Astro.slots.render('default');
+const withBase = html.replace(/(<a\b[^>]*?\bhref=")(\/(?!\/)[^"]*)"/g, (_match, start: string, href: string) => `${start}${url(href)}"`);
+---
+
+<div class:list={['prose', className]} set:html={withBase} />

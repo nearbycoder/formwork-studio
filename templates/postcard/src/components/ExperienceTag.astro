@@ -1,0 +1,178 @@
+---
+/**
+ * An experience or package as a luggage tag: a reinforced eyelet and string
+ * at the top, the illustration, then the details and price.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { money } from '../lib/format';
+import Visual from './Visual.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  experience: CollectionEntry<'experiences'>;
+  index?: number;
+  headingLevel?: 2 | 3;
+}
+const { experience, index = 0, headingLevel = 3 } = Astro.props;
+const { title, kind, summary, price, priceNote, duration, image } = experience.data;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const tones = ['coral', 'teal', 'sun'] as const;
+const tone = tones[index % tones.length];
+---
+
+<article class:list={['tag', `tone-${tone}`]} style={`--swing: ${index % 2 ? 1.5 : -1.5}deg`}>
+  <svg class="string" viewBox="0 0 40 60" aria-hidden="true" focusable="false"><path d="M20 58C8 44 30 26 18 2" fill="none"></path></svg>
+  <div class="tag-body">
+    <span class="eyelet" aria-hidden="true"></span>
+    <div class="tag-art">
+      <Visual item={image} seed={experience.id} decorative sizes="(max-width: 40rem) 86vw, 360px" />
+    </div>
+    <div class="tag-copy">
+      <p class="kicker">{kind === 'package' ? 'Package' : 'Experience'} · {duration}</p>
+      <Heading class="tag-title"><a href={url(`/experiences/${experience.id}/`)}>{title}</a></Heading>
+      <p class="tag-summary">{summary}</p>
+      <p class="tag-price">
+        {
+          price !== undefined ? (
+            <>
+              <span class="amount tabular">{money(price)}</span> <span class="note">{priceNote}</span>
+            </>
+          ) : (
+            <span class="note">{priceNote}</span>
+          )
+        }
+        <Icon name="arrow" class="go" />
+      </p>
+    </div>
+  </div>
+</article>
+
+<style>
+  .tag {
+    --swing: 0deg;
+    position: relative;
+    padding-top: 2.4rem;
+    transform: rotate(var(--swing));
+    transform-origin: 50% 0;
+    transition: transform var(--duration) var(--ease-swing);
+  }
+  .tag:hover {
+    transform: rotate(0deg);
+  }
+  .string {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.5rem;
+    height: 3.6rem;
+    transform: translateX(-50%);
+    overflow: visible;
+  }
+  .string path {
+    stroke: var(--color-text-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .tag-body {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    padding: 2.6rem var(--space-s) var(--space-m);
+    background: var(--color-bg-raised);
+    border-radius: 10px;
+    clip-path: polygon(16% 0, 84% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+    box-shadow: inset 0 0 0 1px var(--color-rule-soft);
+  }
+  /* The reinforcement patch and eyelet. */
+  .eyelet {
+    position: absolute;
+    top: 0.7rem;
+    left: 50%;
+    width: 2.6rem;
+    height: 2.6rem;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-bg) 0 0.42rem, var(--color-text-muted) 0.42rem 0.55rem, var(--tag-tone) 0.55rem);
+  }
+  .tone-coral {
+    --tag-tone: var(--color-accent);
+  }
+  .tone-teal {
+    --tag-tone: var(--color-accent-2);
+  }
+  .tone-sun {
+    --tag-tone: var(--color-sun);
+  }
+  .tag-art :global(.art),
+  .tag-art :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  .tag-copy {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .tag-title {
+    font-size: var(--step-2);
+    line-height: 1;
+  }
+  .tag-title a {
+    text-decoration: none;
+  }
+  .tag-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .tag-title a:focus-visible {
+    outline: none;
+  }
+  .tag:focus-within .tag-body {
+    box-shadow:
+      inset 0 0 0 1px var(--color-rule-soft),
+      inset 0 0 0 4px var(--color-focus);
+  }
+  .tag:hover .tag-title a {
+    color: var(--color-accent-ink);
+  }
+  .tag-summary {
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--color-text-soft);
+  }
+  .tag-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.5rem;
+    margin-top: var(--space-2xs);
+    padding-top: var(--space-2xs);
+    border-top: 1px dashed var(--color-rule-soft);
+    font-family: var(--font-ui);
+    text-transform: uppercase;
+  }
+  .amount {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 900;
+    line-height: 1;
+  }
+  .note {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  .tag-price :global(.go) {
+    margin-left: auto;
+    align-self: center;
+    color: var(--color-accent-ink);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  .tag:hover :global(.go) {
+    transform: translateX(4px);
+  }
+</style>

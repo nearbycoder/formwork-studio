@@ -1,0 +1,63 @@
+---
+/**
+ * A numbered stop on a walk or itinerary, with a stamp-style number.
+ * Usage in .mdx: <Stop number={1} title="The Garden" where="Below the steps">Text…</Stop>
+ */
+interface Props {
+  number: number;
+  title: string;
+  where?: string;
+}
+const { number, title, where } = Astro.props;
+---
+
+<section class="stop">
+  <p class="stop-num perforated" aria-hidden="true"><span>{number}</span></p>
+  <div class="stop-copy">
+    <h3>{title}</h3>
+    {where && <p class="where">{where}</p>}
+    <div class="stop-body"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .stop {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-s);
+    margin-block: var(--space-m);
+  }
+  .stop-num {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 4.2rem;
+    padding: 0.45rem;
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+    transform: rotate(-4deg);
+  }
+  .stop-num span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid currentColor;
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 900;
+  }
+  .stop-copy h3 {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+  .where {
+    margin-top: 0.2rem !important;
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-accent-ink);
+  }
+  .stop-body {
+    margin-top: 0.4rem;
+  }
+</style>

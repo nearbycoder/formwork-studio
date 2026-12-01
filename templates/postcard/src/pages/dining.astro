@@ -1,0 +1,229 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Visual from '../components/Visual.astro';
+import HoursBoard from '../components/HoursBoard.astro';
+import MenuBoard from '../components/MenuBoard.astro';
+import Prose from '../components/Prose.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { restaurantSchema, breadcrumbSchema } from '../lib/schema';
+
+const venues = (await getCollection('dining')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(venues.map(async (v) => ({ venue: v, Content: (await render(v)).Content })));
+const pageUrl = absoluteUrl('/dining/', Astro.site);
+const jsonLd = [
+  ...venues.map((v) =>
+    restaurantSchema({
+      name: v.data.name,
+      kind: v.data.kind,
+      description: v.data.summary,
+      url: `${pageUrl}#${v.id}`,
+      image: absoluteUrl('/og/dining.png', Astro.site),
+      cuisine: v.data.cuisine,
+      hours: v.data.hours,
+      menu: v.data.menu,
+      siteUrl: absoluteUrl('/', Astro.site),
+    }),
+  ),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Dining', url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title="Dining — the Lamp Room & the Gull Bar" description={`Sea-to-table cooking in the Lamp Room and sundowners in the Gull Bar at ${site.name}. Opening hours and a sample menu.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Eat & drink"
+    title="Supper <em>by the sea</em>"
+    lede="A restaurant on the old motor-court terrace and a tiny bar under the arches — both open to everyone, not just hotel guests."
+    art="breakfast"
+    seed="dining-page"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Dining' }]} />
+    <nav class="jump" aria-label="On this page">
+      {
+        venues.map((v) => (
+          <a href={`#${v.id}`}>
+            {v.data.name} <span aria-hidden="true">↓</span>
+          </a>
+        ))
+      }
+    </nav>
+  </PageHeader>
+
+  {
+    rendered.map(({ venue, Content }, i) => (
+      <section id={venue.id} class:list={['venue', { flip: i % 2 === 1 }]} aria-labelledby={`${venue.id}-title`}>
+        <div class="container venue-grid">
+          <div class="venue-art">
+            <Visual item={venue.data.image} seed={`${venue.id}-page`} sizes="(max-width: 56rem) 92vw, 640px" />
+          </div>
+          <div class="venue-copy">
+            <p class="kicker">
+              {venue.data.kind} · {venue.data.cuisine.join(' · ')}
+            </p>
+            <h2 id={`${venue.id}-title`}>{venue.data.name}</h2>
+            <p class="lede">{venue.data.summary}</p>
+            <Prose>
+              <Content />
+            </Prose>
+            <div class="hours-card">
+              <h3 class="hours-title">
+                <Icon name="clock" /> Opening hours
+              </h3>
+              <HoursBoard hours={venue.data.hours} />
+              {venue.data.reservations && <p class="reserve">{venue.data.reservations}</p>}
+            </div>
+          </div>
+        </div>
+        {venue.data.menu.length > 0 && (
+          <div class="container">
+            <div class="menu-card">
+              <header class="menu-card-head">
+                <p class="kicker">Sample menu</p>
+                <p class="menu-card-name">{venue.data.name}</p>
+                {venue.data.menuNote && <p class="menu-card-note">{venue.data.menuNote}</p>}
+              </header>
+              <MenuBoard menu={venue.data.menu} id={`${venue.id}-menu`} />
+            </div>
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <CtaBand title="Stay <em>for dinner</em>" text="Guests can reserve a table when they book their room — breakfast on the terrace is always included when you book direct." />
+</BaseLayout>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: var(--space-2xs);
+  }
+  .jump a {
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .venue {
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+  .venue + .venue {
+    border-top: 1px dashed var(--color-rule-soft);
+    padding-top: var(--space-2xl);
+  }
+  .venue-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .flip .venue-art {
+    order: 2;
+  }
+  .venue-art {
+    position: sticky;
+    top: var(--space-m);
+    padding: 0.7rem;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      10px 12px 0 var(--color-shadow);
+    transform: rotate(-1deg);
+  }
+  .flip .venue-art {
+    transform: rotate(1deg);
+  }
+  .venue-art :global(.art),
+  .venue-art :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .venue-copy {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .venue-copy h2 {
+    font-size: var(--step-5);
+    font-weight: 900;
+    line-height: var(--leading-poster);
+  }
+  .hours-card {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+    padding: var(--space-m);
+    border-radius: var(--radius-card);
+    background: var(--color-bg-sunken);
+  }
+  .hours-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--step-1);
+  }
+  .reserve {
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .menu-card {
+    margin-top: var(--space-2xl);
+    padding: var(--space-xl) var(--space-l);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      inset 0 0 0 0.6rem var(--color-bg-raised),
+      inset 0 0 0 calc(0.6rem + 1.5px) var(--color-rule),
+      10px 12px 0 var(--color-shadow);
+  }
+  .menu-card-head {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    margin-bottom: var(--space-l);
+    text-align: center;
+  }
+  .menu-card-name {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .menu-card-note {
+    max-width: 52ch;
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 56rem) {
+    .venue-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .flip .venue-art {
+      order: 0;
+    }
+    .venue-art {
+      position: static;
+    }
+    .menu-card {
+      padding: var(--space-l) var(--space-m);
+    }
+  }
+</style>

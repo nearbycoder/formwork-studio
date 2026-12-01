@@ -1,0 +1,209 @@
+---
+/**
+ * An offer: a vintage hotel luggage label carrying the headline (e.g.
+ * "15% off"), with the details, dates, terms and a "Book this offer" link
+ * that passes the promo code to your booking engine.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import { luggageLabel, LABEL_BOX } from '../lib/art/motifs';
+import { bookingLink, bookingTarget } from '../lib/booking';
+import { formatShortDate, isoDate } from '../lib/format';
+import Icon from './Icon.astro';
+
+interface Props {
+  offer: CollectionEntry<'offers'>;
+  headingLevel?: 2 | 3;
+  compact?: boolean;
+}
+const { offer, headingLevel = 3, compact = false } = Astro.props;
+const { title, summary, badge, code, validTo, minNights, terms, label, tone } = offer.data;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const [w, h] = LABEL_BOX[label];
+const href = bookingLink({ promo: code });
+const target = bookingTarget();
+---
+
+<article class:list={['offer', { compact }]}>
+  <div class="label-wrap">
+    <svg class:list={['art', 'label-art', `tone-${tone}`]} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false" set:html={luggageLabel(label, tone, `lbl-${offer.id}`, site.name, site.place)} />
+    <p class:list={['badge', { long: badge.length > 11 }]}><span>{badge}</span></p>
+  </div>
+  <div class="offer-copy">
+    <Heading class="offer-title">{title}</Heading>
+    <p class="offer-summary">{summary}</p>
+    <ul class="offer-meta">
+      {
+        validTo && (
+          <li>
+            <Icon name="calendar" /> Until <time datetime={isoDate(validTo)}>{formatShortDate(validTo)}</time>
+          </li>
+        )
+      }
+      {
+        minNights && (
+          <li>
+            <Icon name="bed" /> {minNights} nights minimum
+          </li>
+        )
+      }
+      {
+        code && (
+          <li>
+            <Icon name="ticket" /> Code <code>{code}</code>
+          </li>
+        )
+      }
+    </ul>
+    {
+      !compact && terms.length > 0 && (
+        <details class="terms">
+          <summary>Terms</summary>
+          <ul>
+            {terms.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+    <a class="button button-primary button-small" href={href} {...target}>
+      Book this offer<span class="visually-hidden">: {title}</span>
+      <Icon name="arrow-up-right" />
+    </a>
+  </div>
+</article>
+
+<style>
+  .offer {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-m);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      8px 9px 0 var(--color-shadow);
+  }
+  .label-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    transform: rotate(-4deg);
+    transition: transform var(--duration) var(--ease-swing);
+  }
+  .offer:hover .label-wrap {
+    transform: rotate(2deg) scale(1.03);
+  }
+  .label-art {
+    width: 100%;
+    max-width: 16rem;
+  }
+  .label-art :global(.label-text) {
+    fill: var(--art-ink);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .label-art.tone-teal :global(.label-text) {
+    fill: var(--art-stripe2);
+  }
+  .badge {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .badge.long span {
+    font-size: clamp(1rem, 0.8rem + 0.7vw, 1.3rem);
+  }
+  .badge span {
+    max-width: 52%;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 0.9rem + 1vw, 1.65rem);
+    font-weight: 900;
+    line-height: 0.95;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--art-ink);
+  }
+  .offer-copy {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: start;
+  }
+  .offer-title {
+    font-size: var(--step-3);
+    line-height: 0.95;
+  }
+  .offer-summary {
+    color: var(--color-text-soft);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .offer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    list-style: none;
+    padding: 0;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .offer-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .offer-meta :global(svg) {
+    color: var(--color-accent-ink);
+  }
+  code {
+    padding: 0.05em 0.4em;
+    border: 1px dashed var(--color-text-muted);
+    border-radius: 3px;
+    font-family: var(--font-ui);
+    font-size: 1em;
+    letter-spacing: 0.1em;
+  }
+  .terms {
+    width: 100%;
+    font-size: var(--step--1);
+  }
+  .terms summary {
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .terms ul {
+    margin-top: 0.4rem;
+    padding-left: 1.1rem;
+    color: var(--color-text-soft);
+  }
+  .compact {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+  .compact .label-wrap {
+    max-width: 13rem;
+  }
+  @media (max-width: 34rem) {
+    .offer {
+      grid-template-columns: 1fr;
+    }
+    .label-wrap {
+      max-width: 14rem;
+    }
+  }
+</style>

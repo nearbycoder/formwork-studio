@@ -1,0 +1,278 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BookingForm from '../components/BookingForm.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { money, formatTime } from '../lib/format';
+import { breadcrumbSchema } from '../lib/schema';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.rateFrom - b.data.rateFrom);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Check availability', url: absoluteUrl('/book/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Check availability" description={`Check availability and book direct at ${site.name} for our best rate, with breakfast on the terrace included.`} jsonLd={jsonLd}>
+  <section class="book-hero wave-bottom" aria-labelledby="book-heading">
+    <div class="container book-grid">
+      <div class="book-copy">
+        <Breadcrumbs items={[{ label: 'Check availability' }]} />
+        <p class="kicker">Book direct</p>
+        <h1 id="book-heading">When are you <em>coming to stay?</em></h1>
+        <p class="lede">Choose your dates and we'll show you every room that's free, at our best rate. It takes about a minute.</p>
+        <div class="book-art" aria-hidden="true">
+          <Art name="hotel" seed="book" />
+        </div>
+      </div>
+      <div class="book-form">
+        <BookingForm id="book" variant="stacked" title="Your dates" />
+        <p class="fineprint form-note">
+          You'll continue to our secure booking page. Prefer to talk? Call <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a> — {site.contact.hours.toLowerCase()}.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container perks-grid" aria-labelledby="perks-title">
+    <div>
+      <h2 id="perks-title">Why book <em>direct?</em></h2>
+      <ul class="perks">
+        {
+          site.booking.perks.map((perk) => (
+            <li>
+              <Icon name="check" /> {perk}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="good-to-know">
+      <h2 class="gtk-title">Good to know</h2>
+      <dl>
+        <div><dt>Check-in</dt><dd>From {formatTime(site.hotel.checkIn)}</dd></div>
+        <div><dt>Check-out</dt><dd>By {formatTime(site.hotel.checkOut)}</dd></div>
+        <div><dt>Cancellation</dt><dd>{site.notices.cancellation}</dd></div>
+        <div><dt>Rates</dt><dd>{site.notices.rates}</dd></div>
+      </dl>
+      <a class="link-arrow" href={url('/faq/')}>All house policies <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="container" aria-labelledby="rates-title">
+    <div class="section-head">
+      <h2 id="rates-title">Rates <em>at a glance</em></h2>
+      <p>Nightly rates from, for two guests. Prices vary by season and day of the week.</p>
+    </div>
+    <div class="rate-table-wrap">
+      <table class="rate-table">
+        <caption class="visually-hidden">Nightly rates from, by room type</caption>
+        <thead>
+          <tr><th scope="col">Room</th><th scope="col">Sleeps</th><th scope="col" class="col-view">View</th><th scope="col" class="num">From</th></tr>
+        </thead>
+        <tbody>
+          {
+            rooms.map((r) => (
+              <tr>
+                <th scope="row">
+                  <a href={url(`/rooms/${r.id}/`)}>{r.data.title}</a>
+                </th>
+                <td>{r.data.occupancy.adults + r.data.occupancy.children}</td>
+                <td class="col-view">{r.data.view}</td>
+                <td class="num tabular">{money(r.data.rateFrom)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="fineprint groups">
+      Booking five or more rooms, or staying longer than three weeks? <a href={url('/contact/')}>Send us an enquiry</a> and we'll put together a quote.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .book-hero {
+    --wave: 14px;
+    background: var(--color-bg-sunken);
+    padding-block: var(--space-xl) var(--space-2xl);
+    margin-bottom: var(--space-l);
+  }
+  .book-art {
+    max-width: 30rem;
+    margin-top: var(--space-s);
+    padding: 0.7rem;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      10px 12px 0 var(--color-shadow);
+    transform: rotate(-1.5deg);
+  }
+  .book-art :global(.art) {
+    aspect-ratio: 3 / 2;
+    border-radius: 3px;
+  }
+  .book-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 1fr);
+    gap: var(--space-xl) var(--space-2xl);
+    align-items: start;
+  }
+  .book-copy {
+    display: grid;
+    gap: var(--space-s);
+  }
+  h1 {
+    font-size: clamp(3rem, 1.6rem + 5.4vw, 6.8rem);
+    font-weight: 900;
+    line-height: var(--leading-poster);
+  }
+  h1 :global(em) {
+    display: block;
+    font-size: 0.55em;
+    line-height: 1.15;
+  }
+  .book-form {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .form-note {
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius);
+    background: var(--color-bg-raised);
+  }
+  .form-note a,
+  .groups a {
+    color: var(--color-accent-ink);
+  }
+  .perks-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+  }
+  .perks-grid h2 {
+    font-size: var(--step-4);
+    line-height: var(--leading-poster);
+    margin-bottom: var(--space-m);
+  }
+  .perks {
+    display: grid;
+    gap: 0.8rem;
+    list-style: none;
+    padding: 0;
+    font-size: var(--step-1);
+  }
+  .perks li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .perks :global(svg) {
+    flex: none;
+    margin-top: 0.3em;
+    color: var(--color-accent-ink);
+  }
+  .good-to-know {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-l);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      8px 9px 0 var(--color-shadow);
+  }
+  .perks-grid .gtk-title {
+    font-size: var(--step-2);
+    margin: 0;
+  }
+  .good-to-know dl {
+    display: grid;
+    width: 100%;
+  }
+  .good-to-know dl div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-xs);
+    padding-block: 0.6rem;
+    border-top: 1px dashed var(--color-rule-soft);
+    font-size: var(--step--1);
+  }
+  .good-to-know dt {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .rate-table-wrap {
+    overflow-x: auto;
+  }
+  .rate-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .rate-table th,
+  .rate-table td {
+    padding: 0.8rem 0.6rem;
+    border-bottom: 1px dashed var(--color-rule-soft);
+    text-align: left;
+  }
+  .rate-table thead th {
+    border-bottom: var(--border) solid var(--color-rule);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .rate-table tbody th {
+    font-family: var(--font-ui);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .rate-table tbody th a {
+    text-decoration: none;
+  }
+  .rate-table tbody th a:hover {
+    text-decoration: underline;
+  }
+  .rate-table .num {
+    text-align: right;
+  }
+  td.num {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 900;
+  }
+  .groups {
+    margin-top: var(--space-m);
+  }
+  @media (max-width: 30rem) {
+    .col-view {
+      display: none;
+    }
+    .rate-table th,
+    .rate-table td {
+      padding-inline: 0.35rem;
+    }
+  }
+  @media (max-width: 62rem) {
+    .book-grid,
+    .perks-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

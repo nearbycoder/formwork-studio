@@ -1,0 +1,343 @@
+---
+/**
+ * The availability form, cut like a ticket with a tear-off stub.
+ *
+ * It is a plain GET form: submitting it sends the guest to your booking engine
+ * (site.config.ts → booking.engineUrl) with their dates and party size in the
+ * query string, so it works without JavaScript. When JavaScript is available it
+ * also stops past or back-to-front dates with an accessible message, fills in
+ * the departure date, and converts dates to your engine's format.
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** "ticket" lays out in a row on wide screens; "stacked" is always a column. */
+  variant?: 'ticket' | 'stacked';
+  /** Prefix for element ids (use a different one if a page has two forms). */
+  id?: string;
+  title?: string;
+  headingLevel?: 2 | 3;
+  /** Pre-select a room: its booking code is sent to the engine. */
+  room?: { title: string; code?: string };
+  /** Promo / offer code to send. */
+  promo?: string;
+  class?: string;
+}
+
+const { variant = 'ticket', id = 'bk', title = 'Check availability', headingLevel = 2, room, promo, class: className } = Astro.props;
+const { booking } = site;
+const { params } = booking;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const adults = Array.from({ length: booking.maxAdults }, (_, i) => i + 1);
+const children = Array.from({ length: booking.maxChildren + 1 }, (_, i) => i);
+---
+
+<form
+  class:list={['booking', `booking-${variant}`, className]}
+  action={booking.engineUrl}
+  method="get"
+  target={booking.newTab ? '_blank' : undefined}
+  aria-labelledby={`${id}-title`}
+  data-booking-form
+  data-format={booking.dateFormat}
+  data-nights={params.nights || undefined}
+>
+  <div class="booking-main">
+    <div class="booking-head">
+      <Heading id={`${id}-title`} class="booking-title">{title}</Heading>
+      {room && <p class="booking-room">{room.title}</p>}
+    </div>
+    <div class="booking-fields">
+      <div class="field">
+        <label for={`${id}-in`}>Arrival</label>
+        <input id={`${id}-in`} type="date" name={params.checkIn} required data-check-in aria-describedby={`${id}-error`} />
+      </div>
+      <div class="field">
+        <label for={`${id}-out`}>Departure</label>
+        <input id={`${id}-out`} type="date" name={params.checkOut || undefined} required data-check-out aria-describedby={`${id}-error`} />
+      </div>
+      <div class="field field-small">
+        <label for={`${id}-adults`}>Adults</label>
+        <select id={`${id}-adults`} name={params.adults}>
+          {adults.map((n) => <option value={n} selected={n === booking.defaultAdults}>{n}</option>)}
+        </select>
+      </div>
+      {
+        params.children && (
+          <div class="field field-small">
+            <label for={`${id}-children`}>Children</label>
+            <select id={`${id}-children`} name={params.children}>
+              {children.map((n) => (
+                <option value={n}>{n}</option>
+              ))}
+            </select>
+          </div>
+        )
+      }
+    </div>
+    {Object.entries(booking.extraParams).map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+    {room?.code && params.room && <input type="hidden" name={params.room} value={room.code} />}
+    {promo && params.promo && <input type="hidden" name={params.promo} value={promo} />}
+    <p class="booking-error" id={`${id}-error`} role="alert" data-error></p>
+  </div>
+  <div class="booking-stub">
+    <button type="submit" class="button button-primary booking-submit">
+      {site.cta.label}
+      <Icon name="arrow" />
+    </button>
+    <p class="stub-note"><Icon name="check" /> {booking.perks[0]}</p>
+  </div>
+</form>
+
+<script>
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = (value: string) => {
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const convert = (iso: string, format: string) => {
+    const [y, m, d] = iso.split('-');
+    return format.replace('YYYY', y).replace('MM', m).replace('DD', d);
+  };
+
+  document.querySelectorAll<HTMLFormElement>('[data-booking-form]').forEach((form) => {
+    const checkIn = form.querySelector<HTMLInputElement>('[data-check-in]');
+    const checkOut = form.querySelector<HTMLInputElement>('[data-check-out]');
+    const error = form.querySelector<HTMLElement>('[data-error]');
+    if (!checkIn || !checkOut || !error) return;
+
+    // JavaScript takes over validation so the messages are friendlier and announced.
+    form.noValidate = true;
+    const today = toIso(new Date());
+    checkIn.min = today;
+    checkOut.min = today;
+
+    checkIn.addEventListener('change', () => {
+      if (!checkIn.value) return;
+      const next = parse(checkIn.value);
+      next.setDate(next.getDate() + 1);
+      checkOut.min = toIso(next);
+      if (!checkOut.value || checkOut.value <= checkIn.value) checkOut.value = toIso(next);
+    });
+
+    const fail = (event: Event, input: HTMLInputElement, message: string) => {
+      event.preventDefault();
+      error.textContent = message;
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    };
+
+    form.addEventListener('submit', (event) => {
+      error.textContent = '';
+      checkIn.removeAttribute('aria-invalid');
+      checkOut.removeAttribute('aria-invalid');
+      if (!checkIn.value) return fail(event, checkIn, 'Please choose your arrival date.');
+      if (checkIn.value < today) return fail(event, checkIn, 'Your arrival date is in the past — please choose another.');
+      if (!checkOut.value) return fail(event, checkOut, 'Please choose your departure date.');
+      if (checkOut.value <= checkIn.value) return fail(event, checkOut, 'Your departure needs to be at least one night after your arrival.');
+
+      const format = form.dataset.format ?? 'YYYY-MM-DD';
+      const nightsParam = form.dataset.nights;
+      if (format === 'YYYY-MM-DD' && !nightsParam) return; // let the browser submit the GET form
+
+      event.preventDefault();
+      const target = new URL(form.action);
+      for (const [key, value] of new FormData(form)) {
+        if (typeof value !== 'string' || value === '') continue;
+        target.searchParams.append(key, /^\d{4}-\d{2}-\d{2}$/.test(value) ? convert(value, format) : value);
+      }
+      if (nightsParam) {
+        const nights = Math.round((parse(checkOut.value).getTime() - parse(checkIn.value).getTime()) / 86_400_000);
+        target.searchParams.set(nightsParam, String(nights));
+      }
+      if (form.target === '_blank') window.open(target, '_blank', 'noopener');
+      else window.location.assign(target);
+    });
+  });
+</script>
+
+<style>
+  .booking {
+    --stub: 16.5rem;
+    --stub-h: 7.5rem;
+    --notch: 0.9rem;
+    --cut: radial-gradient(circle at calc(100% - var(--stub)) 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+      radial-gradient(circle at calc(100% - var(--stub)) 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--stub);
+    color: var(--color-text);
+  }
+  /* Ticket paper and its offset "print" shadow, both cut with the same notches. */
+  .booking::before,
+  .booking::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    -webkit-mask: var(--cut);
+    mask: var(--cut);
+  }
+  .booking::before {
+    z-index: -1;
+    background: var(--color-bg-raised);
+  }
+  .booking::after {
+    z-index: -2;
+    background: var(--color-accent);
+    transform: translate(8px, 8px);
+  }
+  .booking-main {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-l) var(--space-m);
+  }
+  .booking-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.8rem;
+  }
+  .booking-title {
+    font-size: var(--step-2);
+    line-height: 1;
+  }
+  .booking-room {
+    font-style: italic;
+    color: var(--color-accent-ink);
+  }
+  .booking-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.6fr 0.6fr;
+    gap: var(--space-s) var(--space-m);
+  }
+  .field {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  label {
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: 800;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  input,
+  select {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0.35rem 0.1rem;
+    border: 0;
+    border-bottom: 2px solid var(--color-text);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font-family: var(--font-text);
+    font-size: 1.125rem;
+  }
+  select {
+    appearance: none;
+    padding-right: 1.6rem;
+    background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 0.55rem center / 7px 7px no-repeat,
+      linear-gradient(135deg, currentColor 50%, transparent 50%) right 0.1rem center / 7px 7px no-repeat;
+    background-color: transparent;
+    cursor: pointer;
+  }
+  select option {
+    background: var(--color-bg-raised);
+    color: var(--color-text);
+  }
+  input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.75;
+  }
+  :global([data-theme='dark']) input::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  input[aria-invalid='true'] {
+    border-bottom-color: var(--color-error);
+    border-bottom-width: 3px;
+  }
+  .booking-error:empty {
+    display: none;
+  }
+  .booking-error {
+    font-size: var(--step--1);
+    color: var(--color-error);
+  }
+  .booking-stub {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-m) var(--space-m);
+    border-left: 2px dashed var(--color-rule-soft);
+    text-align: center;
+  }
+  .booking-submit {
+    width: 100%;
+  }
+  .stub-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: var(--step--1);
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+
+  /* Stacked: the stub tears off along the bottom. */
+  .booking-stacked {
+    --cut: radial-gradient(circle at 0 calc(100% - var(--stub-h)), #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+      radial-gradient(circle at 100% calc(100% - var(--stub-h)), #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto var(--stub-h);
+  }
+  .booking-stacked .booking-main {
+    padding: var(--space-m);
+  }
+  .booking-stacked .booking-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .booking-stacked .booking-stub {
+    border-left: 0;
+    border-top: 2px dashed var(--color-rule-soft);
+    padding: var(--space-s) var(--space-m);
+  }
+  @media (max-width: 62rem) {
+    .booking-ticket {
+      --cut: radial-gradient(circle at 0 calc(100% - var(--stub-h)), #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+        radial-gradient(circle at 100% calc(100% - var(--stub-h)), #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto var(--stub-h);
+    }
+    .booking-ticket .booking-fields {
+      grid-template-columns: 1fr 1fr;
+    }
+    .booking-ticket .booking-main {
+      padding: var(--space-m);
+    }
+    .booking-ticket .booking-stub {
+      border-left: 0;
+      border-top: 2px dashed var(--color-rule-soft);
+      padding: var(--space-s) var(--space-m);
+    }
+  }
+  @media (max-width: 22rem) {
+    .booking-fields,
+    .booking-stacked .booking-fields,
+    .booking-ticket .booking-fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+/**
+ * A perforated postage stamp holding a big figure and a caption,
+ * e.g. <Stamp value="20" label="Rooms" tone="sun" />.
+ */
+interface Props {
+  value: string;
+  label: string;
+  tone?: 'sun' | 'coral' | 'teal' | 'paper';
+  tilt?: number;
+  class?: string;
+}
+const { value, label, tone = 'sun', tilt = 0, class: className } = Astro.props;
+---
+
+<div class:list={['stamp', 'perforated', `tone-${tone}`, className]} style={tilt ? `--tilt: ${tilt}deg` : undefined}>
+  <div class="stamp-inner">
+    <span class="stamp-value">{value}</span>
+    <span class="stamp-label">{label}</span>
+  </div>
+</div>
+
+<style>
+  .stamp {
+    --tilt: 0deg;
+    padding: 0.7rem;
+    transform: rotate(var(--tilt));
+    transition: transform var(--duration) var(--ease-swing);
+  }
+  .stamp:hover {
+    transform: rotate(0deg) scale(1.03);
+  }
+  .stamp-inner {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 1rem 0.6rem 0.9rem;
+    border: 1.5px solid currentColor;
+    text-align: center;
+  }
+  .stamp-value {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+  .stamp-label {
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .tone-sun {
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+  }
+  .tone-coral {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .tone-teal {
+    background: var(--color-accent-2);
+    color: var(--color-on-accent-2);
+  }
+  .tone-paper {
+    background: var(--color-bg-raised);
+    color: var(--color-text);
+  }
+</style>

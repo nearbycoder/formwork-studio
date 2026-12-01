@@ -1,0 +1,236 @@
+---
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Postmark from './Postmark.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-band wave-top">
+    <div class="container">
+      <div class="footer-hello">
+        <div class="hello-copy">
+          <p class="script hello-script">With love from the coast,</p>
+          <p class="hello-word">{site.name}</p>
+          <p class="hello-line">{site.tagline}</p>
+        </div>
+        <div class="hello-actions">
+          <Postmark id="pm-footer" class="footer-postmark" top={site.place} bottom={site.address.region === 'CA' ? 'California' : site.address.region} small="Est." center={String(site.founded)} />
+          <a class="button button-band" href={url(site.cta.href)}><Icon name="ticket" />{site.cta.label}</a>
+        </div>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h2 class="footer-h">Find us</h2>
+          <address>
+            {site.address.street}<br />
+            {site.address.locality}, {site.address.region}
+            {site.address.postalCode}
+          </address>
+          <a class="footer-link" href={url('/getting-here/')}>Getting here <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-h">Talk to us</h2>
+          <p><a href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a></p>
+          <p><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
+          <p class="footer-soft">{site.contact.hours}</p>
+        </div>
+        <nav class="footer-col" aria-label="Explore">
+          <h2 class="footer-h">Explore</h2>
+          <ul>
+            {
+              site.nav.map((item) => (
+                <li>
+                  <a href={url(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <nav class="footer-col" aria-label="The hotel">
+          <h2 class="footer-h">The hotel</h2>
+          <ul>
+            {
+              site.secondaryNav.map((item) => (
+                <li>
+                  <a href={url(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-legal">
+        <Logo tone="band" id="logo-footer" />
+        <ul class="legal-links">
+          {
+            site.footerLinks.map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))
+          }
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="copyright">
+          © <span data-volatile>{year}</span>
+          {site.legalName}
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-2xl);
+  }
+  .footer-band {
+    --wave: 16px;
+    background: var(--color-band-deep);
+    color: var(--color-on-band);
+    padding-block: var(--space-2xl) var(--space-l);
+  }
+  .footer-hello {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-l);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-on-band) 28%, transparent);
+  }
+  .hello-script {
+    font-size: var(--step-2);
+    color: var(--color-on-band-soft);
+  }
+  .hello-word {
+    font-family: var(--font-display);
+    font-size: min(var(--step-7), 17vw);
+    font-weight: 900;
+    line-height: 0.82;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin-top: 0.1em;
+  }
+  .hello-line {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    color: var(--color-on-band-soft);
+  }
+  .hello-actions {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-s);
+  }
+  .hello-actions :global(.footer-postmark) {
+    width: 13rem;
+    color: var(--color-on-band-soft);
+    transform: rotate(-8deg);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    padding-block: var(--space-xl);
+  }
+  .footer-h {
+    margin-bottom: var(--space-xs);
+    font-size: var(--label-size);
+    font-weight: 800;
+    letter-spacing: var(--label-tracking);
+    color: var(--color-on-band-accent);
+  }
+  .footer-col {
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .footer-col a {
+    color: var(--color-on-band);
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    color: var(--color-on-band);
+    text-decoration: underline;
+  }
+  .footer-col p + p {
+    margin-top: 0.3rem;
+  }
+  address {
+    font-style: normal;
+  }
+  .footer-link {
+    display: inline-block;
+    margin-top: var(--space-2xs);
+    font-family: var(--font-ui);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .footer-soft {
+    color: var(--color-on-band-soft);
+  }
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid color-mix(in srgb, var(--color-on-band) 28%, transparent);
+    font-size: var(--step--1);
+    color: var(--color-on-band-soft);
+  }
+  .legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    padding: 0;
+  }
+  .legal-links a {
+    color: var(--color-on-band-soft);
+  }
+  .legal-links a:hover {
+    color: var(--color-on-band);
+  }
+  @media (max-width: 60rem) {
+    .footer-hello {
+      grid-template-columns: 1fr;
+    }
+    .hello-actions {
+      justify-items: start;
+      grid-template-columns: auto auto;
+      align-items: center;
+    }
+    .hello-actions :global(.footer-postmark) {
+      width: 10rem;
+    }
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 30rem) {
+    .hello-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

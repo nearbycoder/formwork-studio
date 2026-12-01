@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ExperienceTag from '../../components/ExperienceTag.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const all = (await getCollection('experiences')).sort((a, b) => a.data.order - b.data.order);
+const experiences = all.filter((e) => e.data.kind === 'experience');
+const packages = all.filter((e) => e.data.kind === 'package');
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Experiences', url: absoluteUrl('/experiences/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Experiences & packages" description={`Sunset sails, tide-pool walks, clifftop picnics and long weekends at ${site.name}, ${site.place}.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Do"
+    title="Experiences <em>&amp; packages</em>"
+    lede="The bay, the tide pools, the cliff path and the pool after dark — the things we'd do if we were staying. Book them at the front desk, or add them when you reserve your room."
+    art="sail"
+    seed="experiences-index"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Experiences' }]} />
+  </PageHeader>
+
+  <section class="container" aria-labelledby="exp-title">
+    <div class="section-head">
+      <h2 id="exp-title">Days <em>out</em></h2>
+      <p>Small groups, local guides and nothing you need to be good at.</p>
+    </div>
+    <ul class="tag-grid">
+      {
+        experiences.map((exp, i) => (
+          <li>
+            <ExperienceTag experience={exp} index={i} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    packages.length > 0 && (
+      <section class="section container" aria-labelledby="pkg-title">
+        <div class="section-head">
+          <h2 id="pkg-title">
+            Packages <em>for two</em>
+          </h2>
+          <p>Everything bundled into one booking, with a little extra on us.</p>
+        </div>
+        <ul class="tag-grid packages">
+          {packages.map((exp, i) => (
+            <li>
+              <ExperienceTag experience={exp} index={i + 1} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <CtaBand title="Make a <em>weekend of it</em>" />
+</BaseLayout>
+
+<style>
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  .packages {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    max-width: 52rem;
+  }
+</style>

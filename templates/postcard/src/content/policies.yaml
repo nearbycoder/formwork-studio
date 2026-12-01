@@ -1,0 +1,68 @@
+# House policies, shown as cards at the top of the FAQ page.
+# Icons: key · calendar · paw · family · card · leaf · access · moon
+- id: check-in
+  title: Check-in & check-out
+  summary: Check-in from 3pm, check-out by 11am. The front desk is open 24 hours.
+  details:
+    - Early check-in from noon when the room is ready.
+    - Late check-out until 1pm for direct bookings, when available.
+    - Luggage storage before and after your stay.
+  icon: key
+  order: 1
+- id: cancellation
+  title: Cancellation
+  summary: Flexible rates cancel free up to 7 days before arrival.
+  details:
+    - Within 7 days, the first night is charged.
+    - Non-refundable rates are paid in full at booking.
+    - No-shows are charged the full stay.
+  icon: calendar
+  order: 2
+- id: pets
+  title: Dogs
+  summary: Up to two dogs in the Terrace Studios and Garden Access Rooms, $35 per stay.
+  details:
+    - Bed, bowls and towels provided.
+    - Welcome on the terrace and in the bar.
+    - Assistance dogs are welcome everywhere, free of charge.
+  icon: paw
+  order: 3
+- id: children
+  title: Children & extra beds
+  summary: Children of all ages are welcome. Cots are free; sofa beds in studios and suites.
+  details:
+    - Children under 12 eat breakfast free.
+    - The pool is adults-only after 8pm.
+  icon: family
+  order: 4
+- id: payment
+  title: Payment
+  summary: We accept all major cards. The first night is taken at booking on flexible rates.
+  details:
+    - Rates include all mandatory fees.
+    - Local occupancy tax is added at booking.
+  icon: card
+  order: 5
+- id: accessibility
+  title: Accessible rooms
+  summary: Two step-free Garden Access Rooms with roll-in showers and wide doorways.
+  details:
+    - Accessible parking bay by reception.
+    - Step-free routes to the restaurant, bar and terrace.
+    - Pool hoist available.
+  icon: access
+  order: 6
+- id: quiet
+  title: Quiet hours
+  summary: The terrace winds down at 10pm so everyone sleeps to the sound of the sea.
+  details:
+    - The Gull Bar stays open inside until 11pm.
+  icon: moon
+  order: 7
+- id: smoking
+  title: Smoke-free
+  summary: The whole hotel, including balconies and terraces, is smoke- and vape-free.
+  details:
+    - A cleaning charge of $250 applies if this policy is broken.
+  icon: leaf
+  order: 8

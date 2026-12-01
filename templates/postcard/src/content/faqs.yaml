@@ -1,0 +1,87 @@
+# Questions & answers, grouped by topic on the FAQ page (and published as FAQPage structured data).
+# Topics: Arrival & departure · Rooms · Booking & cancellation · Pets · Accessibility · Dining · Getting here
+- id: check-in-time
+  topic: Arrival & departure
+  order: 1
+  q: What time are check-in and check-out?
+  a: Check-in is from 3pm and check-out is by 11am. If your room is ready early we'll text you, and you're always welcome to leave bags with us and head for the beach.
+- id: late-arrival
+  topic: Arrival & departure
+  order: 2
+  q: We're arriving late at night — is that a problem?
+  a: Not at all. The front desk is open 24 hours. If you're arriving after 10pm, let us know and we'll leave a plate of something in your room.
+- id: late-checkout
+  topic: Arrival & departure
+  order: 3
+  q: Can we check out late?
+  a: When we can, yes — guests who book direct get a late check-out until 1pm whenever the room isn't needed. Ask at the front desk the evening before.
+- id: room-choice
+  topic: Rooms
+  order: 1
+  q: Can we request a particular room?
+  a: Please do. Add a note when you book or email us, and we'll do our best. Requests for a specific room number can't be guaranteed, but we rarely have to disappoint anyone.
+- id: kids
+  topic: Rooms
+  order: 2
+  q: Do you welcome children?
+  a: Yes. The Terrace Studios, Keeper's Suite and Cliff House Suite have sofa beds for children, and we can add a cot to any room at no charge. The seawater pool is adults-only after 8pm.
+- id: aircon
+  topic: Rooms
+  order: 3
+  q: Do the rooms have air conditioning?
+  a: The coast rarely gets hot, so the rooms have ceiling fans and windows that open to the sea breeze. The Garden Access Rooms and suites also have heating for winter nights.
+- id: cancellation
+  topic: Booking & cancellation
+  order: 1
+  q: What is your cancellation policy?
+  a: Flexible rates can be cancelled free of charge up to 7 days before arrival; after that the first night is charged. Non-refundable rates (including Book Early) are paid in full when you book.
+- id: deposit
+  topic: Booking & cancellation
+  order: 2
+  q: Do you take a deposit?
+  a: For flexible rates we take the first night when you book, refunded in full if you cancel in time. The balance is paid when you check out.
+- id: best-rate
+  topic: Booking & cancellation
+  order: 3
+  q: Is it cheaper to book directly?
+  a: Booking on our own website or by phone always gets you our best available rate, plus breakfast, a welcome drink and a late check-out when we can manage it.
+- id: dogs
+  topic: Pets
+  order: 1
+  q: Can we bring our dog?
+  a: Yes — well-behaved dogs are welcome in the Terrace Studios and Garden Access Rooms for $35 per stay. We provide a bed, bowls and towels, and there's an outdoor shower for sandy paws.
+- id: dogs-dining
+  topic: Pets
+  order: 2
+  q: Can dogs come into the restaurant?
+  a: Dogs are welcome on the terrace and in the Gull Bar, but not inside the Lamp Room dining room. Assistance dogs are welcome everywhere.
+- id: accessible-rooms
+  topic: Accessibility
+  order: 1
+  q: Do you have accessible rooms?
+  a: Two Garden Access Rooms are step-free from the car park, with roll-in showers, grab rails and wide doorways. Each room page lists its measurements, and our accessibility statement covers the rest of the hotel.
+- id: accessible-public
+  topic: Accessibility
+  order: 2
+  q: Are the restaurant and pool accessible?
+  a: The reception, Lamp Room, Gull Bar and terrace are all step-free. The pool has a hoist, and the beach steps are steep, so please ask us about getting down to the cove.
+- id: breakfast
+  topic: Dining
+  order: 1
+  q: Is breakfast included?
+  a: Breakfast on the terrace is included in all rates booked directly with us. It's served from 7:30 to 10:30am, and we're happy to bring it to your room or balcony.
+- id: dietary
+  topic: Dining
+  order: 2
+  q: Can you cater for allergies and dietary needs?
+  a: Yes. Tell us when you book and the kitchen will plan around you — vegetarian, vegan, gluten-free and most allergies are no trouble.
+- id: parking
+  topic: Getting here
+  order: 1
+  q: Is there parking?
+  a: Free parking for every room, including four EV charging points and an accessible bay by reception.
+- id: without-car
+  topic: Getting here
+  order: 2
+  q: Can we get to you without a car?
+  a: Yes — the coast bus stops at the end of our lane, and we can collect you from the train or the regional airport. See the Getting here page for times.

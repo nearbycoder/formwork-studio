@@ -1,0 +1,64 @@
+---
+/**
+ * Opening hours set like a seaside timetable: meal, days, times — with
+ * dotted leaders between them.
+ */
+import { formatDays, formatTime } from '../lib/format';
+
+interface Props {
+  hours: { label: string; days: string[]; opens: string; closes: string }[];
+  class?: string;
+}
+const { hours, class: className } = Astro.props;
+---
+
+<dl class:list={['hours', className]}>
+  {
+    hours.map((h) => (
+      <div class="row">
+        <dt>
+          {h.label} <span class="days">{formatDays(h.days)}</span>
+        </dt>
+        <dd class="tabular">
+          <time datetime={h.opens}>{formatTime(h.opens)}</time>–<time datetime={h.closes}>{formatTime(h.closes)}</time>
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .hours {
+    display: grid;
+    gap: 0.55rem;
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .row::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 2px dotted var(--color-rule-soft);
+  }
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
+  .days {
+    color: var(--color-accent-ink);
+  }
+  dd {
+    order: 2;
+    white-space: nowrap;
+  }
+</style>

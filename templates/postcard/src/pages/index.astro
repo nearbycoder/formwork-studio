@@ -1,0 +1,308 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroPoster from '../components/HeroPoster.astro';
+import RoomCard from '../components/RoomCard.astro';
+import ExperienceTag from '../components/ExperienceTag.astro';
+import PostcardReview from '../components/PostcardReview.astro';
+import OfferCard from '../components/OfferCard.astro';
+import JournalCard from '../components/JournalCard.astro';
+import HoursBoard from '../components/HoursBoard.astro';
+import Visual from '../components/Visual.astro';
+import Stamp from '../components/Stamp.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatTime } from '../lib/format';
+import { hotelSchema } from '../lib/schema';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.order - b.data.order);
+const featuredRooms = rooms.filter((r) => r.data.featured).slice(0, 3);
+const experiences = (await getCollection('experiences')).filter((e) => e.data.kind === 'experience').sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const reviews = await getCollection('reviews');
+const now = new Date();
+const offers = (await getCollection('offers', ({ data }) => !data.validTo || data.validTo >= now)).filter((o) => o.data.featured).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const restaurant = (await getCollection('dining')).sort((a, b) => a.data.order - b.data.order)[0];
+
+const jsonLd = hotelSchema(absoluteUrl('/', Astro.site), absoluteUrl('/og/index.png', Astro.site));
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <HeroPoster lede="Twenty rooms on the cliffs above the cove — sea views, a seawater pool and suppers on the terrace." />
+
+  <section class="section container letter" aria-labelledby="letter-title">
+    <div class="letter-copy">
+      <h2 id="letter-title" class="script letter-greeting">Dear traveller,</h2>
+      <p class="letter-lede">
+        {site.name} began life in {site.founded} as a motor court for the new coast road — twelve rooms, a pool and a neon sign. We restored it room by
+        room and kept everything worth keeping: the arches, the tiles, the view.
+      </p>
+      <p>
+        Today there are {site.hotel.numberOfRooms} rooms and suites, most of them facing west across the bay to Lantern Point light. Breakfast is on the
+        terrace, the pool is filled from the sea, and the cove is a two-minute walk down the cliff steps.
+      </p>
+      <p class="signature"><span class="script">Inés Ortega</span> <span class="meta">Owner, since 2019</span></p>
+      <a class="link-arrow" href={url('/about/')}>Our story <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="stamps" aria-label="The hotel at a glance">
+      <li><Stamp value={String(site.hotel.numberOfRooms)} label="Rooms & suites" tone="sun" tilt={-4} /></li>
+      <li><Stamp value="2 min" label="To the cove" tone="teal" tilt={3} /></li>
+      <li><Stamp value={formatTime(site.hotel.checkIn)} label="Check-in" tone="coral" tilt={2} /></li>
+      <li><Stamp value="Dogs" label="Welcome" tone="paper" tilt={-3} /></li>
+    </ul>
+  </section>
+
+  <section class="section sunken rooms-band wave-top wave-bottom" aria-labelledby="rooms-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="rooms-title">Rooms <em>&amp; suites</em></h2>
+        <p>Eight kinds of room, from snug courtyard rooms to a two-bedroom suite on the edge of the cliff. All with linen sheets, good coffee and the sound of the sea.</p>
+      </div>
+      <ul class="card-grid three-up">
+        {
+          featuredRooms.map((room) => (
+            <li>
+              <RoomCard room={room} />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="more"><a class="button" href={url('/rooms/')}>See all rooms &amp; suites <Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="days-title">
+    <div class="section-head">
+      <h2 id="days-title">Days <em>here</em></h2>
+      <p>Sail the bay at sunset, look for octopus in the tide pools, swim under the stars. We'll pack the picnic.</p>
+    </div>
+    <ul class="tag-grid">
+      {
+        experiences.map((exp, i) => (
+          <li>
+            <ExperienceTag experience={exp} index={i} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="more"><a class="link-arrow" href={url('/experiences/')}>All experiences &amp; packages <span aria-hidden="true">→</span></a></p>
+  </section>
+
+  {
+    restaurant && (
+      <section class="dining-band" aria-labelledby="dining-title">
+        <div class="container dining-grid">
+          <div class="dining-art">
+            <Visual item={restaurant.data.image} seed="home" decorative sizes="(max-width: 56rem) 92vw, 640px" />
+          </div>
+          <div class="dining-copy">
+            <p class="kicker dining-kicker">Eat &amp; drink</p>
+            <h2 id="dining-title">{restaurant.data.name}</h2>
+            <p class="dining-summary">{restaurant.data.summary}</p>
+            <HoursBoard hours={restaurant.data.hours} class="dining-hours" />
+            <div class="dining-actions">
+              <a class="button button-band" href={url('/dining/')}>
+                See the sample menu <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="reviews-title">
+    <div class="section-head">
+      <h2 id="reviews-title">Postcards <em>from our guests</em></h2>
+      <p>Some of the notes guests have left us this year.</p>
+    </div>
+    <ul class="review-grid">
+      {
+        reviews.map((review, i) => (
+          <li>
+            <PostcardReview review={review} index={i} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    offers.length > 0 && (
+      <section class="section container" aria-labelledby="offers-title">
+        <div class="section-head">
+          <h2 id="offers-title">
+            Offers <em>&amp; seasonal rates</em>
+          </h2>
+          <a class="link-arrow" href={url('/offers/')}>
+            All offers <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="offer-grid">
+          {offers.map((offer) => (
+            <li>
+              <OfferCard offer={offer} compact />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="journal-title">
+    <div class="section-head">
+      <h2 id="journal-title">The local <em>guide</em></h2>
+      <a class="link-arrow" href={url('/journal/')}>Read the guide <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="journal-grid three-up">
+      {
+        posts.map((post) => (
+          <li>
+            <JournalCard post={post} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand title="Wish you <em>were here?</em>" />
+</BaseLayout>
+
+<style>
+  .letter {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-top: calc(var(--space-2xl) + var(--space-2xl));
+  }
+  .letter-copy {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 38rem;
+  }
+  .letter-greeting {
+    font-size: var(--step-4);
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1;
+    color: var(--color-accent-ink);
+  }
+  .letter-lede {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .signature {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.8rem;
+  }
+  .signature .script {
+    font-size: var(--step-2);
+  }
+  .stamps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 11rem));
+    justify-content: center;
+    gap: var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+  .stamps li:nth-child(even) {
+    margin-top: var(--space-l);
+  }
+  .stamps :global(.stamp) {
+    height: 100%;
+  }
+  .rooms-band {
+    --wave: 16px;
+    margin-block: var(--space-l);
+  }
+  .card-grid {
+    padding-top: var(--space-s);
+  }
+  .more {
+    margin-top: var(--space-xl);
+    text-align: center;
+  }
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  .dining-band {
+    background: var(--color-band);
+    color: var(--color-on-band);
+    padding-block: var(--space-2xl);
+    margin-block: var(--space-l);
+  }
+  .dining-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .dining-art {
+    padding: 0.7rem;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    transform: rotate(-1.5deg);
+    box-shadow: 12px 14px 0 rgb(0 0 0 / 0.25);
+  }
+  .dining-art :global(.art),
+  .dining-art :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .dining-copy {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .dining-kicker {
+    color: var(--color-on-band-accent);
+  }
+  .dining-copy h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-poster);
+  }
+  .dining-summary {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--color-on-band-soft);
+  }
+  .dining-copy :global(.dining-hours) {
+    --color-rule-soft: color-mix(in srgb, var(--color-on-band) 35%, transparent);
+    --color-accent-ink: var(--color-on-band-accent);
+    margin-block: var(--space-2xs);
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    list-style: none;
+    padding: var(--space-xs) 0 0;
+  }
+  .offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  @media (max-width: 56rem) {
+    .letter,
+    .dining-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .letter {
+      gap: var(--space-xl);
+    }
+  }
+</style>

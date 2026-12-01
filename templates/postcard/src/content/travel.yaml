@@ -1,0 +1,40 @@
+# Directions on the Getting here page. Modes: car · train · air · ferry · bike · bus
+- id: car
+  mode: car
+  title: By car
+  time: About 3 hours from San Francisco
+  summary: Take Highway 101 north, then the coast road (Highway 1) from Point Alder. The last forty minutes are slow, winding and spectacular.
+  steps:
+    - Leave Highway 1 at the Lantern Cove sign and drive through the village.
+    - Turn left at the harbor onto Lantern Point Road.
+    - The hotel is at the end of the road — free parking and EV charging on arrival.
+  note: Arrive in daylight if you can; the coast road is unlit and fog is common after dark.
+  order: 1
+- id: train
+  mode: train
+  title: By train & coast bus
+  time: About 4½ hours from San Francisco
+  summary: Take the train to Redwood Junction, then the Coast Line bus, which stops at the end of our lane.
+  steps:
+    - Train to Redwood Junction (around 2½ hours).
+    - Coast Line bus 65 towards Port Alder, every two hours.
+    - Get off at Lantern Point Road — it's a five-minute walk, or we'll collect you.
+  order: 2
+- id: air
+  mode: air
+  title: By air
+  time: 50 minutes from Coastal Regional Airport
+  summary: Coastal Regional has daily flights from San Francisco, Los Angeles and Seattle. Car hire is at the terminal, or we can arrange a transfer.
+  steps:
+    - Hotel transfer from Coastal Regional, $120 each way for up to four people.
+    - Book at least 48 hours ahead.
+  order: 3
+- id: bike
+  mode: bike
+  title: By bike
+  time: On the Pacific Coast cycle route
+  summary: The coast route passes the end of our lane. Cyclists get a secure bike store, a workshop stand and a hearty breakfast.
+  steps:
+    - Lock-up bike store and tools by reception.
+    - Laundry for cycling kit on request.
+  order: 4

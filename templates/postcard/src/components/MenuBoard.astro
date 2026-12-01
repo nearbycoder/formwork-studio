@@ -1,0 +1,130 @@
+---
+/**
+ * A sample menu: sections of dishes with descriptions, dietary marks and
+ * prices on dotted leaders.
+ */
+import { menuPrice } from '../lib/format';
+
+interface Props {
+  menu: { title: string; note?: string; items: { name: string; description?: string; price?: number; diet: string[] }[] }[];
+  id: string;
+}
+const { menu, id } = Astro.props;
+const DIET: Record<string, string> = { v: 'Vegetarian', vg: 'Vegan', gf: 'Gluten-free', df: 'Dairy-free' };
+---
+
+<div class="menu">
+  {
+    menu.map((section, i) => (
+      <section class="menu-section" aria-labelledby={`${id}-s${i}`}>
+        <h3 id={`${id}-s${i}`} class="menu-heading">
+          {section.title}
+        </h3>
+        {section.note && <p class="menu-note">{section.note}</p>}
+        <ul class="dishes">
+          {section.items.map((item) => (
+            <li class="dish">
+              <p class="dish-line">
+                <span class="dish-name">{item.name}</span>
+                {item.diet.length > 0 && (
+                  <span class="diets">
+                    {item.diet.map((d) => (
+                      <abbr title={DIET[d]}>{d.toUpperCase()}</abbr>
+                    ))}
+                  </span>
+                )}
+                <span class="leader" aria-hidden="true" />
+                {item.price !== undefined && <span class="price tabular">{menuPrice(item.price)}</span>}
+              </p>
+              {item.description && <p class="dish-desc">{item.description}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="menu-key">
+    {Object.entries(DIET).map(([k, v]) => <span><abbr title={v}>{k.toUpperCase()}</abbr> {v}</span>)}
+  </p>
+</div>
+
+<style>
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-l) var(--space-xl);
+  }
+  .menu-heading {
+    font-size: var(--step-2);
+    padding-bottom: 0.4rem;
+    margin-bottom: var(--space-xs);
+    border-bottom: var(--border-thick) double var(--color-rule);
+  }
+  .menu-note {
+    margin: -0.3rem 0 var(--space-xs);
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-accent-ink);
+  }
+  .dishes {
+    display: grid;
+    gap: 0.8rem;
+    list-style: none;
+    padding: 0;
+  }
+  .dish-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+  .dish-name {
+    font-family: var(--font-ui);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .diets {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  abbr {
+    text-decoration: none;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--color-accent-ink);
+    cursor: help;
+  }
+  .leader {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 2px dotted var(--color-rule-soft);
+  }
+  .price {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .dish-desc {
+    font-style: italic;
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--color-text-soft);
+  }
+  .menu-key {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .menu-key abbr {
+    margin-right: 0.2rem;
+  }
+</style>

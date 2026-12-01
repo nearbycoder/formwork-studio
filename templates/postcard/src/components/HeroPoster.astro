@@ -1,0 +1,209 @@
+---
+/**
+ * The home-page travel poster: the illustrated bay above a sea-coloured band
+ * with "Greetings from <place>" in tall capitals, and the availability ticket
+ * overlapping the bottom edge.
+ *
+ * Parallax: as the page scrolls, the sun sinks into the sea and the layers of
+ * the scene drift at different speeds (CSS scroll-driven animations — no
+ * JavaScript). Visitors who prefer reduced motion see a still poster.
+ */
+import { site } from '../site.config';
+import { panorama } from '../lib/art/panorama';
+import BookingForm from './BookingForm.astro';
+
+interface Props {
+  lede: string;
+}
+const { lede } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-art">
+    <svg class="art hero-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" set:html={panorama()} />
+  </div>
+  <div class="hero-band">
+    <div class="container hero-copy">
+      <h1 id="hero-title" class="hero-title">
+        <span class="greet">Greetings from</span>
+        <span class="place">{site.place}</span>
+      </h1>
+      <div class="hero-side">
+        <p class="hero-kicker">{site.name} · Est. {site.founded}</p>
+        <p class="hero-lede">{lede}</p>
+      </div>
+    </div>
+    <div class="container hero-ticket">
+      <BookingForm id="hero-booking" title="Plan your stay" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+  .hero-art {
+    position: relative;
+    height: clamp(19rem, 47vh, 36rem);
+    overflow: hidden;
+    background: var(--art-sky3);
+    container-type: size;
+  }
+  /* Wide frames show a horizontal slice through the middle of the poster
+     (tower, sun and lighthouse); narrow frames show its full height, cropped
+     around the hotel and the lighthouse rather than the exact centre. */
+  .hero-svg {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: translateY(-50%);
+  }
+  @container (max-aspect-ratio: 16 / 9) {
+    .hero-svg {
+      top: 0;
+      left: 50%;
+      width: auto;
+      height: 100%;
+      max-width: none;
+      transform: translateX(-47%);
+    }
+  }
+  .hero-band {
+    position: relative;
+    background: var(--art-sea3);
+    color: var(--color-on-band);
+    padding-top: var(--space-m);
+  }
+  .hero-copy {
+    display: grid;
+    grid-template-columns: auto minmax(14rem, 22rem);
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-s) var(--space-xl);
+    padding-bottom: var(--space-xl);
+  }
+  .hero-title {
+    display: grid;
+    font-weight: 900;
+    line-height: var(--leading-poster);
+  }
+  .greet {
+    font-family: var(--font-text);
+    font-size: var(--step-3);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.1;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--color-on-band-soft);
+  }
+  .place {
+    font-size: clamp(4.5rem, 1.2rem + 9.6vw, 9.75rem);
+    letter-spacing: 0.005em;
+  }
+  .hero-side {
+    display: grid;
+    gap: var(--space-xs);
+    padding-bottom: 0.4rem;
+  }
+  .hero-kicker {
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: 800;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-on-band-accent);
+  }
+  .hero-lede {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--color-on-band);
+    max-width: 30ch;
+  }
+  .hero-ticket {
+    position: relative;
+    margin-bottom: calc(-1 * var(--space-2xl));
+  }
+  @media (max-width: 75rem) {
+    .hero-copy {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 30rem) {
+    .place {
+      font-size: 20.5vw;
+    }
+  }
+
+  /* Parallax — scroll-driven, transform-only, reduced-motion safe. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .hero :global(.pl-sky) {
+        animation: pl-sky linear both;
+      }
+      .hero :global(.pl-sun) {
+        animation: pl-sun linear both;
+      }
+      .hero :global(.pl-clouds) {
+        animation: pl-clouds linear both;
+      }
+      .hero :global(.pl-far) {
+        animation: pl-far linear both;
+      }
+      .hero :global(.pl-islet) {
+        animation: pl-islet linear both;
+      }
+      .hero :global(.pl-near) {
+        animation: pl-near linear both;
+      }
+      .hero :global(.pl-fore) {
+        animation: pl-fore linear both;
+      }
+      /* Separate, more specific rule: minifiers would otherwise fold the
+         timeline into the animation shorthand, which Chrome rejects. */
+      .hero.hero :global(g[class^='pl-']) {
+        animation-timeline: scroll(root);
+        animation-range: 0 85vh;
+      }
+    }
+  }
+  @keyframes pl-sky {
+    to {
+      transform: translateY(70px);
+    }
+  }
+  @keyframes pl-sun {
+    to {
+      transform: translateY(150px);
+    }
+  }
+  @keyframes pl-clouds {
+    to {
+      transform: translate(-60px, 60px);
+    }
+  }
+  @keyframes pl-far {
+    to {
+      transform: translateY(42px);
+    }
+  }
+  @keyframes pl-islet {
+    to {
+      transform: translateY(20px);
+    }
+  }
+  @keyframes pl-near {
+    to {
+      transform: translateY(-26px);
+    }
+  }
+  @keyframes pl-fore {
+    to {
+      transform: translateY(-60px);
+    }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+/**
+ * The illustrated area map with a numbered legend. The drawing lives in
+ * src/lib/art/map.ts; the legend labels are passed in from the page so you can
+ * edit them alongside the directions.
+ */
+import { areaMap, MAP } from '../lib/art/map';
+
+interface Props {
+  legend: { n: number; label: string; note?: string }[];
+  caption?: string;
+}
+const { legend, caption } = Astro.props;
+const description = `Illustrated map of the area. ${legend.map((l) => `${l.n}: ${l.label}`).join('; ')}.`;
+---
+
+<figure class="area-map">
+  <div class="map-frame">
+    <svg class="art map-art" viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="img" aria-label={description} focusable="false" set:html={areaMap()} />
+  </div>
+  <figcaption class="map-legend">
+    {caption && <p class="legend-caption">{caption}</p>}
+    <ol>
+      {
+        legend.map((l) => (
+          <li>
+            <span class="pin" aria-hidden="true">
+              {l.n}
+            </span>
+            <span>
+              <span class="legend-label">{l.label}</span>
+              {l.note && <span class="legend-note">{l.note}</span>}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .area-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr);
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .map-frame {
+    padding: 0.7rem;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      10px 12px 0 var(--color-shadow);
+  }
+  .map-art {
+    border-radius: 3px;
+  }
+  .map-art :global(.map-text) {
+    font-family: var(--font-ui);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: var(--art-ink);
+  }
+  .map-art :global(.map-num) {
+    font-size: 17px;
+    letter-spacing: 0;
+    fill: var(--art-stripe2);
+  }
+  .map-art :global(.map-sea) {
+    font-family: var(--font-text);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    fill: var(--art-foam);
+  }
+  .map-art :global(.map-n) {
+    font-size: 18px;
+    fill: var(--art-foam);
+  }
+  .map-art :global(.map-road),
+  .map-art :global(.map-scale) {
+    font-size: 15px;
+  }
+  .legend-caption {
+    margin-bottom: var(--space-s);
+    font-style: italic;
+    color: var(--color-text-soft);
+  }
+  ol {
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .pin {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 800;
+  }
+  .legend-label {
+    display: block;
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .legend-note {
+    display: block;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 56rem) {
+    .area-map {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

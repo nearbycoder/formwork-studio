@@ -5,21 +5,22 @@ niche: Boutique hotels & inns
 audience: Boutique hotels, inns, B&Bs and small resorts
 tagline: "Wish you were here."
 pitch: "A mid-century travel-poster template for boutique hotels — rooms with rates, an availability search that hands off to your booking engine, experiences, dining and a local guide."
-demoBusiness: A seaside boutique hotel
-room: { bg: '#f6ead6', ink: '#1f2b33', muted: '#58524a', accent: '#d2553a', accentText: '#a83c22' }
+demoBusiness: Hotel Marea — a 20-room clifftop hotel (Lantern Cove, CA)
+room: { bg: '#f5ebd8', ink: '#0f2f31', muted: '#4a5552', accent: '#e2614a', accentText: '#a83a25' }
 pages:
-  - Home with availability search
-  - Rooms & suites + room pages
-  - Experiences & offers
-  - Dining
-  - Local guide with RSS
-  - Gallery
-  - Getting here
-  - FAQ & policies, privacy, accessibility, 404
-collections: [Rooms, Experiences, Guide, Offers]
+  - Home with a poster hero and ticket-style availability search
+  - Rooms & suites + room pages with rate stamps
+  - Experiences & packages, offers on luggage labels
+  - Dining with menus and timetable hours
+  - Local guide journal with RSS, gallery
+  - Getting here with an illustrated tourist map
+  - FAQ & policies, groups & long stays enquiry, about
+  - Privacy, accessibility, and a "Return to sender" 404
+collections: [Rooms, Experiences, Offers, Dining, Guide, Gallery, FAQs, Policies, Reviews, Routes]
 features:
-  - Light and dark modes with three colour presets
-  - Original artwork generated in code — no stock licensing
+  - Riviera, alpine and desert presets; a "night swim" mode where the sun becomes the moon
+  - A layered poster hero and 22 scenes drawn in code, coloured from the theme
+  - Stamps, postmarks, luggage labels and a sun that sets as you scroll
   - Content in Markdown and MDX collections
   - Generated Open Graph image for every page
   - Structured data, sitemap and RSS

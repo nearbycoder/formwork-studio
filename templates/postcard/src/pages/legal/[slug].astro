@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Prose from '../../components/Prose.astro';
+import { formatDate, isoDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description}>
+  <PageHeader kicker="Policies" title={page.data.title} lede={page.data.description}>
+    <Breadcrumbs slot="crumbs" items={[{ label: page.data.title }]} />
+    {
+      page.data.updated && (
+        <p class="meta">
+          Last updated <time datetime={isoDate(page.data.updated)}>{formatDate(page.data.updated)}</time>
+        </p>
+      )
+    }
+  </PageHeader>
+  <div class="container-narrow">
+    <Prose class="legal">
+      <Content />
+    </Prose>
+  </div>
+</BaseLayout>
+
+<style>
+  .container-narrow :global(.legal) {
+    max-width: none;
+  }
+</style>

@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Postcard — illustration colours
+   --------------------------------------------------------------------------
+   The generated poster art (src/lib/art/) never hard-codes a colour. Each shape
+   carries a class — f-<token> for fills, s-<token> for strokes — mapped here to
+   the --art-* tokens in tokens.css, so the art follows the colour preset and
+   turns to moonlight in dark mode. Add a token there and a pair of rules here
+   if you extend the art.
+   ========================================================================== */
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Vignettes are SVG files drawn as backgrounds: a day and a night version. */
+.art-bg {
+  aspect-ratio: 3 / 2;
+  background: var(--art-day) center / cover no-repeat;
+}
+:root[data-theme='dark'] .art-bg {
+  background-image: var(--art-night);
+}
+.art-stamp {
+  aspect-ratio: 132 / 160;
+}
+.art [class^='s-'] {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.f-sky1 {
+  fill: var(--art-sky1);
+}
+.f-sky2 {
+  fill: var(--art-sky2);
+}
+.f-sky3 {
+  fill: var(--art-sky3);
+}
+.f-sky4 {
+  fill: var(--art-sky4);
+}
+.f-sky5 {
+  fill: var(--art-sky5);
+}
+.f-rays {
+  fill: var(--art-rays);
+}
+.f-sun {
+  fill: var(--art-sun);
+}
+.f-sun-core {
+  fill: var(--art-sun-core);
+}
+.f-crater {
+  fill: var(--art-crater);
+}
+.f-cloud {
+  fill: var(--art-cloud);
+}
+.f-stars {
+  fill: var(--art-stars);
+}
+.f-far1 {
+  fill: var(--art-far1);
+}
+.f-far2 {
+  fill: var(--art-far2);
+}
+.f-snow {
+  fill: var(--art-snow);
+}
+.f-sea1 {
+  fill: var(--art-sea1);
+}
+.f-sea2 {
+  fill: var(--art-sea2);
+}
+.f-sea3 {
+  fill: var(--art-sea3);
+}
+.f-wave {
+  fill: var(--art-wave);
+}
+.f-glint {
+  fill: var(--art-glint);
+}
+.f-foam {
+  fill: var(--art-foam);
+}
+.f-cliff1 {
+  fill: var(--art-cliff1);
+}
+.f-cliff2 {
+  fill: var(--art-cliff2);
+}
+.f-cliff3 {
+  fill: var(--art-cliff3);
+}
+.f-sand {
+  fill: var(--art-sand);
+}
+.f-leaf1 {
+  fill: var(--art-leaf1);
+}
+.f-leaf2 {
+  fill: var(--art-leaf2);
+}
+.f-trunk {
+  fill: var(--art-trunk);
+}
+.f-wall {
+  fill: var(--art-wall);
+}
+.f-wall-shade {
+  fill: var(--art-wall-shade);
+}
+.f-roof {
+  fill: var(--art-roof);
+}
+.f-roof-shade {
+  fill: var(--art-roof-shade);
+}
+.f-win {
+  fill: var(--art-win);
+}
+.f-lamp {
+  fill: var(--art-lamp);
+}
+.f-beam {
+  fill: var(--art-beam);
+}
+.f-stripe {
+  fill: var(--art-stripe);
+}
+.f-stripe2 {
+  fill: var(--art-stripe2);
+}
+.f-pool {
+  fill: var(--art-pool);
+}
+.f-pool-deep {
+  fill: var(--art-pool-deep);
+}
+.f-ink {
+  fill: var(--art-ink);
+}
+.f-room {
+  fill: var(--art-room);
+}
+.f-room-shade {
+  fill: var(--art-room-shade);
+}
+.f-floor {
+  fill: var(--art-floor);
+}
+.f-floor2 {
+  fill: var(--art-floor2);
+}
+.f-tile1 {
+  fill: var(--art-tile1);
+}
+.f-tile2 {
+  fill: var(--art-tile2);
+}
+.f-wood {
+  fill: var(--art-wood);
+}
+.f-fabric1 {
+  fill: var(--art-fabric1);
+}
+.f-fabric2 {
+  fill: var(--art-fabric2);
+}
+.f-fabric3 {
+  fill: var(--art-fabric3);
+}
+.f-linen {
+  fill: var(--art-linen);
+}
+.f-glass {
+  fill: var(--art-glass);
+}
+.f-shadow {
+  fill: var(--art-shadow);
+}
+.f-glow {
+  fill: var(--art-glow);
+}
+.s-ink {
+  stroke: var(--art-ink);
+}
+.s-wave {
+  stroke: var(--art-wave);
+}
+.s-foam {
+  stroke: var(--art-foam);
+}
+.s-trunk {
+  stroke: var(--art-trunk);
+}
+.s-glint {
+  stroke: var(--art-glint);
+}
+.s-stripe {
+  stroke: var(--art-stripe);
+}
+.s-stripe2 {
+  stroke: var(--art-stripe2);
+}
+.s-wall {
+  stroke: var(--art-wall);
+}
+.s-wall-shade {
+  stroke: var(--art-wall-shade);
+}
+.s-lamp {
+  stroke: var(--art-lamp);
+}
+.s-leaf1 {
+  stroke: var(--art-leaf1);
+}
+.s-leaf2 {
+  stroke: var(--art-leaf2);
+}
+.s-sea3 {
+  stroke: var(--art-sea3);
+}
+.s-sand {
+  stroke: var(--art-sand);
+}
+.s-wood {
+  stroke: var(--art-wood);
+}
+.s-linen {
+  stroke: var(--art-linen);
+}
+.s-fabric1 {
+  stroke: var(--art-fabric1);
+}
+.s-fabric2 {
+  stroke: var(--art-fabric2);
+}
+.s-fabric3 {
+  stroke: var(--art-fabric3);
+}
+.s-floor2 {
+  stroke: var(--art-floor2);
+}
+.s-room-shade {
+  stroke: var(--art-room-shade);
+}
+.s-roof {
+  stroke: var(--art-roof);
+}
+.s-cloud {
+  stroke: var(--art-cloud);
+}
+.s-cliff2 {
+  stroke: var(--art-cliff2);
+}
+.s-sky5 {
+  stroke: var(--art-sky5);
+}
+.s-glass {
+  stroke: var(--art-glass);
+}
+.s-tile2 {
+  stroke: var(--art-tile2);
+}
+.s-stars {
+  stroke: var(--art-stars);
+}

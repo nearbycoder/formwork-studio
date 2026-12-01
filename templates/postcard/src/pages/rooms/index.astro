@@ -1,0 +1,179 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import RoomCard from '../../components/RoomCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { absoluteUrl } from '../../lib/url';
+import { formatTime } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const rooms = (await getCollection('rooms')).sort((a, b) => a.data.order - b.data.order);
+const filters = [
+  { id: 'all', label: 'All rooms' },
+  { id: 'rooms', label: 'Rooms' },
+  { id: 'suites', label: 'Suites & studios' },
+  { id: 'access', label: 'Step-free' },
+  { id: 'dogs', label: 'Dogs welcome' },
+];
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Rooms & Suites', url: absoluteUrl('/rooms/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Rooms & suites" description={`${site.hotel.numberOfRooms} rooms and suites at ${site.name}, ${site.place} — sea views, balconies, a step-free garden room and a two-bedroom suite on the cliff.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Stay"
+    title="Rooms <em>&amp; suites</em>"
+    lede={`${site.hotel.numberOfRooms} rooms in eight shapes and sizes, most of them facing west across the bay. Every one has linen sheets, good coffee and a window that opens to the sea air.`}
+    art="bed"
+    seed="rooms-index"
+    stamp={`${site.hotel.numberOfRooms} rooms`}
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Rooms & Suites' }]} />
+    <ul class="quick-facts">
+      <li><Icon name="key" /> Check-in from {formatTime(site.hotel.checkIn)}</li>
+      <li><Icon name="door" /> Check-out by {formatTime(site.hotel.checkOut)}</li>
+      <li><Icon name="coffee" /> Breakfast included when you book direct</li>
+    </ul>
+  </PageHeader>
+
+  <section class="container rooms" aria-labelledby="rooms-list-title">
+    <h2 id="rooms-list-title" class="visually-hidden">All rooms and suites</h2>
+    <fieldset class="filter">
+      <legend>Show</legend>
+      <div class="filter-options">
+        {
+          filters.map((f, i) => (
+            <label class="chip">
+              <input type="radio" name="room-filter" value={f.id} id={`filter-${f.id}`} checked={i === 0} />
+              <span>{f.label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <ul class="room-grid">
+      {
+        rooms.map((room) => (
+          <li
+            data-kind={room.data.category === 'Room' ? 'rooms' : 'suites'}
+            data-access={room.data.accessible ? 'yes' : 'no'}
+            data-dogs={room.data.petFriendly ? 'yes' : 'no'}
+          >
+            <RoomCard room={room} headingLevel={3} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="fineprint rates-note">{site.notices.rates}</p>
+  </section>
+
+  <CtaBand title="Found <em>your room?</em>" />
+</BaseLayout>
+
+<style>
+  .quick-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .quick-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .quick-facts :global(svg) {
+    color: var(--color-accent-ink);
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    margin: 0 0 var(--space-xl);
+    padding: 0;
+    border: 0;
+  }
+  .filter legend {
+    float: left;
+    margin-right: var(--space-xs);
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: 800;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    position: relative;
+    display: inline-flex;
+  }
+  .chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 1.1rem;
+    border: var(--border) solid var(--color-text);
+    border-radius: 999px;
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color var(--duration-fast);
+  }
+  .chip:hover span {
+    background: var(--color-bg-sunken);
+  }
+  .chip input:checked + span {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .chip input:focus-visible + span {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    list-style: none;
+    padding: var(--space-s) 0 0;
+  }
+  /* CSS-only filtering (no JavaScript); every room shows where :has() isn't supported. */
+  .rooms:has(#filter-rooms:checked) li[data-kind='suites'],
+  .rooms:has(#filter-suites:checked) li[data-kind='rooms'],
+  .rooms:has(#filter-access:checked) li[data-access='no'],
+  .rooms:has(#filter-dogs:checked) li[data-dogs='no'] {
+    display: none;
+  }
+  .rates-note {
+    margin-top: var(--space-xl);
+    max-width: 70ch;
+  }
+</style>

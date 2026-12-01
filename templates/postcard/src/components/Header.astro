@@ -1,0 +1,350 @@
+---
+/**
+ * Site header: a slim "luggage strip" with the address, phone and night-swim
+ * toggle, then the logo, navigation and the Check availability ticket.
+ * On small screens the navigation moves into a full-screen menu built on the
+ * Popover API — it opens and closes without any JavaScript.
+ */
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import { num } from '../lib/format';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="strip">
+    <div class="container strip-inner">
+      <p class="strip-place">
+        <Icon name="pin" size="15" />
+        <span>{site.address.street}, {site.address.locality}, {site.address.region}</span>
+      </p>
+      <div class="strip-actions">
+        <a class="strip-phone" href={`tel:${site.contact.phoneHref}`}>
+          <Icon name="phone" size="15" />
+          <span class="visually-hidden">Call us on</span>
+          <span>{site.contact.phone}</span>
+        </a>
+        <ThemeToggle />
+      </div>
+    </div>
+  </div>
+
+  <div class="container bar">
+    <Logo id="logo-header" />
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="button button-primary header-cta" href={url(site.cta.href)}>
+      <Icon name="ticket" />
+      {site.cta.label}
+    </a>
+
+    <div class="mobile-actions">
+      <a class="button button-primary button-small" href={url(site.cta.href)}>Book</a>
+      <button class="menu-button" type="button" popovertarget="mobile-menu">
+        <Icon name="menu" size="20" />
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" popover>
+    <div class="menu-head">
+      <span class="kicker">Where to?</span>
+      <button class="menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+        <Icon name="close" size="22" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile">
+      <ol class="menu-primary">
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                <span class="num" aria-hidden="true">
+                  {num(i + 1)}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <ul class="menu-secondary">
+        {
+          site.secondaryNav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="menu-foot">
+      <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label}</a>
+      <a class="menu-phone" href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .strip {
+    background: var(--color-band-deep);
+    color: var(--color-on-band);
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .strip-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 3.1rem;
+  }
+  .strip-place,
+  .strip-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .strip-place {
+    color: var(--color-on-band-soft);
+  }
+  .strip-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .strip-phone {
+    text-decoration: none;
+    color: var(--color-on-band);
+  }
+  .strip-phone:hover {
+    color: var(--color-on-band);
+    text-decoration: underline;
+  }
+  .strip :global(.theme-toggle) {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+  }
+  .primary-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.6rem;
+    list-style: none;
+    padding: 0;
+  }
+  .primary-nav a {
+    display: block;
+    padding-block: 0.5rem;
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .primary-nav a:hover,
+  .primary-nav a[aria-current='page'] {
+    color: var(--color-accent-ink);
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.45em;
+  }
+  .header-cta {
+    flex: none;
+  }
+
+  .mobile-actions {
+    display: none;
+  }
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 77rem) {
+    .primary-nav ul {
+      gap: 0.25rem 1.1rem;
+    }
+    .primary-nav a {
+      font-size: 1.0625rem;
+    }
+  }
+  @media (max-width: 71rem) {
+    .primary-nav,
+    .header-cta {
+      display: none;
+    }
+    .mobile-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
+    }
+    .menu-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 2.75rem;
+      padding: 0.4rem 0.8rem;
+      border: var(--border) solid var(--color-text);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--color-text);
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .menu-button:hover {
+      background: var(--color-text);
+      color: var(--color-bg);
+    }
+    .mobile-menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-m);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: var(--space-s) var(--gutter) var(--space-l);
+      border: 0;
+      background:
+        repeating-conic-gradient(from -90deg at 50% 112%, transparent 0 6deg, color-mix(in srgb, var(--color-sun) 22%, transparent) 6deg 12deg) bottom / 100% 34% no-repeat,
+        var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+    }
+    .menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-2xs);
+      border-bottom: var(--border) solid var(--color-rule);
+    }
+    .menu-close {
+      display: inline-grid;
+      place-items: center;
+      width: 2.9rem;
+      height: 2.9rem;
+      border: var(--border) solid var(--color-text);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--color-text);
+      cursor: pointer;
+    }
+    .menu-primary,
+    .menu-secondary {
+      list-style: none;
+      padding: 0;
+    }
+    .menu-primary li {
+      border-bottom: 1px dashed var(--color-rule-soft);
+    }
+    .menu-primary a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-s);
+      padding-block: 0.55rem;
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      font-weight: 800;
+      line-height: 1;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .menu-primary a[aria-current='page'] {
+      color: var(--color-accent-ink);
+    }
+    .menu-primary .num {
+      font-family: var(--font-text);
+      font-size: var(--step-0);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--color-accent-ink);
+    }
+    .menu-secondary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.4rem;
+      margin-top: var(--space-s);
+    }
+    .menu-secondary a {
+      font-family: var(--font-ui);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .menu-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      margin-top: auto;
+    }
+    .menu-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      font-family: var(--font-ui);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .strip-place {
+      display: none;
+    }
+    .strip-inner {
+      justify-content: flex-end;
+    }
+    .bar :global(.logo-place) {
+      display: none;
+    }
+  }
+  @media (max-width: 22rem) {
+    .mobile-actions .button {
+      display: none;
+    }
+  }
+</style>

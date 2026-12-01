@@ -1,0 +1,548 @@
+/* ==========================================================================
+   Postcard — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --art-*,
+   --font-*, --step-*, --space-*), so re-theming the site is a matter of
+   editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode (default "riviera" preset)
+   3. Art tokens        colours for the generated poster illustrations
+   4. Dark mode         [data-theme="dark"] — "night swim"
+   5. Colour presets    [data-preset="alpine" | "desert"] (light + dark)
+   6. Type, space, layout, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --cream-50: #fbf6ec;
+  --cream-100: #f5ebd8;
+  --cream-200: #eedfc3;
+  --cream-300: #e2cba4;
+  --cream-400: #d4b486;
+
+  --teal-950: #0f2f31;
+  --teal-900: #143d3f;
+  --teal-850: #17504f;
+  --teal-700: #1e6b6a;
+  --teal-600: #2a807c;
+  --teal-300: #7fc1b6;
+  --teal-200: #a9d6cc;
+  --teal-muted: #4a5a55;
+
+  --coral-700: #a83a25;
+  --coral-600: #c4442d;
+  --coral-500: #e2614a;
+  --coral-400: #ec8466;
+  --coral-300: #f4a98c;
+
+  --mustard-600: #c98a1c;
+  --mustard-500: #e9a93a;
+  --mustard-400: #f2c35f;
+  --mustard-200: #f8dfa0;
+
+  --night-950: #081524;
+  --night-900: #0b1d30;
+  --night-850: #10263d;
+  --night-800: #132b45;
+  --night-700: #1b3856;
+  --night-600: #27486a;
+  --moon-100: #efe6d4;
+  --moon-200: #d6d3c9;
+  --moon-300: #a9b8c4;
+  --moon-coral: #ff9a80;
+  --moon-coral-hover: #ffb49f;
+  --moon-gold: #f2c86b;
+  --moon-aqua: #7fd6cb;
+
+  /* 2. Semantic tokens (light) --------------------------------------------- */
+  --color-bg: var(--cream-100);
+  --color-bg-sunken: var(--cream-200);
+  --color-bg-raised: var(--cream-50);
+  --color-text: var(--teal-950);
+  --color-text-soft: #2b4645;
+  --color-text-muted: var(--teal-muted);
+  --color-rule: var(--teal-950);
+  --color-rule-soft: var(--cream-300);
+
+  /* Coral: buttons and graphic accents. --color-accent-ink is the text-safe shade. */
+  --color-accent: var(--coral-600);
+  --color-accent-hover: var(--coral-700);
+  --color-accent-ink: var(--coral-700);
+  --color-on-accent: var(--cream-50);
+  /* Teal: secondary surfaces (bands, tags). */
+  --color-accent-2: var(--teal-700);
+  --color-on-accent-2: var(--cream-50);
+  /* Mustard: sun, highlights, stamps. */
+  --color-sun: var(--mustard-500);
+  --color-sun-soft: var(--mustard-200);
+  --color-on-sun: var(--teal-950);
+  /* The deep "sea" band behind poster headlines and the footer. */
+  --color-band: var(--teal-850);
+  --color-band-deep: var(--teal-950);
+  --color-on-band: var(--cream-50);
+  --color-on-band-soft: #cfe1da;
+  /* Mustard that stays AA-legible on the band (labels, kickers). */
+  --color-on-band-accent: var(--mustard-400);
+
+  --color-focus: var(--coral-600);
+  --color-selection: var(--mustard-200);
+  --color-ok: #1f6b45;
+  --color-error: var(--coral-700);
+  --color-shadow: rgb(15 47 49 / 0.18);
+
+  color-scheme: light;
+
+  /* 3. Art tokens — riviera at golden hour --------------------------------- */
+  --art-sky1: #f8e7cb;
+  --art-sky2: #f6d3a6;
+  --art-sky3: #f2b98a;
+  --art-sky4: #ec9a72;
+  --art-sky5: #e57b5f;
+  --art-rays: rgb(255 246 226 / 0.34);
+  --art-sun: #f2b63f;
+  --art-sun-core: #f7cf6e;
+  --art-crater: transparent;
+  --art-cloud: #fbf1dd;
+  --art-stars: transparent;
+  --art-far1: #d98e6f;
+  --art-far2: #c47458;
+  --art-snow: transparent;
+  --art-sea1: #2f7f7b;
+  --art-sea2: #23696a;
+  --art-sea3: #17504f;
+  --art-wave: #6fb3a6;
+  --art-glint: #f7cf6e;
+  --art-foam: #f8ecd6;
+  --art-cliff1: #d0603f;
+  --art-cliff2: #a9472f;
+  --art-cliff3: #7e3526;
+  --art-sand: #efd2a4;
+  --art-leaf1: #24584f;
+  --art-leaf2: #3c7a64;
+  --art-trunk: #6b3b2a;
+  --art-wall: #fbf3e4;
+  --art-wall-shade: #ead9bc;
+  --art-roof: #c4442d;
+  --art-roof-shade: #9d3424;
+  --art-win: #1e4f57;
+  --art-lamp: #f7cf6e;
+  --art-beam: transparent;
+  --art-stripe: #e2614a;
+  --art-stripe2: #fbf3e4;
+  --art-pool: #5fb8b0;
+  --art-pool-deep: #3d9b94;
+  --art-ink: #10302f;
+  --art-room: #f3e2c4;
+  --art-room-shade: #e8cfa6;
+  --art-floor: #c98a5b;
+  --art-floor2: #b5764a;
+  --art-tile1: #fbf3e4;
+  --art-tile2: #2a807c;
+  --art-wood: #b87a4b;
+  --art-fabric1: #e2614a;
+  --art-fabric2: #e9a93a;
+  --art-fabric3: #2a807c;
+  --art-linen: #fdf8ee;
+  --art-glass: #a9d6cc;
+  --art-shadow: rgb(16 48 47 / 0.16);
+  --art-glow: transparent;
+
+  /* 6. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-big-shoulders), 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: var(--font-dm-serif), Georgia, 'Times New Roman', serif;
+  --font-ui: var(--font-big-shoulders), 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+
+  --step--2: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+  --step--1: clamp(0.9375rem, 0.9167rem + 0.0926vw, 1rem);
+  --step-0: clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.35rem + 0.6667vw, 1.95rem);
+  --step-3: clamp(1.85rem, 1.55rem + 1.3333vw, 2.75rem);
+  --step-4: clamp(2.3rem, 1.7667rem + 2.3704vw, 3.9rem);
+  --step-5: clamp(2.9rem, 1.9667rem + 4.1481vw, 5.7rem);
+  --step-6: clamp(3.5rem, 1.9rem + 7.1111vw, 8.3rem);
+  --step-7: clamp(4.2rem, 1.6rem + 11.5556vw, 12rem);
+
+  /* UI labels are set in the condensed display face, so they run a little larger. */
+  --label-size: clamp(0.9375rem, 0.9167rem + 0.0926vw, 1rem);
+  --label-weight: 700;
+  --label-tracking: 0.12em;
+
+  --leading-poster: 0.86;
+  --leading-tight: 0.95;
+  --leading-snug: 1.2;
+  --leading-normal: 1.6;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.2333rem + 0.0741vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.4667rem + 0.1481vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.2222vw, 0.9rem);
+  --space-s: clamp(1rem, 0.9333rem + 0.2963vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.4444vw, 1.8rem);
+  --space-l: clamp(2rem, 1.8667rem + 0.5926vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.8889vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.2222vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.8333rem + 5.1852vw, 8.5rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 86rem;
+  --container-narrow: 44rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6667vw, 2.75rem);
+  --measure: 62ch;
+  --radius: 4px;
+  --radius-card: 6px;
+  --border: 1.5px;
+  --border-thick: 3px;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-fast: 160ms;
+  --duration: 320ms;
+}
+
+/* 4. Dark mode — "night swim" --------------------------------------------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-900);
+  --color-bg-sunken: var(--night-950);
+  --color-bg-raised: var(--night-850);
+  --color-text: var(--moon-100);
+  --color-text-soft: var(--moon-200);
+  --color-text-muted: var(--moon-300);
+  --color-rule: var(--moon-200);
+  --color-rule-soft: var(--night-600);
+  --color-accent: var(--moon-coral);
+  --color-accent-hover: var(--moon-coral-hover);
+  --color-accent-ink: var(--moon-coral);
+  --color-on-accent: var(--night-900);
+  --color-accent-2: var(--moon-aqua);
+  --color-on-accent-2: var(--night-900);
+  --color-sun: var(--moon-gold);
+  --color-sun-soft: #3a3a3f;
+  --color-on-sun: var(--night-900);
+  --color-band: #0d2a44;
+  --color-band-deep: var(--night-950);
+  --color-on-band: var(--moon-100);
+  --color-on-band-soft: #c3cfd8;
+  --color-on-band-accent: var(--moon-gold);
+  --color-focus: var(--moon-coral);
+  --color-selection: #34506e;
+  --color-ok: #8fd3a8;
+  --color-error: var(--moon-coral);
+  --color-shadow: rgb(0 0 0 / 0.4);
+
+  color-scheme: dark;
+
+  /* Moonlit art: the sun becomes the moon, stars come out, windows light up. */
+  --art-sky1: #091527;
+  --art-sky2: #0d1d34;
+  --art-sky3: #122842;
+  --art-sky4: #183552;
+  --art-sky5: #204763;
+  --art-rays: rgb(239 230 212 / 0.05);
+  --art-sun: #efe3c2;
+  --art-sun-core: #f8f0da;
+  --art-crater: rgb(16 37 64 / 0.16);
+  --art-cloud: #1a3150;
+  --art-stars: #f3e8cc;
+  --art-far1: #1c3452;
+  --art-far2: #172c47;
+  --art-sea1: #123a58;
+  --art-sea2: #0e2f4a;
+  --art-sea3: #0d2a44;
+  --art-wave: #2d6684;
+  --art-glint: #efe3c2;
+  --art-foam: #9fb6c7;
+  --art-cliff1: #2f3d5e;
+  --art-cliff2: #24314f;
+  --art-cliff3: #1a2440;
+  --art-sand: #5b6880;
+  --art-leaf1: #0f2b33;
+  --art-leaf2: #1a3d45;
+  --art-trunk: #1d2535;
+  --art-wall: #b7c3d2;
+  --art-wall-shade: #8394aa;
+  --art-roof: #6c3f52;
+  --art-roof-shade: #50304a;
+  --art-win: #f2c86b;
+  --art-lamp: #fff0b8;
+  --art-beam: rgb(255 240 184 / 0.2);
+  --art-stripe: #ff9a80;
+  --art-stripe2: #c6d0db;
+  --art-pool: #46d1c4;
+  --art-pool-deep: #2ab3a9;
+  --art-ink: #050e1a;
+  --art-room: #24364d;
+  --art-room-shade: #1c2d42;
+  --art-floor: #3b2f3a;
+  --art-floor2: #302633;
+  --art-tile1: #9fb0c2;
+  --art-tile2: #1d5b65;
+  --art-wood: #5e4a4c;
+  --art-fabric1: #d46b5a;
+  --art-fabric2: #d9a94e;
+  --art-fabric3: #2f8c89;
+  --art-linen: #cdd6e0;
+  --art-glass: #5f8fa6;
+  --art-shadow: rgb(0 0 0 / 0.28);
+  --art-glow: rgb(255 214 120 / 0.18);
+}
+
+/* 5. Colour presets ---------------------------------------------------------- */
+
+/* Alpine — a lake hotel under the peaks: snow paper, fir green, signal red. */
+:root[data-preset='alpine'] {
+  --color-bg: #f1eee6;
+  --color-bg-sunken: #e5e0d4;
+  --color-bg-raised: #faf8f3;
+  --color-text: #13283a;
+  --color-text-soft: #2a3f52;
+  --color-text-muted: #4d5966;
+  --color-rule: #13283a;
+  --color-rule-soft: #cfc7b6;
+  --color-accent: #b8362b;
+  --color-accent-hover: #962b22;
+  --color-accent-ink: #a12f25;
+  --color-accent-2: #24586f;
+  --color-sun: #eab53f;
+  --color-sun-soft: #f4dfa2;
+  --color-on-sun: #13283a;
+  --color-band: #1d4a5e;
+  --color-band-deep: #13283a;
+  --color-on-band-soft: #d3e2e8;
+  --color-on-band-accent: #f4cf6a;
+  --color-focus: #b8362b;
+  --color-selection: #f4dfa2;
+
+  --art-sky1: #eef2ee;
+  --art-sky2: #dbe8e8;
+  --art-sky3: #c3dbe0;
+  --art-sky4: #a8cad5;
+  --art-sky5: #8dbacb;
+  --art-rays: rgb(255 255 255 / 0.3);
+  --art-sun: #f2c14e;
+  --art-sun-core: #f8d985;
+  --art-cloud: #ffffff;
+  --art-far1: #8d9fb4;
+  --art-far2: #6f8399;
+  --art-snow: #fbfbf7;
+  --art-sea1: #3a7f9c;
+  --art-sea2: #2b6886;
+  --art-sea3: #1d4a5e;
+  --art-wave: #86bfd1;
+  --art-glint: #f8e7a8;
+  --art-cliff1: #7f8c79;
+  --art-cliff2: #5f6e5d;
+  --art-cliff3: #44523f;
+  --art-sand: #d9d2bd;
+  --art-leaf1: #1f4a3d;
+  --art-leaf2: #2e6650;
+  --art-roof: #b8362b;
+  --art-roof-shade: #8f2a21;
+  --art-win: #24435a;
+  --art-stripe: #b8362b;
+  --art-pool: #6fb3c9;
+  --art-pool-deep: #4c97b0;
+  --art-ink: #13283a;
+  --art-room: #ece4d4;
+  --art-room-shade: #dcd0b9;
+  --art-floor: #a8774f;
+  --art-floor2: #936640;
+  --art-tile2: #24586f;
+  --art-fabric1: #b8362b;
+  --art-fabric2: #e2a93b;
+  --art-fabric3: #2e6650;
+}
+:root[data-preset='alpine'][data-theme='dark'] {
+  --color-bg: #0c1a2a;
+  --color-bg-sunken: #08121e;
+  --color-bg-raised: #112336;
+  --color-text: #eef0ec;
+  --color-text-soft: #d3d8d8;
+  --color-text-muted: #a8b6c2;
+  --color-rule: #d3d8d8;
+  --color-rule-soft: #2a4560;
+  --color-accent: #ff8f80;
+  --color-accent-hover: #ffada1;
+  --color-accent-ink: #ff8f80;
+  --color-accent-2: #8fcfe0;
+  --color-sun: #f2cf78;
+  --color-band: #0e2a40;
+  --color-band-deep: #08121e;
+  --color-on-band-soft: #c6d3dc;
+  --color-on-band-accent: #f2cf78;
+  --color-focus: #ff8f80;
+  --color-selection: #2f4b66;
+
+  --art-sky1: #08131f;
+  --art-sky2: #0c1b2c;
+  --art-sky3: #11253a;
+  --art-sky4: #173149;
+  --art-sky5: #1f405a;
+  --art-rays: rgb(239 230 212 / 0.05);
+  --art-sun: #eef0e6;
+  --art-sun-core: #fafbf5;
+  --art-cloud: #1a2f45;
+  --art-far1: #263b55;
+  --art-far2: #1d3048;
+  --art-snow: #c9d5e0;
+  --art-sea1: #12374f;
+  --art-sea2: #0f2d43;
+  --art-sea3: #0e2a40;
+  --art-wave: #2f6a86;
+  --art-glint: #eef0e6;
+  --art-cliff1: #2b3a4c;
+  --art-cliff2: #223040;
+  --art-cliff3: #182433;
+  --art-sand: #4f5d6d;
+  --art-leaf1: #0d2326;
+  --art-leaf2: #163538;
+  --art-roof: #6a3440;
+  --art-roof-shade: #4f2833;
+  --art-win: #f2cf78;
+  --art-stripe: #ff8f80;
+  --art-pool: #58c7dc;
+  --art-pool-deep: #36a9c0;
+  --art-ink: #050c15;
+  --art-room: #22344a;
+  --art-room-shade: #1a2a3e;
+  --art-floor: #3a3036;
+  --art-floor2: #2f272d;
+  --art-tile2: #1f5468;
+  --art-fabric1: #c9584c;
+  --art-fabric2: #d6aa52;
+  --art-fabric3: #2e7461;
+}
+
+/* Desert — an oasis inn among red mesas: sand paper, terracotta, turquoise. */
+:root[data-preset='desert'] {
+  --color-bg: #f4e4ce;
+  --color-bg-sunken: #ead4b6;
+  --color-bg-raised: #fbf2e5;
+  --color-text: #2c1d18;
+  --color-text-soft: #4a3229;
+  --color-text-muted: #5f4a3f;
+  --color-rule: #2c1d18;
+  --color-rule-soft: #ddc09c;
+  --color-accent: #b04a32;
+  --color-accent-hover: #8f3a26;
+  --color-accent-ink: #9a3f2a;
+  --color-accent-2: #1a6f6a;
+  --color-sun: #eeaa3c;
+  --color-sun-soft: #f6d9a0;
+  --color-on-sun: #2c1d18;
+  --color-band: #6e2f22;
+  --color-band-deep: #2c1d18;
+  --color-on-band: #fbf2e5;
+  --color-on-band-soft: #f1d8c8;
+  --color-on-band-accent: #f6c66b;
+  --color-focus: #b04a32;
+  --color-selection: #f6d9a0;
+
+  --art-sky1: #f3dcd3;
+  --art-sky2: #f2c8bb;
+  --art-sky3: #f0b199;
+  --art-sky4: #eb9877;
+  --art-sky5: #e07f5c;
+  --art-sun: #f4b23e;
+  --art-sun-core: #f9d074;
+  --art-cloud: #fbe9de;
+  --art-far1: #d79c80;
+  --art-far2: #c27f63;
+  --art-sea1: #2e9c95;
+  --art-sea2: #227f7a;
+  --art-sea3: #1b5f5b;
+  --art-wave: #7fcbc2;
+  --art-glint: #f9d074;
+  --art-foam: #fbefe0;
+  --art-cliff1: #c15a3a;
+  --art-cliff2: #a4472d;
+  --art-cliff3: #7f3522;
+  --art-sand: #ecc999;
+  --art-leaf1: #3f6346;
+  --art-leaf2: #6b8a5e;
+  --art-trunk: #7a4a30;
+  --art-wall: #f6e6cd;
+  --art-wall-shade: #e5cca8;
+  --art-roof: #b04a32;
+  --art-roof-shade: #8a3825;
+  --art-win: #3b5a52;
+  --art-stripe: #d9705a;
+  --art-pool: #49b8ad;
+  --art-pool-deep: #2e9c95;
+  --art-ink: #2c1d18;
+  --art-room: #f1dcc0;
+  --art-room-shade: #e4c7a0;
+  --art-floor: #b8683f;
+  --art-floor2: #a15a35;
+  --art-tile2: #2e9c95;
+  --art-fabric1: #d9705a;
+  --art-fabric2: #e4a83c;
+  --art-fabric3: #2e9c95;
+}
+:root[data-preset='desert'][data-theme='dark'] {
+  --color-bg: #1a1326;
+  --color-bg-sunken: #120d1b;
+  --color-bg-raised: #221a31;
+  --color-text: #f3e7da;
+  --color-text-soft: #ddd0c6;
+  --color-text-muted: #b9aab3;
+  --color-rule: #ddd0c6;
+  --color-rule-soft: #3d3150;
+  --color-accent: #ffa184;
+  --color-accent-hover: #ffbba5;
+  --color-accent-ink: #ffa184;
+  --color-accent-2: #7fd6cb;
+  --color-sun: #f2c86b;
+  --color-band: #251b37;
+  --color-band-deep: #120d1b;
+  --color-on-band: #f3e7da;
+  --color-on-band-soft: #d8cbd3;
+  --color-on-band-accent: #f2c86b;
+  --color-focus: #ffa184;
+  --color-selection: #45365e;
+
+  --art-sky1: #120c1f;
+  --art-sky2: #19112a;
+  --art-sky3: #221837;
+  --art-sky4: #2c2045;
+  --art-sky5: #3a2a52;
+  --art-sun: #f3e6cf;
+  --art-sun-core: #fbf3e2;
+  --art-cloud: #2a1f3d;
+  --art-far1: #33264a;
+  --art-far2: #2a1f3f;
+  --art-sea1: #1a4f5a;
+  --art-sea2: #15414c;
+  --art-sea3: #251b37;
+  --art-wave: #3f8a8f;
+  --art-glint: #f3e6cf;
+  --art-foam: #b7a9bd;
+  --art-cliff1: #4a2f46;
+  --art-cliff2: #3a253a;
+  --art-cliff3: #2b1c2d;
+  --art-sand: #66566e;
+  --art-leaf1: #1a2b2b;
+  --art-leaf2: #263c39;
+  --art-trunk: #2a1f2a;
+  --art-wall: #c9bcc6;
+  --art-wall-shade: #9a8a9c;
+  --art-roof: #6e3a3c;
+  --art-roof-shade: #532c30;
+  --art-win: #f2c86b;
+  --art-stripe: #ffa184;
+  --art-pool: #4fd0c4;
+  --art-pool-deep: #2fb2a7;
+  --art-ink: #0c0812;
+  --art-room: #2c2340;
+  --art-room-shade: #231c34;
+  --art-floor: #47313a;
+  --art-floor2: #3a2830;
+  --art-tile1: #b3a6b8;
+  --art-tile2: #2a6f6c;
+  --art-fabric1: #d06a55;
+  --art-fabric2: #d9a94e;
+  --art-fabric3: #2f8c89;
+}

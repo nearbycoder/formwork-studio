@@ -1,0 +1,240 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import AreaMap from '../components/AreaMap.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { formatTime } from '../lib/format';
+import { breadcrumbSchema, hotelSchema } from '../lib/schema';
+
+const routes = (await getCollection('travel')).sort((a, b) => a.data.order - b.data.order);
+const modeIcon: Record<string, IconName> = { car: 'car', train: 'train', air: 'air', ferry: 'ferry', bike: 'bike', bus: 'bus' };
+const legend = [
+  { n: 1, label: site.name, note: site.address.street },
+  { n: 2, label: 'Lantern Point Light', note: '10 minutes on the cliff path' },
+  { n: 3, label: 'Marea Cove beach', note: 'Down the cliff steps from the pool' },
+  { n: 4, label: 'The harbor & Harbor Beach', note: '5 minutes on foot' },
+  { n: 5, label: 'Main Street & the village', note: '8 minutes on foot' },
+  { n: 6, label: 'Coast Line bus stop', note: 'At the end of our lane' },
+  { n: 7, label: 'Long Strand beach', note: '15 minutes north by car' },
+  { n: 8, label: 'Highway 1 south', note: 'To San Francisco, about 3 hours' },
+];
+const jsonLd = [
+  hotelSchema(absoluteUrl('/', Astro.site), absoluteUrl('/og/index.png', Astro.site)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Getting here', url: absoluteUrl('/getting-here/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="Getting here" description={`Directions to ${site.name}, ${site.address.street}, ${site.address.locality} — by car, train and coast bus, air or bike, with parking and EV charging.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Getting here"
+    title="The road <em>to the cove</em>"
+    lede="We're at the very end of Lantern Point Road, on the cliff above the cove — three hours up the coast from San Francisco, and worth every bend."
+    art="bike"
+    seed="getting-here"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Getting here' }]} />
+  </PageHeader>
+
+  <section class="container" aria-labelledby="map-title">
+    <h2 id="map-title" class="visually-hidden">Map of the area</h2>
+    <AreaMap legend={legend} caption="Lantern Cove and the point, not to scale." />
+  </section>
+
+  <section class="section container address-band" aria-labelledby="address-title">
+    <div class="address-card">
+      <h2 id="address-title" class="kicker">Our address</h2>
+      <address>
+        <strong>{site.name}</strong><br />
+        {site.address.street}<br />
+        {site.address.locality}, {site.address.region}
+        {site.address.postalCode}
+      </address>
+      <a class="button" href={site.address.mapUrl} rel="noopener">Open in maps <Icon name="arrow-up-right" /></a>
+    </div>
+    <ul class="arrival-facts">
+      <li><Icon name="key" /><span><strong>Check-in</strong> from {formatTime(site.hotel.checkIn)}</span></li>
+      <li><Icon name="door" /><span><strong>Check-out</strong> by {formatTime(site.hotel.checkOut)}</span></li>
+      <li><Icon name="parking" /><span><strong>Free parking</strong> for every room</span></li>
+      <li><Icon name="bolt" /><span><strong>Four EV chargers</strong> by reception</span></li>
+      <li><Icon name="access" /><span><strong>Accessible bay</strong> 20 m from the door</span></li>
+      <li><Icon name="phone" /><span><strong>Lost?</strong> Call {site.contact.phone}</span></li>
+    </ul>
+  </section>
+
+  <section class="container routes" aria-labelledby="routes-title">
+    <div class="section-head">
+      <h2 id="routes-title">How <em>to get here</em></h2>
+    </div>
+    <ol class="route-list">
+      {
+        routes.map((r) => (
+          <li class="route">
+            <div class="route-icon" aria-hidden="true">
+              <Icon name={modeIcon[r.data.mode]} size="2rem" />
+            </div>
+            <div class="route-copy">
+              <h3>{r.data.title}</h3>
+              <p class="route-time">{r.data.time}</p>
+              <p>{r.data.summary}</p>
+              {r.data.steps.length > 0 && (
+                <ul class="steps">
+                  {r.data.steps.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+              )}
+              {r.data.note && <p class="route-note">{r.data.note}</p>}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <CtaBand title="See you <em>at the cove</em>" />
+</BaseLayout>
+
+<style>
+  .address-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .address-card {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-l);
+    background: var(--color-band);
+    color: var(--color-on-band);
+    border-radius: var(--radius-card);
+  }
+  .address-card .kicker {
+    color: var(--color-on-band-accent);
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  address strong {
+    background: none;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .address-card .button {
+    --btn-fg: var(--color-on-band);
+    --btn-line: var(--color-on-band);
+  }
+  .address-card .button:hover {
+    --btn-bg: var(--color-on-band);
+    --btn-fg: var(--color-band);
+  }
+  .arrival-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-s) var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+  .arrival-facts li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px dashed var(--color-rule-soft);
+  }
+  .arrival-facts :global(svg) {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--color-accent-ink);
+  }
+  .arrival-facts strong {
+    display: block;
+    background: none;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .route-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  .route {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-m);
+    padding: var(--space-m);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      8px 9px 0 var(--color-shadow);
+  }
+  .route-icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+  }
+  .route-copy {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+  .route-copy h3 {
+    font-size: var(--step-2);
+  }
+  .route-time {
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .steps {
+    display: grid;
+    gap: 0.35rem;
+    padding-left: 1.2rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .steps li::marker {
+    color: var(--color-accent-ink);
+  }
+  .route-note {
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 56rem) {
+    .address-band {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 30rem) {
+    .route {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

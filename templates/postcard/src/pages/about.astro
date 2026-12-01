@@ -1,0 +1,263 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import AmenityList from '../components/AmenityList.astro';
+import Postmark from '../components/Postmark.astro';
+import Stamp from '../components/Stamp.astro';
+import Art from '../components/Art.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { hotelSchema, breadcrumbSchema } from '../lib/schema';
+
+/** The hotel's story — edit the years and text to tell yours. */
+const timeline = [
+  { year: '1958', title: 'The Marea Motor Court opens', text: 'Twelve rooms around a courtyard, a saltwater pool and a neon sign for travellers on the brand-new coast road.' },
+  { year: '1964', title: 'The tower goes up', text: 'A second storey, the tower with its tiled roof and the first dining room, lit by a single ship’s lamp.' },
+  { year: '1987', title: 'A lens comes home', text: 'When Lantern Point light is automated, the hotel rescues its old Fresnel lens. It still hangs over the bar.' },
+  { year: '2019', title: 'The Ortega family arrives', text: 'Inés and Pablo Ortega buy a tired motel with a perfect view, and start taking it apart, room by room.' },
+  { year: '2021', title: 'Hotel Marea reopens', text: 'Twenty rooms, the Lamp Room and the Gull Bar — with the arches, the tiles and the view kept exactly as they were.' },
+];
+const care = [
+  'The seawater pool is warmed by heat pumps powered by our rooftop solar.',
+  'The Lamp Room buys its fish from the harbor and its vegetables from the terraces below the pool.',
+  'Refillable toiletries, glass bottles and no single-use plastic in the rooms.',
+  'Four EV chargers, free bikes for guests and a bus stop at the end of the lane.',
+];
+const jsonLd = [
+  hotelSchema(absoluteUrl('/', Astro.site), absoluteUrl('/og/about.png', Astro.site)),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'The hotel', url: absoluteUrl('/about/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="The hotel" description={`The story of ${site.name}: a ${site.founded} motor court on the cliffs at ${site.place}, restored as a ${site.hotel.numberOfRooms}-room hotel.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="The hotel"
+    title="A motor court <em>by the sea</em>"
+    lede={`${site.name} has stood on the cliff above ${site.place} since ${site.founded}. We've changed almost everything about it except the things that mattered.`}
+    art="hotel"
+    seed="about-page"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'The Hotel' }]} />
+  </PageHeader>
+
+  <section class="container figures" aria-label="The hotel in numbers">
+    <ul>
+      <li><Stamp value={String(site.founded)} label="Built" tone="sun" tilt={-3} /></li>
+      <li><Stamp value={String(site.hotel.numberOfRooms)} label="Rooms & suites" tone="teal" tilt={2} /></li>
+      <li><Stamp value="84°F" label="Seawater pool" tone="coral" tilt={-2} /></li>
+      <li><Stamp value="1" label="Lighthouse view" tone="paper" tilt={3} /></li>
+    </ul>
+  </section>
+
+  <section class="section container story" aria-labelledby="story-title">
+    <div class="section-head">
+      <h2 id="story-title">Our <em>story</em></h2>
+      <p>Sixty-odd years on the same cliff, in five postmarks.</p>
+    </div>
+    <div class="story-grid">
+    <ol class="timeline">
+      {
+        timeline.map((t, i) => (
+          <li class="moment">
+            <Postmark id={`pm-t${i}`} class="moment-mark" top={site.place} bottom={site.address.region === 'CA' ? 'California' : site.address.region} center={t.year} waves={false} />
+            <div class="moment-copy">
+              <h3>
+                <span class="visually-hidden">{t.year}: </span>
+                {t.title}
+              </h3>
+              <p>{t.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <figure class="story-art">
+      <div class="story-frame" aria-hidden="true">
+        <Art name="lighthouse" seed="about-story" />
+      </div>
+      <figcaption>Lantern Point light, whose 1920s lens now hangs over the Gull Bar.</figcaption>
+    </figure>
+    </div>
+  </section>
+
+  <section class="section sunken amenities-band wave-top wave-bottom" aria-labelledby="amen-title">
+    <div class="container amen-grid">
+      <div>
+        <h2 id="amen-title" class="amen-title">Around <em>the hotel</em></h2>
+        <p class="lede">Everything you'll find beyond your room, included for every guest.</p>
+      </div>
+      <AmenityList items={site.hotel.amenities} columns={2} />
+    </div>
+  </section>
+
+  <section class="section container care" aria-labelledby="care-title">
+    <div class="care-art" aria-hidden="true">
+      <Art name="pool" seed="about-care" />
+    </div>
+    <div class="care-copy">
+      <h2 id="care-title">Looking after <em>the coast</em></h2>
+      <ul>
+        {care.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .figures ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  .figures :global(.stamp) {
+    height: 100%;
+  }
+  .story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .story-art {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .story-frame {
+    padding: 0.7rem;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      10px 12px 0 var(--color-shadow);
+    transform: rotate(1.5deg);
+  }
+  .story-frame :global(.art) {
+    aspect-ratio: 4 / 5;
+    border-radius: 3px;
+  }
+  .story-art figcaption {
+    font-style: italic;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .timeline {
+    display: grid;
+    gap: 0;
+    list-style: none;
+    padding: 0;
+    border-left: 3px dotted var(--color-rule-soft);
+    margin-left: 3.4rem;
+  }
+  .moment {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: center;
+    margin-left: -3.6rem;
+    padding-block: var(--space-s);
+  }
+  .moment :global(.moment-mark) {
+    width: 7rem;
+    color: var(--color-accent-ink);
+    background: var(--color-bg);
+    border-radius: 50%;
+    transform: rotate(-10deg);
+  }
+  .moment:nth-child(even) :global(.moment-mark) {
+    transform: rotate(8deg);
+    color: var(--color-text);
+  }
+  .moment-copy h3 {
+    font-size: var(--step-3);
+  }
+  .moment-copy p {
+    max-width: 56ch;
+    color: var(--color-text-soft);
+  }
+  .amenities-band {
+    --wave: 16px;
+    margin-block: var(--space-l);
+  }
+  .amen-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: var(--space-2xl);
+  }
+  .amen-title {
+    font-size: var(--step-5);
+    line-height: var(--leading-poster);
+    margin-bottom: var(--space-s);
+  }
+  .care {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .care-art {
+    padding: 0.7rem;
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      10px 12px 0 var(--color-shadow);
+    transform: rotate(-1.5deg);
+  }
+  .care-art :global(.art) {
+    aspect-ratio: 3 / 2;
+    border-radius: 3px;
+  }
+  .care-copy h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-poster);
+    margin-bottom: var(--space-m);
+  }
+  .care-copy ul {
+    display: grid;
+    gap: 0.8rem;
+    padding-left: 1.2rem;
+  }
+  .care-copy li::marker {
+    content: '✦  ';
+    color: var(--color-accent-ink);
+  }
+  @media (max-width: 56rem) {
+    .story-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .story-art {
+      position: static;
+      max-width: 26rem;
+    }
+    .figures ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .amen-grid,
+    .care {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 30rem) {
+    .timeline {
+      margin-left: 2.6rem;
+    }
+    .moment {
+      grid-template-columns: 5.2rem minmax(0, 1fr);
+      margin-left: -2.7rem;
+    }
+    .moment :global(.moment-mark) {
+      width: 5.2rem;
+    }
+  }
+</style>

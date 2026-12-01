@@ -1,0 +1,33 @@
+---
+/**
+ * <Art> — one of the template's illustrated vignettes.
+ *
+ * Each scene is a small SVG file generated at build time (src/pages/art/) in
+ * two versions: the day palette and "night swim". The picture is drawn as a CSS
+ * background, so the browser only downloads the version for the current colour
+ * mode and fetches the other when the visitor flips the theme toggle.
+ * Decorative unless you pass a `label` (its text alternative).
+ *
+ * Usage: <Art name="sea-window" label="The bay through the arched window" />
+ */
+import { url } from '../lib/url';
+import type { Vignette } from '../lib/art/scenes';
+
+interface Props {
+  name: Vignette | 'stamp';
+  /** Accessible description; omit for decorative art. */
+  label?: string;
+  /** Crop anchor when the frame isn't 3:2 (CSS background-position). */
+  position?: string;
+  class?: string;
+  /** Accepted for compatibility with <Visual>; vignettes always load with the page. */
+  eager?: boolean;
+  seed?: string;
+}
+const { name, label, position, class: className } = Astro.props;
+const style = [`--art-day: url('${url(`/art/${name}.svg`)}')`, `--art-night: url('${url(`/art/${name}-night.svg`)}')`, position && `background-position: ${position}`]
+  .filter(Boolean)
+  .join('; ');
+---
+
+<span class:list={['art', 'art-bg', { 'art-stamp': name === 'stamp' }, className]} style={style} role={label ? 'img' : undefined} aria-label={label}></span>

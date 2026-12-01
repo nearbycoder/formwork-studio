@@ -1,0 +1,53 @@
+---
+/**
+ * A tip for journal articles, styled as a note pinned to the page.
+ * Usage in .mdx: <Tip title="When to go">Text…</Tip>
+ */
+interface Props {
+  title?: string;
+}
+const { title = 'A tip from the front desk' } = Astro.props;
+---
+
+<aside class="tip">
+  <p class="tip-title">{title}</p>
+  <div class="tip-body"><slot /></div>
+</aside>
+
+<style>
+  .tip {
+    position: relative;
+    margin-block: var(--space-l);
+    padding: var(--space-m) var(--space-m) var(--space-m) calc(var(--space-m) + 0.5rem);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      6px 7px 0 var(--color-shadow);
+    transform: rotate(-0.6deg);
+  }
+  .tip::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0.5rem;
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+    background: repeating-linear-gradient(180deg, var(--color-accent) 0 12px, var(--color-bg-raised) 12px 18px, var(--color-accent-2) 18px 30px, var(--color-bg-raised) 30px 36px);
+  }
+  .tip-title {
+    font-family: var(--font-ui);
+    font-size: var(--label-size);
+    font-weight: 800;
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .tip-body {
+    margin-top: 0.35rem;
+  }
+  .tip-body :global(p + p) {
+    margin-top: 0.6em;
+  }
+</style>

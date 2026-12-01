@@ -1,0 +1,170 @@
+---
+/**
+ * A guest's note written on the back of a postcard: the message on the left,
+ * a stamp, a postmark and the hotel's address on the right.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
+import Art from './Art.astro';
+import Postmark from './Postmark.astro';
+
+interface Props {
+  review: CollectionEntry<'reviews'>;
+  index?: number;
+}
+const { review, index = 0 } = Astro.props;
+const { quote, name, from, stay, date } = review.data;
+const uid = `rv-${review.id}`;
+---
+
+<figure class="postcard-back" style={`--tilt: ${index % 2 ? 1.2 : -1.4}deg`}>
+  <blockquote class="message">
+    <p>{quote}</p>
+  </blockquote>
+  <figcaption class="signature">
+    <span class="name">{name}</span>
+    <span class="from">{from}</span>
+  </figcaption>
+  <div class="address" aria-hidden="true">
+    <div class="stamp-wrap">
+      <Art name="stamp" class="mini-stamp" />
+      <Postmark id={`${uid}-pm`} class="mini-postmark" top={site.place} bottom={date} center="★" />
+    </div>
+    <p class="to">{site.name}<br />{site.address.street}<br />{site.address.locality}, {site.address.region}</p>
+  </div>
+  <p class="stay"><span class="visually-hidden">Stayed in: </span>{stay} · {date}</p>
+</figure>
+
+<style>
+  .postcard-back {
+    --tilt: 0deg;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8.4rem;
+    grid-template-areas:
+      'message address'
+      'signature address'
+      'stay stay';
+    gap: var(--space-s) var(--space-m);
+    padding: var(--space-m);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      8px 10px 0 var(--color-shadow);
+    transform: rotate(var(--tilt));
+    transition: transform var(--duration) var(--ease-swing);
+  }
+  .postcard-back:hover {
+    transform: rotate(0deg);
+  }
+  .postcard-back::before {
+    content: '';
+    position: absolute;
+    top: var(--space-m);
+    bottom: 3.4rem;
+    right: calc(var(--space-m) + 8.4rem + var(--space-m) / 2);
+    border-left: 1.5px solid var(--color-rule-soft);
+  }
+  .message {
+    grid-area: message;
+    font-style: italic;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+    line-height: 1.45;
+  }
+  .message p::before {
+    content: '“';
+  }
+  .message p::after {
+    content: '”';
+  }
+  .signature {
+    grid-area: signature;
+    display: grid;
+    align-self: end;
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--color-accent-ink);
+  }
+  .from {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .address {
+    grid-area: address;
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-s);
+    padding-left: var(--space-xs);
+  }
+  .stamp-wrap {
+    position: relative;
+    justify-self: end;
+    width: 5.6rem;
+  }
+  .stamp-wrap :global(.mini-stamp) {
+    width: 100%;
+    transform: rotate(3deg);
+  }
+  .stamp-wrap :global(.mini-postmark) {
+    position: absolute;
+    width: 9.5rem;
+    left: -5.6rem;
+    top: 2.6rem;
+    color: var(--color-text);
+    opacity: 0.5;
+    transform: rotate(-14deg);
+  }
+  .to {
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 2;
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+    background: linear-gradient(transparent calc(2em - 1.5px), var(--color-rule-soft) calc(2em - 1.5px) 2em) 0 0 / 100% 2em;
+  }
+  .stay {
+    grid-area: stay;
+    padding-top: var(--space-2xs);
+    border-top: 1px dashed var(--color-rule-soft);
+    font-family: var(--font-ui);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 34rem) {
+    .postcard-back {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        'address'
+        'message'
+        'signature'
+        'stay';
+    }
+    .postcard-back::before {
+      display: none;
+    }
+    .address {
+      padding-left: 0;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+    .stamp-wrap {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .to {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+</style>

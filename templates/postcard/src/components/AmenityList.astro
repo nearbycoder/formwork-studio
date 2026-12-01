@@ -1,0 +1,77 @@
+---
+/**
+ * A list of amenities, each with a matching line icon (picked by keyword).
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  items: readonly string[];
+  columns?: number;
+}
+const { items, columns = 2 } = Astro.props;
+
+const rules: [RegExp, IconName][] = [
+  [/wi-?fi/i, 'wifi'],
+  [/coffee|espresso|tea\b/i, 'coffee'],
+  [/bath|shower/i, 'bath'],
+  [/dog|pet/i, 'paw'],
+  [/step-free|accessib|wheelchair/i, 'access'],
+  [/pool|sauna|swim/i, 'wave'],
+  [/restaurant|bar\b|breakfast|kitchen/i, 'utensils'],
+  [/fridge|drinks|sherry|wine/i, 'glass'],
+  [/balcony|terrace|window|porthole|view/i, 'view'],
+  [/park/i, 'parking'],
+  [/\bev\b|charg/i, 'bolt'],
+  [/bike|bicycle/i, 'bike'],
+  [/desk|writing/i, 'desk'],
+  [/robe|slipper/i, 'robe'],
+  [/speaker|record/i, 'speaker'],
+  [/fan|air|heating/i, 'snow'],
+  [/fire/i, 'flame'],
+  [/blackout|curtain|blind/i, 'moon'],
+  [/bed|sofa/i, 'bed'],
+  [/towel|parasol|beach/i, 'sun'],
+  [/luggage|storage/i, 'key'],
+  [/game|binocular/i, 'star'],
+];
+const iconFor = (text: string): IconName => rules.find(([re]) => re.test(text))?.[1] ?? 'sparkle';
+---
+
+<ul class="amenities" style={`--cols: ${columns}`}>
+  {
+    items.map((item) => (
+      <li>
+        <Icon name={iconFor(item)} size="1.25em" />
+        <span>{item}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .amenities {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0.7rem var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px dashed var(--color-rule-soft);
+    line-height: 1.4;
+  }
+  li :global(svg) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-accent-ink);
+  }
+  @media (max-width: 36rem) {
+    .amenities {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

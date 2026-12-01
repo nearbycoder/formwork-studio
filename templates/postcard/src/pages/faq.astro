@@ -1,0 +1,221 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatTime } from '../lib/format';
+import { faqSchema, breadcrumbSchema } from '../lib/schema';
+
+const policies = (await getCollection('policies')).sort((a, b) => a.data.order - b.data.order);
+const TOPIC_ORDER = ['Arrival & departure', 'Rooms', 'Booking & cancellation', 'Pets', 'Accessibility', 'Dining', 'Getting here'];
+const faqs = (await getCollection('faqs')).sort(
+  (a, b) => TOPIC_ORDER.indexOf(a.data.topic) - TOPIC_ORDER.indexOf(b.data.topic) || a.data.order - b.data.order,
+);
+const topics = [...new Set(faqs.map((f) => f.data.topic))];
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const jsonLd = [
+  faqSchema(faqs.map((f) => ({ q: f.data.q, a: f.data.a }))),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'FAQ & policies', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+];
+---
+
+<BaseLayout title="FAQ & house policies" description={`Check-in ${formatTime(site.hotel.checkIn)}, check-out ${formatTime(site.hotel.checkOut)}, dogs, children, cancellations and accessible rooms at ${site.name}.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Good to know"
+    title="Questions <em>&amp; house policies</em>"
+    lede="The practical things — arrival times, dogs, cancellations and accessible rooms. Anything we haven't covered, just ask the front desk."
+    art="sea-window"
+    seed="faq-page"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'FAQ & Policies' }]} />
+  </PageHeader>
+
+  <section class="container" aria-labelledby="policies-title">
+    <div class="section-head">
+      <h2 id="policies-title">House <em>policies</em></h2>
+      <p class="times">
+        <span>Check-in <strong>{formatTime(site.hotel.checkIn)}</strong></span>
+        <span>Check-out <strong>{formatTime(site.hotel.checkOut)}</strong></span>
+      </p>
+    </div>
+    <ul class="policy-grid">
+      {
+        policies.map((p) => (
+          <li class="policy">
+            <span class="policy-icon" aria-hidden="true">
+              <Icon name={p.data.icon} size="1.6rem" />
+            </span>
+            <h3>{p.data.title}</h3>
+            <p class="policy-summary">{p.data.summary}</p>
+            {p.data.details.length > 0 && (
+              <ul class="policy-details">
+                {p.data.details.map((d) => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container faq-layout" aria-labelledby="faq-title">
+    <div class="faq-side">
+      <h2 id="faq-title">Questions <em>we're asked</em></h2>
+      <nav aria-label="FAQ topics">
+        <ul>
+          {
+            topics.map((t) => (
+              <li>
+                <a href={`#${slug(t)}`}>{t}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <p class="fineprint">Still wondering? Call {site.contact.phone} or <a href={url('/contact/')}>send us a note</a>.</p>
+    </div>
+    <div class="faq-topics">
+      {
+        topics.map((t) => (
+          <section class="topic" id={slug(t)} aria-labelledby={`${slug(t)}-title`}>
+            <h3 id={`${slug(t)}-title`} class="topic-title">
+              {t}
+            </h3>
+            <FaqList faqs={faqs.filter((f) => f.data.topic === t).map((f) => ({ q: f.data.q, a: f.data.a }))} />
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .times strong {
+    background: none;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--color-accent-ink);
+  }
+  .policy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  .policy {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      7px 8px 0 var(--color-shadow);
+  }
+  .policy-icon {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    margin-bottom: 0.3rem;
+    border-radius: 50%;
+    background: var(--color-sun);
+    color: var(--color-on-sun);
+  }
+  .policy h3 {
+    font-size: var(--step-2);
+  }
+  .policy-summary {
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+  .policy-details {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+    padding-left: 1.1rem;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .policy-details li::marker {
+    color: var(--color-accent-ink);
+  }
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 2fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .faq-side {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-m);
+  }
+  .faq-side h2 {
+    font-size: var(--step-4);
+    line-height: var(--leading-poster);
+  }
+  .faq-side ul {
+    display: grid;
+    gap: 0.45rem;
+    list-style: none;
+    padding: 0;
+  }
+  .faq-side a {
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .faq-side .fineprint a {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-accent-ink);
+  }
+  .faq-topics {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .topic {
+    scroll-margin-top: var(--space-m);
+  }
+  .topic-title {
+    font-size: var(--step-3);
+    margin-bottom: var(--space-xs);
+  }
+  @media (max-width: 56rem) {
+    .faq-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .faq-side {
+      position: static;
+    }
+  }
+</style>

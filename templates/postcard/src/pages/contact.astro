@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Groups & enquiries', url: absoluteUrl('/contact/', Astro.site) },
+]);
+---
+
+<BaseLayout title="Groups, long stays & enquiries" description={`Planning a group trip, a long stay, a wedding or a retreat at ${site.name}? Send us an enquiry or call ${site.contact.phone}.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Enquiries"
+    title="Groups, long stays <em>&amp; everything else</em>"
+    lede="Taking over the whole hotel for a wedding weekend, bringing the team for a retreat, or staying a month to finish a book? Tell us what you have in mind and we'll put together a quote."
+    art="courtyard"
+    seed="contact-page"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Groups & Enquiries' }]} />
+  </PageHeader>
+
+  <div class="container contact-grid">
+    <section aria-labelledby="form-title">
+      <h2 id="form-title" class="form-title">Send an <em>enquiry</em></h2>
+      <ContactForm />
+    </section>
+
+    <aside class="contact-side" aria-label="Contact details">
+      <div class="side-block">
+        <h2 class="kicker">Call the front desk</h2>
+        <a class="big-link tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+        <p class="meta-row"><Icon name="clock" /> {site.contact.hours}</p>
+      </div>
+      <div class="side-block">
+        <h2 class="kicker">Write to us</h2>
+        <p><a class="mail" href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a></p>
+        <p><a class="mail" href={`mailto:${site.contact.groupsEmail}`}><Icon name="family" /> {site.contact.groupsEmail}</a></p>
+      </div>
+      <div class="side-block">
+        <h2 class="kicker">Find us</h2>
+        <address>
+          {site.address.street}<br />
+          {site.address.locality}, {site.address.region}
+          {site.address.postalCode}
+        </address>
+        <a class="link-arrow" href={url('/getting-here/')}>Getting here <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="side-block note">
+        <p>
+          Just want to book a room? <a href={url('/book/')}>Check availability</a> — it's quicker, and you'll see every free room at our best rate.
+        </p>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .form-title {
+    font-size: var(--step-4);
+    margin-bottom: var(--space-l);
+  }
+  .contact-side {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .side-block {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: var(--space-xs);
+    border-top: var(--border) solid var(--color-rule);
+  }
+  .big-link {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 900;
+    line-height: 1.05;
+    text-decoration: none;
+    color: var(--color-accent-ink);
+  }
+  .meta-row,
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .mail {
+    overflow-wrap: anywhere;
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .note {
+    padding: var(--space-s);
+    border: var(--border) dashed var(--color-rule-soft);
+    border-radius: var(--radius-card);
+  }
+  .note a {
+    color: var(--color-accent-ink);
+  }
+  @media (max-width: 56rem) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

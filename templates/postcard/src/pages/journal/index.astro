@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const lead = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Local guide', url: absoluteUrl('/journal/', Astro.site) },
+]);
+---
+
+<BaseLayout title="The local guide" description={`Beaches, walks, day trips and where to eat around ${site.place} — the ${site.name} local guide.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Local guide"
+    title="Notes <em>from the coast</em>"
+    lede={`Beaches, walks, day trips and where we eat on our nights off — written by the people who live and work around ${site.place}.`}
+    art="lighthouse"
+    seed="journal-index"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Local guide' }]} />
+    <a class="rss" href={url('/rss.xml')}><Icon name="rss" /> Follow by RSS</a>
+  </PageHeader>
+
+  <section class="container" aria-labelledby="journal-list">
+    <h2 id="journal-list" class="visually-hidden">All articles</h2>
+    {
+      lead && (
+        <div class="lead">
+          <JournalCard post={lead} feature />
+        </div>
+      )
+    }
+    <ul class="journal-grid">
+      {
+        rest.map((post) => (
+          <li>
+            <JournalCard post={post} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    justify-self: start;
+    font-family: var(--font-ui);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .lead {
+    margin-bottom: var(--space-2xl);
+  }
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+</style>

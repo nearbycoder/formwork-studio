@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Postmark from '../components/Postmark.astro';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found">
+    <div class="card">
+      <div class="returned" aria-hidden="true">
+        <span>Return to sender</span>
+      </div>
+      <p class="kicker">Error 404 · Address unknown</p>
+      <h1>This page went <em>astray in the post.</em></h1>
+      <p class="lede">The link may be out of date, or the page may have moved. Let us point you somewhere nicer.</p>
+      <div class="actions">
+        <a class="button button-primary" href={url('/')}>Back to the front desk</a>
+        <a class="link-arrow" href={url('/rooms/')}>See the rooms <span aria-hidden="true">→</span></a>
+      </div>
+      <Postmark id="pm-404" class="pm" top={site.place} bottom="Not delivered" center="404" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+  .card {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    max-width: 54rem;
+    margin-inline: auto;
+    padding: var(--space-2xl) var(--space-xl);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      12px 14px 0 var(--color-shadow);
+    transform: rotate(-0.8deg);
+  }
+  .returned {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.4rem;
+    padding: 0.4rem 0.9rem;
+    border: 3px double var(--color-accent-ink);
+    border-radius: 6px;
+    color: var(--color-accent-ink);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transform: rotate(8deg);
+  }
+  h1 {
+    font-size: clamp(3rem, 1.6rem + 5vw, 6.4rem);
+    font-weight: 900;
+    line-height: var(--leading-poster);
+    max-width: 12ch;
+  }
+  h1 em {
+    display: block;
+    font-size: 0.5em;
+    line-height: 1.15;
+  }
+  .lede {
+    max-width: 44ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-s);
+  }
+  .card :global(.pm) {
+    position: absolute;
+    right: 2rem;
+    bottom: 1.6rem;
+    width: 11rem;
+    color: var(--color-text);
+    opacity: 0.4;
+    transform: rotate(-14deg);
+  }
+  @media (max-width: 40rem) {
+    .card {
+      padding: var(--space-2xl) var(--space-m) var(--space-xl);
+    }
+    .returned {
+      position: static;
+      justify-self: start;
+      transform: rotate(-3deg);
+    }
+    .card :global(.pm) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/**
+ * The hotel's mark: a sun rising over the waves in a coral ring, beside the
+ * name set in poster capitals. Colours follow the theme tokens.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import { emblem } from '../lib/art/motifs';
+
+interface Props {
+  /** "band" = light text for dark backgrounds (footer). */
+  tone?: 'default' | 'band';
+  class?: string;
+  id?: string;
+}
+const { tone = 'default', class: className, id = 'logo' } = Astro.props;
+---
+
+<a class:list={['logo', `tone-${tone}`, className]} href={url('/')}>
+  <svg class="art logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false" set:html={emblem(id)} />
+  <span class="logo-text">
+    <span class="logo-name">{site.name}</span>
+    <span class="logo-place">{site.place} · Est. {site.founded}</span>
+  </span>
+  <span class="visually-hidden">(home page)</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .logo:hover {
+    color: var(--color-text);
+  }
+  .logo-mark {
+    width: 2.9rem;
+    height: 2.9rem;
+    flex: none;
+    transition: transform var(--duration) var(--ease-swing);
+  }
+  .logo:hover .logo-mark {
+    transform: rotate(-12deg);
+  }
+  .logo-text {
+    display: grid;
+    line-height: 1;
+  }
+  .logo-name {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 0.9;
+  }
+  .logo-place {
+    margin-top: 0.3rem;
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .tone-band,
+  .tone-band:hover {
+    color: var(--color-on-band);
+  }
+  .tone-band .logo-place {
+    color: var(--color-on-band-soft);
+  }
+</style>

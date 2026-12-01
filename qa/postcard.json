@@ -1,0 +1,22 @@
+{
+  "pages": [
+    "/",
+    "/rooms/",
+    "/rooms/keepers-suite/",
+    "/experiences/",
+    "/experiences/sunset-sail/",
+    "/dining/",
+    "/offers/",
+    "/gallery/",
+    "/journal/",
+    "/journal/tide-pool-primer/",
+    "/getting-here/",
+    "/faq/",
+    "/book/",
+    "/contact/",
+    "/about/",
+    "/legal/accessibility/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/rooms/keepers-suite/", "/dining/", "/journal/tide-pool-primer/", "/book/", "/getting-here/"]
+}

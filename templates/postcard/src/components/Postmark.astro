@@ -1,0 +1,76 @@
+---
+/**
+ * A circular postmark with curved lettering and wavy cancellation lines.
+ * Decorative: drawn in currentColor and hidden from assistive technology.
+ */
+interface Props {
+  id: string;
+  top: string;
+  bottom: string;
+  /** Small line above the centre text. */
+  small?: string;
+  center: string;
+  /** Draw the wavy cancellation lines to the right. */
+  waves?: boolean;
+  class?: string;
+}
+const { id, top, bottom, small, center, waves = true, class: className } = Astro.props;
+let wavy = '';
+for (let i = 0; i < 4; i++) {
+  const y = 46 + i * 16;
+  let d = `M128 ${y}`;
+  for (let x = 128; x < 214; x += 14) d += `q3.5 -5 7 0t7 0`;
+  wavy += d;
+}
+---
+
+<svg class:list={['postmark', className]} viewBox={waves ? '0 0 220 140' : '0 0 140 140'} aria-hidden="true" focusable="false">
+  <path id={`${id}-top`} d="M26 70A44 44 0 0 1 114 70" fill="none"></path>
+  <path id={`${id}-bottom`} d="M20 70A50 50 0 0 0 120 70" fill="none"></path>
+  <circle cx="70" cy="70" r="60" class="pm-ring"></circle>
+  <circle cx="70" cy="70" r="38" class="pm-ring"></circle>
+  <text class="pm-arc"><textPath href={`#${id}-top`} startOffset="50%" text-anchor="middle">{top}</textPath></text>
+  <text class="pm-arc"><textPath href={`#${id}-bottom`} startOffset="50%" text-anchor="middle">{bottom}</textPath></text>
+  {small && <text x="70" y="60" text-anchor="middle" class="pm-small">{small}</text>}
+  <text x="70" y={small ? 84 : 78} text-anchor="middle" class="pm-center">{center}</text>
+  {waves && <path d={wavy} class="pm-waves"></path>}
+</svg>
+
+<style>
+  .postmark {
+    display: block;
+    color: inherit;
+    overflow: visible;
+  }
+  .pm-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+  }
+  .pm-arc,
+  .pm-small,
+  .pm-center {
+    fill: currentColor;
+    font-family: var(--font-ui);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .pm-arc {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+  }
+  .pm-small {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+  .pm-center {
+    font-size: 26px;
+    letter-spacing: 0.04em;
+  }
+  .pm-waves {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+</style>

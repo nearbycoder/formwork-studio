@@ -1,0 +1,131 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import OfferCard from '../components/OfferCard.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { bookingLink } from '../lib/booking';
+import { offerCatalogSchema, breadcrumbSchema } from '../lib/schema';
+
+// Offers whose end date has passed are hidden automatically at build time.
+const now = new Date();
+const offers = (await getCollection('offers', ({ data }) => !data.validTo || data.validTo >= now)).sort((a, b) => a.data.order - b.data.order);
+const pageUrl = absoluteUrl('/offers/', Astro.site);
+const jsonLd = [
+  offerCatalogSchema({
+    name: `${site.name} offers`,
+    url: pageUrl,
+    siteUrl: absoluteUrl('/', Astro.site),
+    offers: offers.map((o) => ({ name: o.data.title, description: o.data.summary, url: bookingLink({ promo: o.data.code }), validFrom: o.data.validFrom, validTo: o.data.validTo })),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Offers', url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title="Offers & seasonal rates" description={`Midweek winter breaks, early-booking savings and long-stay rates at ${site.name} — always at our best rate when you book direct.`} jsonLd={jsonLd}>
+  <PageHeader
+    kicker="Offers"
+    title="Offers <em>&amp; seasonal rates</em>"
+    lede="Our best rates are always here on our own website. Choose an offer and its code is added for you on the booking page."
+    art="balcony"
+    seed="offers-page"
+    stamp="Book direct"
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Offers' }]} />
+  </PageHeader>
+
+  <section class="container perks" aria-labelledby="perks-title">
+    <h2 id="perks-title" class="perks-title">Every direct booking includes</h2>
+    <ul>
+      {
+        site.booking.perks.map((perk) => (
+          <li>
+            <Icon name="check" /> {perk}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container" aria-labelledby="offers-title">
+    <h2 id="offers-title" class="visually-hidden">Current offers</h2>
+    <ul class="offer-grid">
+      {
+        offers.map((offer) => (
+          <li>
+            <OfferCard offer={offer} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="fineprint note">
+      {site.notices.rates} Offers are subject to availability and can't be combined unless stated. Planning a group or a stay of three weeks or more?
+      <a href={url('/contact/')}>Send us an enquiry</a>.
+    </p>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .perks {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    border: var(--border) dashed var(--color-rule);
+    border-radius: var(--radius-card);
+  }
+  .perks-title {
+    font-size: var(--step-2);
+    max-width: 12ch;
+  }
+  .perks ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.6rem var(--space-m);
+    list-style: none;
+    padding: 0;
+  }
+  .perks li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .perks :global(svg) {
+    flex: none;
+    margin-top: 0.25em;
+    color: var(--color-accent-ink);
+  }
+  .offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+    gap: var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  .note {
+    margin-top: var(--space-xl);
+    max-width: 72ch;
+  }
+  .note a {
+    color: var(--color-accent-ink);
+  }
+  @media (max-width: 48rem) {
+    .perks {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-m);
+    }
+    .perks-title {
+      max-width: none;
+    }
+  }
+</style>

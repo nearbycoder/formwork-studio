@@ -1,0 +1,260 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ExperienceTag from '../../components/ExperienceTag.astro';
+import Prose from '../../components/Prose.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { money } from '../../lib/format';
+import { bookingLink, bookingTarget } from '../../lib/booking';
+import { experienceSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const all = await getCollection('experiences');
+  return all.map((experience) => ({ params: { slug: experience.id }, props: { experience } }));
+}
+
+interface Props {
+  experience: CollectionEntry<'experiences'>;
+}
+const { experience } = Astro.props;
+const { Content } = await render(experience);
+const d = experience.data;
+const others = (await getCollection('experiences', (e) => e.id !== experience.id)).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const pageUrl = absoluteUrl(`/experiences/${experience.id}/`, Astro.site);
+const jsonLd = [
+  experienceSchema({
+    name: d.title,
+    description: d.summary,
+    url: pageUrl,
+    image: absoluteUrl(`/og/experiences/${experience.id}.png`, Astro.site),
+    price: d.price,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Experiences', url: absoluteUrl('/experiences/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <PageHeader kicker={d.kind === 'package' ? 'Package' : 'Experience'} title={d.title} lede={d.summary} image={d.image} seed={experience.id} stamp={d.duration}>
+    <Breadcrumbs slot="crumbs" items={[{ label: 'Experiences', href: '/experiences/' }, { label: d.title }]} />
+  </PageHeader>
+
+  <div class="container exp-body">
+    <div class="exp-main">
+      <Prose>
+        <Content />
+      </Prose>
+      {
+        d.includes.length > 0 && (
+          <section class="includes" aria-labelledby="inc-title">
+            <h2 id="inc-title">What's included</h2>
+            <ul>
+              {d.includes.map((item) => (
+                <li>
+                  <Icon name="check" /> {item}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+
+    <aside class="exp-side" aria-labelledby="side-title">
+      <div class="side-card">
+        <h2 id="side-title" class="side-title">At a glance</h2>
+        <p class="price">
+          {
+            d.price !== undefined ? (
+              <>
+                <span class="amount tabular">{money(d.price)}</span>
+                <span class="note">{d.priceNote}</span>
+              </>
+            ) : (
+              <span class="note">{d.priceNote}</span>
+            )
+          }
+        </p>
+        <dl>
+          <div>
+            <dt><Icon name="clock" /> Duration</dt>
+            <dd>{d.duration}</dd>
+          </div>
+          {
+            d.season && (
+              <div>
+                <dt>
+                  <Icon name="sun" /> Season
+                </dt>
+                <dd>{d.season}</dd>
+              </div>
+            )
+          }
+          {
+            d.details.map((item) => (
+              <div>
+                <dt>
+                  <Icon name="info" /> {item.label}
+                </dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        {
+          d.code ? (
+            <a class="button button-primary" href={bookingLink({ promo: d.code })} {...bookingTarget()}>
+              Book this package <Icon name="arrow-up-right" />
+            </a>
+          ) : (
+            <a class="button button-primary" href={url('/contact/')}>
+              Ask us to arrange it <Icon name="arrow" />
+            </a>
+          )
+        }
+        <p class="side-note">
+          {d.code ? `Uses code ${d.code} on our booking page.` : `Or call the front desk on ${site.contact.phone}.`}
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section container" aria-labelledby="more-title">
+    <div class="section-head">
+      <h2 id="more-title">More <em>to do</em></h2>
+      <a class="link-arrow" href={url('/experiences/')}>All experiences <span aria-hidden="true">→</span></a>
+    </div>
+    <ul class="tag-grid">
+      {
+        others.map((exp, i) => (
+          <li>
+            <ExperienceTag experience={exp} index={i} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .exp-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .exp-main {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .includes h2 {
+    font-size: var(--step-3);
+    margin-bottom: var(--space-s);
+  }
+  .includes ul {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    padding: 0;
+  }
+  .includes li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px dashed var(--color-rule-soft);
+  }
+  .includes :global(svg) {
+    flex: none;
+    margin-top: 0.25em;
+    color: var(--color-accent-ink);
+  }
+  .exp-side {
+    position: sticky;
+    top: var(--space-m);
+  }
+  .side-card {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-m);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 0 1px var(--color-rule-soft),
+      8px 9px 0 var(--color-shadow);
+  }
+  .side-title {
+    font-size: var(--step-2);
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    font-family: var(--font-ui);
+    text-transform: uppercase;
+  }
+  .amount {
+    font-family: var(--font-display);
+    font-size: var(--step-5);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--color-accent-ink);
+  }
+  .note {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+  dl {
+    display: grid;
+    width: 100%;
+  }
+  dl div {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.6rem;
+    border-top: 1px dashed var(--color-rule-soft);
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent-ink);
+  }
+  .side-note {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+    list-style: none;
+    padding: 0;
+  }
+  @media (max-width: 56rem) {
+    .exp-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .exp-side {
+      position: static;
+    }
+  }
+</style>

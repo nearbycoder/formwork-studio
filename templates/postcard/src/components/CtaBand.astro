@@ -1,0 +1,89 @@
+---
+/**
+ * Closing call to action: a coral sunburst panel with a headline and the
+ * Check availability ticket button.
+ */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const { title = 'Wish you were here?', text = `Rooms from ${site.hotel.priceRange.split('–')[0]} a night, breakfast on the terrace included when you book direct.` } = Astro.props;
+---
+
+<section class="cta-band container" aria-labelledby="cta-title">
+  <div class="cta-inner">
+    <h2 id="cta-title" set:html={title} />
+    <p>{text}</p>
+    <div class="cta-actions">
+      <a class="button cta-button" href={url(site.cta.href)}><Icon name="ticket" />{site.cta.label}</a>
+      <a class="cta-phone" href={`tel:${site.contact.phoneHref}`}>or call {site.contact.phone}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    margin-block: var(--space-2xl) 0;
+  }
+  .cta-inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+    padding: var(--space-2xl) var(--space-l);
+    border-radius: 14px;
+    background:
+      repeating-conic-gradient(from -90deg at 50% 118%, transparent 0 5deg, color-mix(in srgb, var(--color-accent-hover) 55%, transparent) 5deg 10deg),
+      var(--color-accent);
+    color: var(--color-on-accent);
+    text-align: center;
+    overflow: hidden;
+  }
+  h2 {
+    font-size: var(--step-6);
+    font-weight: 900;
+    line-height: var(--leading-poster);
+    max-width: 14ch;
+  }
+  h2 :global(em) {
+    color: inherit;
+  }
+  p {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+  .cta-button {
+    --btn-bg: var(--color-on-accent);
+    --btn-fg: var(--color-accent-hover);
+    --btn-line: var(--color-on-accent);
+  }
+  .cta-button:hover {
+    --btn-bg: var(--color-band-deep);
+    --btn-fg: var(--color-on-band);
+    --btn-line: var(--color-band-deep);
+  }
+  .cta-phone {
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-on-accent);
+  }
+  .cta-phone:hover {
+    color: var(--color-on-accent);
+  }
+</style>
