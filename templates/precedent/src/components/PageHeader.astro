@@ -1,0 +1,41 @@
+---
+/**
+ * Standard interior page header: section mark, title, optional lede.
+ */
+interface Props {
+  kicker: string;
+  title: string;
+  lede?: string;
+}
+const { kicker, title, lede } = Astro.props;
+---
+
+<header class="page-header container">
+  <p class="kicker kicker-accent">§ {kicker}</p>
+  <h1 set:html={title} />
+  {lede && <p class="lede">{lede}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding-block: var(--space-xl) var(--space-l);
+    border-bottom: var(--rule-thick) solid var(--color-rule);
+    margin-bottom: var(--space-xl);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+  }
+  h1 :global(em) {
+    color: var(--color-accent);
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 52ch;
+  }
+</style>

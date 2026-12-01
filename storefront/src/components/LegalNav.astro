@@ -1,0 +1,55 @@
+---
+import { url } from '../lib/url';
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+const links = [
+  { id: 'license', label: 'Licence terms' },
+  { id: 'refund', label: 'Refund policy' },
+  { id: 'terms', label: 'Terms of sale' },
+  { id: 'privacy', label: 'Privacy policy' },
+];
+---
+
+<nav class="legal-nav" aria-label="Legal documents">
+  <ul>
+    {
+      links.map((l) => (
+        <li>
+          <a href={url(`/legal/${l.id}/`)} aria-current={l.id === current ? 'page' : undefined}>
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .legal-nav ul {
+    position: sticky;
+    top: var(--space-m);
+    list-style: none;
+    padding: 0;
+    border-top: 2px solid var(--color-rule);
+  }
+  .legal-nav li {
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .legal-nav a {
+    display: block;
+    padding-block: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .legal-nav a[aria-current='page'] {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    padding-left: 0.6rem;
+  }
+</style>

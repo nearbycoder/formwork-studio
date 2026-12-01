@@ -1,0 +1,32 @@
+---
+/**
+ * <Callout> — a boxed aside for MDX articles.
+ * Usage in .mdx:  <Callout title="Note">Body text</Callout>
+ */
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<aside class="callout">
+  {title && <p class="callout-title kicker kicker-accent">{title}</p>}
+  <div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    margin-block: 1.8em;
+    padding: var(--space-s) var(--space-m);
+    border-top: var(--rule-thick) solid var(--color-accent);
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+    background: var(--color-bg-sunken);
+  }
+  .callout-title {
+    margin-bottom: 0.4em;
+  }
+  .callout-body {
+    font-size: var(--step-0);
+    font-style: italic;
+  }
+</style>

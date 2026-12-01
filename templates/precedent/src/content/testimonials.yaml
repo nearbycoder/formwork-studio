@@ -1,0 +1,13 @@
+# Check your jurisdiction's attorney-advertising rules before publishing client testimonials.
+- id: ceo-manufacturer
+  quote: They told us the truth about our case on the first day and were still telling us the truth on the courthouse steps. That candour is why we won.
+  attribution: Chief Executive Officer
+  context: Regional manufacturer, commercial trial
+- id: founder-investigation
+  quote: In the worst month of my professional life, Julian's team was calm, precise and always a step ahead of what was coming.
+  attribution: Company founder
+  context: Government investigation
+- id: trustee-family
+  quote: Helen found a way through a dispute none of us thought could be settled — and our family still sits at the same table.
+  attribution: Family trustee
+  context: Trust dispute

@@ -1,0 +1,35 @@
+---
+import BaseHead, { type SeoProps } from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DemoBanner from '../components/DemoBanner.astro';
+import { site } from '../site.config';
+
+interface Props extends SeoProps {
+  /** Use the large front-page masthead (home page only). */
+  frontPage?: boolean;
+}
+const { frontPage = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang} data-preset={site.theme.preset} data-default-theme={site.theme.defaultMode}>
+  <head>
+    <BaseHead {...seo} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <DemoBanner />
+    <Header compact={!frontPage} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

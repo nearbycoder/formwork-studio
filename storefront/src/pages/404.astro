@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Not found" description="This page doesn't exist." noindex>
+  <section class="container nf">
+    <p class="label">Error 404</p>
+    <h1 class="display">Not cast<span class="dot">.</span></h1>
+    <p class="lede serif">This page never set — but the templates did.</p>
+    <div class="actions">
+      <a class="btn btn-signal" href={url('/')}>Back to the store</a>
+      <a class="btn" href={url('/downloads/')}>Re-download a purchase</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: var(--space-2xl);
+  }
+  h1 {
+    margin-top: var(--space-s);
+    font-size: clamp(3rem, 1rem + 11vw, 12rem);
+  }
+  .dot {
+    color: var(--color-signal);
+    -webkit-text-stroke: 3px var(--color-text);
+    paint-order: stroke fill;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    font-size: var(--step-3);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+  }
+</style>

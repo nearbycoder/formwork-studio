@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import BuyBox from '../../components/BuyBox.astro';
+import { url } from '../../lib/url';
+import { collection, collectionSaving, getItem, money } from '../../lib/catalog';
+
+const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
+const single = collectionSaving('single');
+const unlimited = collectionSaving('unlimited');
+---
+
+<Base title="The Collection — all four templates" description={`Precedent, Pearl, Datum and Hearth together for ${money(collection.prices.single)} — save ${single.percent}% on four premium Astro templates.`} og="templates/collection">
+  <section class="hero" aria-labelledby="c-title">
+    <div class="container grid">
+      <div class="text">
+        <p class="label">The Collection — {templates.length} templates</p>
+        <h1 id="c-title" class="display">All four<span class="dot">.</span></h1>
+        <p class="lede serif">One purchase, every profession.</p>
+        <p class="pitch">
+          Precedent, Pearl, Datum and Hearth — each with the licence you choose. Perfect for studios and freelancers who build for professional
+          practices.
+        </p>
+        <dl class="savings">
+          <div><dt class="label">Single-site</dt><dd><strong>{money(single.price)}</strong> <s>{money(single.separate)}</s> <span class="mark">−{single.percent}%</span></dd></div>
+          <div><dt class="label">Unlimited</dt><dd><strong>{money(unlimited.price)}</strong> <s>{money(unlimited.separate)}</s> <span class="mark">−{unlimited.percent}%</span></dd></div>
+        </dl>
+      </div>
+      <div class="buy"><BuyBox itemId="collection" /></div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="inc-title">
+    <div class="section-head">
+      <p class="label">Included</p>
+      <h2 id="inc-title">Four rooms, <span class="serif">one key.</span></h2>
+    </div>
+    <ul class="cards">
+      {
+        templates.map((t) => (
+          <li style={`--room-bg:${t.data.room.bg};--room-ink:${t.data.room.ink};--room-accent:${t.data.room.accent}`}>
+            <a href={url(`/templates/${t.id}/`)}>
+              <Image src={t.data.screens.tablet} alt="" widths={[320, 560]} sizes="(max-width: 48rem) 90vw, 22vw" />
+              <span class="card-body">
+                <span class="label">{t.data.niche}</span>
+                <span class="card-name display">{t.data.name}</span>
+                <span class="card-price label">Separately from {money(getItem(t.id).prices.single)}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--space-xl) var(--space-2xl);
+    background: var(--color-invert-bg);
+    color: var(--color-invert-text);
+    border-bottom: 2px solid var(--color-rule);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+    align-items: end;
+  }
+  .text {
+    grid-column: 1 / span 7;
+  }
+  .buy {
+    grid-column: 8 / -1;
+  }
+  .buy :global(.buybox) {
+    --color-raised: #fbfaf7;
+    --color-text: #141414;
+    --color-text-soft: #3b3a37;
+    --color-rule-soft: #cfc9bd;
+    color-scheme: light;
+    box-shadow: 10px 10px 0 var(--color-signal);
+  }
+  h1 {
+    margin-top: var(--space-s);
+    font-size: clamp(3rem, 1rem + 9vw, 10rem);
+  }
+  .dot {
+    color: var(--color-signal);
+  }
+  .lede {
+    font-size: var(--step-4);
+    color: var(--color-signal);
+  }
+  .pitch {
+    margin-top: var(--space-s);
+    max-width: 50ch;
+    font-size: var(--step-1);
+  }
+  .savings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--grid-gap);
+    margin-top: var(--space-l);
+    border-top: 2px solid var(--color-invert-text);
+  }
+  .savings div {
+    padding-top: var(--space-xs);
+  }
+  .savings dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .savings strong {
+    font-size: var(--step-3);
+    font-stretch: 115%;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+  .cards a {
+    display: grid;
+    height: 100%;
+    border: 2px solid var(--color-rule);
+    background: var(--room-bg);
+    color: var(--room-ink);
+    text-decoration: none;
+    transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+  }
+  .cards a:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--color-rule);
+  }
+  .cards :global(img) {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+    border-bottom: 2px solid var(--color-rule);
+  }
+  .card-body {
+    display: grid;
+    gap: 0.4rem;
+    padding: var(--space-s);
+  }
+  .card-name {
+    font-size: var(--step-3);
+    color: var(--room-ink);
+  }
+  @media (max-width: 62rem) {
+    .text,
+    .buy {
+      grid-column: 1 / -1;
+    }
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 30rem) {
+    .cards,
+    .savings {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

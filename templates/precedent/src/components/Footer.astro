@@ -1,0 +1,185 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+
+const offices = (await getCollection('offices')).sort((a, b) => Number(b.data.primary) - Number(a.data.primary));
+const areas = (await getCollection('practiceAreas')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <hr class="rule-double" />
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-name" href={url('/')}>{site.name}</a>
+        <p class="footer-tagline">{site.tagline}</p>
+        <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label}</a>
+      </div>
+
+      <nav class="footer-col" aria-label="Practice areas">
+        <h2 class="kicker">Practice</h2>
+        <ul>
+          {
+            areas.map((a) => (
+              <li>
+                <a href={url(`/practice-areas/${a.id}/`)}>{a.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Firm">
+        <h2 class="kicker">The Firm</h2>
+        <ul>
+          {
+            site.nav.map((item) => (
+              <li>
+                <a href={url(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2 class="kicker">Offices</h2>
+        {
+          offices.map((o) => (
+            <address>
+              <strong>{o.data.city}</strong>
+              <br />
+              {o.data.street}
+              <br />
+              {o.data.locality}, {o.data.region} {o.data.postalCode}
+              <br />
+              <a href={`tel:${o.data.phone.replace(/[^+\d]/g, '')}`}>{o.data.phone}</a>
+            </address>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p class="disclaimer">
+        <strong>{site.legal.advertising}</strong> {site.legal.results} {site.legal.noRelationship}
+      </p>
+      <div class="footer-meta">
+        <p>© {year} {site.legalName}. All rights reserved.</p>
+        <ul>
+          {
+            site.footerLinks.map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))
+          }
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-2xl);
+    padding-bottom: var(--space-l);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+    gap: var(--space-l);
+    padding-block: var(--space-xl);
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .footer-name {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .footer-tagline {
+    margin-block: var(--space-xs) var(--space-m);
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: var(--step-0);
+    color: var(--color-text-soft);
+    max-width: 30ch;
+  }
+  .footer-col h2 {
+    margin-bottom: var(--space-xs);
+  }
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .footer-col a {
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    text-decoration: underline;
+  }
+  address {
+    font-style: normal;
+    line-height: 1.55;
+    color: var(--color-text-soft);
+    font-variant-numeric: lining-nums;
+  }
+  address + address {
+    margin-top: var(--space-s);
+  }
+  address strong {
+    color: var(--color-text);
+  }
+  .footer-legal {
+    padding-top: var(--space-m);
+    display: grid;
+    gap: var(--space-s);
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    color: var(--color-text-muted);
+  }
+  .footer-meta ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    list-style: none;
+    padding: 0;
+  }
+  .footer-meta a {
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 60rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 30rem) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

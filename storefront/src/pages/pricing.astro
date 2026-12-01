@@ -1,0 +1,225 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+import { catalog, collection, collectionSaving, getItem, money, checkoutHref } from '../lib/catalog';
+
+const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
+const single = collectionSaving('single');
+const unlimited = collectionSaving('unlimited');
+const rights: [string, boolean, boolean][] = [
+  ['Commercial use', true, true],
+  ['Modify the code and design', true, true],
+  ['Build for a client', true, true],
+  ['Number of websites', false, true],
+  ['Updates for 1.x', true, true],
+  ['Resell or share the template itself', false, false],
+];
+---
+
+<Base title="Pricing & licences" description="One-time prices for every Formwork template, Single-site and Unlimited licences, and the Collection bundle.">
+  <section class="container head">
+    <p class="label">Pricing</p>
+    <h1 class="display">Pay once<span class="dot">.</span></h1>
+    <p class="lede">No subscriptions, no platform fees. Choose a licence per template, or take all four.</p>
+  </section>
+
+  <section class="container" aria-labelledby="price-title">
+    <h2 id="price-title" class="visually-hidden">Prices</h2>
+    <div class="table-wrap" role="region" aria-label="Price table" tabindex="0">
+      <table class="prices">
+        <thead>
+          <tr>
+            <th scope="col">Template</th>
+            <th scope="col">{catalog.licenses.single.name}</th>
+            <th scope="col">{catalog.licenses.unlimited.name}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            templates.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={url(`/templates/${t.id}/`)} class="name">{t.data.name}</a>
+                  <span class="label muted">{t.data.niche}</span>
+                </th>
+                {(['single', 'unlimited'] as const).map((tier) => (
+                  <td>
+                    <a href={checkoutHref(url, t.id, tier)} class="price-link">
+                      {money(getItem(t.id).prices[tier])}
+                      <span class="visually-hidden">
+                        {' '}— buy {t.data.name}, {catalog.licenses[tier].name} licence
+                      </span>
+                    </a>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+          <tr class="bundle-row">
+            <th scope="row">
+              <a href={url('/templates/collection/')} class="name">The Collection</a>
+              <span class="label">All four templates</span>
+            </th>
+            <td>
+              <a href={checkoutHref(url, 'collection', 'single')} class="price-link">{money(collection.prices.single)}</a>
+              <span class="label save">Save {single.percent}%</span>
+            </td>
+            <td>
+              <a href={checkoutHref(url, 'collection', 'unlimited')} class="price-link">{money(collection.prices.unlimited)}</a>
+              <span class="label save">Save {unlimited.percent}%</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="tiers-title">
+    <div class="section-head">
+      <p class="label">Licences</p>
+      <h2 id="tiers-title">Which licence <span class="serif">do I need?</span></h2>
+    </div>
+    <div class="tiers">
+      {
+        (['single', 'unlimited'] as const).map((tier) => (
+          <article class:list={['tier', { strong: tier === 'unlimited' }]}>
+            <h3 class="display">{catalog.licenses[tier].name}</h3>
+            <p>{catalog.licenses[tier].summary}</p>
+            <ul>
+              {rights.map(([label, s, u]) => {
+                const ok = tier === 'single' ? s : u;
+                return (
+                  <li>
+                    <Icon name={ok ? 'check' : 'minus'} label={ok ? 'Yes' : 'No'} />
+                    {label === 'Number of websites' ? (tier === 'single' ? 'One website' : 'Unlimited websites') : label}
+                  </li>
+                );
+              })}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+    <p class="fine">
+      Full details in the <a href={url('/legal/license/')}>licence terms</a>. Every purchase includes an instant download, a licence ID, 1.x updates and a
+      <a href={url('/legal/refund/')}>14-day refund policy</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .head {
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  h1 {
+    margin-top: var(--space-s);
+    font-size: clamp(3rem, 1rem + 9vw, 10rem);
+  }
+  .dot {
+    color: var(--color-signal);
+    -webkit-text-stroke: 3px var(--color-text);
+    paint-order: stroke fill;
+  }
+  .lede {
+    margin-top: var(--space-m);
+    max-width: 56ch;
+    font-size: var(--step-1);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 2px solid var(--color-rule);
+  }
+  .prices {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    background: var(--color-raised);
+  }
+  .prices th,
+  .prices td {
+    padding: 1rem 1.2rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .prices thead th {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid var(--color-rule);
+  }
+  .prices tbody th {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .name {
+    font-family: var(--font-display);
+    font-stretch: 120%;
+    font-weight: 850;
+    font-size: var(--step-2);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .price-link {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: var(--step-2);
+  }
+  .bundle-row {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+  }
+  .bundle-row a {
+    color: inherit;
+  }
+  .save {
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .tiers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--grid-gap);
+  }
+  .tier {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+    padding: var(--space-l);
+    border: 2px solid var(--color-rule);
+    background: var(--color-raised);
+  }
+  .tier.strong {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    border-color: var(--color-on-signal);
+  }
+  .tier h3 {
+    font-size: var(--step-5);
+  }
+  .tier ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    border-top: 2px solid currentColor;
+    padding-top: var(--space-s);
+  }
+  .tier li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+  }
+  .fine {
+    margin-top: var(--space-m);
+    max-width: 70ch;
+  }
+  @media (max-width: 48rem) {
+    .tiers {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

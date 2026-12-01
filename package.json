@@ -1,0 +1,30 @@
+{
+  "name": "formwork-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Formwork — premium niche website templates built in code, plus the storefront and checkout service that sells them.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23"
+  },
+  "scripts": {
+    "install:all": "node scripts/each.mjs install",
+    "build:all": "node scripts/each.mjs build",
+    "check:links": "node scripts/check-links.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "test:visual": "playwright test --project=visual",
+    "test:e2e": "playwright test --project=purchase",
+    "test:checkout": "npm --prefix services/checkout test",
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "package": "node scripts/package-templates.mjs",
+    "pages:build": "node scripts/build-pages.mjs",
+    "pages:publish": "node scripts/publish-pages.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
+    "fflate": "^0.8.3",
+    "linkinator": "^8.1.0"
+  }
+}

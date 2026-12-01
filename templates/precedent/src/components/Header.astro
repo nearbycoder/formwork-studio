@@ -1,0 +1,303 @@
+---
+/**
+ * The masthead. On the home page it is set large, like the front page of a
+ * broadsheet; interior pages use the `compact` variant.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url, isActive } from '../lib/url';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const offices = (await getCollection('offices')).sort((a, b) => Number(b.data.primary) - Number(a.data.primary));
+const path = Astro.url.pathname;
+---
+
+<header class:list={['masthead', { compact }]}>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <p class="dateline">
+        <span>Est. {site.founded}</span>
+        {offices.map((o) => <span>{o.data.city}</span>)}
+      </p>
+      <div class="topbar-actions">
+        <a class="topbar-phone" href={`tel:${site.contact.phoneHref}`} aria-label={`Call ${site.contact.phone}`}>
+          <Icon name="phone" size="15" />
+          <span>{site.contact.phone}</span>
+        </a>
+        <ThemeToggle />
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="nameplate">
+      <a class="firm-name" href={url('/')} aria-label={`${site.legalName} — home`}>
+        <span>{site.name}</span>
+      </a>
+      {!compact && <p class="motto">{site.tagline}</p>}
+    </div>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="button button-primary nav-cta" href={url(site.cta.href)}>{site.cta.label}</a>
+    </nav>
+
+    <div class="mobile-bar">
+      <a class="button button-primary" href={url(site.cta.href)}>Consultation</a>
+      <button class="button menu-button" type="button" popovertarget="mobile-menu">
+        <Icon name="menu" size="18" />
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" popover>
+    <div class="mobile-menu-head">
+      <span class="kicker">Sections</span>
+      <button class="button menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide">
+        <Icon name="close" size="18" />
+        <span class="visually-hidden">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Mobile">
+      <ol>
+        {
+          site.nav.map((item, i) => (
+            <li>
+              <a href={url(item.href)} aria-current={isActive(path, item.href) ? 'page' : undefined}>
+                <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="mobile-menu-foot">
+      <a class="button button-primary" href={url(site.cta.href)}>{site.cta.label}</a>
+      <a class="meta" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .masthead {
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+  }
+  .topbar {
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    color: var(--color-text-muted);
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 2.9rem;
+  }
+  .dateline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .dateline span + span::before {
+    content: '·';
+    margin-right: 0.9em;
+    color: var(--color-rule-soft);
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .topbar-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--color-text);
+    font-variant-numeric: lining-nums;
+  }
+
+  .nameplate {
+    text-align: center;
+    padding-block: var(--space-l) var(--space-s);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+  }
+  .firm-name {
+    display: inline-block;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: min(var(--step-7), 12vw);
+    font-weight: 400;
+    line-height: 0.95;
+    text-wrap: balance;
+    letter-spacing: -0.035em;
+  }
+  .firm-name:hover {
+    color: var(--color-text);
+  }
+  .motto {
+    margin-top: var(--space-2xs);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--color-text-soft);
+  }
+  .compact .nameplate {
+    padding-block: var(--space-s) var(--space-xs);
+  }
+  .compact .firm-name {
+    font-size: var(--step-5);
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-2xs);
+  }
+  .primary-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+  }
+  .primary-nav li + li {
+    border-left: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .primary-nav ul a {
+    display: block;
+    padding: 0.55rem 1.1rem;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .primary-nav li:first-child a {
+    padding-left: 0;
+  }
+  .primary-nav a[aria-current='page'] {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
+  }
+
+  .mobile-bar {
+    display: none;
+  }
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 62rem) {
+    .primary-nav ul a {
+      padding-inline: 0.7rem;
+    }
+  }
+  @media (max-width: 52rem) {
+    .dateline span:not(:first-child) {
+      display: none;
+    }
+    .primary-nav {
+      display: none;
+    }
+    .mobile-bar {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-2xs);
+      padding-block: var(--space-xs);
+    }
+    .mobile-bar .button {
+      flex: 1;
+      justify-content: center;
+      max-width: 14rem;
+    }
+    .mobile-menu:popover-open {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-m);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: var(--space-s) var(--gutter) var(--space-l);
+      border: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+    }
+    .mobile-menu-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--rule-thick) solid var(--color-rule);
+      padding-bottom: var(--space-2xs);
+    }
+    .menu-close {
+      min-width: 2.75rem;
+      padding: 0.5rem;
+      justify-content: center;
+    }
+    .mobile-menu ol {
+      list-style: none;
+      padding: 0;
+    }
+    .mobile-menu li {
+      border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+    }
+    .mobile-menu ol a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-s);
+      padding-block: var(--space-xs);
+      font-family: var(--font-display);
+      font-size: var(--step-3);
+      text-decoration: none;
+    }
+    .mobile-menu .num {
+      font-family: var(--font-ui);
+      font-size: var(--step--2);
+      color: var(--color-text-muted);
+      font-variant-numeric: lining-nums;
+    }
+    .mobile-menu-foot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+  }
+  @media (max-width: 30rem) {
+    .topbar-phone span {
+      display: none;
+    }
+  }
+</style>

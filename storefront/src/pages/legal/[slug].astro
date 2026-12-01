@@ -1,0 +1,53 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import DraftNotice from '../../components/DraftNotice.astro';
+import LegalNav from '../../components/LegalNav.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+interface Props {
+  page: CollectionEntry<'legal'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Base title={`${page.data.title} (draft)`} description={page.data.description} noindex>
+  <div class="container legal">
+    <LegalNav current={page.id} />
+    <article>
+      <p class="label">Legal</p>
+      <h1 class="display">{page.data.title}</h1>
+      <DraftNotice what={`This ${page.data.title.toLowerCase()}`} />
+      <div class="prose"><Content /></div>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .legal {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    padding-top: var(--space-xl);
+  }
+  .legal :global(.legal-nav) {
+    grid-column: 1 / span 3;
+  }
+  article {
+    grid-column: 4 / -1;
+  }
+  h1 {
+    margin-top: var(--space-s);
+    font-size: clamp(2.4rem, 1rem + 5vw, 6rem);
+  }
+  @media (max-width: 56rem) {
+    .legal :global(.legal-nav),
+    article {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found">
+    <p class="kicker kicker-accent">Error 404</p>
+    <h1>This page has been <em>struck from the record.</em></h1>
+    <p class="lede">The page may have moved, or the link may be out of date.</p>
+    <div class="actions">
+      <a class="button button-primary" href={url('/')}>Return to the front page</a>
+      <a class="link-arrow" href={url('/contact/')}>Contact the firm <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-3xl);
+    border-bottom: var(--rule-thick) solid var(--color-rule);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.035em;
+    max-width: 16ch;
+  }
+  h1 em {
+    color: var(--color-accent);
+  }
+  .lede {
+    margin-top: var(--space-s);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+  }
+</style>

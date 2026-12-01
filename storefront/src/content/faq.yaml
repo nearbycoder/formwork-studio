@@ -1,0 +1,81 @@
+# Storefront FAQ. `group` controls the section on /faq/.
+- id: what-you-get
+  group: Buying
+  q: What exactly do I get?
+  a: The complete Astro source code of the template as a zip — every page, component and content collection with sample content, the design tokens, documentation (README, CUSTOMIZING and DEPLOY guides) and ready-made deploy configs for GitHub Pages, Netlify, Vercel and Cloudflare Pages.
+- id: coding
+  group: Buying
+  q: Do I need to know how to code?
+  a: You should be comfortable editing Markdown files and running two commands in a terminal (npm install and npm run build). There is no JavaScript framework to learn — the templates are plain Astro, HTML and CSS. If you build sites for clients, you will feel at home immediately.
+- id: delivery
+  group: Buying
+  q: How do I receive the files?
+  a: Immediately after payment you see your receipt, your licence ID and a download link — and the same details arrive by email. Download links expire after 24 hours for security; you can get fresh ones at any time on the re-download page with your email and licence ID.
+- id: secure
+  group: Buying
+  q: Is checkout secure?
+  a: Payments are processed by Stripe. Card details are entered in Stripe's secure payment form and never touch our servers.
+- id: currency
+  group: Buying
+  q: What currency are prices in?
+  a: All prices are in US dollars. Your bank may convert the amount to your local currency.
+- id: tiers
+  group: Licensing
+  q: What's the difference between Single-site and Unlimited?
+  a: A Single-site licence lets you build one website, for yourself or for one client. An Unlimited licence lets you build as many client websites as you like — ideal for agencies and freelancers who serve a particular profession.
+- id: client-work
+  group: Licensing
+  q: Can I use a template for client work?
+  a: Yes. Build the site, hand it over and charge for your work. The client can host and edit their site; they don't get the right to build other sites with the template.
+- id: resell
+  group: Licensing
+  q: Can I resell or share the template?
+  a: No. You can't resell, share or publish the template itself — as a theme, starter kit or in a public repository — modified or not.
+- id: collection
+  group: Licensing
+  q: Does the Collection cover all four templates?
+  a: Yes. The Collection gives you the licence tier you choose for each of the four templates, at a saving of about a third compared with buying them separately.
+- id: upgrade
+  group: Licensing
+  q: Can I upgrade from Single-site to Unlimited later?
+  a: Yes — contact us with your licence ID and pay the difference.
+- id: updates
+  group: Licensing
+  q: Do I get updates?
+  a: Yes. Every 1.x update of the template you bought is included. Download the latest version from the re-download page whenever you like.
+- id: hosting
+  group: Using the templates
+  q: Where can I host my site?
+  a: Anywhere that serves static files. The templates build to plain HTML, CSS and a little JavaScript, so GitHub Pages, Netlify, Vercel and Cloudflare Pages all host them free for typical traffic. Step-by-step guides are included.
+- id: theming
+  group: Using the templates
+  q: How hard is it to change colours and fonts?
+  a: Every colour, font and size is a design token in one CSS file. Each template ships with three colour presets plus light and dark modes, and switching preset is a one-line change.
+- id: content
+  group: Using the templates
+  q: How do I edit content?
+  a: Pages, people, services and articles are Markdown files with typed frontmatter. Add a file and a page appears; a typo in a date or a broken reference stops the build with a clear message instead of shipping a broken page.
+- id: images
+  group: Using the templates
+  q: Do the templates include stock photos?
+  a: No — and that is deliberate. All demo artwork is original and generated in code, so it is covered by your licence. Drop in your own photography whenever you're ready; images are optimised automatically.
+- id: accessibility
+  group: Using the templates
+  q: Are the templates accessible?
+  a: They are built and tested to WCAG 2.2 AA — keyboard navigation, visible focus, sufficient contrast in light and dark modes, reduced-motion support — and every page is checked with axe and Lighthouse before release.
+- id: forms
+  group: Using the templates
+  q: How do contact and booking forms work on a static site?
+  a: Forms post to a form service of your choice (Formspree, Basin, Netlify Forms or your own endpoint), configured in one setting. Clinic and therapy templates also link to your online booking provider.
+- id: refunds
+  group: Refunds & support
+  q: What is your refund policy?
+  a: If a template isn't right for you, ask for a refund within 14 days of purchase. Refunded licences end and download links stop working. See the refund policy for details.
+- id: lost
+  group: Refunds & support
+  q: I lost my download link or licence ID.
+  a: Use the re-download page. With your email and licence ID you get fresh links instantly; with your email alone, we send the links to that address.
+- id: support
+  group: Refunds & support
+  q: How do I get help?
+  a: Each template includes detailed customisation and deployment guides. If you're stuck, email support with your licence ID and we'll help with anything about using the template as shipped.

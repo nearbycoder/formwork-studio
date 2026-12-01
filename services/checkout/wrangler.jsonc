@@ -1,0 +1,30 @@
+// Cloudflare Workers configuration for the Formwork checkout service.
+// Deploy with `npm run deploy` (see PAYMENTS.md) — it creates the KV namespace,
+// uploads secrets from .env.production and runs `wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "formwork-checkout",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+  "send_metrics": false,
+
+  // Orders, licences and checkout records. `npm run deploy` fills in the real id.
+  "kv_namespaces": [{ "binding": "ORDERS", "id": "00000000000000000000000000000000" }],
+
+  // Optional: serve zips from a private R2 bucket instead of GitHub releases.
+  // "r2_buckets": [{ "binding": "TEMPLATES_BUCKET", "bucket_name": "formwork-templates" }],
+
+  // Non-secret settings. Secrets (STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SIGNING_SECRET,
+  // GITHUB_TOKEN, EMAIL_API_KEY) are uploaded with `wrangler secret` — never put them here.
+  "vars": {
+    "PUBLIC_STORE_URL": "https://nearbycoder.github.io/formwork/",
+    "ASSET_SOURCE": "github",
+    "GITHUB_RELEASES_REPO": "nearbycoder/formwork-studio",
+    "GITHUB_RELEASE_TAG": "latest",
+    "EMAIL_PROVIDER": "console",
+    "DOWNLOAD_TTL_SECONDS": "86400",
+    "EMAIL_LINK_TTL_SECONDS": "259200",
+    "MAX_DOWNLOADS_PER_DAY": "25"
+  }
+}

@@ -1,0 +1,69 @@
+---
+/**
+ * Engraved monogram portrait — used when an attorney has no photo.
+ * Colours follow the active theme; the initials come from the name.
+ */
+import { initials } from '../lib/format';
+
+interface Props {
+  name: string;
+  id: string;
+  class?: string;
+}
+const { name, id, class: className } = Astro.props;
+const letters = initials(name);
+const hatchId = `hatch-${id}`;
+---
+
+<svg class:list={['monogram', className]} viewBox="0 0 300 375" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={hatchId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <line x1="0" y1="0" x2="0" y2="7" class="hatch" stroke-width="1.1"></line>
+    </pattern>
+  </defs>
+  <rect width="300" height="375" class="plate"></rect>
+  <rect width="300" height="375" fill={`url(#${hatchId})`} class="hatch-fill"></rect>
+  <ellipse cx="150" cy="185" rx="108" ry="136" class="cameo"></ellipse>
+  <ellipse cx="150" cy="185" rx="96" ry="124" class="cameo-ring"></ellipse>
+  <text x="150" y="226" text-anchor="middle" class="letters">{letters}</text>
+  <line x1="30" y1="350" x2="270" y2="350" class="base-rule"></line>
+</svg>
+
+<style>
+  .monogram {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    color: var(--color-text);
+  }
+  .plate {
+    fill: var(--color-bg-sunken);
+  }
+  .hatch {
+    stroke: var(--color-text);
+  }
+  .hatch-fill {
+    opacity: 0.14;
+  }
+  .cameo {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+  .cameo-ring {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 0.8;
+  }
+  .letters {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 116px;
+    letter-spacing: -4px;
+    fill: var(--color-text);
+  }
+  .base-rule {
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+</style>

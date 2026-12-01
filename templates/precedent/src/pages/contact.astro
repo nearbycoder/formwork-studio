@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+
+const offices = (await getCollection('offices')).sort((a, b) => Number(b.data.primary) - Number(a.data.primary));
+---
+
+<BaseLayout title="Contact" description={`Request a confidential consultation with ${site.legalName}. Call ${site.contact.phone} or send an enquiry online.`}>
+  <PageHeader
+    kicker="Contact"
+    title="Request a <em>consultation.</em>"
+    lede="Tell us briefly what has happened. A partner reviews every enquiry and we respond within one business day."
+  />
+
+  <div class="container contact-grid">
+    <section aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden">Consultation request form</h2>
+      <ContactForm />
+    </section>
+
+    <aside class="contact-side" aria-label="Contact details">
+      <div class="direct">
+        <h2 class="kicker">Speak to us directly</h2>
+        <a class="big-link tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+        <a class="mail" href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+        <p class="meta"><Icon name="clock" /> {site.contact.hours}</p>
+      </div>
+      {
+        offices.map((o) => (
+          <div class="office">
+            <h2 class="kicker">{o.data.city}</h2>
+            <address>
+              {o.data.street}
+              <br />
+              {o.data.locality}, {o.data.region} {o.data.postalCode}
+            </address>
+            <p class="meta tabular">
+              {o.data.phone} · {o.data.hours}
+            </p>
+            <a class="link-arrow" href={o.data.mapUrl} rel="noopener">
+              View map <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        ))
+      }
+      <p class="disclaimer">{site.legal.noRelationship}</p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+    gap: var(--space-2xl);
+  }
+  .contact-side {
+    display: grid;
+    gap: var(--space-l);
+    align-content: start;
+  }
+  .contact-side > div {
+    padding-top: var(--space-2xs);
+    border-top: var(--rule-thick) solid var(--color-rule);
+  }
+  .big-link {
+    display: block;
+    margin-block: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1.1;
+    text-decoration: none;
+    color: var(--color-accent);
+  }
+  .mail,
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .mail {
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    margin-bottom: 0.3em;
+  }
+  address {
+    margin-block: var(--space-2xs);
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .office .link-arrow {
+    margin-top: var(--space-2xs);
+  }
+  @media (max-width: 56rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

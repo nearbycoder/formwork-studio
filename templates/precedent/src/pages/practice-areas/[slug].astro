@@ -1,0 +1,241 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AttorneyCard from '../../components/AttorneyCard.astro';
+import ResultsLedger from '../../components/ResultsLedger.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ConsultCTA from '../../components/ConsultCTA.astro';
+import { absoluteUrl } from '../../lib/url';
+import { breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const areas = (await getCollection('practiceAreas')).sort((a, b) => a.data.order - b.data.order);
+  return areas.map((area, index) => ({ params: { slug: area.id }, props: { area, index } }));
+}
+
+interface Props {
+  area: CollectionEntry<'practiceAreas'>;
+  index: number;
+}
+const { area, index } = Astro.props;
+const { Content } = await render(area);
+
+const attorneys = (await getCollection('attorneys', (a) => a.data.practiceAreas.some((p) => p.id === area.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const results = (await getCollection('results', (r) => r.data.practiceArea.id === area.id)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (await getCollection('insights', (p) => p.data.practiceArea?.id === area.id && (import.meta.env.DEV || !p.data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Practice areas', url: absoluteUrl('/practice-areas/', Astro.site) },
+    { name: area.data.title, url: absoluteUrl(`/practice-areas/${area.id}/`, Astro.site) },
+  ]),
+  ...(area.data.faqs.length ? [faqSchema(area.data.faqs)] : []),
+];
+---
+
+<BaseLayout title={area.data.title} description={area.data.summary} jsonLd={jsonLd}>
+  <article>
+    <header class="container practice-header">
+      <Breadcrumbs items={[{ label: 'Practice areas', href: '/practice-areas/' }, { label: area.data.title }]} />
+      <p class="numeral tabular" aria-hidden="true">§ {String(index + 1).padStart(2, '0')}</p>
+      <h1>{area.data.title}</h1>
+      <p class="lede">{area.data.summary}</p>
+    </header>
+
+    <div class="container practice-body">
+      <div class="prose prose-dropcap">
+        <Content />
+      </div>
+      {
+        area.data.matters.length > 0 && (
+          <aside class="matters" aria-labelledby="matters-title">
+            <h2 id="matters-title" class="kicker">Representative matters</h2>
+            <ul>
+              {area.data.matters.map((m) => (
+                <li>{m}</li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      results.length > 0 && (
+        <section class="section container" aria-labelledby="results-title">
+          <div class="section-head">
+            <h2 id="results-title">
+              Selected <em>results</em>
+            </h2>
+          </div>
+          <ResultsLedger results={results} />
+        </section>
+      )
+    }
+
+    {
+      attorneys.length > 0 && (
+        <section class="section container" aria-labelledby="team-title">
+          <div class="section-head">
+            <h2 id="team-title">
+              Who leads <em>this work</em>
+            </h2>
+          </div>
+          <div class="team-grid">
+            {attorneys.map((a) => (
+              <AttorneyCard attorney={a} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      area.data.faqs.length > 0 && (
+        <section class="section container" aria-labelledby="faq-title">
+          <div class="section-head">
+            <h2 id="faq-title">
+              Common <em>questions</em>
+            </h2>
+          </div>
+          <div class="faqs">
+            {area.data.faqs.map((f) => (
+              <details>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section container" aria-labelledby="related-title">
+          <div class="section-head">
+            <h2 id="related-title">
+              Related <em>insights</em>
+            </h2>
+          </div>
+          <div class="related-grid">
+            {posts.slice(0, 3).map((p) => (
+              <ArticleCard post={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+  <ConsultCTA title={`Discuss a ${area.data.title.toLowerCase()} matter.`} />
+</BaseLayout>
+
+<style>
+  .practice-header {
+    padding-block: var(--space-l) var(--space-l);
+    border-bottom: var(--rule-thick) solid var(--color-rule);
+  }
+  .numeral {
+    margin-top: var(--space-l);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--step-0);
+    color: var(--color-accent);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-6);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.035em;
+    max-width: 16ch;
+  }
+  .practice-header .lede {
+    margin-top: var(--space-s);
+    max-width: 50ch;
+  }
+  .practice-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: var(--space-2xl);
+    padding-block: var(--space-xl);
+  }
+  .matters {
+    align-self: start;
+    position: sticky;
+    top: var(--space-m);
+    padding: var(--space-m);
+    background: var(--color-bg-sunken);
+    border-top: var(--rule-thick) solid var(--color-accent);
+  }
+  .matters ul {
+    margin-top: var(--space-xs);
+    padding-left: 1.1em;
+    display: grid;
+    gap: 0.55em;
+    font-size: var(--step--1);
+  }
+  .matters li::marker {
+    color: var(--color-accent);
+  }
+  .team-grid,
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-l);
+  }
+  .related-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  }
+  .faqs {
+    max-width: 52rem;
+    border-top: var(--rule-thin) solid var(--color-rule);
+  }
+  details {
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-family: var(--font-ui);
+    color: var(--color-accent);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  details p {
+    padding-bottom: var(--space-s);
+    max-width: 62ch;
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 56rem) {
+    .practice-body {
+      grid-template-columns: 1fr;
+    }
+    .matters {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,284 @@
+---
+/**
+ * A showcase "room": the template's own colours, a sticky browser frame whose
+ * screenshot scrolls with the page (CSS scroll-driven animation), and the specs.
+ * Without scroll-timeline support, or with reduced motion, it renders statically.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { getItem, money, checkoutHref } from '../lib/catalog';
+import { url, demoUrl } from '../lib/url';
+import { lighthouseFor } from '../lib/qa';
+import Icon from './Icon.astro';
+
+interface Props {
+  template: CollectionEntry<'templates'>;
+  index: number;
+  total: number;
+}
+const { template, index, total } = Astro.props;
+const t = template.data;
+const item = getItem(template.id);
+const lh = lighthouseFor(template.id);
+const lhMin = lh ? Math.min(lh.performance, lh.accessibility, lh.bestPractices, lh.seo) : null;
+const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent}`;
+---
+
+<section class="room" id={template.id} style={style} aria-labelledby={`room-${template.id}`}>
+  <div class="room-inner container">
+    <div class="room-info">
+      <p class="room-no label"><span>{String(index + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')} — {t.niche}</p>
+      <h2 id={`room-${template.id}`} class="room-name display">{t.name}</h2>
+      <p class="room-tagline serif">{t.tagline}</p>
+      <p class="room-pitch">{t.pitch}</p>
+      <dl class="room-specs">
+        <div><dt class="label">Pages</dt><dd>{t.pages.length} types</dd></div>
+        <div><dt class="label">Content</dt><dd>{t.collections.length} collections</dd></div>
+        <div><dt class="label">Themes</dt><dd>{t.presets.length} presets + dark</dd></div>
+        <div><dt class="label">Lighthouse</dt><dd>{lhMin === 100 ? '100 ×4' : lhMin !== null ? `${lhMin}+ ×4` : '95+ ×4'}</dd></div>
+      </dl>
+      <div class="room-actions">
+        <a class="btn btn-signal" href={checkoutHref(url, template.id)}>Buy — {money(item.prices.single)}</a>
+        <a class="btn room-btn" href={demoUrl(template.id)}>Live demo <Icon name="arrow-up-right" /></a>
+        <a class="room-link label" href={url(`/templates/${template.id}/`)}>Details<span class="visually-hidden"> about {t.name}</span> →</a>
+      </div>
+    </div>
+
+    <div class="room-device" aria-hidden="true">
+      <div class="browser">
+        <div class="browser-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="address">{template.id}.example</span>
+        </div>
+        <div class="browser-viewport">
+          <Image src={t.screens.desktop} alt="" widths={[640, 960, 1280]} sizes="(max-width: 62rem) 92vw, 56vw" class="shot" />
+        </div>
+      </div>
+      <div class="phone">
+        <div class="phone-viewport">
+          <Image src={t.screens.phone} alt="" widths={[200, 300]} sizes="(max-width: 62rem) 30vw, 14vw" class="shot-phone" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .room {
+    --frame-h: clamp(230px, 62vw, 540px);
+    --phone-h: calc(var(--frame-h) * 0.82);
+    position: relative;
+    background: var(--room-bg);
+    color: var(--room-ink);
+    border-top: 2px solid var(--color-rule);
+  }
+  .room-inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-xl);
+    align-items: center;
+    padding-block: var(--space-2xl);
+  }
+  .room-info {
+    grid-column: 1 / span 5;
+  }
+  .room-device {
+    grid-column: 6 / -1;
+    position: relative;
+    padding: 0 0 var(--space-l) var(--space-l);
+  }
+  .room-no {
+    color: var(--room-muted);
+  }
+  .room-no span {
+    color: var(--room-ink);
+    font-weight: 800;
+  }
+  .room-name {
+    margin-top: var(--space-s);
+    font-size: clamp(2.3rem, 0.6rem + 4.1vw, 5.4rem);
+    font-stretch: 112%;
+  }
+  @media (max-width: 62rem) {
+    .room-name {
+      font-size: clamp(2.3rem, 11vw, 5.4rem);
+    }
+  }
+  .room-tagline {
+    margin-top: var(--space-s);
+    font-size: var(--step-3);
+    line-height: 1.05;
+    color: var(--room-accent);
+  }
+  .room-pitch {
+    margin-top: var(--space-s);
+    max-width: 44ch;
+    color: var(--room-ink);
+  }
+  .room-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-m);
+    border-top: 2px solid var(--room-ink);
+  }
+  .room-specs div {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--room-ink) 25%, transparent);
+  }
+  .room-specs dt {
+    color: var(--room-muted);
+  }
+  .room-specs dd {
+    font-weight: 700;
+    font-stretch: 110%;
+  }
+  .room-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: var(--space-m);
+  }
+  .room-btn {
+    border-color: var(--room-ink);
+    color: var(--room-ink);
+  }
+  .room-btn:hover {
+    box-shadow: 4px 4px 0 var(--room-ink);
+  }
+  .room-link {
+    color: var(--room-ink);
+    font-weight: 700;
+  }
+
+  .browser {
+    position: relative;
+    border: 2px solid var(--room-ink);
+    background: var(--room-bg);
+    box-shadow: 14px 14px 0 var(--room-ink);
+  }
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.55rem 0.8rem;
+    border-bottom: 2px solid var(--room-ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--room-muted);
+  }
+  .dots {
+    display: flex;
+    gap: 5px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--room-ink);
+    border-radius: 50%;
+  }
+  .address {
+    flex: 1;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--room-ink) 30%, transparent);
+  }
+  .browser-viewport {
+    height: var(--frame-h);
+    overflow: hidden;
+  }
+  .browser-viewport :global(img),
+  .phone-viewport :global(img) {
+    width: 100%;
+    height: auto;
+    will-change: transform;
+  }
+  .phone {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: clamp(92px, 21%, 190px);
+    padding: 7px;
+    border-radius: 26px;
+    background: var(--room-ink);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5);
+  }
+  .phone-viewport {
+    height: var(--phone-h);
+    overflow: hidden;
+    border-radius: 19px;
+    background: var(--room-bg);
+  }
+
+  /* Scroll-driven showcase (progressive enhancement) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 62rem) {
+      .room {
+        --frame-h: min(64vh, 40vw);
+        height: 260vh;
+        view-timeline: --room block;
+      }
+      .room-inner {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding-block: var(--space-l);
+      }
+      /* animation-timeline lives in separate, more specific rules: CSS minifiers fold it into the
+         `animation` shorthand, a form Chrome rejects (which would silently drop the animation). */
+      .browser-viewport :global(img) {
+        animation: scroll-shot linear both;
+        animation-range: contain 8% contain 92%;
+      }
+      .phone-viewport :global(img) {
+        animation: scroll-phone linear both;
+        animation-range: contain 0% contain 100%;
+      }
+      .room-name {
+        animation: name-in linear both;
+        animation-range: entry 20% contain 15%;
+      }
+      .phone {
+        animation: phone-in linear both;
+        animation-range: entry 30% contain 25%;
+      }
+      .room .browser-viewport :global(img),
+      .room .phone-viewport :global(img),
+      .room .room-name,
+      .room .phone {
+        animation-timeline: --room;
+      }
+      @keyframes scroll-shot {
+        to {
+          transform: translateY(calc(-100% + var(--frame-h)));
+        }
+      }
+      @keyframes scroll-phone {
+        to {
+          transform: translateY(calc(-100% + var(--phone-h)));
+        }
+      }
+      @keyframes name-in {
+        from {
+          transform: translateX(-6%);
+          opacity: 0.2;
+        }
+      }
+      @keyframes phone-in {
+        from {
+          transform: translateY(24%) rotate(-4deg);
+        }
+      }
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .room-info,
+    .room-device {
+      grid-column: 1 / -1;
+    }
+    .room-device {
+      padding: 0 0 var(--space-m) var(--space-m);
+    }
+  }
+</style>

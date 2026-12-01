@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+import { paymentMode } from '../lib/payments';
+import Logo from './Logo.astro';
+
+const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-intro">
+        <Logo />
+        <p>Premium website templates for the professions — cast in code, yours to keep.</p>
+      </div>
+      <nav aria-label="Templates">
+        <h2 class="label">Templates</h2>
+        <ul>
+          {
+            templates.map((t) => (
+              <li>
+                <a href={url(`/templates/${t.id}/`)}>{t.data.name}</a> <span class="muted">— {t.data.niche}</span>
+              </li>
+            ))
+          }
+          <li><a href={url('/templates/collection/')}>The Collection</a> <span class="muted">— all four</span></li>
+        </ul>
+      </nav>
+      <nav aria-label="Store">
+        <h2 class="label">Store</h2>
+        <ul>
+          <li><a href={url('/compare/')}>Compare</a></li>
+          <li><a href={url('/pricing/')}>Pricing &amp; licences</a></li>
+          <li><a href={url('/faq/')}>FAQ</a></li>
+          <li><a href={url('/downloads/')}>Re-download a purchase</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Legal">
+        <h2 class="label">Legal <span class="draft-tag">Drafts</span></h2>
+        <ul>
+          <li><a href={url('/legal/license/')}>Licence terms</a></li>
+          <li><a href={url('/legal/refund/')}>Refund policy (14 days)</a></li>
+          <li><a href={url('/legal/terms/')}>Terms of sale</a></li>
+          <li><a href={url('/legal/privacy/')}>Privacy policy</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="giant display" aria-hidden="true">Formwork</p>
+    <div class="footer-meta label">
+      <span>© {year} Formwork</span>
+      <span>Built with Astro · Payments by Stripe</span>
+      <span>{paymentMode === 'live' ? 'Secure checkout' : paymentMode === 'test' ? 'Test mode — no real charges' : 'Store preview — checkout not connected'}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-xl);
+    border-top: 2px solid var(--color-rule);
+    background: var(--color-bg);
+    overflow: hidden;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1.2fr 1fr 1fr;
+    gap: var(--space-l);
+  }
+  .footer-intro p {
+    margin-top: var(--space-s);
+    max-width: 30ch;
+    color: var(--color-text-soft);
+  }
+  nav h2 {
+    margin-bottom: var(--space-xs);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  nav ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  nav a {
+    text-decoration: none;
+    font-weight: 600;
+  }
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 3px;
+  }
+  .draft-tag {
+    padding: 0.1em 0.45em;
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    font-size: 0.85em;
+  }
+  .giant {
+    margin-top: var(--space-2xl);
+    font-size: clamp(2.4rem, 12.6vw, 12.8rem);
+    line-height: 0.78;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    margin-bottom: -0.12em;
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: var(--space-s);
+    border-top: 2px solid var(--color-rule);
+    position: relative;
+    background: var(--color-bg);
+  }
+  @media (max-width: 64rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-intro {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 36rem) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

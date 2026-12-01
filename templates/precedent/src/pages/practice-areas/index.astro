@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PracticeIndex from '../../components/PracticeIndex.astro';
+import ConsultCTA from '../../components/ConsultCTA.astro';
+
+const areas = (await getCollection('practiceAreas')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Practice areas" description="Commercial litigation, employment, intellectual property, white-collar defence, appeals and fiduciary disputes.">
+  <PageHeader
+    kicker="Practice"
+    title="Six disciplines. <em>One standard of preparation.</em>"
+    lede="Every practice is led by partners who try cases — so every negotiation is conducted by lawyers the other side knows are ready for court."
+  />
+  <section class="container">
+    <PracticeIndex areas={areas} />
+  </section>
+  <ConsultCTA />
+</BaseLayout>

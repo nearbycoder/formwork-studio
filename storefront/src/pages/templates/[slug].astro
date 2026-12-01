@@ -1,0 +1,471 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import BuyBox from '../../components/BuyBox.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl, demoUrl } from '../../lib/url';
+import { catalog, getItem, money } from '../../lib/catalog';
+import { lighthouseFor } from '../../lib/qa';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((template, i) => ({ params: { slug: template.id }, props: { template, next: all[(i + 1) % all.length]!, index: i } }));
+}
+interface Props {
+  template: CollectionEntry<'templates'>;
+  next: CollectionEntry<'templates'>;
+  index: number;
+}
+const { template, next, index } = Astro.props;
+const t = template.data;
+const item = getItem(template.id);
+const { Content } = await render(template);
+const lh = lighthouseFor(template.id);
+const style = `--room-bg:${t.room.bg};--room-ink:${t.room.ink};--room-muted:${t.room.muted};--room-accent:${t.room.accent}`;
+
+const specs: [string, string][] = [
+  ['Framework', 'Astro 7 — static output, no UI framework'],
+  ['Requirements', 'Node.js 22.23+ (24 LTS recommended)'],
+  ['Styling', 'Plain CSS with design tokens · light & dark'],
+  ['Colour presets', t.presets.join(', ')],
+  ['Typefaces', `${t.fonts.join(' + ')} (self-hosted, OFL)`],
+  ['Content', `${t.collections.length} collections in Markdown / MDX / YAML`],
+  ['SEO', 'Meta, canonical, sitemap, robots, JSON-LD, OG image per page'],
+  ['Deploy guides', 'GitHub Pages · Netlify · Vercel · Cloudflare Pages'],
+  ['Version', `${item.version} — updates included for 1.x`],
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${t.name} — ${t.niche} website template`,
+  description: t.pitch,
+  brand: { '@type': 'Brand', name: 'Formwork' },
+  url: absoluteUrl(`/templates/${template.id}/`, Astro.site),
+  offers: (['single', 'unlimited'] as const).map((tier) => ({
+    '@type': 'Offer',
+    name: `${catalog.licenses[tier].name} licence`,
+    price: (item.prices[tier] / 100).toFixed(2),
+    priceCurrency: catalog.currency.toUpperCase(),
+    availability: 'https://schema.org/InStock',
+  })),
+};
+---
+
+<Base title={`${t.name} — ${t.niche} template`} description={`${t.pitch} Astro 7, light and dark modes, from ${money(item.prices.single)}.`} jsonLd={jsonLd} og={`templates/${template.id}`}>
+  <section class="hero" style={style} aria-labelledby="t-title">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <nav class="crumbs label" aria-label="Breadcrumb">
+          <a href={url('/#collection')}>Templates</a> / <span aria-current="page">{t.name}</span>
+        </nav>
+        <p class="label niche">{String(index + 1).padStart(2, '0')} — {t.niche}</p>
+        <h1 id="t-title" class="display">{t.name}</h1>
+        <p class="tagline serif">{t.tagline}</p>
+        <p class="pitch">{t.pitch}</p>
+        <p class="audience"><span class="label">Made for</span> {t.audience}</p>
+      </div>
+      <div class="hero-buy">
+        <BuyBox itemId={template.id} demo={demoUrl(template.id)} />
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery container" aria-label="Screenshots">
+    <figure class="shot shot-desktop">
+      <Image src={t.screens.desktop} alt={`${t.name} home page on a desktop screen, light mode`} widths={[640, 1024, 1440]} sizes="(max-width: 62rem) 94vw, 62vw" class="crop" />
+      <figcaption class="label">Desktop · light</figcaption>
+    </figure>
+    <figure class="shot shot-dark">
+      <Image src={t.screens.desktopDark} alt={`${t.name} home page in dark mode`} widths={[480, 800]} sizes="(max-width: 62rem) 94vw, 30vw" class="crop" />
+      <figcaption class="label">Desktop · dark</figcaption>
+    </figure>
+    <figure class="shot shot-tablet">
+      <Image src={t.screens.tablet} alt={`${t.name} on a tablet`} widths={[360, 600]} sizes="(max-width: 62rem) 60vw, 22vw" class="crop" />
+      <figcaption class="label">Tablet</figcaption>
+    </figure>
+    <figure class="shot shot-phone">
+      <Image src={t.screens.phone} alt={`${t.name} on a phone`} widths={[240, 390]} sizes="(max-width: 62rem) 40vw, 14vw" class="crop" />
+      <figcaption class="label">Phone</figcaption>
+    </figure>
+  </section>
+
+  <section class="section container" aria-labelledby="niche-title">
+    <div class="section-head">
+      <p class="label">Built for {t.niche.toLowerCase()}</p>
+      <h2 id="niche-title">Details that <span class="serif">matter here.</span></h2>
+    </div>
+    <div class="niche-grid">
+      {
+        t.nicheFeatures.map((f, i) => (
+          <article>
+            <p class="label">{String(i + 1).padStart(2, '0')}</p>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="inside-title">
+    <div class="section-head">
+      <p class="label">What's inside</p>
+      <h2 id="inside-title">Every page, <span class="serif">ready to fill.</span></h2>
+    </div>
+    <div class="inside">
+      <div>
+        <h3 class="label">Pages</h3>
+        <ol class="pages">{t.pages.map((p) => <li>{p}</li>)}</ol>
+      </div>
+      <div>
+        <h3 class="label">Content collections</h3>
+        <ul class="chips">{t.collections.map((c) => <li>{c}</li>)}</ul>
+        <h3 class="label features-title">Features</h3>
+        <ul class="features">
+          {
+            t.features.map((f) => (
+              <li>
+                <Icon name="check" /> {f}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="about prose"><Content /></div>
+  </section>
+
+  <section class="section container" aria-labelledby="specs-title">
+    <div class="section-head">
+      <p class="label">Specifications</p>
+      <h2 id="specs-title">Under <span class="serif">the hood.</span></h2>
+    </div>
+    <div class="specs-wrap">
+      <dl class="specs">
+        {
+          specs.map(([k, v]) => (
+            <div>
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <aside class="scores" aria-labelledby="scores-title">
+        <h3 id="scores-title" class="label">Lighthouse, measured</h3>
+        {
+          lh ? (
+            <>
+              <ul>
+                {([['Performance', lh.performance], ['Accessibility', lh.accessibility], ['Best practices', lh.bestPractices], ['SEO', lh.seo]] as const).map(([k, v]) => (
+                  <li>
+                    <span class="score display">{v}</span>
+                    <span class="label">{k}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="label muted">
+                Lowest score across {lh.pages} audited pages · {lh.formFactor} · {new Date(lh.measuredAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}
+              </p>
+            </>
+          ) : (
+            <p class="muted">Scores are published after the next audit run.</p>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container next" aria-label="Next template">
+    <a href={url(`/templates/${next.id}/`)} class="next-link">
+      <span class="label">Next room — {next.data.niche}</span>
+      <span class="display">{next.data.name} →</span>
+    </a>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background: var(--room-bg);
+    color: var(--room-ink);
+    border-bottom: 2px solid var(--color-rule);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-xl);
+    align-items: end;
+  }
+  .hero-text {
+    grid-column: 1 / span 7;
+  }
+  .hero-buy {
+    grid-column: 8 / -1;
+  }
+  .crumbs a {
+    color: inherit;
+  }
+  .niche {
+    margin-top: var(--space-l);
+    color: var(--room-muted);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: clamp(2.8rem, 0.6rem + 7.4vw, 8.6rem);
+    font-stretch: 115%;
+  }
+  .tagline {
+    margin-top: var(--space-s);
+    font-size: var(--step-4);
+    line-height: 1;
+    color: var(--room-accent);
+  }
+  .pitch {
+    margin-top: var(--space-s);
+    max-width: 52ch;
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+  .audience {
+    margin-top: var(--space-s);
+    color: var(--room-ink);
+  }
+  .audience .label {
+    color: var(--room-muted);
+    margin-right: 0.5rem;
+  }
+  .hero :global(.buybox) {
+    --color-raised: #fbfaf7;
+    --color-text: #141414;
+    --color-text-soft: #3b3a37;
+    --color-rule-soft: #cfc9bd;
+    color-scheme: light;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin-top: var(--space-2xl);
+    align-items: start;
+  }
+  .shot {
+    border: 2px solid var(--color-rule);
+    background: var(--color-raised);
+  }
+  .shot :global(.crop) {
+    width: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .shot figcaption {
+    padding: 0.5rem 0.75rem;
+    border-top: 2px solid var(--color-rule);
+  }
+  .shot-desktop {
+    grid-column: 1 / span 8;
+    grid-row: span 2;
+  }
+  .shot-desktop :global(.crop) {
+    aspect-ratio: 1440 / 1500;
+  }
+  .shot-dark {
+    grid-column: 9 / -1;
+  }
+  .shot-dark :global(.crop) {
+    aspect-ratio: 16 / 10;
+  }
+  .shot-tablet {
+    grid-column: 9 / span 2;
+  }
+  .shot-tablet :global(.crop) {
+    aspect-ratio: 820 / 1100;
+  }
+  .shot-phone {
+    grid-column: 11 / span 2;
+  }
+  .shot-phone :global(.crop) {
+    aspect-ratio: 390 / 760;
+  }
+
+  .niche-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+  .niche-grid article {
+    padding-top: var(--space-s);
+    border-top: 2px solid var(--color-rule);
+  }
+  .niche-grid h3 {
+    margin-block: var(--space-xs);
+    font-size: var(--step-2);
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+  .niche-grid p:last-child {
+    color: var(--color-text-soft);
+  }
+
+  .inside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xl);
+  }
+  .pages {
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+    counter-reset: page;
+    border-top: 2px solid var(--color-rule);
+  }
+  .pages li {
+    counter-increment: page;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--color-rule-soft);
+    font-weight: 600;
+  }
+  .pages li::before {
+    content: counter(page, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+  .chips li {
+    padding: 0.35rem 0.8rem;
+    border: 2px solid var(--color-text);
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  .features-title {
+    margin-top: var(--space-l);
+  }
+  .features {
+    margin-top: var(--space-xs);
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .features li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem;
+    align-items: start;
+  }
+  .features :global(svg) {
+    margin-top: 0.25em;
+    color: var(--color-text);
+    background: var(--color-signal);
+    outline: 2px solid var(--color-signal);
+  }
+  .about {
+    margin-top: var(--space-xl);
+    font-size: var(--step-1);
+  }
+
+  .specs-wrap {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .specs {
+    border-top: 2px solid var(--color-rule);
+  }
+  .specs div {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: var(--space-s);
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .specs dd {
+    font-weight: 600;
+  }
+  .scores {
+    padding: var(--space-m);
+    border: 2px solid var(--color-rule);
+    background: var(--color-raised);
+  }
+  .scores ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+    margin-block: var(--space-s);
+  }
+  .scores li {
+    display: grid;
+  }
+  .score {
+    font-size: var(--step-5);
+  }
+
+  .next-link {
+    display: grid;
+    gap: var(--space-xs);
+    padding-block: var(--space-l);
+    border-block: 2px solid var(--color-rule);
+    text-decoration: none;
+  }
+  .next-link .display {
+    font-size: clamp(2.4rem, 1rem + 6vw, 7rem);
+  }
+  .next-link:hover .display {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.12em;
+  }
+
+  @media (max-width: 62rem) {
+    .hero-text,
+    .hero-buy {
+      grid-column: 1 / -1;
+    }
+    .shot-desktop {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .shot-dark {
+      grid-column: 1 / -1;
+    }
+    .shot-tablet {
+      grid-column: 1 / span 7;
+    }
+    .shot-phone {
+      grid-column: 8 / -1;
+    }
+    .niche-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .inside,
+    .specs-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 36rem) {
+    .niche-grid {
+      grid-template-columns: 1fr;
+    }
+    .specs div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+</style>

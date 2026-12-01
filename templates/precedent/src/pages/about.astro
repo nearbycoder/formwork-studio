@@ -1,0 +1,180 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PullQuote from '../components/PullQuote.astro';
+import ConsultCTA from '../components/ConsultCTA.astro';
+import { site } from '../site.config';
+
+const testimonials = await getCollection('testimonials');
+const years = new Date().getFullYear() - site.founded;
+
+const figures = [
+  { value: `${years}`, label: 'Years in practice' },
+  { value: '90+', label: 'Trials to verdict' },
+  { value: '1,400', label: 'Matters resolved' },
+  { value: '2', label: 'Offices, one firm' },
+];
+
+const timeline = [
+  { year: '1987', text: 'Eleanor Ashcombe and Julian Vale open a four-lawyer trial practice in Boston.' },
+  { year: '1996', text: 'The firm wins its first eight-figure verdict, for a family-owned manufacturer.' },
+  { year: '2004', text: 'A New York office opens to serve clients facing federal investigations.' },
+  { year: '2013', text: 'The intellectual property group is founded by lawyers with science and engineering training.' },
+  { year: '2021', text: 'The firm launches a dedicated appellate practice to protect trial wins.' },
+  { year: '2025', text: 'A $48.2 million jury verdict — the largest in the firm’s history.' },
+];
+
+const principles = [
+  { title: 'Partners lead.', text: 'A partner who will try your case is accountable for it from the first call to the last filing.' },
+  { title: 'Candour first.', text: 'We tell clients what we think of their case — early, plainly and in writing — even when it is not what they hoped to hear.' },
+  { title: 'Prepared for trial.', text: 'We prepare every matter as if it will be tried. It is the surest way to resolve it on good terms.' },
+];
+---
+
+<BaseLayout title="The Firm" description={`${site.legalName} has practised since ${site.founded}. A firm of trial lawyers serving companies, founders and families.`}>
+  <PageHeader
+    kicker="The Firm"
+    title="A firm built around <em>the courtroom.</em>"
+    lede={`For ${years} years, ${site.name} has represented clients in the disputes that matter most to them — with a small number of lawyers who try cases themselves.`}
+  />
+
+  <section class="container figures" aria-label="The firm in figures">
+    {
+      figures.map((f) => (
+        <div class="figure">
+          <p class="value tabular">{f.value}</p>
+          <p class="kicker">{f.label}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="section container principles-wrap" aria-labelledby="principles-title">
+    <div class="section-head">
+      <h2 id="principles-title">How we <em>work</em></h2>
+    </div>
+    <ol class="principles">
+      {
+        principles.map((p, i) => (
+          <li>
+            <span class="num tabular" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {
+    testimonials[1] && (
+      <section class="section container-narrow" aria-label="Client testimonial">
+        <PullQuote quote={testimonials[1].data.quote} attribution={testimonials[1].data.attribution} context={testimonials[1].data.context} />
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="history-title">
+    <div class="section-head">
+      <h2 id="history-title">A short <em>history</em></h2>
+    </div>
+    <ol class="timeline">
+      {
+        timeline.map((t) => (
+          <li>
+            <p class="year tabular">{t.year}</p>
+            <p>{t.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <ConsultCTA />
+</BaseLayout>
+
+<style>
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-block: var(--rule-thin) solid var(--color-rule);
+  }
+  .figure {
+    padding: var(--space-m) var(--space-s);
+  }
+  .figure + .figure {
+    border-left: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .value {
+    font-family: var(--font-display);
+    font-size: var(--step-6);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-accent);
+  }
+  .figure .kicker {
+    margin-top: var(--space-2xs);
+  }
+  .principles {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-l);
+  }
+  .principles .num {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  .principles h3 {
+    margin-block: var(--space-2xs);
+    font-size: var(--step-3);
+    font-weight: 400;
+  }
+  .principles p {
+    color: var(--color-text-soft);
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    border-top: var(--rule-thick) solid var(--color-rule);
+  }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+    align-items: baseline;
+  }
+  .year {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  @media (max-width: 52rem) {
+    .figures {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .figure:nth-child(3) {
+      border-left: 0;
+    }
+    .figure:nth-child(n + 3) {
+      border-top: var(--rule-thin) solid var(--color-rule-soft);
+    }
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 30rem) {
+    .timeline li {
+      grid-template-columns: 1fr;
+      gap: var(--space-3xs);
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ResultsLedger from '../components/ResultsLedger.astro';
+import ConsultCTA from '../components/ConsultCTA.astro';
+import { site } from '../site.config';
+
+const results = (await getCollection('results')).sort((a, b) => b.data.year - a.data.year || a.data.order - b.data.order);
+---
+
+<BaseLayout title="Results" description={`Selected verdicts, settlements and appellate wins. ${site.legal.results}`}>
+  <PageHeader
+    kicker="Results"
+    title="The <em>record.</em>"
+    lede="A selection of recent outcomes for our clients. Many of our most important results are confidential and appear nowhere."
+  />
+  <section class="container">
+    <ResultsLedger results={results} filterable />
+  </section>
+  <ConsultCTA />
+</BaseLayout>

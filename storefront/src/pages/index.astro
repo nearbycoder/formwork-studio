@@ -1,0 +1,561 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Room from '../components/Room.astro';
+import Icon from '../components/Icon.astro';
+import { url, absoluteUrl } from '../lib/url';
+import { catalog, collection, collectionSaving, getItem, money, checkoutHref } from '../lib/catalog';
+
+const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
+const faqs = (await getCollection('faq')).filter((f) => ['what-you-get', 'tiers', 'hosting', 'images', 'refunds'].includes(f.id));
+const single = collectionSaving('single');
+const fromPrice = Math.min(...templates.map((t) => getItem(t.id).prices.single));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Formwork website templates',
+  itemListElement: templates.map((t, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Product',
+      name: `${t.data.name} — ${t.data.niche} website template`,
+      description: t.data.pitch,
+      url: absoluteUrl(`/templates/${t.id}/`, Astro.site),
+      brand: { '@type': 'Brand', name: 'Formwork' },
+      offers: {
+        '@type': 'Offer',
+        price: (getItem(t.id).prices.single / 100).toFixed(2),
+        priceCurrency: catalog.currency.toUpperCase(),
+        availability: 'https://schema.org/InStock',
+      },
+    },
+  })),
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-meta">
+      <p class="label">Formwork / Template studio</p>
+      <p class="label">Vol. 01 — Four templates for the professions</p>
+    </div>
+    <h1 id="hero-title" class="hero-title">
+      <span class="line display">Websites</span>
+      <span class="line line-2"><span class="serif">cast in</span> <span class="display">code<span class="dot">.</span></span></span>
+    </h1>
+    <div class="hero-foot">
+      <p class="hero-lede">
+        Premium Astro templates for <a href="#precedent">law firms</a>, <a href="#pearl">clinics</a>, <a href="#datum">architects</a> and
+        <a href="#hearth">therapists</a>. Own the source, host it free, score <span class="mark">100</span> on Lighthouse.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-signal" href="#collection">See the four <Icon name="arrow-down" /></a>
+        <a class="btn" href={url('/templates/collection/')}>All four — {money(collection.prices.single)}</a>
+      </div>
+      <ul class="hero-proof label" aria-label="Highlights">
+        <li>Astro 7</li>
+        <li>WCAG 2.2 AA</li>
+        <li>Light + dark</li>
+        <li>From {money(fromPrice)}</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track display">
+      {
+        [0, 1, 2].map(() => (
+          <span>
+            {templates.map((t) => (
+              <>
+                {t.data.name}
+                <i>✦</i>
+              </>
+            ))}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <section id="collection" class="section container" aria-labelledby="collection-title">
+    <div class="section-head">
+      <p class="label">The collection</p>
+      <h2 id="collection-title">Four rooms. <span class="serif">Four professions.</span></h2>
+    </div>
+    <ol class="index">
+      {
+        templates.map((t, i) => (
+          <li>
+            <a href={`#${t.id}`}>
+              <span class="idx-no label">{String(i + 1).padStart(2, '0')}</span>
+              <span class="idx-name display">{t.data.name}</span>
+              <span class="idx-niche">{t.data.niche}</span>
+              <span class="idx-price label">from {money(getItem(t.id).prices.single)}</span>
+              <span class="idx-preview" aria-hidden="true">
+                <Image src={t.data.screens.tablet} alt="" width={300} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <div class="rooms">
+    {templates.map((t, i) => <Room template={t} index={i} total={templates.length} />)}
+  </div>
+
+  <section class="bundle" aria-labelledby="bundle-title">
+    <div class="container bundle-inner">
+      <div>
+        <p class="label">The Collection</p>
+        <h2 id="bundle-title" class="display">All four.<br /><span class="serif">One price.</span></h2>
+      </div>
+      <div class="bundle-side">
+        <p class="bundle-price">
+          <span class="display">{money(single.price)}</span>
+          <span class="label">instead of <s>{money(single.separate)}</s> — save {single.percent}%</span>
+        </p>
+        <p>Precedent, Pearl, Datum and Hearth with a Single-site licence for each — or go Unlimited for every client you'll ever have.</p>
+        <div class="bundle-actions">
+          <a class="btn btn-signal" href={checkoutHref(url, 'collection', 'single')}>Buy the Collection — {money(collection.prices.single)}</a>
+          <a class="btn bundle-ghost" href={url('/templates/collection/')}>What's included</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="why-title">
+    <div class="section-head">
+      <p class="label">Why code</p>
+      <h2 id="why-title">No platform. <span class="serif">No rent.</span></h2>
+    </div>
+    <div class="why">
+      <div class="why-item">
+        <p class="why-figure display">$0</p>
+        <p class="why-title">hosting, forever</p>
+        <p class="muted">Static output runs on the free tiers of GitHub Pages, Netlify, Vercel and Cloudflare. No monthly site plans.</p>
+      </div>
+      <div class="why-item">
+        <p class="why-figure display">100</p>
+        <p class="why-title">Lighthouse, ×4</p>
+        <p class="muted">Performance, accessibility, best practices and SEO — measured on every page we audit, before every release.</p>
+      </div>
+      <div class="why-item">
+        <p class="why-figure display">0</p>
+        <p class="why-title">lock-in</p>
+        <p class="muted">It's an Astro project in your repository. Move hosts, hire any developer, change anything.</p>
+      </div>
+      <div class="why-item">
+        <p class="why-figure display">1</p>
+        <p class="why-title">command to deploy</p>
+        <p class="muted">Configs for four hosts are included, with step-by-step guides and a GitHub Pages workflow ready to go.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="license-title">
+    <div class="section-head">
+      <p class="label">Licences</p>
+      <h2 id="license-title">Pay once. <span class="serif">Build forever.</span></h2>
+    </div>
+    <div class="tiers">
+      <article class="tier">
+        <p class="label">Single-site</p>
+        <h3 class="display">One site</h3>
+        <p>{catalog.licenses.single.summary} Updates for the version you bought.</p>
+        <p class="tier-price label">From {money(Math.min(...templates.map((t) => getItem(t.id).prices.single)))}</p>
+      </article>
+      <article class="tier tier-strong">
+        <p class="label">Unlimited</p>
+        <h3 class="display">Every client</h3>
+        <p>{catalog.licenses.unlimited.summary} One purchase, as many end-client sites as you build.</p>
+        <p class="tier-price label">From {money(Math.min(...templates.map((t) => getItem(t.id).prices.unlimited)))}</p>
+      </article>
+    </div>
+    <p class="tiers-more"><a class="label" href={url('/pricing/')}>Full pricing &amp; licence comparison →</a></p>
+  </section>
+
+  <section class="section container" aria-labelledby="faq-title">
+    <div class="section-head">
+      <p class="label">Questions</p>
+      <h2 id="faq-title">Asked <span class="serif">&amp; answered.</span></h2>
+    </div>
+    <div class="faq">
+      {
+        faqs.map((f) => (
+          <details>
+            <summary>{f.data.q}</summary>
+            <p>{f.data.a}</p>
+          </details>
+        ))
+      }
+    </div>
+    <p class="tiers-more"><a class="label" href={url('/faq/')}>All questions →</a></p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: var(--space-s);
+    border-bottom: 2px solid var(--color-rule);
+  }
+  .hero-title {
+    margin-block: var(--space-l) var(--space-xl);
+    font-weight: 400;
+  }
+  .hero-title .line {
+    display: block;
+    font-size: clamp(2.6rem, 14vw, 14rem);
+    line-height: 0.84;
+  }
+  .hero-title .line-2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 0.18em;
+  }
+  .hero-title .serif {
+    font-size: 0.86em;
+    letter-spacing: -0.03em;
+    text-transform: none;
+  }
+  .dot {
+    color: var(--color-signal);
+    -webkit-text-stroke: 3px var(--color-text);
+    paint-order: stroke fill;
+  }
+  .hero-foot {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-m);
+    align-items: end;
+  }
+  .hero-lede {
+    grid-column: 1 / span 6;
+    font-size: var(--step-2);
+    line-height: 1.25;
+    font-stretch: 105%;
+    letter-spacing: -0.01em;
+  }
+  .hero-lede a {
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+  }
+  .hero-actions {
+    grid-column: 7 / span 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-proof {
+    grid-column: 11 / -1;
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+    justify-items: end;
+  }
+  .hero-proof li::before {
+    content: '■ ';
+    color: var(--color-signal);
+    -webkit-text-stroke: 1px var(--color-text);
+  }
+
+  .ticker {
+    position: relative;
+    overflow: hidden;
+    border-block: 2px solid var(--color-on-signal);
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    padding-block: 0.6rem;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    font-size: var(--step-5);
+    white-space: nowrap;
+  }
+  .ticker-track span {
+    padding-right: 0.5em;
+  }
+  .ticker i {
+    font-style: normal;
+    margin-inline: 0.35em;
+    font-stretch: 100%;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ticker-track {
+        animation: ticker linear both;
+      }
+      .ticker .ticker-track {
+        animation-timeline: scroll(root);
+      }
+      @keyframes ticker {
+        to {
+          transform: translateX(-60%);
+        }
+      }
+    }
+  }
+
+  .index {
+    list-style: none;
+    padding: 0;
+    border-top: 2px solid var(--color-rule);
+  }
+  .index li {
+    border-bottom: 2px solid var(--color-rule);
+  }
+  .index a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--grid-gap);
+    padding: var(--space-s) var(--space-2xs);
+    text-decoration: none;
+    transition:
+      background-color 200ms var(--ease),
+      padding 200ms var(--ease);
+  }
+  .idx-name {
+    font-size: clamp(2.2rem, 1rem + 5vw, 6rem);
+    font-stretch: 125%;
+  }
+  .idx-niche {
+    font-size: var(--step-1);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+  .idx-price {
+    min-width: 8ch;
+    text-align: right;
+  }
+  .idx-preview {
+    position: absolute;
+    right: 18%;
+    top: 50%;
+    width: 220px;
+    border: 2px solid var(--color-on-signal);
+    box-shadow: 8px 8px 0 var(--color-on-signal);
+    opacity: 0;
+    transform: translate(0, -46%) rotate(-3deg) scale(0.92);
+    transition:
+      opacity 200ms var(--ease),
+      transform 260ms var(--ease);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .idx-preview :global(img) {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+  }
+  .index a:hover,
+  .index a:focus-visible {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    padding-left: var(--space-m);
+  }
+  @media (hover: hover) and (min-width: 62rem) {
+    .index a:hover .idx-preview,
+    .index a:focus-visible .idx-preview {
+      opacity: 1;
+      transform: translate(0, -50%) rotate(-3deg);
+    }
+  }
+
+  .rooms {
+    margin-top: var(--space-3xl);
+  }
+
+  .bundle {
+    position: relative;
+    background: var(--color-invert-bg);
+    color: var(--color-invert-text);
+    padding-block: var(--space-2xl);
+    border-top: 2px solid var(--color-rule);
+  }
+  .bundle-inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-xl);
+    align-items: end;
+  }
+  .bundle h2 {
+    margin-top: var(--space-s);
+    font-size: clamp(2.8rem, 1rem + 7vw, 8rem);
+  }
+  .bundle h2 .serif {
+    text-transform: none;
+    color: var(--color-signal);
+    font-size: 0.9em;
+  }
+  .bundle-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    margin-bottom: var(--space-s);
+  }
+  .bundle-price .display {
+    font-size: var(--step-6);
+    color: var(--color-signal);
+  }
+  .bundle-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: var(--space-m);
+  }
+  .bundle-ghost {
+    border-color: var(--color-invert-text);
+    color: var(--color-invert-text);
+  }
+  .bundle-ghost:hover {
+    box-shadow: 4px 4px 0 var(--color-signal);
+  }
+
+  .why {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+  .why-item {
+    padding-top: var(--space-s);
+    border-top: 2px solid var(--color-rule);
+  }
+  .why-figure {
+    font-size: clamp(3.5rem, 1rem + 7vw, 8.5rem);
+  }
+  .why-title {
+    margin-block: var(--space-xs) var(--space-2xs);
+    font-weight: 800;
+    font-stretch: 112%;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+  .tier {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-l);
+    border: 2px solid var(--color-rule);
+    background: var(--color-raised);
+  }
+  .tier h3 {
+    font-size: var(--step-5);
+  }
+  .tier-strong {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+    border-color: var(--color-on-signal);
+    box-shadow: 10px 10px 0 var(--color-rule);
+  }
+  .tier-price {
+    font-weight: 700;
+  }
+  .tiers-more {
+    margin-top: var(--space-m);
+  }
+  .tiers-more a {
+    font-weight: 700;
+  }
+
+  .faq {
+    border-top: 2px solid var(--color-rule);
+  }
+  .faq details {
+    border-bottom: 1px solid var(--color-rule-soft);
+  }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: var(--space-s);
+    font-size: var(--step-2);
+    font-weight: 750;
+    font-stretch: 110%;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    flex: none;
+  }
+  .faq details[open] summary::after {
+    content: '–';
+  }
+  .faq p {
+    padding-bottom: var(--space-m);
+    max-width: 68ch;
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 62rem) {
+    .hero-lede {
+      grid-column: 1 / -1;
+    }
+    .hero-actions {
+      grid-column: 1 / span 8;
+    }
+    .hero-proof {
+      grid-column: 9 / -1;
+    }
+    .bundle-inner {
+      grid-template-columns: 1fr;
+    }
+    .why {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-xl);
+    }
+  }
+  @media (max-width: 40rem) {
+    .hero-actions,
+    .hero-proof {
+      grid-column: 1 / -1;
+    }
+    .hero-proof {
+      justify-items: start;
+      grid-template-columns: 1fr 1fr;
+    }
+    .index a {
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+      row-gap: 0.25rem;
+    }
+    .idx-niche,
+    .idx-price {
+      grid-column: 2;
+      text-align: left;
+    }
+    .why,
+    .tiers {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

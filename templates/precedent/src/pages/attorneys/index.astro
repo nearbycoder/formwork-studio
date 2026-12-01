@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import AttorneyCard from '../../components/AttorneyCard.astro';
+import ConsultCTA from '../../components/ConsultCTA.astro';
+
+const attorneys = (await getCollection('attorneys')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { title: 'Partners', people: attorneys.filter((a) => /Partner/.test(a.data.role)) },
+  { title: 'Counsel & associates', people: attorneys.filter((a) => !/Partner/.test(a.data.role)) },
+].filter((g) => g.people.length > 0);
+---
+
+<BaseLayout title="Attorneys" description="Meet the partners and lawyers of the firm — trial lawyers who personally lead the matters they take on.">
+  <PageHeader
+    kicker="Attorneys"
+    title="Partners who <em>try</em> the cases they take on."
+    lede="Our lawyers have tried more than ninety cases to verdict. You will know from the first meeting who is accountable for your matter."
+  />
+  {
+    groups.map((group) => (
+      <section class="section container" aria-labelledby={`group-${group.title}`}>
+        <div class="section-head">
+          <h2 id={`group-${group.title}`}>{group.title}</h2>
+          <span class="section-mark tabular">{group.people.length} lawyers</span>
+        </div>
+        <div class="people">
+          {group.people.map((a) => (
+            <AttorneyCard attorney={a} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+  <ConsultCTA />
+</BaseLayout>
+
+<style>
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  @media (max-width: 30rem) {
+    .people {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-l) var(--space-s);
+    }
+  }
+</style>

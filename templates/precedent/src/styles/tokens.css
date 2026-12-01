@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Precedent — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size and spacing value used by the template is defined
+   here. Components only reference the *semantic* tokens (--color-*, --font-*,
+   --step-*, --space-*), so re-theming the site is a matter of editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode (default)
+   3. Dark mode         [data-theme="dark"] overrides
+   4. Colour presets    [data-preset="navy" | "forest"] accent overrides
+   5. Type, space, layout, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  --paper-50: #faf7f1;
+  --paper-100: #f4efe6;
+  --paper-200: #ebe4d7;
+  --paper-300: #d9cfbd;
+  --ink-900: #191512;
+  --ink-800: #2a241f;
+  --ink-700: #3b342c;
+  --ink-600: #61574b;
+  --night-900: #13110e;
+  --night-800: #1c1915;
+  --night-700: #2a251f;
+  --night-600: #3a332b;
+  --night-200: #d2c8b8;
+  --night-100: #efe8dc;
+
+  --oxblood-700: #5e1418;
+  --oxblood-600: #7b1e22;
+  --oxblood-100: #ecdcd2;
+  --oxblood-300: #e0877b;
+  --oxblood-200: #ebaa9f;
+
+  --navy-700: #142a4f;
+  --navy-600: #1d3a6b;
+  --navy-100: #d9e1ec;
+  --navy-300: #8fb0e8;
+  --navy-200: #b5cbef;
+
+  --forest-700: #153728;
+  --forest-600: #1f4d3a;
+  --forest-100: #d8e4da;
+  --forest-300: #8cc7a6;
+  --forest-200: #b2dbc3;
+
+  /* 2. Semantic tokens (light) --------------------------------------------- */
+  --color-bg: var(--paper-100);
+  --color-bg-sunken: var(--paper-200);
+  --color-bg-raised: var(--paper-50);
+  --color-text: var(--ink-900);
+  --color-text-soft: var(--ink-700);
+  --color-text-muted: var(--ink-600);
+  --color-rule: var(--ink-900);
+  --color-rule-soft: var(--paper-300);
+  --color-accent: var(--oxblood-600);
+  --color-accent-hover: var(--oxblood-700);
+  --color-accent-soft: var(--oxblood-100);
+  --color-on-accent: var(--paper-50);
+  --color-focus: var(--oxblood-600);
+  --color-selection: var(--oxblood-100);
+  --color-ok: #1f5f3a;
+  --color-warn: #7a4a00;
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-newsreader), Georgia, 'Times New Roman', serif;
+  --font-text: var(--font-newsreader), Georgia, 'Times New Roman', serif;
+  --font-ui: var(--font-schibsted), 'Helvetica Neue', Arial, sans-serif;
+
+  --step--2: clamp(0.75rem, 0.7333rem + 0.0741vw, 0.8rem);
+  --step--1: clamp(0.875rem, 0.85rem + 0.1111vw, 0.95rem);
+  --step-0: clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.35rem + 0.6667vw, 1.95rem);
+  --step-3: clamp(1.8rem, 1.5333rem + 1.1852vw, 2.6rem);
+  --step-4: clamp(2.15rem, 1.6667rem + 2.1481vw, 3.6rem);
+  --step-5: clamp(2.6rem, 1.8rem + 3.5556vw, 5rem);
+  --step-6: clamp(3rem, 1.6667rem + 5.9259vw, 7rem);
+  --step-7: clamp(3.4rem, 1.2833rem + 9.4074vw, 9.75rem);
+
+  --leading-tight: 1.02;
+  --leading-snug: 1.18;
+  --leading-normal: 1.55;
+  --tracking-caps: 0.14em;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.2333rem + 0.0741vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.4667rem + 0.1481vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.2222vw, 0.9rem);
+  --space-s: clamp(1rem, 0.9333rem + 0.2963vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.4444vw, 1.8rem);
+  --space-l: clamp(2rem, 1.8667rem + 0.5926vw, 2.4rem);
+  --space-xl: clamp(3rem, 2.8rem + 0.8889vw, 3.6rem);
+  --space-2xl: clamp(4rem, 3.5rem + 2.2222vw, 5.5rem);
+  --space-3xl: clamp(5rem, 3.8333rem + 5.1852vw, 8.5rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 84rem;
+  --container-narrow: 46rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --measure: 64ch;
+  --rule-thin: 1px;
+  --rule-thick: 3px;
+  --radius: 2px;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration: 280ms;
+}
+
+/* 3. Dark mode — "the evening edition" -------------------------------------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--night-900);
+  --color-bg-sunken: var(--night-800);
+  --color-bg-raised: var(--night-800);
+  --color-text: var(--night-100);
+  --color-text-soft: var(--night-200);
+  --color-text-muted: #a89c8b;
+  --color-rule: var(--night-200);
+  --color-rule-soft: var(--night-600);
+  --color-accent: var(--oxblood-300);
+  --color-accent-hover: var(--oxblood-200);
+  --color-accent-soft: #3a2220;
+  --color-on-accent: var(--night-900);
+  --color-focus: var(--oxblood-300);
+  --color-selection: #4a2a26;
+  --color-ok: #8fd3a8;
+  --color-warn: #f0c46c;
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ---------------------------------------------------------- */
+:root[data-preset='navy'] {
+  --color-accent: var(--navy-600);
+  --color-accent-hover: var(--navy-700);
+  --color-accent-soft: var(--navy-100);
+  --color-focus: var(--navy-600);
+  --color-selection: var(--navy-100);
+}
+:root[data-preset='navy'][data-theme='dark'] {
+  --color-accent: var(--navy-300);
+  --color-accent-hover: var(--navy-200);
+  --color-accent-soft: #1c2638;
+  --color-focus: var(--navy-300);
+  --color-selection: #24324a;
+}
+:root[data-preset='forest'] {
+  --color-accent: var(--forest-600);
+  --color-accent-hover: var(--forest-700);
+  --color-accent-soft: var(--forest-100);
+  --color-focus: var(--forest-600);
+  --color-selection: var(--forest-100);
+}
+:root[data-preset='forest'][data-theme='dark'] {
+  --color-accent: var(--forest-300);
+  --color-accent-hover: var(--forest-200);
+  --color-accent-soft: #1b2b22;
+  --color-focus: var(--forest-300);
+  --color-selection: #23382c;
+}

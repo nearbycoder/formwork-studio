@@ -1,0 +1,58 @@
+{
+  "$comment": "Single source of truth for what Formwork sells. Prices are in the smallest currency unit (cents). Read by the storefront (display) and the checkout service (charging). Change a price here, rebuild the store and redeploy the checkout service.",
+  "store": "Formwork",
+  "currency": "usd",
+  "licenses": {
+    "single": {
+      "name": "Single-site",
+      "summary": "One website — for you or for one client."
+    },
+    "unlimited": {
+      "name": "Unlimited",
+      "summary": "Unlimited end-client websites. Built for agencies and freelancers."
+    }
+  },
+  "items": [
+    {
+      "id": "precedent",
+      "kind": "template",
+      "name": "Precedent",
+      "niche": "Law firms",
+      "version": "1.0.0",
+      "prices": { "single": 7900, "unlimited": 19900 }
+    },
+    {
+      "id": "pearl",
+      "kind": "template",
+      "name": "Pearl",
+      "niche": "Dental & specialty clinics",
+      "version": "1.0.0",
+      "prices": { "single": 8900, "unlimited": 22900 }
+    },
+    {
+      "id": "datum",
+      "kind": "template",
+      "name": "Datum",
+      "niche": "Architects & interior designers",
+      "version": "1.0.0",
+      "prices": { "single": 6900, "unlimited": 17900 }
+    },
+    {
+      "id": "hearth",
+      "kind": "template",
+      "name": "Hearth",
+      "niche": "Therapists & coaches",
+      "version": "1.0.0",
+      "prices": { "single": 5900, "unlimited": 14900 }
+    },
+    {
+      "id": "collection",
+      "kind": "bundle",
+      "name": "The Formwork Collection",
+      "niche": "All four templates",
+      "version": "1.0.0",
+      "includes": ["precedent", "pearl", "datum", "hearth"],
+      "prices": { "single": 19900, "unlimited": 49900 }
+    }
+  ]
+}

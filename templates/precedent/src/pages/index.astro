@@ -1,0 +1,272 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PracticeIndex from '../components/PracticeIndex.astro';
+import ResultsLedger from '../components/ResultsLedger.astro';
+import AttorneyCard from '../components/AttorneyCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import PullQuote from '../components/PullQuote.astro';
+import ConsultCTA from '../components/ConsultCTA.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { roman } from '../lib/format';
+import { legalServiceSchema } from '../lib/schema';
+
+const areas = (await getCollection('practiceAreas')).sort((a, b) => a.data.order - b.data.order);
+const results = (await getCollection('results')).sort((a, b) => a.data.order - b.data.order);
+const featuredResults = results.filter((r) => r.data.featured);
+const attorneys = (await getCollection('attorneys')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('insights', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const [leadPost, ...morePosts] = [...posts.filter((p) => p.data.featured), ...posts.filter((p) => !p.data.featured)];
+const testimonials = await getCollection('testimonials');
+const offices = await getCollection('offices');
+
+const now = new Date();
+const volume = roman(Math.max(1, now.getFullYear() - site.founded));
+const dayOfYear = Math.floor((now.valueOf() - Date.UTC(now.getFullYear(), 0, 0)) / 86_400_000);
+const siteUrl = absoluteUrl('/', Astro.site);
+---
+
+<BaseLayout frontPage jsonLd={legalServiceSchema(siteUrl, offices.map((o) => o.data))}>
+  <section class="front container" aria-labelledby="lead-headline">
+    <div class="edition-line kicker">
+      <span data-volatile>Vol. {volume}</span>
+      <span>Litigation &amp; Counsel</span>
+      <span class="tabular" data-volatile>No. {dayOfYear}</span>
+    </div>
+
+    <div class="front-grid">
+      <div class="lead-story">
+        <h1 id="lead-headline">Counsel for the matters that <em>define</em> a company.</h1>
+        <div class="lead-columns prose-dropcap">
+          <p>
+            Since {site.founded}, {site.name} has represented companies, founders and families in the disputes and decisions
+            that shape everything after them — breached contracts and broken partnerships, government investigations,
+            contested estates and the cases that simply cannot be lost.
+          </p>
+          <p>
+            We are a firm of trial lawyers first. Every matter is led by a partner who will stand up in court if it comes to
+            that, which is precisely why so many of our matters never need to.
+          </p>
+        </div>
+        <div class="lead-actions">
+          <a class="button button-primary" href={url(site.cta.href)}>
+            {site.cta.label}
+            <Icon name="arrow" />
+          </a>
+          <a class="link-arrow" href={url('/results/')}>Read the record <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <aside class="edition-box" aria-labelledby="edition-title">
+        <h2 id="edition-title" class="kicker">Recent results</h2>
+        <ol>
+          {
+            featuredResults.slice(0, 3).map((r) => (
+              <li>
+                <p class="box-figure tabular">{r.data.figure}</p>
+                <p class="box-title">{r.data.title}</p>
+                <p class="meta">
+                  {r.data.outcome}, {r.data.year}
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="disclaimer">{site.legal.results}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="practice-title">
+    <div class="section-head">
+      <h2 id="practice-title">Six disciplines. <em>One standard.</em></h2>
+      <a class="section-mark" href={url('/practice-areas/')}>All practice areas →</a>
+    </div>
+    <PracticeIndex areas={areas} />
+  </section>
+
+  {
+    testimonials[0] && (
+      <section class="section container-narrow" aria-label="Client testimonial">
+        <PullQuote quote={testimonials[0].data.quote} attribution={testimonials[0].data.attribution} context={testimonials[0].data.context} />
+      </section>
+    )
+  }
+
+  <section class="section container" aria-labelledby="record-title">
+    <div class="section-head">
+      <h2 id="record-title">The <em>record.</em></h2>
+      <a class="section-mark" href={url('/results/')}>Every result →</a>
+    </div>
+    <ResultsLedger results={featuredResults.slice(0, 4)} />
+  </section>
+
+  <section class="section container" aria-labelledby="people-title">
+    <div class="section-head">
+      <h2 id="people-title">The partners who <em>try</em> the cases.</h2>
+      <a class="section-mark" href={url('/attorneys/')}>All attorneys →</a>
+    </div>
+    <div class="people-grid">
+      {attorneys.slice(0, 4).map((a) => <AttorneyCard attorney={a} />)}
+    </div>
+  </section>
+
+  {
+    leadPost && (
+      <section class="section container" aria-labelledby="insights-title">
+        <div class="section-head">
+          <h2 id="insights-title">
+            Insights <em>&amp; analysis.</em>
+          </h2>
+          <a class="section-mark" href={url('/insights/')}>The archive →</a>
+        </div>
+        <div class="insights-grid">
+          <div class="insights-lead">
+            <ArticleCard post={leadPost} variant="lead" />
+          </div>
+          <div class="insights-more">
+            {morePosts.slice(0, 3).map((p) => (
+              <ArticleCard post={p} variant="compact" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ConsultCTA />
+</BaseLayout>
+
+<style>
+  .front {
+    padding-top: var(--space-m);
+  }
+  .edition-line {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--space-2xs);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+  }
+  .front-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.4fr) minmax(16rem, 1fr);
+    gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  h1 {
+    font-size: var(--step-6);
+    font-weight: 300;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    max-width: 14ch;
+  }
+  h1 em {
+    font-weight: 400;
+    color: var(--color-accent);
+  }
+  .lead-columns {
+    margin-top: var(--space-l);
+    columns: 2 18rem;
+    column-gap: var(--space-l);
+    column-rule: var(--rule-thin) solid var(--color-rule-soft);
+    font-size: var(--step-0);
+    color: var(--color-text-soft);
+  }
+  .lead-columns p + p {
+    margin-top: 0.9em;
+  }
+  .lead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .edition-box {
+    border-left: var(--rule-thin) solid var(--color-rule);
+    padding-left: var(--space-l);
+  }
+  .edition-box h2 {
+    padding-bottom: var(--space-2xs);
+    border-bottom: var(--rule-thick) solid var(--color-rule);
+  }
+  .edition-box ol {
+    list-style: none;
+    padding: 0;
+  }
+  .edition-box li {
+    padding-block: var(--space-s);
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .box-figure {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    color: var(--color-accent);
+    letter-spacing: -0.02em;
+  }
+  .box-title {
+    margin-block: 0.4em 0.2em;
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .edition-box .disclaimer {
+    margin-top: var(--space-xs);
+  }
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  .insights-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--space-xl);
+  }
+  .insights-lead {
+    padding-right: var(--space-xl);
+    border-right: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .insights-more {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .insights-more > :global(* + *) {
+    padding-top: var(--space-m);
+    border-top: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  @media (max-width: 64rem) {
+    .people-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 56rem) {
+    .front-grid,
+    .insights-grid {
+      grid-template-columns: 1fr;
+    }
+    .edition-box {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .insights-lead {
+      padding-right: 0;
+      border-right: 0;
+      padding-bottom: var(--space-l);
+      border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+    }
+  }
+  @media (max-width: 30rem) {
+    .edition-line span:nth-child(2) {
+      display: none;
+    }
+    .people-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-m);
+    }
+  }
+</style>

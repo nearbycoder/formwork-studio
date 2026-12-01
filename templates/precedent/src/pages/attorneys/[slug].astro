@@ -1,0 +1,249 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Monogram from '../../components/Monogram.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import ConsultCTA from '../../components/ConsultCTA.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { attorneySchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const attorneys = await getCollection('attorneys');
+  return attorneys.map((attorney) => ({ params: { slug: attorney.id }, props: { attorney } }));
+}
+
+interface Props {
+  attorney: CollectionEntry<'attorneys'>;
+}
+const { attorney } = Astro.props;
+const d = attorney.data;
+const { Content } = await render(attorney);
+const areas = await getEntries(d.practiceAreas);
+const posts = (await getCollection('insights', (p) => p.data.author.id === attorney.id && (import.meta.env.DEV || !p.data.draft))).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const pageUrl = absoluteUrl(`/attorneys/${attorney.id}/`, Astro.site);
+const jsonLd = [
+  attorneySchema({
+    name: d.name,
+    role: d.role,
+    url: pageUrl,
+    email: d.email,
+    phone: d.phone,
+    education: d.education,
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Attorneys', url: absoluteUrl('/attorneys/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+
+const facts = [
+  { title: 'Education', items: d.education },
+  { title: 'Bar admissions', items: d.admissions },
+  { title: 'Recognition', items: d.recognition },
+  { title: 'Languages', items: d.languages },
+].filter((f) => f.items.length > 0);
+---
+
+<BaseLayout title={d.name} description={d.summary} type="profile" jsonLd={jsonLd}>
+  <article class="container profile">
+    <Breadcrumbs items={[{ label: 'Attorneys', href: '/attorneys/' }, { label: d.name }]} />
+
+    <header class="profile-head">
+      <div class="portrait">
+        {
+          d.photo ? (
+            <Picture src={d.photo} alt={d.photoAlt ?? d.name} widths={[400, 800]} sizes="(max-width: 50rem) 90vw, 400px" formats={['avif', 'webp']} loading="eager" />
+          ) : (
+            <Monogram name={d.name} id={`${attorney.id}-profile`} />
+          )
+        }
+      </div>
+      <div class="intro">
+        <p class="kicker kicker-accent">{d.role}</p>
+        <h1>{d.name}</h1>
+        <p class="lede">{d.summary}</p>
+        <ul class="contact">
+          <li>
+            <a href={`mailto:${d.email}`}><Icon name="mail" /> {d.email}</a>
+          </li>
+          {
+            d.phone && (
+              <li>
+                <a href={`tel:${d.phone.replace(/[^+\d]/g, '')}`}>
+                  <Icon name="phone" /> {d.phone}
+                </a>
+              </li>
+            )
+          }
+          <li>
+            <a href={url(`/attorneys/${attorney.id}.vcf`)} download>
+              <Icon name="download" /> Download vCard
+            </a>
+          </li>
+        </ul>
+        {
+          areas.length > 0 && (
+            <p class="areas">
+              <span class="kicker">Practice</span>
+              {areas.map((a) => (
+                <a href={url(`/practice-areas/${a.id}/`)}>{a.data.title}</a>
+              ))}
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="profile-body">
+      <div class="prose prose-dropcap">
+        <Content />
+      </div>
+      <aside class="facts">
+        {
+          facts.map((f) => (
+            <section>
+              <h2 class="kicker">{f.title}</h2>
+              <ul>
+                {f.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </aside>
+    </div>
+
+    {
+      posts.length > 0 && (
+        <section class="section" aria-labelledby="writing-title">
+          <div class="section-head">
+            <h2 id="writing-title">
+              Writing by <em>{d.name.split(' ')[0]}</em>
+            </h2>
+          </div>
+          <div class="writing">
+            {posts.map((p) => (
+              <ArticleCard post={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+  <ConsultCTA title={`Speak with ${d.name.split(' ')[0]}'s team.`} />
+</BaseLayout>
+
+<style>
+  .profile {
+    padding-top: var(--space-l);
+  }
+  .profile-head {
+    display: grid;
+    grid-template-columns: minmax(14rem, 22rem) 1fr;
+    gap: var(--space-xl);
+    align-items: end;
+    padding-block: var(--space-l) var(--space-xl);
+    border-bottom: var(--rule-thick) solid var(--color-rule);
+  }
+  .portrait {
+    border: var(--rule-thin) solid var(--color-rule);
+  }
+  .portrait :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: grayscale(1);
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-6);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.035em;
+  }
+  .intro .lede {
+    margin-top: var(--space-s);
+    max-width: 46ch;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    font-variant-numeric: lining-nums;
+  }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    text-decoration: none;
+  }
+  .contact a:hover {
+    text-decoration: underline;
+  }
+  .areas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3em 1em;
+    margin-top: var(--space-m);
+    padding-top: var(--space-s);
+    border-top: var(--rule-thin) solid var(--color-rule-soft);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+  .areas a {
+    color: var(--color-accent);
+  }
+  .profile-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+    gap: var(--space-2xl);
+    padding-block: var(--space-xl);
+  }
+  .facts {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .facts section {
+    padding-top: var(--space-2xs);
+    border-top: var(--rule-thin) solid var(--color-rule);
+  }
+  .facts ul {
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.4em;
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .writing {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+  }
+  @media (max-width: 52rem) {
+    .profile-head,
+    .profile-body {
+      grid-template-columns: 1fr;
+    }
+    .portrait {
+      max-width: 18rem;
+    }
+  }
+</style>

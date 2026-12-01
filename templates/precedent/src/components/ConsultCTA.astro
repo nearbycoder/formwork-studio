@@ -1,0 +1,87 @@
+---
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Tell us what is at stake.',
+  text = 'A partner reviews every enquiry within one business day. Initial consultations are confidential and carry no obligation.',
+} = Astro.props;
+---
+
+<section class="consult" aria-labelledby="consult-title">
+  <div class="container consult-inner">
+    <div>
+      <p class="kicker">Consultations</p>
+      <h2 id="consult-title">{title}</h2>
+    </div>
+    <div class="consult-side">
+      <p>{text}</p>
+      <div class="consult-actions">
+        <a class="button button-primary" href={url(site.cta.href)}>
+          {site.cta.label}
+          <Icon name="arrow" />
+        </a>
+        <a class="button" href={`tel:${site.contact.phoneHref}`}>
+          <Icon name="phone" />
+          {site.contact.phone}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .consult {
+    margin-top: var(--space-2xl);
+    background: var(--color-text);
+    color: var(--color-bg);
+    padding-block: var(--space-2xl);
+  }
+  .consult-inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-xl);
+    align-items: end;
+  }
+  .consult .kicker {
+    color: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  }
+  h2 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+  }
+  .consult-side p {
+    font-size: var(--step-1);
+    font-style: italic;
+    line-height: 1.45;
+    opacity: 0.88;
+  }
+  .consult-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+  }
+  .consult .button:not(.button-primary) {
+    border-color: var(--color-bg);
+    color: var(--color-bg);
+    font-variant-numeric: lining-nums;
+  }
+  .consult .button:not(.button-primary):hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  @media (max-width: 52rem) {
+    .consult-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

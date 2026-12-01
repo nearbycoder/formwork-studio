@@ -1,0 +1,160 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { site } from '../site.config';
+
+interface Props {
+  results: CollectionEntry<'results'>[];
+  /** Render filter buttons by practice area (results page). */
+  filterable?: boolean;
+}
+const { results, filterable = false } = Astro.props;
+const rows = await Promise.all(
+  results.map(async (r) => ({ entry: r, area: await getEntry(r.data.practiceArea) })),
+);
+const areaOptions = [...new Map(rows.filter((r) => r.area).map((r) => [r.area!.id, r.area!.data.title])).entries()];
+---
+
+<div class="ledger-wrap" data-ledger>
+  {
+    filterable && (
+      <div class="filters" role="group" aria-label="Filter results by practice area">
+        <button type="button" class="filter" aria-pressed="true" data-filter="all">
+          All matters
+        </button>
+        {areaOptions.map(([id, title]) => (
+          <button type="button" class="filter" aria-pressed="false" data-filter={id}>
+            {title}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <ol class="ledger">
+    {
+      rows.map(({ entry, area }) => (
+        <li data-area={area?.id}>
+          <p class="figure tabular">{entry.data.figure}</p>
+          <div class="detail">
+            <p class="kicker">
+              {entry.data.outcome} · {entry.data.year}
+            </p>
+            <h3>{entry.data.title}</h3>
+            <div class="body" set:html={entry.rendered?.html} />
+          </div>
+          {area && (
+            <a class="area meta" href={url(`/practice-areas/${area.id}/`)}>
+              {area.data.title}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="disclaimer ledger-note">* {site.legal.results} Results are illustrative of the firm's experience and depend on the facts of each matter.</p>
+  {filterable && <p class="visually-hidden" aria-live="polite" data-ledger-status />}
+</div>
+
+{
+  filterable && (
+    <script>
+      document.querySelectorAll<HTMLElement>('[data-ledger]').forEach((ledger) => {
+        const buttons = ledger.querySelectorAll<HTMLButtonElement>('[data-filter]');
+        const rows = ledger.querySelectorAll<HTMLElement>('li[data-area]');
+        const status = ledger.querySelector<HTMLElement>('[data-ledger-status]');
+        buttons.forEach((button) =>
+          button.addEventListener('click', () => {
+            const filter = button.dataset.filter;
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+            let shown = 0;
+            rows.forEach((row) => {
+              const match = filter === 'all' || row.dataset.area === filter;
+              row.hidden = !match;
+              if (match) shown++;
+            });
+            if (status) status.textContent = `Showing ${shown} result${shown === 1 ? '' : 's'}.`;
+          }),
+        );
+      });
+    </script>
+  )
+}
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-m);
+  }
+  .filter {
+    padding: 0.45em 0.9em;
+    min-height: 2.5rem;
+    border: var(--rule-thin) solid var(--color-rule-soft);
+    border-radius: 999px;
+    background: transparent;
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+  .filter:hover {
+    border-color: var(--color-text);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  .ledger {
+    list-style: none;
+    padding: 0;
+    border-top: var(--rule-thick) solid var(--color-rule);
+  }
+  .ledger li {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1.1fr) 3fr minmax(9rem, 1fr);
+    gap: var(--space-m);
+    align-items: baseline;
+    padding-block: var(--space-m);
+    border-bottom: var(--rule-thin) solid var(--color-rule-soft);
+  }
+  .ledger li[hidden] {
+    display: none;
+  }
+  .figure {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-accent);
+  }
+  h3 {
+    margin-top: 0.3em;
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .body {
+    margin-top: 0.45em;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+    max-width: 60ch;
+  }
+  .area {
+    justify-self: end;
+    text-align: right;
+  }
+  .ledger-note {
+    margin-top: var(--space-s);
+  }
+  @media (max-width: 50rem) {
+    .ledger li {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xs);
+    }
+    .area {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+</style>
