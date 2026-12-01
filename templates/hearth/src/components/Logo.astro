@@ -1,0 +1,79 @@
+---
+/**
+ * The practice mark: an arched window holding a heart-shaped linden leaf,
+ * followed by the practice name. Replace the SVG with your own logo if you have one.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  /** Show the small descriptor line under the name. */
+  descriptor?: string;
+  class?: string;
+}
+const { descriptor, class: className } = Astro.props;
+---
+
+<span class:list={['logo', className]}>
+  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+    <path class="mark-fill" d="M9 37V19.5C9 12.6 14 7.5 20.5 7.5S32 12.6 32 19.5V37Z"></path>
+    <path class="mark-line" d="M7 36V18.5C7 11.6 12.6 6 19.5 6S32 11.6 32 18.5V36"></path>
+    <path class="mark-leaf" d="M19.6 33.2c-5.4-3.4-8.3-6.8-8.3-10.3 0-2.6 1.9-4.5 4.3-4.5 1.8 0 3.1 1 4 2.6.9-1.6 2.2-2.6 4-2.6 2.4 0 4.3 1.9 4.3 4.5 0 3.5-2.9 6.9-8.3 10.3Z"></path>
+    <path class="mark-line thin" d="M19.6 20.8c-.3-2.4-1.3-4.4-3-6M19.6 31.6v-8.4M19.6 26.6l-3-2.6M19.6 25l3-2.4"></path>
+  </svg>
+  <span class="name">
+    <span class="title">{site.name}</span>
+    {descriptor && <span class="descriptor">{descriptor}</span>}
+  </span>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    line-height: 1;
+  }
+  .mark {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex: none;
+  }
+  .mark-fill {
+    fill: var(--art-clay);
+  }
+  .mark-line {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mark-line.thin {
+    stroke-width: 1.3;
+  }
+  .mark-leaf {
+    fill: var(--art-sage-deep);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .name {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: 1.45rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .descriptor {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+</style>

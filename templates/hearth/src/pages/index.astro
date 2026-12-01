@@ -1,0 +1,690 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import BookingButton from '../components/BookingButton.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import ClinicianCard from '../components/ClinicianCard.astro';
+import Portrait from '../components/Portrait.astro';
+import AcceptingBadge from '../components/AcceptingBadge.astro';
+import JournalCard from '../components/JournalCard.astro';
+import Steps from '../components/Steps.astro';
+import FaqList from '../components/FaqList.astro';
+import Testimonials from '../components/Testimonials.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { formatMoney, firstName, listFormat } from '../lib/format';
+import { practiceSchema } from '../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const clinicians = (await getCollection('clinicians')).sort((a, b) => a.data.order - b.data.order);
+const prompts = (await getCollection('specialties', ({ data }) => data.kind === 'specialty' && !!data.prompt)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const faqs = (await getCollection('faqs', ({ data }) => data.featured)).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const accepting = clinicians.some((c) => c.data.accepting === 'yes');
+const solo = clinicians.length === 1 ? clinicians[0] : undefined;
+// The first service card spans two columns when that keeps the grid's rows full
+// (the extra "Not sure what you need?" card fills the last slot).
+const featureFirst = (services.length + 2) % 3 === 0;
+const individual = services.find((s) => s.data.format !== 'online' && s.data.feeUnit === 'per session') ?? services[0];
+
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = practiceSchema({
+  siteUrl,
+  services: services.map((s) => ({
+    name: s.data.title,
+    description: s.data.summary,
+    url: absoluteUrl(`/services/${s.id}/`, Astro.site),
+    fee: s.data.fee,
+    unit: s.data.feeUnit,
+  })),
+  clinicians: clinicians.map((c) => ({ name: c.data.name, url: absoluteUrl(`/therapists/${c.id}/`, Astro.site) })),
+  logo: absoluteUrl('/favicon.svg', Astro.site),
+});
+
+const steps = [
+  { title: 'Book a free consultation', text: 'A relaxed 15-minute phone or video call to ask questions and see if we feel like a good fit.' },
+  { title: 'Meet for a first session', text: 'Fifty minutes to get to know you, at your pace. There’s no pressure to share everything at once.' },
+  { title: 'Find your rhythm', text: 'Weekly or fortnightly sessions, with regular check-ins on how therapy is working for you.' },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <!-- Hero ------------------------------------------------------------ -->
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      {
+        accepting && (
+          <p class="welcome rise" style="--i: 0">
+            <span class="dot" aria-hidden="true" />
+            Now welcoming new clients · in person &amp; online
+          </p>
+        )
+      }
+      <h1 id="hero-title">A warm, unhurried place to <em>begin again.</em></h1>
+      <p class="lede">
+        {site.name} is a small counseling practice in {site.serviceArea.inPerson.split(',')[0]}. We help adults and couples with
+        anxiety, grief, burnout and the relationships that matter most — in person, or online across {listFormat(site.serviceArea.online)}.
+      </p>
+      <div class="hero-actions rise" style="--i: 1">
+        <BookingButton large />
+        <a class="link-arrow" href={url('/start-here/')}>New to therapy? Start here <Icon name="arrow" /></a>
+      </div>
+      <ul class="reassure rise" style="--i: 2">
+        <li><Icon name="chat" /> Free 15-minute consultation</li>
+        <li><Icon name="clock" /> Evening appointments</li>
+        <li><Icon name="heart" /> Sliding-scale spots</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-blob bloom">
+        <Art motif="window" tone="clay" backdrop seed="hero" draw />
+      </div>
+      <span class="float-sun bloom"></span>
+      <div class="float-sprig bloom"><Art motif="leaves" /></div>
+      <p class="note rise" style="--i: 3">You don’t need the right words to begin.</p>
+    </div>
+  </section>
+
+  <!-- What brings you here? -------------------------------------------- -->
+  {
+    prompts.length > 0 && (
+      <section class="section prompts container" aria-labelledby="prompts-title">
+        <div class="prompts-head">
+          <p class="eyebrow">What brings you here?</p>
+          <h2 id="prompts-title">
+            Start with how you’re <em>feeling</em>
+          </h2>
+          <p>Choose whatever feels closest. There’s no wrong answer, and you don’t need a diagnosis to reach out.</p>
+          <a class="link-arrow" href={url('/specialties/')}>
+            All specialties &amp; approaches <Icon name="arrow" />
+          </a>
+        </div>
+        <ul class="prompt-list">
+          {prompts.map((p) => (
+            <li>
+              <a class="prompt" href={url(`/specialties/${p.id}/`)}>
+                <span class="prompt-art" aria-hidden="true">
+                  <Art motif={p.data.art} tone={p.data.tone} backdrop seed={p.id} />
+                </span>
+                <span class="prompt-text">
+                  <span class="prompt-quote">“{p.data.prompt}”</span>
+                  <span class="prompt-topic">{p.data.title}</span>
+                </span>
+                <Icon name="arrow" size="20" class="prompt-arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <!-- Services --------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="services-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Ways we can work together</p>
+        <h2 id="services-title">Therapy, coaching &amp; <em>small groups</em></h2>
+      </div>
+      <a class="link-arrow" href={url('/services/')}>All services <Icon name="arrow" /></a>
+    </div>
+    <div class="services-grid">
+      {services.map((s, i) => <ServiceCard service={s} feature={featureFirst && i === 0} />)}
+      <a class="unsure" href={url('/start-here/')}>
+        <span class="unsure-art" aria-hidden="true"><Art motif="sprout" /></span>
+        <span class="unsure-title">Not sure what you need?</span>
+        <span class="unsure-text">Read about what therapy is like, or ask us in a free consultation.</span>
+        <span class="link-arrow">Start here <Icon name="arrow" /></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- How it begins ---------------------------------------------------- -->
+  <section class="section container" aria-labelledby="begin-title">
+    <div class="begin">
+      <div class="begin-head">
+        <p class="eyebrow">How it begins</p>
+        <h2 id="begin-title">Three small, <em>gentle</em> steps</h2>
+      </div>
+      <Steps steps={steps} />
+      <div class="begin-actions">
+        <BookingButton />
+        <p class="meta">{site.booking.note}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Therapists ------------------------------------------------------- -->
+  <section class="section container" aria-labelledby="people-title">
+    {
+      solo ? (
+        <div class="solo">
+          <Portrait clinician={solo} />
+          <div class="solo-copy">
+            <p class="eyebrow">Meet your therapist</p>
+            <h2 id="people-title">
+              Hello, I’m <em>{firstName(solo.data.name)}</em>
+            </h2>
+            <AcceptingBadge status={solo.data.accepting} />
+            <p class="lede">{solo.data.summary}</p>
+            <a class="link-arrow" href={url(`/therapists/${solo.id}/`)}>
+              More about me <Icon name="arrow" />
+            </a>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Our therapists</p>
+              <h2 id="people-title">
+                The people you’ll <em>talk to</em>
+              </h2>
+            </div>
+            <a class="link-arrow" href={url('/therapists/')}>
+              Meet everyone <Icon name="arrow" />
+            </a>
+          </div>
+          <div class="people-grid">
+            {clinicians.slice(0, 3).map((c) => (
+              <ClinicianCard clinician={c} />
+            ))}
+          </div>
+        </>
+      )
+    }
+  </section>
+
+  <Testimonials />
+
+  <!-- Fees + questions --------------------------------------------------- -->
+  <section class="section container fees-faq" aria-label="Fees and common questions">
+    <div class="fees-card">
+      <p class="eyebrow">Fees, plainly</p>
+      <h2>
+        {individual.data.title} is <span class="tabular">{formatMoney(individual.data.fee)}</span>
+      </h2>
+      <ul class="fee-lines">
+        {
+          services.map((s) => (
+            <li>
+              <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+              <span class="dots" aria-hidden="true" />
+              <span class="price tabular">
+                <strong>{formatMoney(s.data.fee)}</strong>
+                <small>{s.data.feeUnit === 'per session' ? `${s.data.duration} min` : s.data.feeUnit}</small>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="fees-note">
+        Out-of-network superbills, HSA/FSA cards and a limited number of sliding-scale spots.
+      </p>
+      <a class="link-arrow" href={url('/fees/')}>Fees &amp; insurance <Icon name="arrow" /></a>
+    </div>
+    <div class="faq-col">
+      <p class="eyebrow">Good questions</p>
+      <h2>Things people often <em>wonder</em></h2>
+      <FaqList items={faqs.map((f) => ({ q: f.data.question, a: f.data.answer }))} />
+      <a class="link-arrow" href={url('/faq/')}>All questions &amp; answers <Icon name="arrow" /></a>
+    </div>
+  </section>
+
+  <!-- Journal ---------------------------------------------------------- -->
+  {
+    posts.length > 0 && (
+      <section class="section container" aria-labelledby="journal-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">From the journal</p>
+            <h2 id="journal-title">
+              Gentle reading for <em>hard weeks</em>
+            </h2>
+          </div>
+          <a class="link-arrow" href={url('/journal/')}>
+            All articles <Icon name="arrow" />
+          </a>
+        </div>
+        <div class="journal-grid">
+          {posts.map((p) => (
+            <JournalCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: center;
+    gap: var(--space-xl);
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+  .welcome {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.4em 1em;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .dot {
+    flex: none;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--color-ok);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ok) 22%, transparent);
+  }
+  h1 {
+    margin-top: var(--space-m);
+    font-size: var(--step-6);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-width: 12ch;
+  }
+  .hero .lede {
+    margin-top: var(--space-m);
+    max-width: 50ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .reassure {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-soft);
+  }
+  .reassure li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  .reassure :global(svg) {
+    color: var(--color-accent);
+    width: 1.2em;
+    height: 1.2em;
+  }
+  .hero-art {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 34rem);
+  }
+  .hero-blob :global(.art) {
+    --art-stroke: 2.4;
+  }
+  .float-sun {
+    position: absolute;
+    top: 4%;
+    right: 2%;
+    width: 18%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--art-sun);
+    animation-delay: 300ms;
+    z-index: -1;
+  }
+  .float-sprig {
+    position: absolute;
+    left: -4%;
+    top: 6%;
+    width: 22%;
+    transform: rotate(-18deg);
+    animation-delay: 450ms;
+  }
+  .note {
+    position: absolute;
+    right: 0;
+    bottom: 6%;
+    max-width: 14rem;
+    padding: var(--space-s) var(--space-m);
+    border-radius: 1.6rem 1.6rem 0.4rem 1.6rem;
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-lift);
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.25;
+    rotate: 2deg;
+  }
+
+  /* Prompts */
+  .prompts {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .prompts-head {
+    position: sticky;
+    top: var(--space-l);
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .prompts-head h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+  .prompts-head p:not(.eyebrow) {
+    color: var(--color-text-soft);
+    max-width: 40ch;
+  }
+  .prompt-list {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+  .prompt {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding: 0.6rem var(--space-m) 0.6rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    text-decoration: none;
+    transition:
+      transform var(--duration) var(--ease-out),
+      box-shadow var(--duration) var(--ease-out),
+      background-color var(--duration) var(--ease-out);
+  }
+  .prompt:hover {
+    transform: translateX(6px);
+    background: var(--color-surface-clay);
+    box-shadow: none;
+    color: var(--color-text);
+  }
+  .prompt-art {
+    width: 3.75rem;
+    padding: 0.15rem;
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+  .prompt-text {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .prompt-quote {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .prompt-topic {
+    font-size: var(--step--2);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+  .prompt :global(.prompt-arrow) {
+    color: var(--color-accent);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .prompt:hover :global(.prompt-arrow) {
+    transform: translateX(4px);
+  }
+
+  /* Services */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .services-grid > :global(.feature) {
+    grid-column: span 2;
+  }
+  .unsure {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-pebble);
+    text-decoration: none;
+    transition: border-color var(--duration) var(--ease-out);
+  }
+  .unsure:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+  .unsure-art {
+    width: 5rem;
+  }
+  .unsure-title {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .unsure-text {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+
+  /* How it begins */
+  .begin {
+    display: grid;
+    gap: var(--space-xl);
+    padding: var(--space-2xl) var(--space-xl);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-soft);
+  }
+  .begin-head h2 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+  .begin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+  .begin-actions .meta {
+    max-width: 44ch;
+  }
+
+  /* People */
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .solo {
+    display: grid;
+    grid-template-columns: minmax(14rem, 24rem) 1fr;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .solo-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .solo-copy h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+
+  /* Fees + FAQ */
+  .fees-faq {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .fees-card {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-xl) var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-sun);
+  }
+  .fees-card h2,
+  .faq-col h2 {
+    font-size: var(--step-4);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .fee-lines {
+    width: 100%;
+    display: grid;
+    gap: 0.7rem;
+    margin-block: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .fee-lines li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .price {
+    display: grid;
+    justify-items: end;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .fee-lines a {
+    text-decoration: none;
+  }
+  .fee-lines a:hover {
+    text-decoration: underline;
+  }
+  .dots {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 2px dotted var(--color-border-strong);
+    transform: translateY(-0.25em);
+  }
+  .fee-lines small {
+    font-size: 0.85em;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-text-soft);
+  }
+  .fees-note {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .faq-col {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .faq-col :global(.faq-list) {
+    width: 100%;
+    margin-block: var(--space-2xs);
+  }
+
+  /* Journal */
+  .journal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+
+  @media (max-width: 64rem) {
+    .services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .people-grid,
+    .journal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: var(--space-s);
+    }
+    .hero-art {
+      width: min(100%, 26rem);
+    }
+    .note {
+      right: -18%;
+      bottom: 0;
+    }
+    .prompts,
+    .fees-faq {
+      grid-template-columns: 1fr;
+    }
+    .prompts-head {
+      position: static;
+    }
+    .solo {
+      grid-template-columns: 1fr;
+    }
+    .solo :global(.portrait) {
+      max-width: 18rem;
+    }
+  }
+  @media (max-width: 40rem) {
+    .services-grid,
+    .people-grid,
+    .journal-grid {
+      grid-template-columns: 1fr;
+    }
+    .services-grid > :global(.feature) {
+      grid-column: auto;
+    }
+    .begin {
+      padding: var(--space-xl) var(--space-m);
+    }
+    .note {
+      right: -2%;
+      bottom: -6%;
+      max-width: 11rem;
+      padding: var(--space-xs) var(--space-s);
+      font-size: var(--step-0);
+    }
+    .prompt {
+      grid-template-columns: 3rem 1fr auto;
+      gap: var(--space-xs);
+      padding-right: var(--space-s);
+      border-radius: var(--radius-l);
+    }
+    .prompt-art {
+      width: 3rem;
+    }
+  }
+</style>

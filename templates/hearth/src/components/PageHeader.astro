@@ -1,0 +1,73 @@
+---
+/**
+ * Interior page header: eyebrow, title, lede and an illustration in a soft blob.
+ * Put breadcrumbs or actions in the default slot.
+ */
+import type { Motif, Tone } from '../lib/art';
+import Art from './Art.astro';
+
+interface Props {
+  eyebrow: string;
+  /** May contain <em> for an accent word. */
+  title: string;
+  lede?: string;
+  art?: Motif;
+  tone?: Tone;
+}
+const { eyebrow, title, lede, art, tone = 'clay' } = Astro.props;
+---
+
+<header class:list={['page-header', 'container', { 'has-art': art }]}>
+  <div class="text">
+    <slot name="before" />
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 set:html={title} />
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+  {
+    art && (
+      <div class="art-wrap bloom" aria-hidden="true">
+        <Art motif={art} tone={tone} backdrop seed={title} />
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .page-header.has-art {
+    grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+    max-width: 17ch;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 54ch;
+  }
+  .art-wrap {
+    width: min(100%, 24rem);
+    justify-self: end;
+  }
+  @media (max-width: 48rem) {
+    .page-header.has-art {
+      grid-template-columns: 1fr;
+    }
+    .art-wrap {
+      order: -1;
+      width: 9rem;
+      justify-self: start;
+    }
+  }
+</style>

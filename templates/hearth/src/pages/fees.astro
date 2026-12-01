@@ -1,0 +1,319 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SampleNotice from '../components/SampleNotice.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { url, absoluteUrl } from '../lib/url';
+import { formatMoney, formatLabel } from '../lib/format';
+import { breadcrumbSchema } from '../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const sections = await Promise.all(
+  (await getCollection('fees'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Fees & insurance', url: absoluteUrl('/fees/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Fees & insurance"
+  description="Session fees, sliding-scale spots, out-of-network insurance and superbills, our cancellation policy and your right to a Good Faith Estimate."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Fees & insurance"
+    title="Clear fees, <em>no surprises</em>"
+    lede="Money is one of the most common worries about starting therapy. Here’s everything, plainly — and if anything’s unclear, ask us in your free consultation."
+    art="stones"
+    tone="sun"
+  />
+
+  <div class="container fees-layout">
+    <nav class="toc" aria-labelledby="toc-title">
+      <h2 id="toc-title" class="toc-title">On this page</h2>
+      <ol>
+        <li><a href="#session-fees">Session fees</a></li>
+        {
+          sections.map(({ entry }) => (
+            <li>
+              <a href={`#${entry.id}`}>{entry.data.title}</a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="fees-main">
+      <SampleNotice />
+
+      <section id="session-fees" class="fee-table-wrap" aria-labelledby="session-fees-title">
+        <h2 id="session-fees-title">Session fees</h2>
+        <p class="intro">Your first 15-minute consultation is always free. Fees are the same in person and online.</p>
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Format</th>
+              <th scope="col">Length</th>
+              <th scope="col">Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              services.map((s) => (
+                <tr>
+                  <th scope="row">
+                    <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+                    {s.data.slidingScale && <span class="sliding">Sliding scale available</span>}
+                  </th>
+                  <td data-label="Format">{formatLabel(s.data.format)}</td>
+                  <td data-label="Length">{s.data.duration} minutes</td>
+                  <td data-label="Fee" class="fee tabular">
+                    <span>
+                      <strong>{formatMoney(s.data.fee)}</strong> <span class="unit">{s.data.feeUnit}</span>
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+
+      {
+        sections.map(({ entry, Content }) =>
+          entry.data.style === 'notice' ? (
+            <section id={entry.id} class="notice" aria-labelledby={`${entry.id}-title`}>
+              <p class="notice-label">
+                <Icon name="info" /> Notice
+              </p>
+              <h2 id={`${entry.id}-title`}>{entry.data.title}</h2>
+              <div class="prose">
+                <Content />
+              </div>
+            </section>
+          ) : (
+            <section id={entry.id} class="fee-card" aria-labelledby={`${entry.id}-title`}>
+              {entry.data.art && (
+                <div class="fee-art" aria-hidden="true">
+                  <Art motif={entry.data.art} />
+                </div>
+              )}
+              <div>
+                <h2 id={`${entry.id}-title`}>{entry.data.title}</h2>
+                <div class="prose">
+                  <Content />
+                </div>
+              </div>
+            </section>
+          ),
+        )
+      }
+    </div>
+  </div>
+
+  <CtaBand title="Questions about <em>cost?</em>" text="Ask us anything about fees, insurance or sliding-scale spots in a free, no-pressure 15-minute call." />
+</BaseLayout>
+
+<style>
+  .fees-layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .toc {
+    position: sticky;
+    top: var(--space-m);
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .toc-title {
+    font-family: var(--font-text);
+    font-variation-settings: normal;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .toc ol {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .toc a {
+    text-decoration: none;
+  }
+  .toc a:hover {
+    text-decoration: underline;
+  }
+  .fees-main {
+    display: grid;
+    gap: var(--space-l);
+    min-width: 0;
+  }
+  .fees-main h2 {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+  .intro {
+    margin-block: var(--space-2xs) var(--space-m);
+    color: var(--color-text-soft);
+  }
+  .fee-table-wrap {
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-sun);
+  }
+  .fee-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .fee-table th,
+  .fee-table td {
+    padding: 0.85rem 0.75rem;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1.5px dashed color-mix(in srgb, var(--color-text) 22%, transparent);
+  }
+  .fee-table thead th {
+    padding-top: 0;
+    font-weight: 650;
+    color: var(--color-text-soft);
+  }
+  .fee-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .fee-table tbody th {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    font-weight: 400;
+  }
+  .fee-table tbody th a {
+    text-decoration: none;
+  }
+  .fee-table tbody th a:hover {
+    text-decoration: underline;
+  }
+  .sliding {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-text);
+    font-size: var(--step--2);
+    font-weight: 650;
+    color: var(--color-ok);
+  }
+  .fee strong {
+    font-size: var(--step-0);
+  }
+  .fee .unit {
+    color: var(--color-text-soft);
+  }
+  .fee-card {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-soft);
+    scroll-margin-top: var(--space-m);
+  }
+  .fee-card .prose,
+  .notice .prose {
+    margin-top: var(--space-s);
+    max-width: none;
+  }
+  .fee-card .prose :global(h3) {
+    font-size: var(--step-1);
+  }
+  .notice {
+    padding: var(--space-l);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-l);
+    background: var(--color-bg);
+    scroll-margin-top: var(--space-m);
+  }
+  .notice-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    margin-bottom: var(--space-2xs);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .notice .prose {
+    font-size: var(--step--1);
+  }
+  @media (max-width: 60rem) {
+    .fees-layout {
+      grid-template-columns: 1fr;
+    }
+    .toc {
+      position: static;
+    }
+  }
+  @media (max-width: 40rem) {
+    .fee-table-wrap,
+    .fee-card,
+    .notice {
+      padding: var(--space-m);
+    }
+    .fee-card {
+      grid-template-columns: 1fr;
+    }
+    .fee-art {
+      width: 5rem;
+    }
+    .fee-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .fee-table,
+    .fee-table tbody,
+    .fee-table tr,
+    .fee-table th,
+    .fee-table td {
+      display: block;
+    }
+    .fee-table tr {
+      padding-block: var(--space-s);
+      border-bottom: 1.5px dashed color-mix(in srgb, var(--color-text) 22%, transparent);
+    }
+    .fee-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .fee-table th,
+    .fee-table td {
+      padding: 0.15rem 0;
+      border: 0;
+    }
+    .fee-table td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-s);
+    }
+    .fee-table td::before {
+      content: attr(data-label);
+      color: var(--color-text-muted);
+    }
+  }
+</style>

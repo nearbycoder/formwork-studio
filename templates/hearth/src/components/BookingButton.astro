@@ -1,0 +1,26 @@
+---
+/**
+ * The primary call to action: a link to the external scheduler set in
+ * site.config.ts → booking.url (or a therapist's own bookingUrl).
+ */
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Override the destination, e.g. a therapist's personal booking link. */
+  href?: string;
+  /** Override the label. */
+  label?: string;
+  /** Use the short label ("Book a free consult"). */
+  short?: boolean;
+  large?: boolean;
+  class?: string;
+}
+const { href = site.booking.url, label, short = false, large = false, class: className } = Astro.props;
+const text = label ?? (short ? site.booking.shortLabel : site.booking.label);
+---
+
+<a class:list={['button', 'button-primary', { 'button-large': large }, className]} href={href} rel="noopener" data-booking>
+  <Icon name="calendar" />
+  <span>{text}</span>
+</a>

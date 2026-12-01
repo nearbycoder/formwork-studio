@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import CrisisNotice from '../components/CrisisNotice.astro';
+import BookingButton from '../components/BookingButton.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+
+const a = site.address;
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Contact', url: absoluteUrl('/contact/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Book a free 15-minute consultation with ${site.name}, call ${site.contact.phone} or send us a short message.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Contact"
+    title="Say <em>hello</em>"
+    lede="The easiest way to begin is a free 15-minute consultation. Prefer to write first? Send a short note below and we’ll get back to you."
+    art="cup"
+    tone="clay"
+  />
+
+  <div class="container contact-grid">
+    <div class="main-col">
+      <section class="book-card" aria-labelledby="book-title">
+        <div>
+          <h2 id="book-title">Book a free consultation</h2>
+          <p>{site.booking.note}</p>
+        </div>
+        <BookingButton />
+      </section>
+
+      <section class="form-card" aria-labelledby="form-title">
+        <h2 id="form-title">Send us a message</h2>
+        <p class="form-intro">{site.notices.formNotEmergency}</p>
+        <ContactForm />
+      </section>
+    </div>
+
+    <aside class="side-col" aria-label="Contact details">
+      <CrisisNotice variant="page" />
+
+      <section class="detail" aria-labelledby="reach-title">
+        <h2 id="reach-title">Call or email</h2>
+        <a class="big-link tabular" href={`tel:${site.contact.phoneHref}`}>{site.contact.phone}</a>
+        <a class="line-link" href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+        <p class="meta">{site.contact.responseTime}</p>
+      </section>
+
+      <section class="detail" aria-labelledby="visit-title">
+        <h2 id="visit-title">Visit</h2>
+        <address>
+          {a.street}
+          <br />
+          {a.locality}, {a.region} {a.postalCode}
+        </address>
+        <p class="meta">{a.directions}</p>
+        <a class="link-arrow" href={a.mapUrl} rel="noopener">Open in maps <Icon name="arrow" /></a>
+      </section>
+
+      <section class="detail" aria-labelledby="hours-title">
+        <h2 id="hours-title">Hours</h2>
+        <dl class="hours">
+          {
+            site.hours.map((h) => (
+              <div>
+                <dt>{h.label}</dt>
+                <dd>{h.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .main-col,
+  .side-col {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .book-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-clay);
+  }
+  .book-card h2,
+  .form-card > h2 {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+  .book-card p {
+    margin-top: var(--space-2xs);
+    max-width: 44ch;
+    color: var(--color-text-soft);
+  }
+  .form-card {
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-soft);
+  }
+  .form-intro {
+    margin-block: var(--space-2xs) var(--space-m);
+    color: var(--color-text-soft);
+  }
+  .detail {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    padding: var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .detail h2 {
+    font-family: var(--font-text);
+    font-variation-settings: normal;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .big-link {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    text-decoration: none;
+  }
+  .line-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .line-link:hover {
+    text-decoration: underline;
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .hours {
+    display: grid;
+    gap: 0.35rem;
+    width: 100%;
+    font-size: var(--step--1);
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .hours dt {
+    color: var(--color-text-soft);
+  }
+  .hours dd {
+    font-weight: 600;
+  }
+  @media (max-width: 60rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .form-card,
+    .book-card {
+      padding: var(--space-m);
+    }
+  }
+</style>

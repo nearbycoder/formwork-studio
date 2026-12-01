@@ -1,0 +1,358 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
+import BookingButton from '../../components/BookingButton.astro';
+import ClinicianCard from '../../components/ClinicianCard.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatMoney } from '../../lib/format';
+import { breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const topics = (await getCollection('specialties')).sort((a, b) => a.data.order - b.data.order);
+  return topics.map((topic) => ({ params: { slug: topic.id }, props: { topic, all: topics } }));
+}
+
+interface Props {
+  topic: CollectionEntry<'specialties'>;
+  all: CollectionEntry<'specialties'>[];
+}
+const { topic, all } = Astro.props;
+const d = topic.data;
+const { Content } = await render(topic);
+const isApproach = d.kind === 'approach';
+
+const clinicians = (
+  await getCollection('clinicians', (c) => [...c.data.specialties, ...c.data.approaches].some((r) => r.id === topic.id))
+).sort((a, b) => a.data.order - b.data.order);
+const services = (await getCollection('services', (s) => s.data.specialties.some((r) => r.id === topic.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (
+  await getCollection('journal', (p) => p.data.specialties.some((r) => r.id === topic.id) && (import.meta.env.DEV || !p.data.draft))
+)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const siblings = all.filter((t) => t.data.kind === d.kind && t.id !== topic.id);
+
+const pageUrl = absoluteUrl(`/specialties/${topic.id}/`, Astro.site);
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Specialties & approaches', url: absoluteUrl('/specialties/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+  ...(d.faqs.length ? [faqSchema(d.faqs)] : []),
+];
+const pointsTitle = isApproach ? 'What sessions involve' : 'What it can feel like';
+---
+
+<BaseLayout title={d.fullName ? `${d.title} (${d.fullName})` : d.title} description={d.summary} jsonLd={jsonLd}>
+  <article>
+    <header class="container topic-head">
+      <Breadcrumbs items={[{ label: 'Specialties', href: '/specialties/' }, { label: d.title }]} />
+      <div class="head-copy">
+        <p class="eyebrow">{isApproach ? 'How we work' : 'What we help with'}</p>
+        <h1>{d.title}</h1>
+        {d.fullName && <p class="full-name">{d.fullName}</p>}
+        <p class="lede">{d.summary}</p>
+      </div>
+      <div class="head-art bloom" aria-hidden="true">
+        <Art motif={d.art} tone={d.tone} backdrop seed={topic.id} />
+      </div>
+    </header>
+
+    <div class="container body-grid section">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        d.points.length > 0 && (
+          <aside class:list={['points', `tone-${d.tone}`]} aria-labelledby="points-title">
+            <h2 id="points-title">{pointsTitle}</h2>
+            <ul>
+              {d.points.map((p) => (
+                <li>
+                  <Icon name="leaf" /> {p}
+                </li>
+              ))}
+            </ul>
+            <BookingButton short />
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      clinicians.length > 0 && (
+        <section class="section container" aria-labelledby="people-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">{isApproach ? 'Trained in this approach' : 'Who can help'}</p>
+              <h2 id="people-title">
+                Therapists for <em>{d.title.toLowerCase()}</em>
+              </h2>
+            </div>
+          </div>
+          <div class="people-grid">
+            {clinicians.map((c) => (
+              <ClinicianCard clinician={c} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      services.length > 0 && (
+        <section class="section container" aria-labelledby="services-title">
+          <h2 id="services-title" class="small-title">
+            Services that can help
+          </h2>
+          <ul class="service-links">
+            {services.map((s) => (
+              <li>
+                <a href={url(`/services/${s.id}/`)}>
+                  <span class="sl-title">{s.data.title}</span>
+                  <span class="sl-meta tabular">
+                    {s.data.duration} min · {formatMoney(s.data.fee)} {s.data.feeUnit}
+                  </span>
+                  <Icon name="arrow" size="20" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      d.faqs.length > 0 && (
+        <section class="section container faq-wrap" aria-labelledby="faq-title">
+          <div>
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-title" class="faq-title">
+              Common <em>questions</em>
+            </h2>
+          </div>
+          <FaqList items={d.faqs} />
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section container" aria-labelledby="posts-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">From the journal</p>
+              <h2 id="posts-title">
+                Further <em>reading</em>
+              </h2>
+            </div>
+          </div>
+          <div class="posts-grid">
+            {posts.map((p) => (
+              <JournalCard post={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      siblings.length > 0 && (
+        <nav class="section container" aria-labelledby="more-title">
+          <h2 id="more-title" class="small-title">
+            {isApproach ? 'Other approaches' : 'Other things we help with'}
+          </h2>
+          <ul class="chips">
+            {siblings.map((t) => (
+              <li>
+                <a class="chip" href={url(`/specialties/${t.id}/`)}>
+                  {t.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </article>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .topic-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-m) 0;
+  }
+  .topic-head > :global(.breadcrumbs) {
+    grid-column: 1 / -1;
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+  }
+  .full-name {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-1);
+    font-weight: 600;
+    color: var(--color-secondary);
+  }
+  .topic-head .lede {
+    margin-top: var(--space-s);
+    max-width: 52ch;
+  }
+  .head-art {
+    width: min(100%, 20rem);
+    justify-self: end;
+  }
+  .body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 23rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .points {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-pebble);
+  }
+  .points.tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .points.tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .points.tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .points.tone-blush {
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .points h2 {
+    font-size: var(--step-2);
+  }
+  .points ul {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .points li {
+    display: flex;
+    gap: 0.6em;
+  }
+  .points li :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-accent);
+  }
+  .people-grid,
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .small-title {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+  .service-links {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+  .service-links a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    text-decoration: none;
+    transition: background-color var(--duration) var(--ease-out);
+  }
+  .service-links a:hover {
+    background: var(--color-surface-clay);
+    color: var(--color-text);
+  }
+  .sl-title {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+  }
+  .sl-meta {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .service-links :global(svg) {
+    color: var(--color-accent);
+  }
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-title {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1.08;
+  }
+  @media (max-width: 60rem) {
+    .body-grid,
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+    .points {
+      position: static;
+    }
+  }
+  @media (max-width: 48rem) {
+    .topic-head {
+      grid-template-columns: 1fr;
+    }
+    .head-art {
+      grid-row: 2;
+      width: 7.5rem;
+      justify-self: start;
+    }
+  }
+  @media (max-width: 36rem) {
+    .service-links a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      border-radius: var(--radius-l);
+    }
+    .sl-meta {
+      grid-row: 2;
+    }
+    .service-links :global(svg) {
+      grid-row: span 2;
+      grid-column: 2;
+      grid-row-start: 1;
+    }
+  }
+</style>

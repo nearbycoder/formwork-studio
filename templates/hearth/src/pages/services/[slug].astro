@@ -1,0 +1,423 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
+import BookingButton from '../../components/BookingButton.astro';
+import ClinicianCard from '../../components/ClinicianCard.astro';
+import FaqList from '../../components/FaqList.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatMoney, formatLabel } from '../../lib/format';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+  return services.map((service) => ({ params: { slug: service.id }, props: { service, all: services } }));
+}
+
+interface Props {
+  service: CollectionEntry<'services'>;
+  all: CollectionEntry<'services'>[];
+}
+const { service, all } = Astro.props;
+const d = service.data;
+const { Content } = await render(service);
+const clinicians = (await getEntries(d.clinicians)).sort((a, b) => a.data.order - b.data.order);
+const topics = await getEntries(d.specialties);
+const others = all.filter((s) => s.id !== service.id);
+
+const pageUrl = absoluteUrl(`/services/${service.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  serviceSchema({ name: d.title, description: d.summary, url: pageUrl, fee: d.fee, unit: d.feeUnit, siteUrl }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Services', url: absoluteUrl('/services/', Astro.site) },
+    { name: d.title, url: pageUrl },
+  ]),
+  ...(d.faqs.length ? [faqSchema(d.faqs)] : []),
+];
+
+---
+
+<BaseLayout title={d.title} description={d.summary} jsonLd={jsonLd}>
+  <article>
+    <header class="container service-head">
+      <Breadcrumbs items={[{ label: 'Services', href: '/services/' }, { label: d.title }]} />
+      <div class="head-copy">
+        <h1>{d.title}</h1>
+        <p class="lede">{d.summary}</p>
+        <div class="head-actions">
+          <BookingButton />
+        </div>
+      </div>
+      <div class="head-art bloom" aria-hidden="true">
+        <Art motif={d.art} tone={d.tone} backdrop seed={service.id} />
+      </div>
+    </header>
+
+    <div class="container">
+      <dl class:list={['facts', `tone-${d.tone}`]}>
+        <div>
+          <dt><Icon name={d.format === 'online' ? 'video' : 'home'} /> Format</dt>
+          <dd>{formatLabel(d.format)}</dd>
+        </div>
+        <div>
+          <dt><Icon name="clock" /> Session length</dt>
+          <dd>{d.duration} minutes</dd>
+        </div>
+        <div>
+          <dt><Icon name="receipt" /> Fee</dt>
+          <dd class="tabular">
+            {formatMoney(d.fee)} <span>{d.feeUnit}</span>
+          </dd>
+        </div>
+        <div>
+          <dt><Icon name="heart" /> Sliding scale</dt>
+          <dd>{d.slidingScale ? 'Limited spots available' : 'Not available'}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="container body-grid section">
+      <div class="body-main">
+        <div class="prose">
+          <Content />
+        </div>
+        {
+          d.expect.length > 0 && (
+            <section class="expect" aria-labelledby="expect-title">
+              <h2 id="expect-title">What to expect</h2>
+              <ol>
+                {d.expect.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+      </div>
+      <aside class="side">
+        {
+          d.audience.length > 0 && (
+            <section class="side-card" aria-labelledby="audience-title">
+              <h2 id="audience-title">Who it’s for</h2>
+              <ul>
+                {d.audience.map((a) => (
+                  <li>
+                    <Icon name="check" /> {a}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          topics.length > 0 && (
+            <section class="side-topics" aria-labelledby="topics-title">
+              <h2 id="topics-title">Often helpful for</h2>
+              <ul class="chips">
+                {topics.map((t) => (
+                  <li>
+                    <a class="chip" href={url(`/specialties/${t.id}/`)}>
+                      {t.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <p class="side-note">
+          <Icon name="info" />
+          <span>
+            Fees, insurance and cancellations are explained on our <a href={url('/fees/')}>fees page</a>.
+          </span>
+        </p>
+      </aside>
+    </div>
+
+    {
+      clinicians.length > 0 && (
+        <section class="section container" aria-labelledby="team-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Who offers this</p>
+              <h2 id="team-title">
+                Therapists for <em>{d.title.toLowerCase()}</em>
+              </h2>
+            </div>
+          </div>
+          <div class="team-grid">
+            {clinicians.map((c) => (
+              <ClinicianCard clinician={c} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      d.faqs.length > 0 && (
+        <section class="section container faq-wrap" aria-labelledby="faq-title">
+          <div>
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-title" class="faq-title">
+              About <em>{d.title.toLowerCase()}</em>
+            </h2>
+          </div>
+          <FaqList items={d.faqs} />
+        </section>
+      )
+    }
+
+    {
+      others.length > 0 && (
+        <nav class="section container others" aria-labelledby="others-title">
+          <h2 id="others-title" class="others-title">
+            Other ways we can help
+          </h2>
+          <ul class="chips">
+            {others.map((s) => (
+              <li>
+                <a class="chip" href={url(`/services/${s.id}/`)}>
+                  {s.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </article>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .service-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(12rem, 1fr);
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-m) var(--space-l);
+  }
+  .service-head > :global(.breadcrumbs) {
+    grid-column: 1 / -1;
+  }
+  h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+  }
+  .service-head .lede {
+    margin-top: var(--space-s);
+    max-width: 52ch;
+  }
+  .head-actions {
+    margin-top: var(--space-l);
+  }
+  .head-art {
+    width: min(100%, 22rem);
+    justify-self: end;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-l);
+    border-radius: var(--radius-xl);
+  }
+  .facts.tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .facts.tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .facts.tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .facts.tone-blush {
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .facts div + div {
+    padding-left: var(--space-s);
+    border-left: 1.5px dashed color-mix(in srgb, var(--color-text) 25%, transparent);
+  }
+  .facts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .facts dt :global(svg) {
+    color: var(--color-accent);
+  }
+  .facts dd {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .facts dd span {
+    font-family: var(--font-text);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .expect {
+    margin-top: var(--space-xl);
+  }
+  .expect h2,
+  .side h2 {
+    font-size: var(--step-2);
+  }
+  .expect ol {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .expect li {
+    position: relative;
+    padding: var(--space-s) var(--space-m) var(--space-s) 4.25rem;
+    border-radius: var(--radius-l);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    counter-increment: step;
+    color: var(--color-text-soft);
+  }
+  .expect li::before {
+    content: counter(step);
+    position: absolute;
+    left: var(--space-s);
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-surface-clay);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-style: italic;
+    transform: translateY(-50%);
+  }
+  .side {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-m);
+  }
+  .side-card {
+    padding: var(--space-m);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-sage);
+  }
+  .side-card ul {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .side-card li {
+    display: flex;
+    gap: 0.55em;
+  }
+  .side-card li :global(svg) {
+    flex: none;
+    margin-top: 0.25em;
+    color: var(--color-ok);
+  }
+  .side-topics h2 {
+    margin-bottom: var(--space-s);
+  }
+  .side-note {
+    display: flex;
+    gap: 0.55em;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .side-note :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-accent);
+  }
+  .side-note a {
+    color: var(--color-accent);
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-title {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1.08;
+  }
+  .others-title {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-s);
+  }
+  @media (max-width: 60rem) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .facts div:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .body-grid,
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+  }
+  @media (max-width: 48rem) {
+    .service-head {
+      grid-template-columns: 1fr;
+    }
+    .head-art {
+      grid-row: 2;
+      width: 7.5rem;
+      justify-self: start;
+    }
+  }
+  @media (max-width: 30rem) {
+    .facts {
+      grid-template-columns: 1fr;
+      padding: var(--space-m);
+    }
+    .facts div + div {
+      padding-left: 0;
+      border-left: 0;
+      padding-top: var(--space-xs);
+      border-top: 1.5px dashed color-mix(in srgb, var(--color-text) 25%, transparent);
+    }
+  }
+</style>

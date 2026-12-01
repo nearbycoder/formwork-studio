@@ -1,0 +1,62 @@
+---
+/**
+ * Journal cover: the post's photo (`cover` in frontmatter) or, without one,
+ * an illustration drawn from its `art` motif and `tone`.
+ */
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Art from './Art.astro';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { post, sizes = '(max-width: 40rem) 90vw, 400px', eager = false, class: className } = Astro.props;
+const { cover, coverAlt, art, tone, title } = post.data;
+---
+
+<div class:list={['journal-cover', `tone-${tone}`, className]}>
+  {
+    cover ? (
+      <Picture src={cover} alt={coverAlt ?? ''} widths={[480, 960]} sizes={sizes} formats={['avif', 'webp']} loading={eager ? 'eager' : 'lazy'} />
+    ) : (
+      <div class="cover-art" aria-hidden="true">
+        <Art motif={art} tone={tone} backdrop seed={title} />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .journal-cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .tone-clay {
+    background: var(--color-surface-sun);
+  }
+  .tone-sage {
+    background: var(--color-surface-clay);
+  }
+  .tone-sun {
+    background: var(--color-surface-sage);
+  }
+  .tone-blush {
+    background: var(--color-surface-sun);
+  }
+  .journal-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-art {
+    width: 62%;
+    max-width: 18rem;
+  }
+</style>

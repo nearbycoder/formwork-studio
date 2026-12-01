@@ -1,0 +1,11 @@
+---
+/** "Accepting new clients" status for a therapist. */
+interface Props {
+  status: 'yes' | 'waitlist' | 'no';
+  class?: string;
+}
+const { status, class: className } = Astro.props;
+const label = { yes: 'Accepting new clients', waitlist: 'Short waitlist', no: 'Not accepting new clients' }[status];
+---
+
+<span class:list={['badge', { 'badge-ok': status === 'yes', 'badge-warn': status === 'waitlist' }, className]}>{label}</span>

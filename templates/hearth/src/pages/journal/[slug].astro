@@ -1,0 +1,308 @@
+---
+import { getCollection, getEntry, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JournalCover from '../../components/JournalCover.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import Portrait from '../../components/Portrait.astro';
+import BookingButton from '../../components/BookingButton.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatDate, isoDate, readingTime, firstName } from '../../lib/format';
+import { articleSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const author = await getEntry(post.data.author);
+const topics = await getEntries(post.data.specialties);
+const topicIds = new Set(post.data.specialties.map((t) => t.id));
+const related = (await getCollection('journal', (p) => p.id !== post.id && (import.meta.env.DEV || !p.data.draft)))
+  .map((p) => ({ p, score: p.data.specialties.filter((t) => topicIds.has(t.id)).length }))
+  .sort((a, b) => b.score - a.score || b.p.data.date.valueOf() - a.p.data.date.valueOf())
+  .slice(0, 3)
+  .map(({ p }) => p);
+
+const pageUrl = absoluteUrl(`/journal/${post.id}/`, Astro.site);
+const jsonLd = [
+  articleSchema({
+    title: post.data.title,
+    description: post.data.description,
+    url: pageUrl,
+    image: absoluteUrl(`/og/journal/${post.id}.png`, Astro.site),
+    datePublished: post.data.date,
+    dateModified: post.data.updated,
+    authorName: author?.data.name ?? site.name,
+    authorUrl: author ? absoluteUrl(`/therapists/${author.id}/`, Astro.site) : absoluteUrl('/', Astro.site),
+    siteUrl: absoluteUrl('/', Astro.site),
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Journal', url: absoluteUrl('/journal/', Astro.site) },
+    { name: post.data.title, url: pageUrl },
+  ]),
+];
+const label = topics[0]?.data.title ?? post.data.tags[0] ?? 'Journal';
+---
+
+<BaseLayout title={post.data.title} description={post.data.description} type="article" publishedTime={post.data.date} jsonLd={jsonLd}>
+  <article class="article">
+    <header class="container-narrow article-head">
+      <Breadcrumbs items={[{ label: 'Journal', href: '/journal/' }, { label }]} />
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+      <div class="byline">
+        {
+          author && (
+            <a class="author" href={url(`/therapists/${author.id}/`)}>
+              <span class="author-mark">
+                <Portrait clinician={author} sizes="56px" />
+              </span>
+              <span class="author-text">
+                <span class="author-name">{author.data.name}</span>
+                <span class="meta">{author.data.role}</span>
+              </span>
+            </a>
+          )
+        }
+        <p class="meta dateline">
+          <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingTime(post.body)} min read</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="container cover-wrap">
+      <JournalCover post={post} eager sizes="(max-width: 72rem) 92vw, 1100px" class="article-cover" />
+    </div>
+
+    <div class="container-narrow">
+      <div class="prose article-body">
+        <Content />
+      </div>
+
+      {
+        post.data.tags.length > 0 && (
+          <ul class="chips tags" aria-label="Topics">
+            {topics.map((t) => (
+              <li>
+                <a class="chip" href={url(`/specialties/${t.id}/`)}>
+                  {t.data.title}
+                </a>
+              </li>
+            ))}
+            {post.data.tags
+              .filter((tag) => !topics.some((t) => t.data.title.toLowerCase().includes(tag.toLowerCase())))
+              .map((tag) => (
+                <li>
+                  <span class="chip">{tag}</span>
+                </li>
+              ))}
+          </ul>
+        )
+      }
+
+      <aside class="care-note" aria-label="About this article">
+        <Icon name="info" size="20" />
+        <p>
+          {site.notices.general}
+          {site.crisis.enabled && <> If you’re in crisis, call or text <a href="tel:988">988</a> in the US, or contact local emergency services.</>}
+        </p>
+      </aside>
+
+      {
+        author && (
+          <aside class="author-box" aria-labelledby="author-title">
+            <div class="author-box-portrait">
+              <Portrait clinician={author} sizes="160px" />
+            </div>
+            <div>
+              <p class="eyebrow">Written by</p>
+              <h2 id="author-title">
+                <a href={url(`/therapists/${author.id}/`)}>{author.data.name}</a>
+              </h2>
+              <p class="author-summary">{author.data.summary}</p>
+              <div class="author-actions">
+                <BookingButton href={author.data.bookingUrl} label={`Talk with ${firstName(author.data.name)}`} />
+                <a class="link-arrow" href={url(`/therapists/${author.id}/`)}>
+                  Read profile <Icon name="arrow" />
+                </a>
+              </div>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section container" aria-labelledby="related-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Keep reading</p>
+            <h2 id="related-title">
+              More from the <em>journal</em>
+            </h2>
+          </div>
+        </div>
+        <div class="related">
+          {related.map((p) => (
+            <JournalCard post={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .article-head {
+    padding-block: var(--space-m) var(--space-l);
+  }
+  h1 {
+    margin-top: var(--space-m);
+    font-size: var(--step-5);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+  .article-head .lede {
+    margin-top: var(--space-s);
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+  }
+  .author-mark {
+    width: 3.25rem;
+    flex: none;
+  }
+  .author-mark :global(.portrait::after) {
+    display: none;
+  }
+  .author-text {
+    display: grid;
+  }
+  .author-name {
+    font-weight: 650;
+    font-size: var(--step--1);
+  }
+  .author:hover .author-name {
+    text-decoration: underline;
+  }
+  .dateline {
+    display: flex;
+    gap: 0.6em;
+  }
+  .cover-wrap {
+    max-width: 68rem;
+  }
+  .cover-wrap :global(.article-cover) {
+    aspect-ratio: 21 / 9;
+    border-radius: var(--radius-xl);
+  }
+  .cover-wrap :global(.cover-art) {
+    width: 34%;
+  }
+  .article-body {
+    max-width: none;
+    margin-top: var(--space-xl);
+  }
+  .tags {
+    margin-top: var(--space-l);
+  }
+  .care-note {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: var(--space-l);
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-l);
+    background: var(--color-bg-sunken);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .care-note :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--color-accent);
+  }
+  .care-note a {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .author-box {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-l);
+    align-items: center;
+    margin-top: var(--space-xl);
+    padding: var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-sage);
+  }
+  .author-box h2 {
+    margin-top: 0.2rem;
+    font-size: var(--step-2);
+  }
+  .author-box h2 a {
+    text-decoration: none;
+  }
+  .author-box h2 a:hover {
+    text-decoration: underline;
+  }
+  .author-summary {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .author-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-s);
+  }
+  .related {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+  }
+  @media (max-width: 40rem) {
+    .cover-wrap :global(.article-cover) {
+      aspect-ratio: 4 / 3;
+    }
+    .cover-wrap :global(.cover-art) {
+      width: 60%;
+    }
+    .author-box {
+      grid-template-columns: 1fr;
+      padding: var(--space-m);
+    }
+    .author-box-portrait {
+      width: 6rem;
+    }
+  }
+</style>

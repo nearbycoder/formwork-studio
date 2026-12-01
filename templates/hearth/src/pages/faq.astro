@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FaqList from '../components/FaqList.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.order - b.data.order);
+const categories = ['Getting started', 'Sessions', 'Fees & insurance', 'Privacy'] as const;
+const groups = categories
+  .map((category) => ({
+    category,
+    id: category.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-'),
+    items: faqs.filter((f) => f.data.category === category).map((f) => ({ q: f.data.question, a: f.data.answer })),
+  }))
+  .filter((g) => g.items.length > 0);
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Questions & answers', url: absoluteUrl('/faq/', Astro.site) },
+  ]),
+  faqSchema(groups.flatMap((g) => g.items)),
+];
+---
+
+<BaseLayout
+  title="Questions & answers"
+  description="Answers to common questions about starting therapy, sessions, fees, insurance, confidentiality and privacy."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Questions & answers"
+    title="Good questions, <em>honest answers</em>"
+    lede="If you’re wondering about something, someone else has wondered it too. Here are the questions we hear most often."
+    art="moon"
+    tone="sage"
+  >
+    <nav class="jump" aria-label="Question categories">
+      <ul class="chips">
+        {
+          groups.map((g) => (
+            <li>
+              <a class="chip" href={`#${g.id}`}>
+                {g.category}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="container groups">
+    {
+      groups.map((g) => (
+        <section id={g.id} class="group" aria-labelledby={`${g.id}-title`}>
+          <h2 id={`${g.id}-title`}>{g.category}</h2>
+          <FaqList items={g.items} />
+        </section>
+      ))
+    }
+    <aside class="still">
+      <Icon name="chat" size="26" />
+      <div>
+        <h2>Still wondering about something?</h2>
+        <p>
+          Ask us during your free consultation, call, or <a href={url('/contact/')}>send us a short message</a>. No question is too
+          small.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .jump {
+    margin-top: var(--space-m);
+  }
+  .groups {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: var(--space-l);
+    align-items: start;
+    scroll-margin-top: var(--space-m);
+  }
+  .group h2 {
+    position: sticky;
+    top: var(--space-m);
+    font-size: var(--step-4);
+    line-height: 1.08;
+  }
+  .still {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+    padding: var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-sun);
+  }
+  .still :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+  .still h2 {
+    font-size: var(--step-2);
+  }
+  .still p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+  }
+  .still a {
+    color: var(--color-accent);
+  }
+  @media (max-width: 52rem) {
+    .group {
+      grid-template-columns: 1fr;
+      gap: var(--space-s);
+    }
+    .group h2 {
+      position: static;
+    }
+  }
+</style>

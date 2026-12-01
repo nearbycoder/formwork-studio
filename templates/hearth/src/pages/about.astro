@@ -1,0 +1,274 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import ClinicianCard from '../components/ClinicianCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema } from '../lib/schema';
+import type { Motif, Tone } from '../lib/art';
+
+const clinicians = (await getCollection('clinicians')).sort((a, b) => a.data.order - b.data.order);
+const years = new Date().getFullYear() - site.founded;
+
+const values: { title: string; text: string; art: Motif; tone: Tone }[] = [
+  { title: 'Unhurried', text: 'Fifty full minutes, a quiet room and a therapist who isn’t watching the clock. Nothing about this needs to be rushed.', art: 'cup', tone: 'clay' },
+  { title: 'Honest', text: 'We’ll tell you how we work, what we think might help and when someone else might be a better fit.', art: 'window', tone: 'sage' },
+  { title: 'Collaborative', text: 'You’re the expert on your life. We’ll check in often about whether therapy is working for you.', art: 'pair', tone: 'sun' },
+  { title: 'Welcoming', text: 'LGBTQ+ affirming, culturally curious and committed to making therapy accessible to more people.', art: 'circle', tone: 'blush' },
+];
+
+const notFor = [
+  'Crisis or emergency support — please call or text 988, or 911',
+  'Prescribing medication (we’re glad to work alongside your doctor)',
+  'Custody evaluations or court-ordered assessments',
+  'Children under 18 — we can recommend colleagues who specialize in young people',
+];
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'About the practice', url: absoluteUrl('/about/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="About the practice"
+  description={`${site.name} is a small counseling practice in ${site.serviceArea.inPerson}, founded in ${site.founded}. Our story, our values and our space.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="About the practice"
+    title="A small practice, <em>on purpose</em>"
+    lede={`${site.name} opened in ${site.founded} with a simple idea: therapy should feel less like a clinic and more like a front room — somewhere you can exhale before you even sit down.`}
+    art="window"
+    tone="sun"
+  />
+
+  <section class="section container story" aria-labelledby="story-title">
+    <div class="story-art" aria-hidden="true">
+      <div class="room"><Art motif="chairs" tone="clay" backdrop seed="room" /></div>
+    </div>
+    <div class="story-copy">
+      <p class="eyebrow">Our story</p>
+      <h2 id="story-title">Why we stay <em>small</em></h2>
+      <div class="prose">
+        <p>
+          For {years} years we’ve kept {site.name} deliberately small. There are three of us, one quiet office and a kettle that’s always
+          on. It means you’ll be greeted by name, your therapist will know your story, and nothing gets lost between departments.
+        </p>
+        <p>
+          We work with adults and couples facing anxiety, grief, burnout, relationship strain and big life changes. Some people come
+          for a few sessions; others stay longer. Either way, we’ll go at your pace and keep checking that therapy is helping.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="values-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">What you can expect from us</p>
+        <h2 id="values-title">Four things we <em>care about</em></h2>
+      </div>
+    </div>
+    <ul class="values">
+      {
+        values.map((v) => (
+          <li class={`value tone-${v.tone}`}>
+            <span class="value-art" aria-hidden="true">
+              <Art motif={v.art} />
+            </span>
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container space" aria-labelledby="space-title">
+    <div class="space-copy">
+      <p class="eyebrow">Our space</p>
+      <h2 id="space-title">A calm room, <em>easy to reach</em></h2>
+      <p>
+        Our office is a ground-floor suite with soft light, comfortable chairs and a small waiting room with tea and water. If you’d
+        rather meet online, you’ll get the same therapist and the same care from wherever you feel most comfortable.
+      </p>
+      <ul class="space-list">
+        <li><Icon name="pin" /> {site.address.street}, {site.address.locality}, {site.address.region}</li>
+        <li><Icon name="home" /> {site.address.directions}</li>
+        <li><Icon name="video" /> Online sessions across {site.serviceArea.online.join(' and ')}</li>
+      </ul>
+      <a class="link-arrow" href={url('/contact/')}>Directions &amp; hours <Icon name="arrow" /></a>
+    </div>
+    <div class="not-for">
+      <h3>What we don’t offer</h3>
+      <p>We’d rather be honest up front. We’re not the right service for:</p>
+      <ul>
+        {
+          notFor.map((n) => (
+            <li>
+              <Icon name="info" /> {n}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container" aria-labelledby="team-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">The team</p>
+        <h2 id="team-title">The people <em>behind the door</em></h2>
+      </div>
+      <a class="link-arrow" href={url('/therapists/')}>All therapists <Icon name="arrow" /></a>
+    </div>
+    <div class="team-grid">
+      {clinicians.map((c) => <ClinicianCard clinician={c} />)}
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .room {
+    width: min(100%, 30rem);
+    margin-inline: auto;
+  }
+  .story-copy h2,
+  .space-copy h2 {
+    margin-block: var(--space-2xs) var(--space-m);
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .value {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-pebble);
+  }
+  .value.tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .value.tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .value.tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .value.tone-blush {
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .value-art {
+    width: 5rem;
+    margin-bottom: var(--space-2xs);
+  }
+  .value h3 {
+    font-size: var(--step-2);
+  }
+  .value p {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .space {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .space-copy > p:not(.eyebrow) {
+    color: var(--color-text-soft);
+    max-width: 58ch;
+  }
+  .space-list {
+    display: grid;
+    gap: 0.6rem;
+    margin-block: var(--space-m);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .space-list li {
+    display: flex;
+    gap: 0.6em;
+  }
+  .space-list :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-accent);
+  }
+  .not-for {
+    padding: var(--space-l) var(--space-m);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-xl);
+  }
+  .not-for h3 {
+    font-size: var(--step-2);
+  }
+  .not-for p {
+    margin-block: var(--space-2xs) var(--space-s);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .not-for ul {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .not-for li {
+    display: flex;
+    gap: 0.55em;
+  }
+  .not-for li :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-accent);
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-xl) var(--space-l);
+  }
+  @media (max-width: 64rem) {
+    .values {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 56rem) {
+    .story,
+    .space {
+      grid-template-columns: 1fr;
+    }
+    .room {
+      width: min(100%, 22rem);
+    }
+  }
+  @media (max-width: 36rem) {
+    .values {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

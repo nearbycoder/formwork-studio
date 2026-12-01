@@ -1,0 +1,97 @@
+---
+/**
+ * Arched portrait frame. Shows the therapist's photo when one is set in their
+ * profile; otherwise an illustrated "window" drawn in their art motif and tone.
+ */
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Art from './Art.astro';
+
+interface Props {
+  clinician: CollectionEntry<'clinicians'>;
+  /** Image sizes hint for responsive photos. */
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { clinician, sizes = '(max-width: 40rem) 90vw, 360px', eager = false, class: className } = Astro.props;
+const { name, photo, photoAlt, art, tone } = clinician.data;
+// A little sun in the sky for motifs that don't already include one.
+const hasSun = ['window', 'sun', 'hills', 'path', 'wave', 'sprout', 'cup', 'moon'].includes(art);
+---
+
+<div class:list={['portrait', `tone-${tone}`, className]}>
+  {
+    photo ? (
+      <Picture
+        src={photo}
+        alt={photoAlt ?? name}
+        widths={[360, 720]}
+        sizes={sizes}
+        formats={['avif', 'webp']}
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    ) : (
+      <div class="scene" aria-hidden="true">
+        {!hasSun && <span class="sun-disc" />}
+        <Art motif={art} tone={tone} seed={clinician.id} />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .portrait {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-arch);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0.55rem;
+    border: 1.5px solid color-mix(in srgb, var(--art-line) 55%, transparent);
+    border-radius: 999px 999px calc(var(--radius-l) - 0.4rem) calc(var(--radius-l) - 0.4rem);
+    pointer-events: none;
+  }
+  .tone-clay {
+    background: linear-gradient(180deg, var(--color-surface-sun), var(--color-surface-clay) 70%);
+  }
+  .tone-sage {
+    background: linear-gradient(180deg, var(--color-surface-sun), var(--color-surface-sage) 70%);
+  }
+  .tone-sun {
+    background: linear-gradient(180deg, var(--color-surface-clay), var(--color-surface-sun) 70%);
+  }
+  .tone-blush {
+    background: linear-gradient(180deg, var(--color-surface-sage), var(--color-surface-clay) 75%);
+  }
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+  }
+  .scene :global(.art) {
+    width: 92%;
+    margin-bottom: 4%;
+  }
+  .sun-disc {
+    position: absolute;
+    top: 14%;
+    right: 16%;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--art-sun);
+    opacity: 0.55;
+  }
+</style>

@@ -1,0 +1,131 @@
+---
+/**
+ * Composite, illustrative reflections (optional). Controlled by
+ * site.config.ts → testimonials. Never publish identifiable client quotes
+ * without checking your licensing board's rules.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import Art from './Art.astro';
+
+interface Props {
+  title?: string;
+  limit?: number;
+}
+const { title = 'What people often <em>tell us</em>', limit = 3 } = Astro.props;
+const items = (await getCollection('testimonials')).slice(0, limit);
+const [first, ...rest] = items;
+---
+
+{
+  site.testimonials.enabled && first && (
+    <section class="reflections section" aria-labelledby="reflections-title">
+      <div class="container">
+        <div class="panel">
+          <div class="head">
+            <p class="eyebrow">{site.testimonials.label}</p>
+            <h2 id="reflections-title" set:html={title} />
+          </div>
+          <figure class="main-quote">
+            <div class="quote-art" aria-hidden="true">
+              <Art motif="leaves" tone="sage" />
+            </div>
+            <blockquote>
+              <p>{first.data.quote}</p>
+            </blockquote>
+            <figcaption>{first.data.context}</figcaption>
+          </figure>
+          {rest.length > 0 && (
+            <div class="more">
+              {rest.map((t) => (
+                <figure>
+                  <blockquote>
+                    <p>{t.data.quote}</p>
+                  </blockquote>
+                  <figcaption>{t.data.context}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          <p class="notice">{site.testimonials.notice}</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: var(--space-l) var(--space-2xl);
+    padding: var(--space-2xl) var(--space-xl);
+    border-radius: 3.5rem 2rem 4rem 2.5rem / 2.5rem 3.5rem 2rem 4rem;
+    background: var(--color-surface-sage);
+  }
+  h2 {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .main-quote {
+    position: relative;
+    grid-row: span 2;
+  }
+  .quote-art {
+    width: 5.5rem;
+    margin-bottom: var(--space-s);
+  }
+  .main-quote blockquote p {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-3);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .main-quote blockquote p::before {
+    content: '“';
+    margin-left: -0.45em;
+    color: var(--color-accent);
+  }
+  .main-quote blockquote p::after {
+    content: '”';
+    color: var(--color-accent);
+  }
+  figcaption {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-soft);
+  }
+  .more {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .more blockquote p {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .more figure {
+    padding-top: var(--space-s);
+    border-top: 1.5px dashed var(--color-border-strong);
+  }
+  .notice {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  @media (max-width: 56rem) {
+    .panel {
+      grid-template-columns: 1fr;
+      padding: var(--space-xl) var(--space-m);
+    }
+    .main-quote {
+      grid-row: auto;
+    }
+  }
+</style>

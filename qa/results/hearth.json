@@ -1,8 +1,9 @@
 {
   "site": "hearth",
   "formFactor": "mobile",
+  "source": "local",
   "runs": 1,
-  "measuredAt": "2026-12-01T03:36:25.378Z",
+  "measuredAt": "2026-12-01T03:46:50.407Z",
   "lighthouse": "13.6.0",
   "pages": [
     {

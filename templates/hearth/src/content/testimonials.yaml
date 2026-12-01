@@ -1,0 +1,12 @@
+# Optional. Many licensing boards restrict or prohibit soliciting testimonials from clients.
+# These are composite, illustrative reflections — label them clearly (see site.config.ts → testimonials)
+# or set `testimonials.enabled: false` to hide the section.
+- id: exhale
+  quote: The first time I sat in that room, I realized I'd been holding my breath for about two years. I didn't have to have the right words. I just had to show up.
+  context: Composite — individual therapy for anxiety
+- id: same-team
+  quote: We stopped having the same fight. We still disagree, but now it feels like we're on the same side of the problem.
+  context: Composite — couples therapy
+- id: rest
+  quote: I thought burnout meant I was weak. Leaving each session I felt a little less ashamed and a lot more practical about what to change.
+  context: Composite — burnout recovery coaching

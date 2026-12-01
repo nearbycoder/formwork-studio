@@ -1,0 +1,283 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import CrisisNotice from './CrisisNotice.astro';
+import BookingButton from './BookingButton.astro';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+const a = site.address;
+---
+
+<footer class="site-footer">
+  <svg class="footer-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 48c120-26 236-38 372-22 150 18 236 46 392 40 160-6 248-52 404-58 120-4 196 12 272 26v46H0Z"></path>
+  </svg>
+  <div class="footer-inner">
+    <div class="container">
+      <CrisisNotice variant="footer" />
+
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="footer-logo" href={url('/')} aria-label={`${site.name} — home`}>
+            <Logo />
+          </a>
+          <p class="footer-tagline">{site.tagline}</p>
+          <BookingButton class="footer-cta" />
+        </div>
+
+        <nav class="footer-col" aria-label="Services">
+          <h2 class="footer-heading">Services</h2>
+          <ul>
+            {
+              services.map((s) => (
+                <li>
+                  <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+                </li>
+              ))
+            }
+            <li><a href={url('/specialties/')}>Specialties &amp; approaches</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-label="The practice">
+          <h2 class="footer-heading">The practice</h2>
+          <ul>
+            {
+              site.footerNav.map((item) => (
+                <li>
+                  <a href={url(item.href)}>{item.label}</a>
+                </li>
+              ))
+            }
+            {
+              site.portal.url && (
+                <li>
+                  <a href={site.portal.url} rel="noopener">
+                    {site.portal.label}
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </nav>
+
+        <div class="footer-col">
+          <h2 class="footer-heading">Visit or call</h2>
+          <address>
+            {a.street}
+            <br />
+            {a.locality}, {a.region} {a.postalCode}
+          </address>
+          <p class="footer-contact">
+            <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+            <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+          </p>
+          <dl class="footer-hours">
+            {
+              site.hours.map((h) => (
+                <div>
+                  <dt>{h.label}</dt>
+                  <dd>{h.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <p class="footer-notice">{site.notices.general}</p>
+        <div class="footer-meta">
+          <p>
+            © <span data-volatile>{year}</span> {site.legalName}
+          </p>
+          <ul>
+            {
+              site.footerLinks.map((l) => (
+                <li>
+                  <a href={url(l.href)}>{l.label}</a>
+                </li>
+              ))
+            }
+            {
+              site.social.map((s) => (
+                <li>
+                  <a href={s.href} rel="me noopener">
+                    {s.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --color-focus: var(--color-footer-accent);
+    margin-top: var(--space-2xl);
+    color: var(--color-footer-text);
+  }
+  .footer-wave {
+    display: block;
+    width: 100%;
+    height: clamp(2.5rem, 5vw, 5rem);
+    margin-bottom: -1px;
+  }
+  .footer-wave path {
+    fill: var(--color-footer-bg);
+  }
+  .footer-inner {
+    background: var(--color-footer-bg);
+    padding-block: var(--space-l) var(--space-l);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.15fr;
+    gap: var(--space-xl) var(--space-l);
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+  .footer-logo {
+    display: inline-block;
+    color: var(--color-footer-text);
+    text-decoration: none;
+    border-radius: var(--radius-s);
+  }
+  .footer-logo :global(.mark-line),
+  .footer-logo :global(.mark-leaf) {
+    stroke: var(--color-footer-text);
+  }
+  .footer-logo:hover {
+    color: var(--color-footer-text);
+  }
+  .footer-tagline {
+    margin-block: var(--space-s) var(--space-m);
+    max-width: 30ch;
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--color-footer-text);
+  }
+  .site-footer :global(.footer-cta) {
+    background: var(--color-footer-accent);
+    border-color: var(--color-footer-accent);
+    color: var(--color-footer-bg);
+    box-shadow: none;
+  }
+  .site-footer :global(.footer-cta:hover) {
+    background: var(--color-footer-text);
+    border-color: var(--color-footer-text);
+    color: var(--color-footer-bg);
+  }
+  .footer-heading {
+    margin-bottom: var(--space-s);
+    font-family: var(--font-text);
+    font-variation-settings: normal;
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-footer-accent);
+  }
+  .footer-col ul {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .footer-col a,
+  .footer-meta a {
+    color: var(--color-footer-text);
+    text-decoration: none;
+  }
+  .footer-col a:hover,
+  .footer-meta a:hover {
+    color: var(--color-footer-accent);
+    text-decoration: underline;
+  }
+  address {
+    font-style: normal;
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--color-footer-text);
+  }
+  .footer-contact {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+  }
+  .footer-contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .footer-contact a:hover {
+    text-decoration: underline;
+  }
+  .footer-hours {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+  }
+  .footer-hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+    max-width: 17rem;
+  }
+  .footer-hours dt {
+    color: var(--color-footer-muted);
+  }
+  .footer-legal {
+    display: grid;
+    gap: var(--space-s);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--color-footer-border);
+  }
+  .footer-notice {
+    max-width: 90ch;
+    font-size: var(--step--2);
+    line-height: 1.6;
+    color: var(--color-footer-muted);
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    font-size: var(--step--1);
+    color: var(--color-footer-muted);
+  }
+  .footer-meta ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 62rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 34rem) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

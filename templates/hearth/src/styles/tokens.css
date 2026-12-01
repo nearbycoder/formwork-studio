@@ -1,0 +1,351 @@
+/* ==========================================================================
+   Hearth — design tokens
+   --------------------------------------------------------------------------
+   Every colour, font, size, radius and spacing value used by the template is
+   defined here. Components only reference the *semantic* tokens (--color-*,
+   --art-*, --font-*, --step-*, --space-*, --radius-*), so re-theming the site
+   is a matter of editing this file.
+
+   1. Primitives        raw palette values (don't use directly in components)
+   2. Semantic tokens   light mode, "clay" preset (default)
+   3. Dark mode         "a warm evening" — [data-theme="dark"]
+   4. Colour presets    [data-preset="sage" | "dusk"], light and dark
+   5. Type, space, shape, motion
+   ========================================================================== */
+
+:root {
+  /* 1. Primitives ---------------------------------------------------------- */
+  /* Oat & cream paper */
+  --oat-50: #fcf8f2;
+  --oat-100: #f7f0e5;
+  --oat-200: #efe4d3;
+  --oat-300: #e3d4bd;
+  --oat-400: #cdb89b;
+  /* Plum ink */
+  --plum-950: #2b1d27;
+  --plum-800: #4a3843;
+  --plum-600: #6a5562;
+  /* Clay & terracotta */
+  --clay-800: #7f321a;
+  --clay-700: #9a3f22;
+  --clay-500: #c4643c;
+  --clay-300: #e9a283;
+  --clay-200: #f2c3a9;
+  --clay-100: #f6dccd;
+  /* Sage */
+  --sage-800: #3f5239;
+  --sage-700: #4b5e44;
+  --sage-400: #a3b38f;
+  --sage-300: #bccaa9;
+  --sage-100: #e1e8d6;
+  /* Sun & blush */
+  --sun-400: #e9b35e;
+  --sun-300: #f2c879;
+  --sun-100: #f8e6c4;
+  --blush-200: #f1cfc0;
+  /* Evening (dark mode) */
+  --ember-950: #181114;
+  --ember-900: #1f1619;
+  --ember-850: #2a1f24;
+  --ember-800: #35272e;
+  --ember-700: #4b3943;
+  --ember-100: #f6ebdf;
+  --ember-200: #e3d3c6;
+  --ember-300: #c2aea3;
+  --glow-300: #f0a07e;
+  --glow-200: #f6b898;
+
+  /* 2. Semantic tokens (light, clay) --------------------------------------- */
+  --color-bg: var(--oat-100);
+  --color-bg-raised: var(--oat-50);
+  --color-bg-sunken: var(--oat-200);
+  /* Tinted surfaces for cards and bands */
+  --color-surface-clay: var(--clay-100);
+  --color-surface-sage: var(--sage-100);
+  --color-surface-sun: var(--sun-100);
+  --color-text: var(--plum-950);
+  --color-text-soft: var(--plum-800);
+  --color-text-muted: var(--plum-600);
+  --color-border: var(--oat-300);
+  --color-border-strong: var(--oat-400);
+  --color-accent: var(--clay-700);
+  --color-accent-hover: var(--clay-800);
+  --color-accent-soft: var(--clay-100);
+  --color-on-accent: var(--oat-50);
+  --color-secondary: var(--sage-700);
+  --color-focus: var(--clay-700);
+  --color-selection: var(--clay-200);
+  --color-ok: #2e6b3f;
+  --color-warn: #7a4f00;
+  /* The footer is a deep, grounded band in light mode */
+  --color-footer-bg: var(--plum-950);
+  --color-footer-raised: #3a2a35;
+  --color-footer-text: var(--oat-100);
+  --color-footer-muted: #d5c5bc;
+  --color-footer-accent: var(--glow-300);
+  --color-footer-border: #4d3a46;
+
+  /* Illustration colours (line art + soft fills) */
+  --art-line: var(--plum-950);
+  --art-paper: var(--oat-50);
+  --art-clay: var(--clay-300);
+  --art-clay-deep: var(--clay-500);
+  --art-sage: var(--sage-300);
+  --art-sage-deep: var(--sage-400);
+  --art-sun: var(--sun-300);
+  --art-blush: var(--blush-200);
+
+  --shadow-soft: 0 1px 2px rgb(74 46 36 / 0.05), 0 12px 32px -18px rgb(74 46 36 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(74 46 36 / 0.06), 0 22px 48px -24px rgb(74 46 36 / 0.36);
+  /* A faint lamp-light glow behind the top of the page (stronger in dark mode). */
+  --glow: radial-gradient(60rem 32rem at 85% -8rem, rgb(242 200 121 / 0.22), transparent 70%);
+
+  color-scheme: light;
+
+  /* 5. Typography ---------------------------------------------------------- */
+  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  --font-text: var(--font-figtree), 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  /* Fraunces "Softness" axis: 0 = crisp, 100 = fully rounded. */
+  --display-soft: 100;
+  --display-weight: 400;
+
+  --step--2: clamp(0.78rem, 0.76rem + 0.0889vw, 0.84rem);
+  --step--1: clamp(0.875rem, 0.85rem + 0.1111vw, 0.95rem);
+  --step-0: clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem);
+  --step-1: clamp(1.22rem, 1.1433rem + 0.3407vw, 1.45rem);
+  --step-2: clamp(1.42rem, 1.2767rem + 0.637vw, 1.85rem);
+  --step-3: clamp(1.68rem, 1.4233rem + 1.1407vw, 2.45rem);
+  --step-4: clamp(1.98rem, 1.5733rem + 1.8074vw, 3.2rem);
+  --step-5: clamp(2.3rem, 1.7rem + 2.6667vw, 4.1rem);
+  --step-6: clamp(2.6rem, 1.6667rem + 4.1481vw, 5.4rem);
+
+  --leading-tight: 1.06;
+  --leading-snug: 1.2;
+  --leading-normal: 1.65;
+
+  /* Space ------------------------------------------------------------------ */
+  --space-3xs: clamp(0.25rem, 0.2333rem + 0.0741vw, 0.3rem);
+  --space-2xs: clamp(0.5rem, 0.4667rem + 0.1481vw, 0.6rem);
+  --space-xs: clamp(0.75rem, 0.7rem + 0.2222vw, 0.9rem);
+  --space-s: clamp(1rem, 0.9333rem + 0.2963vw, 1.2rem);
+  --space-m: clamp(1.5rem, 1.4rem + 0.4444vw, 1.8rem);
+  --space-l: clamp(2rem, 1.8rem + 0.8889vw, 2.6rem);
+  --space-xl: clamp(2.75rem, 2.3667rem + 1.7037vw, 3.9rem);
+  --space-2xl: clamp(3.75rem, 3rem + 3.3333vw, 6rem);
+  --space-3xl: clamp(5rem, 3.6667rem + 5.9259vw, 9rem);
+
+  /* Layout ----------------------------------------------------------------- */
+  --container: 78rem;
+  --container-narrow: 44rem;
+  --gutter: clamp(1.125rem, 0.6rem + 2.4vw, 2.75rem);
+  --measure: 66ch;
+
+  /* Shape — soft corners, pebbles, arches and blobs ------------------------- */
+  --radius-s: 0.6rem;
+  --radius-m: 1.1rem;
+  --radius-l: 1.75rem;
+  --radius-xl: 2.75rem;
+  --radius-pill: 999px;
+  --radius-arch: 999px 999px var(--radius-l) var(--radius-l);
+  --radius-pebble: 2.4rem 3.2rem 2.2rem 3.6rem / 2.8rem 2.2rem 3.2rem 2.4rem;
+  --radius-blob: 58% 42% 52% 48% / 46% 54% 46% 54%;
+  --radius-blob-alt: 44% 56% 40% 60% / 56% 44% 56% 44%;
+
+  /* Motion ----------------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.45, 0, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration: 320ms;
+  --duration-slow: 900ms;
+}
+
+/* 3. Dark mode — "a warm evening" -------------------------------------------- */
+:root[data-theme='dark'] {
+  --color-bg: var(--ember-900);
+  --color-bg-raised: var(--ember-850);
+  --color-bg-sunken: var(--ember-950);
+  --color-surface-clay: #3a2620;
+  --color-surface-sage: #28302a;
+  --color-surface-sun: #382d1e;
+  --color-text: var(--ember-100);
+  --color-text-soft: var(--ember-200);
+  --color-text-muted: var(--ember-300);
+  --color-border: #3f2f37;
+  --color-border-strong: #5a4651;
+  --color-accent: var(--glow-300);
+  --color-accent-hover: var(--glow-200);
+  --color-accent-soft: #3a2620;
+  --color-on-accent: var(--ember-900);
+  --color-secondary: #b8c9a6;
+  --color-focus: var(--glow-300);
+  --color-selection: #5a3426;
+  --color-ok: #9fd0a8;
+  --color-warn: #f0c46c;
+  --color-footer-bg: var(--ember-950);
+  --color-footer-raised: var(--ember-850);
+  --color-footer-text: var(--ember-100);
+  --color-footer-muted: var(--ember-300);
+  --color-footer-accent: var(--glow-300);
+  --color-footer-border: #35272e;
+
+  --art-line: #f1e2d4;
+  --art-paper: var(--ember-850);
+  --art-clay: #7a3d2b;
+  --art-clay-deep: #a2563a;
+  --art-sage: #445239;
+  --art-sage-deep: #5b6c4d;
+  --art-sun: #8a6428;
+  --art-blush: #573538;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px -18px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 52px -24px rgb(0 0 0 / 0.7);
+  --glow: radial-gradient(62rem 34rem at 85% -8rem, rgb(240 160 126 / 0.14), transparent 70%);
+
+  color-scheme: dark;
+}
+
+/* 4. Colour presets ------------------------------------------------------------ */
+
+/* Sage — linen, forest ink and garden greens */
+:root[data-preset='sage'] {
+  --color-bg: #f3f1e7;
+  --color-bg-raised: #fbfaf4;
+  --color-bg-sunken: #e8e5d6;
+  --color-surface-clay: #f3dccd;
+  --color-surface-sage: #dfe8d3;
+  --color-surface-sun: #f4e7c6;
+  --color-text: #1c2a22;
+  --color-text-soft: #3a4a40;
+  --color-text-muted: #4f5e54;
+  --color-border: #d9d6c3;
+  --color-border-strong: #bdbaa3;
+  --color-accent: #3f6146;
+  --color-accent-hover: #2f4b35;
+  --color-accent-soft: #dfe8d3;
+  --color-on-accent: #fbfaf4;
+  --color-secondary: #9a3f22;
+  --color-focus: #3f6146;
+  --color-selection: #cbdcbb;
+  --color-footer-bg: #1c2a22;
+  --color-footer-raised: #2a3a30;
+  --color-footer-text: #f3f1e7;
+  --color-footer-muted: #c6cfc2;
+  --color-footer-accent: #bcd6ad;
+  --color-footer-border: #34463a;
+  --art-line: #1c2a22;
+  --art-paper: #fbfaf4;
+  --art-clay: #e7b192;
+  --art-clay-deep: #c4734c;
+  --art-sage: #b9c9a8;
+  --art-sage-deep: #8fa67f;
+  --art-sun: #eccf8a;
+  --art-blush: #e9d3c2;
+  --glow: radial-gradient(60rem 32rem at 85% -8rem, rgb(185 201 168 / 0.3), transparent 70%);
+}
+:root[data-preset='sage'][data-theme='dark'] {
+  --color-bg: #151c18;
+  --color-bg-raised: #1d2620;
+  --color-bg-sunken: #10150f;
+  --color-surface-clay: #33251e;
+  --color-surface-sage: #243028;
+  --color-surface-sun: #2f2b1c;
+  --color-text: #eef0e6;
+  --color-text-soft: #d3dacd;
+  --color-text-muted: #b6c0b2;
+  --color-border: #2c3830;
+  --color-border-strong: #465448;
+  --color-accent: #a9c99b;
+  --color-accent-hover: #c2dcb6;
+  --color-accent-soft: #243028;
+  --color-on-accent: #151c18;
+  --color-secondary: #f0a07e;
+  --color-focus: #a9c99b;
+  --color-selection: #34503a;
+  --color-footer-bg: #10150f;
+  --color-footer-raised: #1d2620;
+  --color-footer-text: #eef0e6;
+  --color-footer-muted: #b6c0b2;
+  --color-footer-accent: #a9c99b;
+  --color-footer-border: #263129;
+  --art-line: #e4eadb;
+  --art-paper: #1d2620;
+  --art-clay: #6f3f2c;
+  --art-clay-deep: #93563b;
+  --art-sage: #3b4d3c;
+  --art-sage-deep: #557056;
+  --art-sun: #7c6a2f;
+  --art-blush: #4c3a33;
+  --glow: radial-gradient(62rem 34rem at 85% -8rem, rgb(169 201 155 / 0.12), transparent 70%);
+}
+
+/* Dusk — rose-cream, aubergine ink, mauve and apricot */
+:root[data-preset='dusk'] {
+  --color-bg: #f4eef1;
+  --color-bg-raised: #fbf8f9;
+  --color-bg-sunken: #ebe1e7;
+  --color-surface-clay: #f6e0d0;
+  --color-surface-sage: #e6e3f2;
+  --color-surface-sun: #efdde8;
+  --color-text: #2a1b33;
+  --color-text-soft: #47364f;
+  --color-text-muted: #685870;
+  --color-border: #e0d2db;
+  --color-border-strong: #c7b3c1;
+  --color-accent: #7d3f6b;
+  --color-accent-hover: #632f55;
+  --color-accent-soft: #efdde8;
+  --color-on-accent: #fbf8f9;
+  --color-secondary: #5b4f8a;
+  --color-focus: #7d3f6b;
+  --color-selection: #e7c9dc;
+  --color-footer-bg: #2a1b33;
+  --color-footer-raised: #3a2a45;
+  --color-footer-text: #f4eef1;
+  --color-footer-muted: #d4c6d8;
+  --color-footer-accent: #f2b48f;
+  --color-footer-border: #45344f;
+  --art-line: #2a1b33;
+  --art-paper: #fbf8f9;
+  --art-clay: #f2bf99;
+  --art-clay-deep: #d98a6a;
+  --art-sage: #c9c3e3;
+  --art-sage-deep: #a59bd0;
+  --art-sun: #f4d08f;
+  --art-blush: #e4c0d6;
+  --glow: radial-gradient(60rem 32rem at 85% -8rem, rgb(217 184 208 / 0.4), transparent 70%);
+}
+:root[data-preset='dusk'][data-theme='dark'] {
+  --color-bg: #1b1622;
+  --color-bg-raised: #251e2e;
+  --color-bg-sunken: #15111b;
+  --color-surface-clay: #352423;
+  --color-surface-sage: #26233a;
+  --color-surface-sun: #33212f;
+  --color-text: #f1e9f1;
+  --color-text-soft: #d9cdda;
+  --color-text-muted: #bfb0c4;
+  --color-border: #342a3d;
+  --color-border-strong: #50435a;
+  --color-accent: #e7a6cf;
+  --color-accent-hover: #f1c2df;
+  --color-accent-soft: #33212f;
+  --color-on-accent: #1b1622;
+  --color-secondary: #c9c3e3;
+  --color-focus: #e7a6cf;
+  --color-selection: #553450;
+  --color-footer-bg: #15111b;
+  --color-footer-raised: #251e2e;
+  --color-footer-text: #f1e9f1;
+  --color-footer-muted: #bfb0c4;
+  --color-footer-accent: #f2b48f;
+  --color-footer-border: #2c2434;
+  --art-line: #ede0ec;
+  --art-paper: #251e2e;
+  --art-clay: #7a4636;
+  --art-clay-deep: #9e5f48;
+  --art-sage: #3f3a5c;
+  --art-sage-deep: #5a5384;
+  --art-sun: #7a5a2c;
+  --art-blush: #5a3550;
+  --glow: radial-gradient(62rem 34rem at 85% -8rem, rgb(231 166 207 / 0.12), transparent 70%);
+}

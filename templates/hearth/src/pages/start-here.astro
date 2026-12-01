@@ -1,0 +1,314 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import Steps from '../components/Steps.astro';
+import FaqList from '../components/FaqList.astro';
+import BookingButton from '../components/BookingButton.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../site.config';
+import { url, absoluteUrl } from '../lib/url';
+import { breadcrumbSchema, faqSchema } from '../lib/schema';
+
+const faqs = (await getCollection('faqs', ({ data }) => data.category === 'Getting started' || data.category === 'Sessions')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const faqItems = faqs.map((f) => ({ q: f.data.question, a: f.data.answer }));
+
+const signs = [
+  'Something has been weighing on you for a while',
+  'You feel stuck in the same patterns, worries or arguments',
+  'Sleep, work or relationships are starting to suffer',
+  'You’re going through a loss or a big change',
+  'You’d like to understand yourself a little better',
+  'Friends are kind, but you’d like someone outside it all',
+];
+
+const steps = [
+  { title: 'A free 15‑minute call', text: 'Tell us a little about what’s going on and ask anything you like. We’ll suggest a therapist and a first time that suits you.' },
+  { title: 'A few short forms', text: 'Contact details, a brief questionnaire and our policies, signed securely online. It takes about ten minutes.' },
+  { title: 'Your first session', text: 'Fifty minutes to get to know each other. You set the pace; there’s no need to tell your whole story at once.' },
+  { title: 'Settling in', text: 'Most people meet weekly or fortnightly. We’ll check in regularly about what’s helping and what you’d like to change.' },
+];
+
+const prepare = [
+  'Notice what you’d most like to be different — even roughly',
+  'Jot down anything you don’t want to forget to mention',
+  'Bring any questions about fees, privacy or how we work',
+  'Allow a little quiet time afterwards if you can',
+];
+const online = [
+  'A private space where you won’t be overheard',
+  'A phone, tablet or laptop with a camera',
+  'Headphones, a glass of water and a tissue or two',
+  'Your location — you must be in a state where your therapist is licensed',
+];
+const ask = [
+  'What kind of training and experience do you have with what I’m facing?',
+  'What would sessions with you actually look like?',
+  'How will we know whether therapy is helping?',
+  'What happens if I want to take a break or stop?',
+];
+
+const jsonLd = [
+  breadcrumbSchema([
+    { name: 'Home', url: absoluteUrl('/', Astro.site) },
+    { name: 'Start here', url: absoluteUrl('/start-here/', Astro.site) },
+  ]),
+  faqSchema(faqItems),
+];
+---
+
+<BaseLayout
+  title="Is therapy right for me?"
+  description="Wondering whether therapy could help? What the first conversation and first session are like, how to prepare and questions you might ask."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Start here"
+    title="Is therapy <em>right for me?</em>"
+    lede="If you’re wondering, it’s probably worth a conversation. There’s no problem too small, no threshold to reach — and you don’t need to have the right words."
+    art="path"
+    tone="sage"
+  >
+    <div class="head-actions">
+      <BookingButton />
+    </div>
+  </PageHeader>
+
+  <section class="section container signs-wrap" aria-labelledby="signs-title">
+    <div class="signs-copy">
+      <p class="eyebrow">You might find therapy helpful if…</p>
+      <h2 id="signs-title">There’s no wrong reason to <em>reach out</em></h2>
+      <p>
+        People come to therapy for all sorts of reasons — some in the middle of a crisis, many simply because life feels heavier than
+        it should. If any of these sound familiar, therapy could help.
+      </p>
+    </div>
+    <ul class="signs">
+      {
+        signs.map((s) => (
+          <li>
+            <span class="sign-icon" aria-hidden="true">
+              <Icon name="check" />
+            </span>
+            {s}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section container" aria-labelledby="steps-title">
+    <div class="steps-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What happens next</p>
+          <h2 id="steps-title">From first hello to <em>finding your rhythm</em></h2>
+        </div>
+        <p>Every step is unhurried, and you can ask questions — or change your mind — at any point.</p>
+      </div>
+      <Steps steps={steps} />
+    </div>
+  </section>
+
+  <section class="section container prep" aria-labelledby="prep-title">
+    <h2 id="prep-title" class="visually-hidden">Preparing for your first session</h2>
+    <div class="prep-card tone-clay">
+      <div class="prep-art" aria-hidden="true"><Art motif="chairs" /></div>
+      <h3>Before your first session</h3>
+      <ul>
+        {
+          prepare.map((p) => (
+            <li>
+              <Icon name="leaf" /> {p}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="prep-card tone-sage">
+      <div class="prep-art" aria-hidden="true"><Art motif="window" /></div>
+      <h3>If you’re meeting online</h3>
+      <ul>
+        {
+          online.map((p) => (
+            <li>
+              <Icon name="leaf" /> {p}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="prep-card tone-sun">
+      <div class="prep-art" aria-hidden="true"><Art motif="cup" /></div>
+      <h3>Questions you might ask us</h3>
+      <ul>
+        {
+          ask.map((p) => (
+            <li>
+              <Icon name="chat" /> {p}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container faq-wrap" aria-labelledby="faq-title">
+    <div>
+      <p class="eyebrow">Good questions</p>
+      <h2 id="faq-title" class="faq-title">Before you <em>begin</em></h2>
+      <p class="faq-more">
+        More answers about fees, sessions and privacy on our <a href={url('/faq/')}>questions &amp; answers</a> page.
+      </p>
+    </div>
+    <FaqList items={faqItems} />
+  </section>
+
+  <CtaBand text={`${site.booking.note} Or call us on ${site.contact.phone}.`} />
+</BaseLayout>
+
+<style>
+  .head-actions {
+    margin-top: var(--space-l);
+  }
+  .signs-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .signs-copy {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .signs-copy h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+  .signs-copy p:not(.eyebrow) {
+    color: var(--color-text-soft);
+    max-width: 48ch;
+  }
+  .signs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+  .signs li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+    border-radius: var(--radius-l);
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    font-weight: 550;
+    line-height: 1.4;
+  }
+  .sign-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--color-surface-sage);
+    color: var(--color-ok);
+  }
+  .steps-panel {
+    padding: var(--space-2xl) var(--space-xl);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-soft);
+  }
+  .prep {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .prep-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-pebble);
+  }
+  .tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .prep-art {
+    width: 5.5rem;
+  }
+  .prep-card h3 {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .prep-card ul {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .prep-card li {
+    display: flex;
+    gap: 0.55em;
+  }
+  .prep-card li :global(svg) {
+    flex: none;
+    margin-top: 0.22em;
+    color: var(--color-accent);
+  }
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+  .faq-title {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-4);
+    line-height: 1.08;
+  }
+  .faq-more {
+    margin-top: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .faq-more a {
+    color: var(--color-accent);
+  }
+  @media (max-width: 64rem) {
+    .prep {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 56rem) {
+    .signs-wrap,
+    .faq-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 40rem) {
+    .signs,
+    .prep {
+      grid-template-columns: 1fr;
+    }
+    .steps-panel {
+      padding: var(--space-xl) var(--space-m);
+    }
+  }
+</style>

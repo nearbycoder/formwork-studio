@@ -1,0 +1,108 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntry, getEntries } from 'astro:content';
+import { url } from '../lib/url';
+import { formatDate, isoDate, readingTime, firstName } from '../lib/format';
+import JournalCover from './JournalCover.astro';
+
+interface Props {
+  post: CollectionEntry<'journal'>;
+  headingLevel?: 'h2' | 'h3';
+  /** Wide layout with the cover beside the text. */
+  lead?: boolean;
+}
+const { post, headingLevel = 'h3', lead = false } = Astro.props;
+const author = await getEntry(post.data.author);
+const topics = await getEntries(post.data.specialties);
+const Heading = headingLevel;
+const label = topics[0]?.data.title ?? post.data.tags[0] ?? 'Journal';
+---
+
+<article class:list={['journal-card', { lead }]}>
+  <JournalCover post={post} sizes={lead ? '(max-width: 48rem) 90vw, 640px' : undefined} />
+  <div class="body">
+    <p class="eyebrow">{label}</p>
+    <Heading class="title"><a href={url(`/journal/${post.id}/`)}>{post.data.title}</a></Heading>
+    <p class="description">{post.data.description}</p>
+    <p class="meta">
+      {author && <span>{firstName(author.data.name)}</span>}
+      <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+      <span>{readingTime(post.body)} min read</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .journal-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .journal-card :global(.journal-cover) {
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .journal-card:hover :global(.journal-cover) {
+    transform: translateY(-3px);
+  }
+  .body {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .title {
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .journal-card:has(.title a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 6px;
+    border-radius: var(--radius-l);
+  }
+  .journal-card:hover .title a {
+    color: var(--color-accent);
+  }
+  .description {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+  }
+  .meta > * + *::before {
+    content: '·';
+    margin-right: 0.9rem;
+  }
+  .lead {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+  }
+  .lead .title {
+    font-size: var(--step-4);
+    line-height: 1.08;
+  }
+  .lead .description {
+    font-size: var(--step-0);
+  }
+  @media (max-width: 48rem) {
+    .lead {
+      grid-template-columns: 1fr;
+    }
+    .lead .title {
+      font-size: var(--step-3);
+    }
+  }
+</style>

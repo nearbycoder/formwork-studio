@@ -1,0 +1,159 @@
+---
+/**
+ * <BreathingGuide> — a gentle, visitor-started breathing pacer for MDX articles.
+ * Breathe in for `inhale` seconds and out for `exhale` seconds. It never starts
+ * on its own, can be paused at any time, stops after `rounds` breaths and keeps
+ * the circle still for visitors who prefer reduced motion (the cues still change).
+ *
+ * Usage in .mdx:  <BreathingGuide inhale={4} exhale={6} rounds={6} />
+ */
+interface Props {
+  inhale?: number;
+  exhale?: number;
+  rounds?: number;
+}
+const { inhale = 4, exhale = 6, rounds = 6 } = Astro.props;
+const minutes = Math.max(1, Math.round(((inhale + exhale) * rounds) / 60));
+---
+
+<figure
+  class="breathe"
+  data-breathe
+  data-inhale={inhale}
+  data-exhale={exhale}
+  data-rounds={rounds}
+  style={`--inhale: ${inhale}s; --exhale: ${exhale}s;`}
+>
+  <div class="pacer" aria-hidden="true">
+    <span class="ring"></span>
+    <span class="orb"></span>
+    <span class="cue cue-idle">Ready when you are</span>
+    <span class="cue cue-in">Breathe in…</span>
+    <span class="cue cue-out">…and out</span>
+  </div>
+  <figcaption>
+    <p class="instructions">
+      Breathe in gently through your nose for a count of {inhale}, then out slowly through your mouth for a count of {exhale}.
+      Repeat {rounds} times — about {minutes} minute{minutes === 1 ? '' : 's'}.
+    </p>
+    <button class="button" type="button" aria-pressed="false" data-breathe-toggle>
+      <span data-label>Start breathing</span>
+    </button>
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-breathe]').forEach((guide) => {
+    const button = guide.querySelector<HTMLButtonElement>('[data-breathe-toggle]')!;
+    const label = button.querySelector<HTMLElement>('[data-label]')!;
+    const inhale = Number(guide.dataset.inhale ?? 4) * 1000;
+    const exhale = Number(guide.dataset.exhale ?? 6) * 1000;
+    const rounds = Number(guide.dataset.rounds ?? 6);
+    let timer: number | undefined;
+
+    const stop = () => {
+      window.clearTimeout(timer);
+      delete guide.dataset.phase;
+      button.setAttribute('aria-pressed', 'false');
+      label.textContent = 'Start breathing';
+    };
+    const breath = (count: number) => {
+      guide.dataset.phase = 'in';
+      timer = window.setTimeout(() => {
+        guide.dataset.phase = 'out';
+        timer = window.setTimeout(() => (count + 1 < rounds ? breath(count + 1) : stop()), exhale);
+      }, inhale);
+    };
+    button.addEventListener('click', () => {
+      if (guide.dataset.phase) return stop();
+      button.setAttribute('aria-pressed', 'true');
+      label.textContent = 'Pause';
+      breath(0);
+    });
+  });
+</script>
+
+<style>
+  .breathe {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) 1fr;
+    align-items: center;
+    gap: var(--space-l);
+    margin-block: 2em;
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-sage);
+    color: var(--color-text);
+  }
+  .pacer {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .ring,
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .ring {
+    inset: 0;
+    border: 2px dashed var(--color-border-strong);
+  }
+  .orb {
+    inset: 8%;
+    background: radial-gradient(circle at 35% 30%, var(--art-sun), var(--art-clay));
+    transform: scale(0.6);
+    transition: transform var(--exhale) var(--ease-gentle);
+  }
+  [data-phase='in'] .orb {
+    transform: scale(1);
+    transition-duration: var(--inhale);
+  }
+  .cue {
+    position: relative;
+    grid-area: 1 / 1;
+    padding-inline: 0.5rem;
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    line-height: 1.2;
+    text-align: center;
+    color: var(--color-text);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .cue-idle {
+    font-family: var(--font-text);
+    font-size: var(--step--1);
+    font-weight: 650;
+    opacity: 1;
+  }
+  [data-phase] .cue-idle {
+    opacity: 0;
+  }
+  [data-phase='in'] .cue-in,
+  [data-phase='out'] .cue-out {
+    opacity: 1;
+  }
+  .instructions {
+    margin: 0 0 var(--space-s);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb,
+    [data-phase='in'] .orb {
+      transform: scale(0.8);
+    }
+  }
+  @media (max-width: 36rem) {
+    .breathe {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+    .pacer {
+      width: min(100%, 13rem);
+    }
+  }
+</style>

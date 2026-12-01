@@ -1,0 +1,152 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { formatMoney, formatLabel } from '../lib/format';
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  service: CollectionEntry<'services'>;
+  headingLevel?: 'h2' | 'h3';
+  /** Larger layout for the first card in a grid. */
+  feature?: boolean;
+}
+const { service, headingLevel = 'h3', feature = false } = Astro.props;
+const d = service.data;
+const Heading = headingLevel;
+---
+
+<article class:list={['service-card', `tone-${d.tone}`, { feature }]}>
+  <div class="art-slot" aria-hidden="true">
+    <Art motif={d.art} tone={d.tone} seed={service.id} />
+  </div>
+  <div class="body">
+    <Heading class="title">
+      <a href={url(`/services/${service.id}/`)}>{d.title}</a>
+    </Heading>
+    <p class="summary">{d.summary}</p>
+    <ul class="facts">
+      <li>
+        <Icon name={d.format === 'online' ? 'video' : 'home'} />
+        {formatLabel(d.format)}
+      </li>
+      <li>
+        <Icon name="clock" />
+        {d.duration} min
+      </li>
+      <li class="fee tabular">
+        {formatMoney(d.fee)} <span>{d.feeUnit}</span>
+      </li>
+    </ul>
+  </div>
+  <span class="go" aria-hidden="true"><Icon name="arrow" size="20" /></span>
+</article>
+
+<style>
+  .service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border-radius: var(--radius-pebble);
+    color: var(--color-text);
+    transition: transform var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+  }
+  .tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .tone-blush {
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+  }
+  .art-slot {
+    width: 6.5rem;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+  .service-card:hover .art-slot {
+    transform: rotate(-4deg) scale(1.04);
+  }
+  .body {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .title {
+    font-size: var(--step-2);
+    line-height: 1.12;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .service-card:has(.title a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .title a:focus-visible {
+    outline: none;
+  }
+  .summary {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin-top: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .fee span {
+    font-weight: 400;
+    color: var(--color-text-soft);
+  }
+  .go {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-bg-raised);
+    color: var(--color-accent);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .service-card:hover .go {
+    transform: translateX(3px) rotate(-8deg);
+  }
+  .feature .art-slot {
+    width: 9rem;
+  }
+  .feature .title {
+    font-size: var(--step-3);
+  }
+  .feature .summary {
+    font-size: var(--step-0);
+  }
+</style>

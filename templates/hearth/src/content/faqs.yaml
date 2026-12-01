@@ -1,0 +1,72 @@
+# Questions & answers, grouped by category on /faq/. `featured: true` also shows a question on the home page.
+# Categories: Getting started · Sessions · Fees & insurance · Privacy
+- id: right-for-me
+  category: Getting started
+  order: 1
+  featured: true
+  question: How do I know if therapy is right for me?
+  answer: There's no threshold you need to reach. If something has been weighing on you, or you'd simply like a space to think things through with someone trained to help, that's reason enough. A free consultation is a low-pressure way to find out.
+- id: consultation
+  category: Getting started
+  order: 2
+  featured: true
+  question: What happens in the free 15-minute consultation?
+  answer: It's a relaxed phone or video call. We'll ask a little about what's bringing you in and what you're hoping for, explain how we work and answer your questions. If we're not the right fit, we'll suggest someone who might be.
+- id: choosing
+  category: Getting started
+  order: 3
+  question: How do I choose a therapist?
+  answer: Read our therapists' profiles and notice who you feel drawn to — research suggests the relationship matters more than any one method. If you're unsure, tell us what you're looking for and we'll suggest a good match.
+- id: length
+  category: Sessions
+  order: 1
+  featured: true
+  question: How long and how often are sessions?
+  answer: Individual sessions last 50 minutes and couples sessions 80 minutes. Most people start weekly or fortnightly and space sessions out as things improve.
+- id: online
+  category: Sessions
+  order: 2
+  question: Do you offer online sessions?
+  answer: Yes — by secure video for anyone in Oregon or Washington. You'll need a private space, a device with a camera and a reasonably steady connection.
+- id: fit
+  category: Sessions
+  order: 3
+  question: What if I don't click with my therapist?
+  answer: Please tell us — it won't offend anyone. Feeling comfortable with your therapist matters, and we're happy to help you switch within the practice or find someone elsewhere.
+- id: how-long
+  category: Sessions
+  order: 4
+  question: How long will I be in therapy?
+  answer: It varies. Some people come for a handful of sessions to work on something specific; others value longer-term support. We'll review together regularly so you're never in therapy longer than is helpful.
+- id: insurance
+  category: Fees & insurance
+  order: 1
+  featured: true
+  question: Do you take insurance?
+  answer: We're an out-of-network practice. We don't bill insurers directly, but we can give you a monthly superbill to submit for reimbursement if your plan has out-of-network benefits.
+- id: superbill
+  category: Fees & insurance
+  order: 2
+  question: What is a superbill?
+  answer: A superbill is an itemized receipt that includes the information your insurance company needs — dates, fees, codes and your therapist's license details — so you can claim reimbursement directly.
+- id: sliding
+  category: Fees & insurance
+  order: 3
+  question: Do you offer a sliding scale?
+  answer: Yes, we hold a limited number of reduced-fee spots for individual therapy. Mention it during your consultation — there's no paperwork.
+- id: cancel
+  category: Fees & insurance
+  order: 4
+  question: What is your cancellation policy?
+  answer: We ask for 48 hours' notice. Late cancellations and missed sessions are charged at the full fee, though we always use discretion for emergencies and illness.
+- id: confidential
+  category: Privacy
+  order: 1
+  featured: true
+  question: Is what I say in therapy confidential?
+  answer: Yes, with a few legal exceptions — for example, if there's a serious risk of harm to you or someone else, suspected abuse of a child or vulnerable adult, or a court order. We'll explain these clearly in your first session.
+- id: email
+  category: Privacy
+  order: 2
+  question: Can I email or text you?
+  answer: For scheduling, yes. Email and text aren't fully secure, so we keep them to practical matters and save anything personal for sessions or our secure client portal.

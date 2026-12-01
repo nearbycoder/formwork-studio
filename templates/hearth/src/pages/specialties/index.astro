@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TopicCard from '../../components/TopicCard.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { absoluteUrl } from '../../lib/url';
+import { firstName } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const topics = (await getCollection('specialties')).sort((a, b) => a.data.order - b.data.order);
+const clinicians = (await getCollection('clinicians')).sort((a, b) => a.data.order - b.data.order);
+const peopleFor = (id: string) =>
+  clinicians.filter((c) => [...c.data.specialties, ...c.data.approaches].some((r) => r.id === id)).map((c) => firstName(c.data.name));
+
+const groups = [
+  {
+    id: 'what-we-help-with',
+    kind: 'specialty' as const,
+    eyebrow: 'What we help with',
+    title: 'The things people <em>bring to us</em>',
+    text: 'You don’t need a diagnosis, or to fit neatly into one box. These are simply the concerns our therapists know well.',
+  },
+  {
+    id: 'how-we-work',
+    kind: 'approach' as const,
+    eyebrow: 'How we work',
+    title: 'Approaches, <em>explained simply</em>',
+    text: 'We draw on several well-researched approaches and adapt them to you. You don’t need to choose one — we’ll talk about what might suit you.',
+  },
+].map((g) => ({ ...g, items: topics.filter((t) => t.data.kind === g.kind) }));
+
+/** Let the first card span extra columns so every row of the grid is full. */
+const spans = (n: number) => `--span-3: ${n % 3 === 1 ? 3 : n % 3 === 2 ? 2 : 1}; --span-2: ${n % 2 === 1 ? 2 : 1};`;
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Specialties & approaches', url: absoluteUrl('/specialties/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Specialties & approaches"
+  description="Anxiety, low mood, grief, relationships, burnout, life transitions and trauma — and the approaches we use, from CBT and ACT to EMDR."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Specialties & approaches"
+    title="What we help with — <em>and how</em>"
+    lede="Browse the concerns we work with most often and the ways of working our therapists draw on. Each page explains what it can feel like and what therapy might look like."
+    art="leaves"
+    tone="sage"
+  >
+    <nav class="jump" aria-label="On this page">
+      <ul class="chips">
+        {
+          groups.map((g) => (
+            <li>
+              <a class="chip" href={`#${g.id}`}>
+                {g.eyebrow} <span class="count">{g.items.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHeader>
+
+  {
+    groups.map((g) =>
+      g.items.length > 0 ? (
+        <section class="section container" id={g.id} aria-labelledby={`${g.id}-title`}>
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">{g.eyebrow}</p>
+              <h2 id={`${g.id}-title`} set:html={g.title} />
+            </div>
+            <p>{g.text}</p>
+          </div>
+          <div class="topic-grid" style={spans(g.items.length)}>
+            {g.items.map((t, i) => (
+              <TopicCard
+                topic={t}
+                people={peopleFor(t.id)}
+                feature={i === 0 && (g.items.length % 3 !== 0 || g.items.length % 2 !== 0)}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null,
+    )
+  }
+
+  <div class="container">
+    <aside class="note">
+      <Icon name="info" size="22" />
+      <p>
+        Don’t see what you’re looking for? Ask us anyway. If it isn’t something we’re the right people for, we’ll gladly point you
+        towards someone who is.
+      </p>
+    </aside>
+  </div>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .jump {
+    margin-top: var(--space-m);
+  }
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-sunken);
+    font-size: var(--step--2);
+    font-weight: 700;
+  }
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+  .topic-grid > :global(:first-child) {
+    grid-column: span var(--span-3, 1);
+  }
+  @media (max-width: 64rem) {
+    .topic-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .topic-grid > :global(:first-child) {
+      grid-column: span var(--span-2, 1);
+    }
+  }
+  @media (max-width: 40rem) {
+    .topic-grid {
+      grid-template-columns: 1fr;
+    }
+    .topic-grid > :global(:first-child) {
+      grid-column: auto;
+    }
+  }
+  .note {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+    padding: var(--space-m) var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-sun);
+  }
+  .note :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--color-accent);
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+/** Closing call to action used at the foot of most pages. */
+import { site } from '../site.config';
+import { url } from '../lib/url';
+import Art from './Art.astro';
+import Icon from './Icon.astro';
+import BookingButton from './BookingButton.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** Override the booking link (e.g. a therapist's own scheduler). */
+  bookingUrl?: string;
+}
+const { title = 'Whenever you’re <em>ready.</em>', text = site.booking.note, bookingUrl } = Astro.props;
+---
+
+<section class="cta container" aria-labelledby="cta-title">
+  <div class="panel">
+    <div class="art" aria-hidden="true">
+      <Art motif="cup" tone="sun" backdrop seed="cta" />
+    </div>
+    <div class="copy">
+      <h2 id="cta-title" set:html={title} />
+      <p class="lede">{text}</p>
+      <div class="actions">
+        <BookingButton href={bookingUrl} large />
+        <a class="link-arrow" href={url('/contact/')}>
+          Or send us a message <Icon name="arrow" />
+        </a>
+      </div>
+      <p class="reach">
+        <a href={`tel:${site.contact.phoneHref}`}><Icon name="phone" /> {site.contact.phone}</a>
+        <a href={`mailto:${site.contact.email}`}><Icon name="mail" /> {site.contact.email}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    margin-top: var(--space-2xl);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(10rem, 18rem) 1fr;
+    align-items: center;
+    gap: var(--space-xl);
+    padding: var(--space-xl) var(--space-xl);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface-clay);
+    overflow: hidden;
+  }
+  h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 48ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-m);
+  }
+  .reach {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .reach a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .reach a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 48rem) {
+    .panel {
+      grid-template-columns: 1fr;
+      padding: var(--space-l) var(--space-m);
+      gap: var(--space-m);
+    }
+    .art {
+      width: 8rem;
+    }
+  }
+</style>

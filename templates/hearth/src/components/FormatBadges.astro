@@ -1,0 +1,50 @@
+---
+/** In-person / online indicators with icons. */
+import Icon from './Icon.astro';
+
+interface Props {
+  formats: ('in-person' | 'online')[];
+  class?: string;
+}
+const { formats, class: className } = Astro.props;
+---
+
+<ul class:list={['formats', className]} aria-label="Session formats">
+  {
+    formats.includes('in-person') && (
+      <li>
+        <Icon name="home" /> In person
+      </li>
+    )
+  }
+  {
+    formats.includes('online') && (
+      <li>
+        <Icon name="video" /> Online
+      </li>
+    )
+  }
+</ul>
+
+<style>
+  .formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.25em 0.75em;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    font-size: var(--step--2);
+    font-weight: 650;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+  }
+</style>

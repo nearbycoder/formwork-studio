@@ -1,0 +1,55 @@
+---
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href={url('/')}>Home</a></li>
+    {
+      items.map((item) => (
+        <li>
+          <Icon name="arrow" size="12" class="sep" />
+          {item.href ? <a href={url(item.href)}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .breadcrumbs :global(.sep) {
+    opacity: 0.7;
+  }
+  .breadcrumbs a {
+    color: var(--color-text-soft);
+    text-decoration: none;
+  }
+  .breadcrumbs a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .breadcrumbs [aria-current] {
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getEntries } from 'astro:content';
+import { url } from '../lib/url';
+import Portrait from './Portrait.astro';
+import AcceptingBadge from './AcceptingBadge.astro';
+
+interface Props {
+  clinician: CollectionEntry<'clinicians'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { clinician, headingLevel = 'h3' } = Astro.props;
+const d = clinician.data;
+const topics = await getEntries(d.specialties);
+const Heading = headingLevel;
+const href = url(`/therapists/${clinician.id}/`);
+---
+
+<article
+  class="clinician-card"
+  data-clinician
+  data-topics={[...d.specialties, ...d.approaches].map((t) => t.id).join(' ')}
+  data-formats={d.formats.join(' ')}
+  data-accepting={d.accepting}
+>
+  <Portrait clinician={clinician} sizes="(max-width: 40rem) 90vw, 340px" />
+  <div class="body">
+    <AcceptingBadge status={d.accepting} />
+    <Heading class="name">
+      <a href={href}>
+        {d.name}{d.credentials && <span class="creds">, {d.credentials}</span>}
+      </a>
+    </Heading>
+    <p class="role">
+      {d.role}
+      {d.pronouns && <span class="pronouns"> · {d.pronouns}</span>}
+    </p>
+    <p class="summary">{d.summary}</p>
+    {
+      topics.length > 0 && (
+        <p class="topics">
+          <span class="visually-hidden">Helps with: </span>
+          {topics.slice(0, 4).map((t) => t.data.title).join(' · ')}
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .clinician-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .clinician-card :global(.portrait) {
+    transition: transform var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+  }
+  .clinician-card:hover :global(.portrait) {
+    transform: translateY(-4px) rotate(-0.6deg);
+    box-shadow: var(--shadow-lift);
+  }
+  .body {
+    display: grid;
+    gap: 0.45rem;
+    justify-items: start;
+  }
+  .name {
+    margin-top: 0.2rem;
+    font-size: var(--step-2);
+    line-height: 1.12;
+  }
+  .name a {
+    text-decoration: none;
+  }
+  .name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-l);
+  }
+  .name a:focus-visible {
+    outline: none;
+  }
+  .name a:focus-visible::after {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+  .clinician-card:hover .name a {
+    color: var(--color-accent);
+  }
+  .creds {
+    font-size: 0.7em;
+    color: var(--color-text-muted);
+    letter-spacing: 0;
+  }
+  .role {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--color-text-soft);
+  }
+  .pronouns {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  .summary {
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .topics {
+    font-size: var(--step--2);
+    font-weight: 600;
+    color: var(--color-secondary);
+  }
+</style>

@@ -1,0 +1,354 @@
+---
+import { getCollection, getEntries } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ClinicianCard from '../../components/ClinicianCard.astro';
+import Portrait from '../../components/Portrait.astro';
+import AcceptingBadge from '../../components/AcceptingBadge.astro';
+import FormatBadges from '../../components/FormatBadges.astro';
+import BookingButton from '../../components/BookingButton.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../site.config';
+import { url, absoluteUrl } from '../../lib/url';
+import { firstName } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const clinicians = (await getCollection('clinicians')).sort((a, b) => a.data.order - b.data.order);
+// Filter options: every specialty and approach that at least one therapist offers.
+const used = [...new Map(clinicians.flatMap((c) => [...c.data.specialties, ...c.data.approaches]).map((r) => [r.id, r])).values()];
+const topics = (await getEntries(used)).sort((a, b) => a.data.order - b.data.order);
+const concerns = topics.filter((t) => t.data.kind === 'specialty');
+const approaches = topics.filter((t) => t.data.kind === 'approach');
+const showFilters = clinicians.length >= 3;
+const count = clinicians.length;
+const solo = count === 1 ? clinicians[0] : undefined;
+
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Therapists', url: absoluteUrl('/therapists/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Our therapists"
+  description={`Meet the therapists at ${site.name}: their training, specialties, languages and availability for new clients.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Our therapists"
+    title={solo ? 'Meet your <em>therapist</em>' : 'The people you’ll <em>talk to</em>'}
+    lede={solo
+      ? 'Therapy works best when you feel at ease with the person you’re talking to. Here’s a little about me — and you’re always welcome to ask more in a free consultation.'
+      : 'Different training and personalities, one shared belief: you deserve to feel at ease. Research suggests the relationship matters more than any one method — so notice who you feel drawn to.'}
+    art={solo ? 'chairs' : 'circle'}
+    tone="sun"
+  />
+
+  <section class="container" aria-label="Therapists">
+    {
+      showFilters && (
+        <form class="filters" data-filters hidden>
+          <div class="field">
+            <label for="filter-topic">I’d like help with</label>
+            <select id="filter-topic" name="topic">
+              <option value="">Anything</option>
+              <optgroup label="Specialties">
+                {concerns.map((t) => (
+                  <option value={t.id}>{t.data.title}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Approaches">
+                {approaches.map((t) => (
+                  <option value={t.id}>{t.data.title}</option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-format">Session format</label>
+            <select id="filter-format" name="format">
+              <option value="">In person or online</option>
+              <option value="in-person">In person</option>
+              <option value="online">Online</option>
+            </select>
+          </div>
+          <div class="field check">
+            <input id="filter-accepting" name="accepting" type="checkbox" value="yes" />
+            <label for="filter-accepting">Only show therapists accepting new clients</label>
+          </div>
+          <p class="status" role="status" aria-live="polite" data-filter-status>
+            Showing all {count} therapists
+          </p>
+        </form>
+      )
+    }
+
+    {
+      solo ? (
+        <article class="solo">
+          <Portrait clinician={solo} eager sizes="(max-width: 48rem) 80vw, 400px" />
+          <div class="solo-copy">
+            <AcceptingBadge status={solo.data.accepting} />
+            <h2><a href={url(`/therapists/${solo.id}/`)}>{solo.data.name}</a>{solo.data.credentials && <span class="creds">, {solo.data.credentials}</span>}</h2>
+            <p class="solo-role">{solo.data.role}</p>
+            <p class="lede">{solo.data.summary}</p>
+            <FormatBadges formats={solo.data.formats} />
+            <div class="solo-actions">
+              <BookingButton href={solo.data.bookingUrl} />
+              <a class="link-arrow" href={url(`/therapists/${solo.id}/`)}>
+                More about {firstName(solo.data.name)} <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+        </article>
+      ) : (
+        <ul class="people">
+          {clinicians.map((c) => (
+            <li>
+              <ClinicianCard clinician={c} headingLevel="h2" />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <div class="empty" data-filter-empty hidden>
+      <div class="empty-art" aria-hidden="true"><Art motif="path" tone="sage" backdrop /></div>
+      <div>
+        <h2>No exact match just now</h2>
+        <p>Try removing a filter — or tell us what you’re looking for in a free consultation, and we’ll help you find the right person, here or elsewhere.</p>
+        <button class="button" type="button" data-filter-reset>Clear filters</button>
+      </div>
+    </div>
+
+    <aside class="help" hidden={!!solo}>
+      <Icon name="chat" size="26" />
+      <p>
+        <strong>Not sure who to choose?</strong> Mention it when you book your free consultation, or
+        <a href={url('/contact/')}>send us a short message</a>. We’ll suggest a good match.
+      </p>
+    </aside>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+{
+  showFilters && (
+    <script>
+      const form = document.querySelector<HTMLFormElement>('[data-filters]');
+      if (form) {
+        const items = [...document.querySelectorAll<HTMLElement>('[data-clinician]')];
+        const status = form.querySelector<HTMLElement>('[data-filter-status]')!;
+        const empty = document.querySelector<HTMLElement>('[data-filter-empty]')!;
+        const reset = document.querySelector<HTMLButtonElement>('[data-filter-reset]')!;
+        const apply = () => {
+          const data = new FormData(form);
+          const topic = String(data.get('topic') ?? '');
+          const format = String(data.get('format') ?? '');
+          const accepting = data.get('accepting') === 'yes';
+          let shown = 0;
+          for (const card of items) {
+            const match =
+              (!topic || (card.dataset.topics ?? '').split(' ').includes(topic)) &&
+              (!format || (card.dataset.formats ?? '').split(' ').includes(format)) &&
+              (!accepting || card.dataset.accepting === 'yes');
+            card.closest('li')!.hidden = !match;
+            if (match) shown++;
+          }
+          empty.hidden = shown > 0;
+          status.textContent =
+            shown === items.length
+              ? `Showing all ${shown} therapists`
+              : `Showing ${shown} of ${items.length} therapist${items.length === 1 ? '' : 's'}`;
+        };
+        form.hidden = false;
+        form.addEventListener('change', apply);
+        form.addEventListener('submit', (event) => event.preventDefault());
+        reset.addEventListener('click', () => {
+          form.reset();
+          apply();
+          form.querySelector<HTMLSelectElement>('select')?.focus();
+        });
+      }
+    </script>
+  )
+}
+
+<style>
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr);
+    align-items: end;
+    gap: var(--space-s) var(--space-m);
+    margin-bottom: var(--space-xl);
+    padding: var(--space-m) var(--space-l);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-soft);
+  }
+  .filters[hidden] {
+    display: none;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .field label {
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+  select {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 2.5rem 0.6rem 1rem;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a5562' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 1rem center / 1.1rem;
+    appearance: none;
+    font-size: var(--step--1);
+    color: var(--color-text);
+  }
+  :global([data-theme='dark']) select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2aea3' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  select:hover {
+    border-color: var(--color-text);
+  }
+  .check {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3rem;
+  }
+  .check input {
+    width: 1.35rem;
+    height: 1.35rem;
+    accent-color: var(--color-accent);
+  }
+  .check label {
+    font-weight: 500;
+  }
+  .status {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-2xl) var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+  .people li[hidden] {
+    display: none;
+  }
+  .solo {
+    display: grid;
+    grid-template-columns: minmax(14rem, 24rem) 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .solo-copy {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+  .solo-copy h2 {
+    font-size: var(--step-5);
+    line-height: var(--leading-tight);
+  }
+  .solo-copy h2 a {
+    text-decoration: none;
+  }
+  .solo-copy h2 a:hover {
+    color: var(--color-accent);
+  }
+  .creds {
+    font-size: 0.5em;
+    color: var(--color-text-muted);
+  }
+  .solo-role {
+    font-weight: 650;
+    color: var(--color-text-soft);
+  }
+  .solo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-s);
+  }
+  .help[hidden] {
+    display: none;
+  }
+  @media (max-width: 48rem) {
+    .solo {
+      grid-template-columns: 1fr;
+    }
+    .solo :global(.portrait) {
+      max-width: 18rem;
+    }
+  }
+  .empty {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-l);
+    align-items: center;
+    padding: var(--space-l);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-xl);
+  }
+  .empty[hidden] {
+    display: none;
+  }
+  .empty h2 {
+    font-size: var(--step-3);
+  }
+  .empty p {
+    margin-block: var(--space-2xs) var(--space-s);
+    color: var(--color-text-soft);
+    max-width: 60ch;
+  }
+  .help {
+    display: flex;
+    gap: var(--space-s);
+    align-items: flex-start;
+    margin-top: var(--space-2xl);
+    padding: var(--space-m) var(--space-l);
+    border-radius: var(--radius-pebble);
+    background: var(--color-surface-sage);
+  }
+  .help :global(svg) {
+    flex: none;
+    color: var(--color-accent);
+  }
+  .help a {
+    color: var(--color-accent);
+  }
+  @media (max-width: 56rem) {
+    .filters {
+      grid-template-columns: 1fr 1fr;
+    }
+    .check {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 36rem) {
+    .filters {
+      grid-template-columns: 1fr;
+      padding: var(--space-m);
+    }
+    .empty {
+      grid-template-columns: 1fr;
+    }
+    .empty-art {
+      width: 6rem;
+    }
+  }
+</style>

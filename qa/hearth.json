@@ -1,0 +1,21 @@
+{
+  "pages": [
+    "/",
+    "/about/",
+    "/services/",
+    "/services/individual-therapy/",
+    "/specialties/",
+    "/specialties/anxiety/",
+    "/therapists/",
+    "/therapists/maren-ellery/",
+    "/fees/",
+    "/start-here/",
+    "/faq/",
+    "/journal/",
+    "/journal/two-minute-reset/",
+    "/contact/",
+    "/policies/privacy/",
+    "/missing-page/"
+  ],
+  "lighthouse": ["/", "/therapists/maren-ellery/", "/services/individual-therapy/", "/fees/", "/journal/two-minute-reset/", "/contact/"]
+}

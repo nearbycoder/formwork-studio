@@ -1,0 +1,381 @@
+---
+import { getCollection, getEntries, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Portrait from '../../components/Portrait.astro';
+import AcceptingBadge from '../../components/AcceptingBadge.astro';
+import FormatBadges from '../../components/FormatBadges.astro';
+import BookingButton from '../../components/BookingButton.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import JournalCard from '../../components/JournalCard.astro';
+import ClinicianCard from '../../components/ClinicianCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { firstName } from '../../lib/format';
+import { breadcrumbSchema, personSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const clinicians = (await getCollection('clinicians')).sort((a, b) => a.data.order - b.data.order);
+  return clinicians.map((clinician) => ({ params: { slug: clinician.id }, props: { clinician, all: clinicians } }));
+}
+
+interface Props {
+  clinician: CollectionEntry<'clinicians'>;
+  all: CollectionEntry<'clinicians'>[];
+}
+const { clinician, all } = Astro.props;
+const d = clinician.data;
+const { Content } = await render(clinician);
+const specialties = await getEntries(d.specialties);
+const approaches = await getEntries(d.approaches);
+const services = (await getCollection('services', (s) => s.data.clinicians.some((c) => c.id === clinician.id))).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const posts = (await getCollection('journal', (p) => p.data.author.id === clinician.id && (import.meta.env.DEV || !p.data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const others = all.filter((c) => c.id !== clinician.id).slice(0, 3);
+const first = firstName(d.name);
+const displayName = d.credentials ? `${d.name}, ${d.credentials}` : d.name;
+
+const pageUrl = absoluteUrl(`/therapists/${clinician.id}/`, Astro.site);
+const siteUrl = absoluteUrl('/', Astro.site);
+const jsonLd = [
+  personSchema({
+    name: d.name,
+    credentials: d.credentials,
+    role: d.role,
+    url: pageUrl,
+    email: d.email,
+    description: d.summary,
+    licenses: d.licenses,
+    education: d.education,
+    knowsAbout: [...specialties, ...approaches].map((t) => t.data.fullName ?? t.data.title),
+    languages: d.languages,
+    siteUrl,
+  }),
+  breadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Therapists', url: absoluteUrl('/therapists/', Astro.site) },
+    { name: d.name, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout title={displayName} description={d.summary} type="profile" jsonLd={jsonLd}>
+  <article>
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Therapists', href: '/therapists/' }, { label: d.name }]} />
+    </div>
+
+    <header class="container profile-head">
+      <div class="portrait-wrap">
+        <Portrait clinician={clinician} eager sizes="(max-width: 48rem) 80vw, 420px" />
+      </div>
+      <div class="intro">
+        <div class="status">
+          <AcceptingBadge status={d.accepting} />
+          {d.availability && <span class="availability">{d.availability}</span>}
+        </div>
+        <h1>{d.name}{d.credentials && <span class="creds">, {d.credentials}</span>}</h1>
+        <p class="role">
+          {d.role}
+          {d.pronouns && <span> · {d.pronouns}</span>}
+        </p>
+        <p class="lede">{d.summary}</p>
+        <FormatBadges formats={d.formats} />
+        <div class="intro-actions">
+          <BookingButton href={d.bookingUrl} label={`Book a free consultation with ${first}`} />
+          {
+            d.email && (
+              <a class="link-arrow" href={`mailto:${d.email}`}>
+                <Icon name="mail" /> Email {first}
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="container profile-body section">
+      <div class="bio">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          specialties.length > 0 && (
+            <section class="topics" aria-labelledby="helps-title">
+              <h2 id="helps-title">{first} often helps with</h2>
+              <ul class="chips">
+                {specialties.map((t) => (
+                  <li>
+                    <a class="chip" href={url(`/specialties/${t.id}/`)}>
+                      {t.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          approaches.length > 0 && (
+            <section class="topics" aria-labelledby="ways-title">
+              <h2 id="ways-title">Ways of working</h2>
+              <ul class="chips">
+                {approaches.map((t) => (
+                  <li>
+                    <a class="chip" href={url(`/specialties/${t.id}/`)}>
+                      {t.data.fullName ?? t.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+
+      <aside class="facts" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="facts-title">At a glance</h2>
+        {
+          d.licenses.length > 0 && (
+            <section>
+              <h3>Licensure</h3>
+              <ul>
+                {d.licenses.map((l) => (
+                  <li>
+                    {l.title}
+                    <span class="sub">
+                      {l.state} · License #{l.number}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        <section>
+          <h3>Sees clients</h3>
+          <ul>
+            {d.formats.includes('in-person') && <li>In person in our office</li>}
+            {d.formats.includes('online') && <li>Online by secure video</li>}
+          </ul>
+        </section>
+        <section>
+          <h3>Languages</h3>
+          <p>{d.languages.join(', ')}</p>
+        </section>
+        {
+          d.education.length > 0 && (
+            <section>
+              <h3>Training</h3>
+              <ul>
+                {d.education.map((e) => (
+                  <li>{e}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    {
+      services.length > 0 && (
+        <section class="section container" aria-labelledby="services-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Work with {first}</p>
+              <h2 id="services-title">
+                Services {first} <em>offers</em>
+              </h2>
+            </div>
+          </div>
+          <div class="services-grid">
+            {services.map((s) => (
+              <ServiceCard service={s} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      posts.length > 0 && (
+        <section class="section container" aria-labelledby="writing-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">From the journal</p>
+              <h2 id="writing-title">
+                Writing by <em>{first}</em>
+              </h2>
+            </div>
+          </div>
+          <div class="posts-grid">
+            {posts.map((p) => (
+              <JournalCard post={p} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      others.length > 0 && (
+        <section class="section container" aria-labelledby="others-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Also at the practice</p>
+              <h2 id="others-title">
+                Meet the <em>team</em>
+              </h2>
+            </div>
+            <a class="link-arrow" href={url('/therapists/')}>
+              All therapists <Icon name="arrow" />
+            </a>
+          </div>
+          <div class="others-grid">
+            {others.map((c) => (
+              <ClinicianCard clinician={c} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <CtaBand title={`Ready to talk with <em>${first}?</em>`} bookingUrl={d.bookingUrl} />
+</BaseLayout>
+
+<style>
+  .profile-head {
+    display: grid;
+    grid-template-columns: minmax(15rem, 25rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+    padding-block: var(--space-l) var(--space-m);
+  }
+  .portrait-wrap {
+    position: relative;
+  }
+  .portrait-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 8% -8% -6% 10%;
+    border-radius: var(--radius-blob);
+    background: var(--color-surface-sage);
+    z-index: -1;
+  }
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+  }
+  .availability {
+    font-size: var(--step--1);
+    color: var(--color-text-muted);
+  }
+  h1 {
+    margin-top: var(--space-s);
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.025em;
+  }
+  .creds {
+    font-size: 0.5em;
+    letter-spacing: 0;
+    color: var(--color-text-muted);
+  }
+  .role {
+    margin-top: var(--space-2xs);
+    font-weight: 650;
+    color: var(--color-text-soft);
+  }
+  .role span {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  .intro .lede {
+    margin-block: var(--space-s) var(--space-m);
+    max-width: 48ch;
+  }
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .profile-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .topics {
+    margin-top: var(--space-xl);
+  }
+  .topics h2 {
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+  }
+  .facts {
+    position: sticky;
+    top: var(--space-m);
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l) var(--space-m);
+    border-radius: var(--radius-pebble);
+    background: var(--color-bg-raised);
+    box-shadow: var(--shadow-soft);
+  }
+  .facts-title {
+    font-size: var(--step-2);
+  }
+  .facts h3 {
+    margin-bottom: 0.4rem;
+    font-family: var(--font-text);
+    font-variation-settings: normal;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .facts ul {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .facts p {
+    font-size: var(--step--1);
+  }
+  .sub {
+    display: block;
+    color: var(--color-text-muted);
+  }
+  .services-grid,
+  .posts-grid,
+  .others-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-l);
+  }
+  @media (max-width: 56rem) {
+    .profile-head,
+    .profile-body {
+      grid-template-columns: 1fr;
+    }
+    .portrait-wrap {
+      width: min(86%, 20rem);
+    }
+    .facts {
+      position: static;
+    }
+  }
+</style>

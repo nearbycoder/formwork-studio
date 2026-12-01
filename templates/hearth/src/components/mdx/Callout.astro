@@ -1,0 +1,66 @@
+---
+/**
+ * <Callout> — a soft, rounded aside for MDX articles.
+ * Usage in .mdx:  <Callout title="Try this">Body text</Callout>
+ */
+import Icon from '../Icon.astro';
+
+interface Props {
+  title?: string;
+  tone?: 'sage' | 'clay' | 'sun';
+}
+const { title, tone = 'sage' } = Astro.props;
+---
+
+<aside class:list={['callout', `tone-${tone}`]}>
+  <span class="callout-icon" aria-hidden="true"><Icon name="leaf" size="22" /></span>
+  <div>
+    {title && <p class="callout-title">{title}</p>}
+    <div class="callout-body"><slot /></div>
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-s);
+    margin-block: 1.8em;
+    padding: var(--space-m);
+    border-radius: var(--radius-pebble);
+    color: var(--color-text);
+  }
+  .tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .callout-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-bg-raised);
+    color: var(--color-accent);
+  }
+  .callout-title {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-size: var(--step-1);
+    line-height: 1.25;
+    margin-bottom: 0.35em;
+  }
+  .callout-body :global(p + p) {
+    margin-top: 0.6em;
+  }
+  @media (max-width: 30rem) {
+    .callout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

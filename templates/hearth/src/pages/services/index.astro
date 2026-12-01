@@ -1,0 +1,305 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Art from '../../components/Art.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url, absoluteUrl } from '../../lib/url';
+import { formatMoney, formatLabel } from '../../lib/format';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = breadcrumbSchema([
+  { name: 'Home', url: absoluteUrl('/', Astro.site) },
+  { name: 'Services', url: absoluteUrl('/services/', Astro.site) },
+]);
+---
+
+<BaseLayout
+  title="Services"
+  description="Individual therapy, couples therapy, online therapy, burnout recovery coaching and small groups — with clear session lengths and fees."
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Services"
+    title="Ways we can <em>work together</em>"
+    lede="Every kind of support starts the same way: a free, unhurried conversation about what you’re looking for. From there, we’ll suggest what might suit you best."
+    art="chairs"
+    tone="sun"
+  />
+
+  <section class="container" aria-label="All services">
+    <ol class="service-rows">
+      {
+        services.map((s, i) => (
+          <li class:list={['service-row', `tone-${s.data.tone}`]}>
+            <div class="row-art" aria-hidden="true">
+              <Art motif={s.data.art} tone={s.data.tone} backdrop seed={`${s.id}-row`} />
+            </div>
+            <div class="row-main">
+              <p class="row-num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </p>
+              <h2>
+                <a href={url(`/services/${s.id}/`)}>{s.data.title}</a>
+              </h2>
+              <p class="row-summary">{s.data.summary}</p>
+              {s.data.audience.length > 0 && (
+                <ul class="row-audience">
+                  {s.data.audience.slice(0, 2).map((a) => (
+                    <li>
+                      <Icon name="check" /> {a}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <dl class="row-facts">
+              <div>
+                <dt>Format</dt>
+                <dd>{formatLabel(s.data.format)}</dd>
+              </div>
+              <div>
+                <dt>Session</dt>
+                <dd>{s.data.duration} minutes</dd>
+              </div>
+              <div>
+                <dt>Fee</dt>
+                <dd class="tabular">
+                  {formatMoney(s.data.fee)} <span>{s.data.feeUnit}</span>
+                </dd>
+              </div>
+              {s.data.slidingScale && (
+                <div class="sliding">
+                  <dt class="visually-hidden">Sliding scale</dt>
+                  <dd>Sliding scale available</dd>
+                </div>
+              )}
+            </dl>
+            <span class="row-go" aria-hidden="true">
+              <Icon name="arrow" size="22" />
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="unsure">
+      <div class="unsure-art" aria-hidden="true"><Art motif="sprout" tone="sage" backdrop /></div>
+      <div>
+        <h2>Not sure which is right for you?</h2>
+        <p>
+          That’s completely normal. Read about what therapy is like, or bring the question to your free consultation — we’ll
+          help you decide.
+        </p>
+        <div class="unsure-links">
+          <a class="button" href={url('/start-here/')}>Is therapy right for me?</a>
+          <a class="link-arrow" href={url('/fees/')}>Fees &amp; insurance <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .service-rows {
+    display: grid;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .service-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) minmax(13rem, 16rem);
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-l);
+    padding-right: calc(var(--space-l) + 3.5rem);
+    border-radius: var(--radius-pebble);
+    transition: transform var(--duration) var(--ease-out), box-shadow var(--duration) var(--ease-out);
+  }
+  .service-row:nth-child(odd) {
+    border-radius: 3.2rem 2.4rem 3.6rem 2.2rem / 2.4rem 3.4rem 2.2rem 3rem;
+  }
+  .tone-clay {
+    background: var(--color-surface-clay);
+  }
+  .tone-sage {
+    background: var(--color-surface-sage);
+  }
+  .tone-sun {
+    background: var(--color-surface-sun);
+  }
+  .tone-blush {
+    background: var(--color-bg-raised);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .tone-blush .row-facts {
+    background: var(--color-bg-sunken);
+  }
+  .tone-blush .row-go {
+    background: var(--color-surface-clay);
+  }
+  .service-row:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+  .row-num {
+    font-family: var(--font-display);
+    font-variation-settings: 'SOFT' var(--display-soft);
+    font-style: italic;
+    color: var(--color-accent);
+  }
+  h2 {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  h2 a:focus-visible {
+    outline: none;
+  }
+  .service-row:has(h2 a:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .row-summary {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    max-width: 56ch;
+  }
+  .row-audience {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: var(--space-s);
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+  .row-audience li {
+    display: flex;
+    gap: 0.5em;
+  }
+  .row-audience :global(svg) {
+    flex: none;
+    margin-top: 0.25em;
+    color: var(--color-ok);
+  }
+  .row-facts {
+    display: grid;
+    gap: 0.6rem;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-l);
+    background: color-mix(in srgb, var(--color-bg-raised) 75%, transparent);
+    font-size: var(--step--1);
+  }
+  .row-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .row-facts dt {
+    color: var(--color-text-muted);
+  }
+  .row-facts dd {
+    font-weight: 650;
+    text-align: right;
+  }
+  .row-facts dd span {
+    font-weight: 400;
+    color: var(--color-text-soft);
+  }
+  .row-facts .sliding dd {
+    width: 100%;
+    text-align: left;
+    color: var(--color-ok);
+  }
+  .row-go {
+    position: absolute;
+    right: var(--space-m);
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-bg-raised);
+    color: var(--color-accent);
+    transform: translateY(-50%);
+    transition: transform var(--duration) var(--ease-out);
+  }
+  .service-row:hover .row-go {
+    transform: translate(4px, -50%);
+  }
+  .unsure {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--space-l);
+    align-items: center;
+    margin-top: var(--space-2xl);
+    padding: var(--space-l);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-xl);
+  }
+  .unsure h2 {
+    font-size: var(--step-3);
+  }
+  .unsure p {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-soft);
+    max-width: 60ch;
+  }
+  .unsure-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-m);
+  }
+  @media (max-width: 64rem) {
+    .service-row {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+    .row-facts {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 40rem) {
+    .service-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-s);
+      padding: var(--space-m);
+    }
+    .row-art {
+      width: 6rem;
+    }
+    .row-facts {
+      grid-column: auto;
+    }
+    .row-go {
+      top: var(--space-m);
+      transform: none;
+    }
+    .service-row:hover .row-go {
+      transform: translateX(4px);
+    }
+    .unsure {
+      grid-template-columns: 1fr;
+      padding: var(--space-m);
+    }
+    .unsure-art {
+      width: 6rem;
+    }
+  }
+</style>

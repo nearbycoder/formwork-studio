@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for could not be found." noindex>
+  <section class="container not-found">
+    <div class="copy">
+      <p class="eyebrow">Page not found</p>
+      <h1>This path has <em>wandered off.</em></h1>
+      <p class="lede">The page may have moved, or the link may be out of date. Let’s get you somewhere useful.</p>
+      <div class="actions">
+        <a class="button button-primary" href={url('/')}>Back to the home page</a>
+        <a class="link-arrow" href={url('/contact/')}>Contact us <Icon name="arrow" /></a>
+      </div>
+      <ul class="chips more">
+        <li><a class="chip" href={url('/services/')}>Services</a></li>
+        <li><a class="chip" href={url('/therapists/')}>Therapists</a></li>
+        <li><a class="chip" href={url('/fees/')}>Fees &amp; insurance</a></li>
+        <li><a class="chip" href={url('/journal/')}>Journal</a></li>
+      </ul>
+      {
+        site.crisis.enabled && (
+          <p class="crisis-line">
+            Need help right now? Call or text <a href="tel:988">988</a> in the US, or contact local emergency services.
+          </p>
+        )
+      }
+    </div>
+    <div class="art bloom" aria-hidden="true">
+      <Art motif="path" tone="sage" backdrop seed="404" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(12rem, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+    padding-block: var(--space-xl) var(--space-l);
+  }
+  h1 {
+    margin-top: var(--space-xs);
+    font-size: var(--step-6);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+  .lede {
+    margin-top: var(--space-s);
+    max-width: 46ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .more {
+    margin-top: var(--space-l);
+  }
+  .crisis-line {
+    margin-top: var(--space-l);
+    font-size: var(--step--1);
+    color: var(--color-text-soft);
+  }
+  .crisis-line a {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .art {
+    width: min(100%, 24rem);
+    justify-self: center;
+  }
+  @media (max-width: 48rem) {
+    .not-found {
+      grid-template-columns: 1fr;
+    }
+    .art {
+      order: -1;
+      width: 9rem;
+      justify-self: start;
+    }
+  }
+</style>
