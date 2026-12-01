@@ -19,6 +19,9 @@ export default defineConfig({
   // Baselines are platform-specific (font rendering). CI records missing baselines instead of failing.
   updateSnapshots: process.env.CI ? 'missing' : 'none',
   expect: {
+    // Full-page captures of the tallest pages take a few seconds each on a 2-core CI runner,
+    // and a screenshot assertion needs two matching captures.
+    timeout: 20_000,
     toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled', caret: 'hide', scale: 'css' },
   },
   use: {
