@@ -1,6 +1,6 @@
 ---
 import { url, isActive } from '../lib/url';
-import { collection, money } from '../lib/catalog';
+import { collection, money, countWord, templateCount } from '../lib/catalog';
 import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
@@ -33,7 +33,7 @@ const path = Astro.url.pathname;
     </nav>
     <div class="actions">
       <ThemeToggle />
-      <a class="btn btn-signal cta" href={url('/templates/collection/')}>All four — {money(collection.prices.single)}</a>
+      <a class="btn btn-signal cta" href={url('/templates/collection/')}>All {countWord(templateCount)} — {money(collection.prices.single)}</a>
       <button class="btn menu-btn" type="button" popovertarget="site-menu">
         <Icon name="menu" />
         <span>Menu</span>
@@ -62,7 +62,7 @@ const path = Astro.url.pathname;
         }
       </ol>
     </nav>
-    <a class="btn btn-signal" href={url('/templates/collection/')}>All four templates — {money(collection.prices.single)}</a>
+    <a class="btn btn-signal" href={url('/templates/collection/')}>All {countWord(templateCount)} templates — {money(collection.prices.single)}</a>
   </div>
 </header>
 

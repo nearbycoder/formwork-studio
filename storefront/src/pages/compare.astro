@@ -7,90 +7,76 @@ import { getItem, money } from '../lib/catalog';
 import { lighthouseFor } from '../lib/qa';
 
 const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
-type Row = { label: string; values: (string | boolean)[] };
-const rows: Row[] = [
-  { label: 'Built for', values: templates.map((t) => t.data.niche) },
-  { label: 'Single-site licence', values: templates.map((t) => money(getItem(t.id).prices.single)) },
-  { label: 'Unlimited licence', values: templates.map((t) => money(getItem(t.id).prices.unlimited)) },
-  { label: 'Page types', values: templates.map((t) => String(t.data.pages.length)) },
-  { label: 'Content collections', values: templates.map((t) => t.data.collections.join(', ')) },
-  { label: 'Colour presets', values: templates.map((t) => t.data.presets.join(', ')) },
-  { label: 'Light & dark modes', values: templates.map(() => true) },
-  { label: 'Blog / journal with RSS', values: templates.map(() => true) },
-  { label: 'Generated social images', values: templates.map(() => true) },
-  { label: 'Structured data (JSON-LD)', values: templates.map(() => true) },
-  { label: 'Contact / enquiry form', values: templates.map(() => true) },
-  { label: 'Booking link', values: templates.map((t) => ['pearl', 'hearth'].includes(t.id)) },
-  { label: 'Typefaces', values: templates.map((t) => t.data.fonts.join(' + ')) },
-  {
-    label: 'Lighthouse (lowest, mobile)',
-    values: templates.map((t) => {
-      const lh = lighthouseFor(t.id);
-      return lh ? `${lh.performance} · ${lh.accessibility} · ${lh.bestPractices} · ${lh.seo}` : '≥ 95 ×4';
-    }),
-  },
-];
+const rows = templates.map((t) => {
+  const item = getItem(t.id);
+  const lh = lighthouseFor(t.id);
+  return {
+    t,
+    single: money(item.prices.single),
+    unlimited: money(item.prices.unlimited),
+    lighthouse: lh ? `${lh.performance} · ${lh.accessibility} · ${lh.bestPractices} · ${lh.seo}` : '≥ 95 ×4',
+  };
+});
 ---
 
-<Base title="Compare templates" description="Compare Precedent, Pearl, Datum and Hearth side by side — pages, collections, presets, prices and Lighthouse scores.">
+<Base title="Compare templates" description={`Compare all ${templates.length} Formwork templates side by side — niche, prices, pages, content collections, colour presets, typefaces and measured Lighthouse scores.`}>
   <section class="container head">
     <p class="label">Compare</p>
     <h1 class="display">Side <span class="serif">by</span> side.</h1>
-    <p class="lede">Every template shares the same foundation — Astro 7, design tokens, light and dark modes, accessibility and SEO. They differ in design and in the niche features each profession needs.</p>
+    <p class="lede">
+      Every template shares the same foundation — Astro 7, design tokens, light and dark modes, accessibility, SEO and generated social images. They
+      differ in design and in the niche features each kind of business needs.
+    </p>
   </section>
 
   <div class="container">
     <div class="table-wrap" role="region" aria-labelledby="compare-caption" tabindex="0">
       <table>
-        <caption id="compare-caption" class="visually-hidden">Feature comparison of the four Formwork templates</caption>
+        <caption id="compare-caption" class="visually-hidden">Comparison of Formwork templates</caption>
         <thead>
           <tr>
-            <th scope="col"><span class="visually-hidden">Feature</span></th>
-            {
-              templates.map((t) => (
-                <th scope="col" style={`--room-bg:${t.data.room.bg};--room-ink:${t.data.room.ink}`}>
-                  <a href={url(`/templates/${t.id}/`)} class="t-name display">{t.data.name}</a>
-                </th>
-              ))
-            }
+            <th scope="col">Template</th>
+            <th scope="col">Single-site</th>
+            <th scope="col">Unlimited</th>
+            <th scope="col">Page types</th>
+            <th scope="col">Content</th>
+            <th scope="col">Presets</th>
+            <th scope="col">Typefaces</th>
+            <th scope="col">Lighthouse</th>
+            <th scope="col"><span class="visually-hidden">Links</span></th>
           </tr>
         </thead>
         <tbody>
           {
-            rows.map((row) => (
-              <tr>
-                <th scope="row" class="label">{row.label}</th>
-                {row.values.map((v) => (
-                  <td>
-                    {v === true ? (
-                      <Icon name="check" label="Included" />
-                    ) : v === false ? (
-                      <Icon name="minus" label="Not included" />
-                    ) : (
-                      v
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))
-          }
-          <tr>
-            <th scope="row" class="label">Try it</th>
-            {
-              templates.map((t) => (
+            rows.map(({ t, single, unlimited, lighthouse }) => (
+              <tr style={`--room-bg:${t.data.room.bg};--room-ink:${t.data.room.ink}`}>
+                <th scope="row">
+                  <a href={url(`/templates/${t.id}/`)} class="t-name">
+                    <span class="swatch" aria-hidden="true" />
+                    <span class="display">{t.data.name}</span>
+                  </a>
+                  <span class="niche">{t.data.niche}</span>
+                </th>
+                <td class="num">{single}</td>
+                <td class="num">{unlimited}</td>
+                <td class="num">{t.data.pages.length}</td>
+                <td>{t.data.collections.join(', ')}</td>
+                <td>{t.data.presets.join(', ')}</td>
+                <td>{t.data.fonts.join(' + ')}</td>
+                <td class="num">{lighthouse}</td>
                 <td>
                   <a class="btn try" href={demoUrl(t.id)}>
                     Demo <Icon name="arrow-up-right" />
                     <span class="visually-hidden"> of {t.data.name}</span>
                   </a>
                 </td>
-              ))
-            }
-          </tr>
+              </tr>
+            ))
+          }
         </tbody>
       </table>
     </div>
-    <p class="note label">Lighthouse scores are Performance · Accessibility · Best practices · SEO, the lowest of each across the audited pages.</p>
+    <p class="note label">Every template: light &amp; dark modes · JSON-LD · RSS · sitemap · OG images · deploy guides for 4 hosts. Lighthouse = performance · accessibility · best practices · SEO, the lowest of each across the audited pages.</p>
   </div>
 </Base>
 
@@ -107,7 +93,7 @@ const rows: Row[] = [
   }
   .lede {
     margin-top: var(--space-m);
-    max-width: 60ch;
+    max-width: 62ch;
     font-size: var(--step-1);
   }
   .table-wrap {
@@ -118,38 +104,67 @@ const rows: Row[] = [
   }
   table {
     width: 100%;
-    min-width: 54rem;
+    min-width: 72rem;
     border-collapse: collapse;
+    font-size: var(--step--1);
   }
   th,
   td {
-    padding: 0.9rem 1rem;
+    padding: 0.8rem 0.9rem;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--color-rule-soft);
   }
   thead th {
-    background: var(--room-bg, var(--color-raised));
-    color: var(--room-ink, var(--color-text));
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     border-bottom: 2px solid var(--color-rule);
+    white-space: nowrap;
   }
   tbody th {
-    width: 14rem;
     position: sticky;
     left: 0;
+    z-index: 1;
+    min-width: 13rem;
     background: var(--color-raised);
   }
   .t-name {
-    font-size: var(--step-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     text-decoration: none;
-    color: inherit;
+  }
+  .t-name .display {
+    font-size: var(--step-1);
+  }
+  .swatch {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    background: var(--room-bg);
+    border: 3px solid var(--room-ink);
+  }
+  .niche {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--color-text-soft);
+    font-weight: 400;
+  }
+  .num {
+    font-family: var(--font-mono);
+    white-space: nowrap;
   }
   .try {
-    min-height: 2.5rem;
-    padding: 0.4em 0.9em;
+    min-height: 2.4rem;
+    padding: 0.35em 0.8em;
+    white-space: nowrap;
   }
   .note {
     margin-top: var(--space-s);
     color: var(--color-muted);
+    max-width: 90ch;
   }
 </style>

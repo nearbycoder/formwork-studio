@@ -33,8 +33,8 @@
   a: No. You can't resell, share or publish the template itself — as a theme, starter kit or in a public repository — modified or not.
 - id: collection
   group: Licensing
-  q: Does the Collection cover all four templates?
-  a: Yes. The Collection gives you the licence tier you choose for each of the four templates, at a saving of about a third compared with buying them separately.
+  q: Does the Collection cover every template?
+  a: Yes. The Collection gives you the licence tier you choose for every Formwork template — all twelve — at a saving of about two thirds compared with buying them separately.
 - id: upgrade
   group: Licensing
   q: Can I upgrade from Single-site to Unlimited later?

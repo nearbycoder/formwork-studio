@@ -1,0 +1,41 @@
+---
+name: Mise
+order: 9
+niche: Restaurants, wine bars & cafés
+audience: Restaurants, bistros, wine bars and cafés
+tagline: "Hot off the press, every service."
+pitch: "A risograph-zine template for restaurants — menus with dietary tags that print beautifully, reservations, events and private dining."
+demoBusiness: A neighbourhood restaurant & wine bar
+room: { bg: '#f7f1e6', ink: '#1b1726', muted: '#5a5466', accent: '#e5307a', accentText: '#b5195a' }
+pages:
+  - Home
+  - Menus + one page per menu (printable)
+  - Reservations
+  - Private dining & events
+  - Events & specials
+  - Our story & team
+  - Journal with RSS
+  - FAQ, privacy, accessibility, 404
+collections: [Menus, Events, Team, Journal]
+features:
+  - Light and dark modes with three colour presets
+  - Original artwork generated in code — no stock licensing
+  - Content in Markdown and MDX collections
+  - Generated Open Graph image for every page
+  - Structured data, sitemap and RSS
+  - Lighthouse 95+ in every category
+nicheFeatures:
+  - { title: 'Menus as content', text: 'Sections, prices, dietary tags and an allergen legend — edited in one file per menu.' }
+  - { title: 'Print-ready', text: 'Every menu prints cleanly on paper from the browser.' }
+  - { title: 'Restaurant structured data', text: 'Cuisine, menu, reservations and opening hours for search engines.' }
+  - { title: 'Private dining', text: 'An events enquiry form for parties and buy-outs.' }
+presets: [Pink & cobalt, Green & orange, Yellow & violet]
+fonts: [Bricolage Grotesque, Courier Prime]
+screens:
+  desktop: ../../assets/screens/mise-desktop.jpg
+  desktopDark: ../../assets/screens/mise-desktop-dark.jpg
+  tablet: ../../assets/screens/mise-tablet.jpg
+  phone: ../../assets/screens/mise-phone.jpg
+---
+
+A risograph-zine template for restaurants — menus with dietary tags that print beautifully, reservations, events and private dining.

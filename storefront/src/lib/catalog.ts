@@ -33,6 +33,11 @@ export function getItem(id: string): CatalogItem {
   return item;
 }
 
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
+/** "twelve" for 12 — used in copy such as "All twelve". */
+export const countWord = (n: number) => WORDS[n] ?? String(n);
+export const templateCount = templatesInCatalog.length;
+
 export function money(cents: number, opts: { cents?: boolean } = {}): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',

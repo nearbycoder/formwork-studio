@@ -4,23 +4,23 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import BuyBox from '../../components/BuyBox.astro';
 import { url } from '../../lib/url';
-import { collection, collectionSaving, getItem, money } from '../../lib/catalog';
+import { collection, collectionSaving, getItem, money, countWord } from '../../lib/catalog';
 
 const templates = (await getCollection('templates')).sort((a, b) => a.data.order - b.data.order);
 const single = collectionSaving('single');
 const unlimited = collectionSaving('unlimited');
 ---
 
-<Base title="The Collection — all four templates" description={`Precedent, Pearl, Datum and Hearth together for ${money(collection.prices.single)} — save ${single.percent}% on four premium Astro templates.`} og="templates/collection">
+<Base title={`The Collection — all ${templates.length} templates`} description={`All ${templates.length} Formwork templates together for ${money(collection.prices.single)} — save ${single.percent}% on premium Astro templates for ${templates.length} kinds of business.`} og="templates/collection">
   <section class="hero" aria-labelledby="c-title">
     <div class="container grid">
       <div class="text">
         <p class="label">The Collection — {templates.length} templates</p>
-        <h1 id="c-title" class="display">All four<span class="dot">.</span></h1>
-        <p class="lede serif">One purchase, every profession.</p>
+        <h1 id="c-title" class="display">All {countWord(templates.length)}<span class="dot">.</span></h1>
+        <p class="lede serif">One purchase, every world.</p>
         <p class="pitch">
-          Precedent, Pearl, Datum and Hearth — each with the licence you choose. Perfect for studios and freelancers who build for professional
-          practices.
+          Every Formwork template — each with the licence you choose. Made for studios and freelancers who build for law firms, clinics, studios,
+          hotels, restaurants, venues and startups.
         </p>
         <dl class="savings">
           <div><dt class="label">Single-site</dt><dd><strong>{money(single.price)}</strong> <s>{money(single.separate)}</s> <span class="mark">−{single.percent}%</span></dd></div>
@@ -34,7 +34,7 @@ const unlimited = collectionSaving('unlimited');
   <section class="section container" aria-labelledby="inc-title">
     <div class="section-head">
       <p class="label">Included</p>
-      <h2 id="inc-title">Four rooms, <span class="serif">one key.</span></h2>
+      <h2 id="inc-title">{templates.length} rooms, <span class="serif">one key.</span></h2>
     </div>
     <ul class="cards">
       {

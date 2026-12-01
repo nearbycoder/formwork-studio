@@ -142,22 +142,28 @@ test('re-download page: licence ID + email gives fresh links; email-only sends t
   await expect(page.locator('form[data-recover="license"] [data-error]')).toContainText("couldn't find a purchase");
 });
 
-test('the Collection delivers all four templates', async ({ page }) => {
-  const needed = ['precedent', 'pearl', 'datum', 'hearth'].map((s) => `formwork-${s}-1.0.0.zip`);
-  test.skip(!needed.every((z) => stack.zips.includes(z)), 'all four zips must be packaged');
+test('the Collection delivers every template', async ({ page }) => {
+  const catalog = JSON.parse(readFileSync(path.join(ROOT, 'catalog', 'catalog.json'), 'utf8')) as {
+    items: { id: string; kind: string; name: string; version: string; prices: { single: number; unlimited: number } }[];
+  };
+  const templates = catalog.items.filter((i) => i.kind === 'template');
+  const amount = catalog.items.find((i) => i.kind === 'bundle')!.prices.unlimited;
+  const needed = templates.map((t) => `formwork-${t.id}-${t.version}.zip`);
+  test.skip(!needed.every((z) => stack.zips.includes(z)), `all ${templates.length} zips must be packaged`);
   await buy(page, 'collection', 'unlimited');
-  await page.getByRole('button', { name: 'Pay $499.00' }).click();
+  await page.getByRole('button', { name: `Pay $${(amount / 100).toFixed(2)}` }).click();
   await page.waitForURL(/\/checkout\/complete\//);
   const pi = new URL(page.url()).searchParams.get('payment_intent')!;
-  expect((await sendWebhook('payment_intent.succeeded', succeededIntent(pi, 'collection', 'unlimited', BUYER, 49900))).status).toBe(200);
+  expect((await sendWebhook('payment_intent.succeeded', succeededIntent(pi, 'collection', 'unlimited', BUYER, amount))).status).toBe(200);
   const receipt = page.locator('.order');
   await expect(receipt).toBeVisible({ timeout: 15_000 });
-  await expect(receipt).toContainText('Unlimited licence — all four templates');
-  for (const name of ['Precedent', 'Pearl', 'Datum', 'Hearth']) {
-    await expect(receipt.getByRole('link', { name: new RegExp(`Download ${name} 1\\.0\\.0`) })).toBeVisible();
+  await expect(receipt).toContainText(`Unlimited licence — all ${templates.length} templates`);
+  for (const t of templates) {
+    await expect(receipt.getByRole('link', { name: `Download ${t.name} ${t.version}` })).toBeVisible();
   }
-  const [download] = await Promise.all([page.waitForEvent('download'), receipt.getByRole('link', { name: /Download Hearth/ }).click()]);
-  expect(download.suggestedFilename()).toBe('formwork-hearth-1.0.0.zip');
+  const last = templates.at(-1)!;
+  const [download] = await Promise.all([page.waitForEvent('download'), receipt.getByRole('link', { name: `Download ${last.name} ${last.version}` }).click()]);
+  expect(download.suggestedFilename()).toBe(`formwork-${last.id}-${last.version}.zip`);
 });
 
 test('a refund revokes the licence everywhere', async ({ page, request }) => {

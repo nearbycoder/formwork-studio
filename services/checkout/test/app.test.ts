@@ -6,6 +6,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp } from '../src/config.ts';
+import { catalog } from '../src/catalog.ts';
 import { MemoryStore } from '../src/store.ts';
 import {
   ensureStripeMock,
@@ -21,12 +22,11 @@ import {
 
 const BASE = 'http://checkout.test';
 const BUYER = 'Avery.Buyer@example.com';
-const files = {
-  'formwork-precedent-1.0.0.zip': fakeZip('precedent'),
-  'formwork-pearl-1.0.0.zip': fakeZip('pearl'),
-  'formwork-datum-1.0.0.zip': fakeZip('datum'),
-  'formwork-hearth-1.0.0.zip': fakeZip('hearth'),
-};
+const templateItems = catalog.items.filter((i) => i.kind === 'template');
+const bundlePrice = catalog.items.find((i) => i.kind === 'bundle')!.prices;
+const files: Record<string, Uint8Array> = Object.fromEntries(
+  templateItems.map((t) => [`formwork-${t.id}-${t.version}.zip`, fakeZip(t.id)]),
+);
 
 let clock = Date.UTC(2026, 10, 30, 12, 0, 0);
 let stripeMock: { stop: () => void };
@@ -209,19 +209,19 @@ test('re-download by email only sends links without revealing whether the email 
   assert.match(email.text, new RegExp(licenseId));
 });
 
-test('the collection delivers all four templates', async () => {
+test('the collection delivers every template', async () => {
   const res = await post('/api/checkout', { item: 'collection', license: 'unlimited', email: 'agency@example.com' });
   const body = await res.json();
-  assert.equal(body.amount, 49900);
-  const event = stripeEvent('payment_intent.succeeded', paymentIntentObject(body.paymentIntentId, { item: 'collection', license: 'unlimited', email: 'agency@example.com', amount: 49900 }));
+  assert.equal(body.amount, bundlePrice.unlimited);
+  const event = stripeEvent('payment_intent.succeeded', paymentIntentObject(body.paymentIntentId, { item: 'collection', license: 'unlimited', email: 'agency@example.com', amount: bundlePrice.unlimited }));
   assert.equal((await app.fetch(await signedWebhookRequest(BASE, event, undefined, Math.floor(clock / 1000)))).status, 200);
   const order = await (await call(`/api/orders/${body.paymentIntentId}?client_secret=${encodeURIComponent(body.clientSecret)}`)).json();
   assert.equal(order.order.license.name, 'Unlimited');
-  assert.deepEqual(order.downloads.map((d: { id: string }) => d.id), ['precedent', 'pearl', 'datum', 'hearth']);
+  assert.deepEqual(order.downloads.map((d: { id: string }) => d.id), templateItems.map((t) => t.id));
   for (const d of order.downloads) {
     const dl = await app.fetch(new Request(d.url));
     assert.equal(dl.status, 200, d.fileName);
-    assert.deepEqual(new Uint8Array(await dl.arrayBuffer()), files[d.fileName as keyof typeof files]);
+    assert.deepEqual(new Uint8Array(await dl.arrayBuffer()), files[d.fileName]);
   }
 });
 

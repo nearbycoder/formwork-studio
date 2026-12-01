@@ -26,7 +26,7 @@ export function renderOrder(target: HTMLElement, data: OrderResponse): void {
   const o = data.order;
   const set = (field: string, value: string) => node.querySelectorAll(`[data-field="${field}"]`).forEach((el) => (el.textContent = value));
   set('product', o.item.name);
-  set('license', `${o.license.name} licence${o.item.kind === 'bundle' ? ' — all four templates' : ''}`);
+  set('license', `${o.license.name} licence${o.item.kind === 'bundle' ? ` — all ${data.downloads?.length ?? ''} templates`.replace('  ', ' ') : ''}`);
   set('number', o.number);
   set('date', dateFmt.format(new Date(o.createdAt)));
   set('amount', o.amountFormatted);

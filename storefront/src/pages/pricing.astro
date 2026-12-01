@@ -22,7 +22,7 @@ const rights: [string, boolean, boolean][] = [
   <section class="container head">
     <p class="label">Pricing</p>
     <h1 class="display">Pay once<span class="dot">.</span></h1>
-    <p class="lede">No subscriptions, no platform fees. Choose a licence per template, or take all four.</p>
+    <p class="lede">No subscriptions, no platform fees. Choose a licence per template, or take all {templates.length}.</p>
   </section>
 
   <section class="container" aria-labelledby="price-title">
@@ -60,7 +60,7 @@ const rights: [string, boolean, boolean][] = [
           <tr class="bundle-row">
             <th scope="row">
               <a href={url('/templates/collection/')} class="name">The Collection</a>
-              <span class="label">All four templates</span>
+              <span class="label">All {templates.length} templates</span>
             </th>
             <td>
               <a href={checkoutHref(url, 'collection', 'single')} class="price-link">{money(collection.prices.single)}</a>

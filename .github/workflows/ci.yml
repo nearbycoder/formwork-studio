@@ -54,7 +54,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Build every site
         run: |
-          for dir in templates/precedent templates/pearl templates/datum templates/hearth storefront; do
+          for dir in templates/*/ storefront; do
             [ -f "$dir/package.json" ] || { echo "skip $dir (not present)"; continue; }
             echo "::group::$dir"
             (cd "$dir" && npm ci --no-audit --no-fund && npm run build)

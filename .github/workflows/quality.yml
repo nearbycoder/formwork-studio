@@ -32,11 +32,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Install & build every site
         run: |
-          for dir in templates/precedent templates/pearl templates/datum templates/hearth storefront services/checkout; do
+          for dir in templates/*/ storefront services/checkout; do
             [ -f "$dir/package.json" ] || continue
             (cd "$dir" && npm ci --no-audit --no-fund)
           done
-          for dir in templates/precedent templates/pearl templates/datum templates/hearth storefront; do
+          for dir in templates/*/ storefront; do
             [ -f "$dir/package.json" ] || continue
             (cd "$dir" && npm run build)
           done

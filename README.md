@@ -2,9 +2,10 @@
 
 # Formwork
 
-**Premium website templates for the professions — cast in code.**
-Four Astro templates for underserved, high-value niches, plus the store that sells
-them and the checkout/delivery service behind it.
+**Premium website templates for twelve kinds of business — cast in code.**
+Twelve Astro templates for underserved, high-value niches — each with a completely
+different look and feel — plus the store that sells them and the checkout/delivery
+service behind it.
 
 | | |
 | --- | --- |
@@ -16,13 +17,21 @@ them and the checkout/delivery service behind it.
 
 ## The collection
 
-| Template | For | Single-site / Unlimited | Folder |
-| --- | --- | --- | --- |
-| **Precedent** | Law firms | $79 / $199 | [`templates/precedent`](templates/precedent) |
-| **Pearl** | Dental & specialty clinics | $89 / $229 | [`templates/pearl`](templates/pearl) |
-| **Datum** | Architects & interior designers | $69 / $179 | [`templates/datum`](templates/datum) |
-| **Hearth** | Therapists & coaches | $59 / $149 | [`templates/hearth`](templates/hearth) |
-| **The Collection** | All four | $199 / $499 | — |
+| Template | For | Look | Single-site / Unlimited | Folder |
+| --- | --- | --- | --- | --- |
+| **Precedent** | Law firms | Broadsheet newspaper | $79 / $199 | [`templates/precedent`](templates/precedent) |
+| **Pearl** | Dental & specialty clinics | Glossy consumer health | $89 / $229 | [`templates/pearl`](templates/pearl) |
+| **Datum** | Architects & interior designers | Architectural drawing sheets | $69 / $179 | [`templates/datum`](templates/datum) |
+| **Hearth** | Therapists & coaches | Warm hand-drawn organic | $59 / $149 | [`templates/hearth`](templates/hearth) |
+| **Compound** | Wealth & financial advisors | Swiss private bank | $89 / $229 | [`templates/compound`](templates/compound) |
+| **Fetch** | Veterinary & pet care | Playful flat-bold | $69 / $179 | [`templates/fetch`](templates/fetch) |
+| **Postcard** | Boutique hotels & inns | Mid-century travel poster | $79 / $199 | [`templates/postcard`](templates/postcard) |
+| **Satin** | Med spas & aesthetic clinics | Quiet luxury | $79 / $199 | [`templates/satin`](templates/satin) |
+| **Mise** | Restaurants, wine bars & cafés | Risograph zine | $59 / $149 | [`templates/mise`](templates/mise) |
+| **Kernel** | Developer tools & AI startups | Dark terminal | $79 / $199 | [`templates/kernel`](templates/kernel) |
+| **Gilded** | Wedding & event venues | Art deco | $69 / $179 | [`templates/gilded`](templates/gilded) |
+| **Cask** | Breweries, distilleries & wineries | Vintage label & letterpress | $59 / $149 | [`templates/cask`](templates/cask) |
+| **The Collection** | All twelve | — | $299 / $799 | — |
 
 Prices live in one place: [`catalog/catalog.json`](catalog/catalog.json), read by both the
 store (display) and the checkout service (charging).
@@ -37,7 +46,7 @@ Netlify, Vercel, Cloudflare Pages) and `LICENSE.md`.
 
 ```
 catalog/catalog.json        products & prices (single source of truth)
-templates/<slug>/           the four sellable templates (standalone Astro projects)
+templates/<slug>/           the twelve sellable templates (standalone Astro projects)
 storefront/                 the public store (Astro) — gallery, product pages, compare,
                             pricing, FAQ, buy screen, receipt, re-download, legal drafts
 services/checkout/          checkout & delivery service (Cloudflare Workers-compatible)

@@ -45,10 +45,10 @@ const clientData = {
               <label class="product" data-product={item.id}>
                 <input type="radio" name="item" value={item.id} checked={i === 0} />
                 {item.thumb ? (
-                  <Image src={item.thumb} alt="" width={96} height={72} class="thumb" />
+                  <Image src={item.thumb} alt="" width={112} height={84} class="thumb" />
                 ) : (
                   <span class="thumb thumb-all" aria-hidden="true">
-                    ×4
+                    ×{items.length - 1}
                   </span>
                 )}
                 <span class="p-body">
@@ -206,8 +206,28 @@ const clientData = {
     cursor: pointer;
     background: var(--color-bg);
   }
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .product {
-    grid-template-columns: auto 72px 1fr auto;
+    grid-template-columns: auto 56px 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.2rem 0.7rem;
+    padding: 0.6rem 0.7rem;
+  }
+  .product input {
+    grid-row: span 2;
+  }
+  .product :global(.thumb),
+  .product .thumb-all {
+    grid-row: span 2;
+  }
+  .p-price {
+    grid-column: 3;
+    font-size: var(--step--1);
+  }
+  .product[data-product='collection'] {
+    grid-column: 1 / -1;
   }
   .license {
     grid-template-columns: auto 1fr;
@@ -232,8 +252,8 @@ const clientData = {
     accent-color: var(--ink-950);
   }
   .product :global(.thumb) {
-    width: 72px;
-    height: 54px;
+    width: 56px;
+    height: 42px;
     object-fit: cover;
     object-position: top;
     border: 1px solid var(--color-rule);
@@ -388,12 +408,18 @@ const clientData = {
     }
   }
   @media (max-width: 30rem) {
+    .products {
+      grid-template-columns: 1fr;
+    }
     .product {
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto 1fr;
     }
     .product :global(.thumb),
     .thumb-all {
       display: none;
+    }
+    .p-price {
+      grid-column: 2;
     }
   }
 </style>

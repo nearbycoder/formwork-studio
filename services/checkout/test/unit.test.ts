@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { base64url, base64urlDecode, crockford, timingSafeEqual } from '../src/crypto.ts';
 import { deriveLicenseId, deriveOrderNumber, normalizeLicenseId, signDownloadToken, verifyDownloadToken } from '../src/tokens.ts';
 import { formEncode, signStripePayload, verifyStripeSignature } from '../src/stripe.ts';
-import { deliverablesFor, describePurchase, priceFor } from '../src/catalog.ts';
+import { catalog, deliverablesFor, describePurchase, priceFor } from '../src/catalog.ts';
 import { loadConfig, ConfigError } from '../src/config.ts';
 import { createMailer, PostmarkMailer, ResendMailer } from '../src/mailer.ts';
 import { KVStore, MemoryStore, UpstashStore } from '../src/store.ts';
@@ -81,16 +81,22 @@ test('form encoding matches Stripe bracket syntax', () => {
 
 test('catalog: prices, bundle expansion, descriptions', () => {
   assert.equal(priceFor('precedent', 'single'), 7900);
-  assert.equal(priceFor('collection', 'unlimited'), 49900);
+  const templates = catalog.items.filter((i) => i.kind === 'template');
+  const bundle = catalog.items.find((i) => i.kind === 'bundle')!;
+  assert.equal(templates.length, 12, 'twelve templates in the catalog');
+  assert.deepEqual(bundle.includes, templates.map((t) => t.id), 'the Collection includes every template');
   assert.deepEqual(
     deliverablesFor('collection').map((d) => d.fileName),
-    ['formwork-precedent-1.0.0.zip', 'formwork-pearl-1.0.0.zip', 'formwork-datum-1.0.0.zip', 'formwork-hearth-1.0.0.zip'],
+    templates.map((t) => `formwork-${t.id}-${t.version}.zip`),
   );
   assert.equal(describePurchase('hearth', 'unlimited'), 'Formwork — Hearth (Unlimited licence)');
-  for (const item of ['precedent', 'pearl', 'datum', 'hearth']) {
-    const single = priceFor(item, 'single')!;
-    assert.ok(single >= 4900 && single <= 9900, `${item} single price within $49–$99`);
+  for (const t of templates) {
+    const single = priceFor(t.id, 'single')!;
+    assert.ok(single >= 4900 && single <= 9900, `${t.id} single price within $49–$99`);
+    assert.ok(priceFor(t.id, 'unlimited')! > single, `${t.id} unlimited costs more than single-site`);
   }
+  const separate = templates.reduce((sum, t) => sum + t.prices.single, 0);
+  assert.ok(bundle.prices.single < separate, 'the Collection is cheaper than buying separately');
 });
 
 test('config validation reports every missing variable', () => {
