@@ -1,0 +1,59 @@
+{
+  "site": "grist",
+  "formFactor": "mobile",
+  "source": "live",
+  "runs": 1,
+  "measuredAt": "2026-12-01T08:02:07.772Z",
+  "lighthouse": "13.6.0",
+  "pages": [
+    {
+      "path": "/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/drinks/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/drinks/overshot-ipa/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/on-tap/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/visit/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/events/orchard-wassail/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/journal/notes-from-the-cut/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    }
+  ]
+}

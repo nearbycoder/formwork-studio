@@ -1,0 +1,59 @@
+{
+  "site": "satin",
+  "formFactor": "mobile",
+  "source": "live",
+  "runs": 1,
+  "measuredAt": "2026-12-01T07:57:15.138Z",
+  "lighthouse": "13.6.0",
+  "pages": [
+    {
+      "path": "/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/treatments/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/treatments/dermal-filler/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/memberships/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/results/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/journal/sunscreen-is-the-treatment/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    },
+    {
+      "path": "/consultation/",
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100
+    }
+  ]
+}

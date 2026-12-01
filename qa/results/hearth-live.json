@@ -3,7 +3,7 @@
   "formFactor": "mobile",
   "source": "live",
   "runs": 1,
-  "measuredAt": "2026-12-01T04:35:11.951Z",
+  "measuredAt": "2026-12-01T07:52:31.119Z",
   "lighthouse": "13.6.0",
   "pages": [
     {
@@ -29,7 +29,7 @@
     },
     {
       "path": "/fees/",
-      "performance": 100,
+      "performance": 99,
       "accessibility": 100,
       "bestPractices": 100,
       "seo": 100
